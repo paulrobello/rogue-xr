@@ -227,9 +227,18 @@ const renderer = new THREE.WebGLRenderer({
 });
 // Shader log queries can block on the driver and belong in the loading veil.
 renderer.debug.checkShaderErrors = false;
-const transitionTrace =
-  params.get('transitionPerf') === '1' ? traceTransitions(renderer.getContext()) : null;
-if (transitionTrace) registerDiag('transition', transitionTrace.log);
+let transitionTrace: ReturnType<typeof traceTransitions> | null = null;
+function setTransitionTrace(enabled: boolean): void {
+  if (enabled === (transitionTrace !== null)) return;
+  if (enabled) {
+    transitionTrace = traceTransitions(renderer.getContext());
+    registerDiag('transition', transitionTrace.log);
+  } else {
+    transitionTrace?.stop();
+    transitionTrace = null;
+  }
+}
+setTransitionTrace(params.get('transitionPerf') === '1');
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1966,6 +1975,7 @@ const ui = floor
       seed: bootSeed,
       snapshot: () => storedSnapshot,
       settings: () => settings ?? { ...DEFAULT_SETTINGS },
+      perfTrace: { enabled: () => transitionTrace !== null, setEnabled: setTransitionTrace },
       onNewRun: startRun,
       onContinue: continueRun,
       update: updateNotice,
@@ -4486,20 +4496,23 @@ function updateFrame(time: number, frame?: XRFrame): void {
 }
 
 renderer.setAnimationLoop((time, frame) => {
-  const traceStart = transitionTrace ? performance.now() : 0;
+  const trace = transitionTrace;
+  const traceStart = trace ? performance.now() : 0;
   perf.frame(null, time);
   const frameStage = questPerfStageStart('frame.cpu');
   try {
     updateFrame(time, frame);
   } finally {
     questPerfStageEnd(frameStage);
-    transitionTrace?.frame(time, traceStart, {
-      floor: floor?.floorNumber ?? null,
-      room: floor?.world.current ?? null,
-      phase: stairTransit.phase,
-      covered,
-      black: stairTransit.opacity === 1,
-      xr: renderer.xr.isPresenting,
-    });
+    if (trace && trace === transitionTrace) {
+      trace.frame(time, traceStart, {
+        floor: floor?.floorNumber ?? null,
+        room: floor?.world.current ?? null,
+        phase: stairTransit.phase,
+        covered,
+        black: stairTransit.opacity === 1,
+        xr: renderer.xr.isPresenting,
+      });
+    }
   }
 });

@@ -4,7 +4,7 @@ import { STARTER_DECK } from '../src/content/cards.ts';
 import { REWARD_POOL } from '../src/content/rewards.ts';
 import { CARD_FLIGHT_SECONDS } from '../src/flow/card-flight.ts';
 import { RunFlow } from '../src/flow/flow.ts';
-import { FlowUi, type FlyTarget, tableDistanceCell } from '../src/flow/panels.ts';
+import { FlowUi, type FlowUiDeps, type FlyTarget, tableDistanceCell } from '../src/flow/panels.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/persist/db.ts';
 import { createWorkshop } from '../src/rules/workshop.ts';
 import { ButtonEdge, MAP_BUTTON, MENU_BUTTON } from '../src/xr/menu-button.ts';
@@ -14,6 +14,7 @@ const SEED = 'BRASS042';
 function rig(
   fly: (() => FlyTarget | null) | undefined = undefined,
   seatHasRoom?: (distance: number) => boolean,
+  perfTrace?: FlowUiDeps['perfTrace'],
 ) {
   const flow = new RunFlow({
     workshop: createWorkshop(),
@@ -31,6 +32,7 @@ function rig(
     onNewRun: (seed) => flow.newRun(seed),
     onContinue: () => {},
     setTableDistance: seatHasRoom,
+    perfTrace,
     onSettings: (next) => {
       settings = next;
       applied.push(next);
@@ -111,6 +113,32 @@ describe('in-run menu (card A)', () => {
     expect(ui.activate('settings-fpsCounter-off')).toBe(true);
     expect(settings().fpsCounter).toBe(false);
     ui.dispose();
+  });
+
+  it('starts tracing from the main menu and stops it from in-run settings', () => {
+    let enabled = false;
+    const { flow, ui, head, applied } = rig(undefined, undefined, {
+      enabled: () => enabled,
+      setEnabled: (next) => {
+        enabled = next;
+      },
+    });
+    try {
+      ui.sync(head);
+      expect(ui.activate('title-perf-trace')).toBe(true);
+      expect(enabled).toBe(true);
+      expect(ui.activate('title-new-run')).toBe(true);
+      ui.sync(head);
+      expect(flow.phase).toBe('explore');
+      expect(enabled).toBe(true);
+      expect(ui.openMenu(head)).toBe(true);
+      expect(ui.activate('menu-settings')).toBe(true);
+      expect(ui.activate('settings-perf-trace')).toBe(true);
+      expect(enabled).toBe(false);
+      expect(applied).toEqual([]);
+    } finally {
+      ui.dispose();
+    }
   });
 
   it('opens the minimap page from title and in-run settings, saving and marking choices', () => {

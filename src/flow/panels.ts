@@ -98,6 +98,7 @@ export interface FlowUiDeps {
   onNewRun: (seed: string, difficulty: Difficulty) => void;
   onContinue: () => void;
   onSettings: (next: Settings) => void;
+  perfTrace?: { enabled: () => boolean; setEnabled: (enabled: boolean) => void };
   setTableDistance?: (distance: number) => boolean;
   /** How the reward board draws its card faces. Default: the shared hand atlas, typeset. */
   rewardCards?: RewardCardFacesOptions;
@@ -1251,6 +1252,7 @@ export class FlowUi {
       { id: 'workshop', label: 'Workshop', onSelect: () => flow.openWorkshop() },
       { id: 'settings', label: 'Settings', onSelect: () => flow.openSettings() },
     ]);
+    if (this.deps.perfTrace) rows.push(this.perfTraceToggle(this.deps.perfTrace));
     rows.push({ id: 'bank', label: `${flow.workshop.cogsBanked} cogs banked in the workshop` });
     this.board(
       'title',
@@ -1258,6 +1260,17 @@ export class FlowUi {
       { x: -0.42, y: -0.08, z: -BOARD_DISTANCE },
       { width: 0.6, selected: [`difficulty-${level}`] },
     );
+  }
+
+  private perfTraceToggle(trace: NonNullable<FlowUiDeps['perfTrace']>): MenuCell {
+    return {
+      id: 'perf-trace',
+      label: `Perf trace: ${trace.enabled() ? 'On' : 'Off'}`,
+      onSelect: () => {
+        trace.setEnabled(!trace.enabled());
+        this.refresh();
+      },
+    };
   }
 
   /** Picks the level the next New Run starts at; settings remember it as the title's default. */
@@ -1592,6 +1605,7 @@ export class FlowUi {
           teleportEnabled: !cur.teleportEnabled,
         })),
         ...this.choiceRows(),
+        ...(inRun && this.deps.perfTrace ? [this.perfTraceToggle(this.deps.perfTrace)] : []),
         {
           id: 'minimap',
           label: 'Minimap',

@@ -62,10 +62,12 @@ const MARK_LIMIT = 150;
 
 /** Measures synchronous WebGL call duration. Veil marks delimit asynchronous program waits. */
 export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
+  const originals = new Map<GlOperation, PropertyDescriptor | undefined>();
   let operations: Operations = {};
   const transitions: FrameTrace[] = [];
   const ambient: FrameTrace[] = [];
   const marks: TraceMark[] = [];
+  let stopped = false;
   let lastTime: number | undefined;
   let lastLocation: FrameLocation | undefined;
   let lastDoorwayTime = -Infinity;
@@ -74,6 +76,7 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
   for (const name of GL_OPERATIONS) {
     const call = gl[name];
     if (typeof call !== 'function') continue;
+    originals.set(name, Object.getOwnPropertyDescriptor(gl, name));
     Object.defineProperty(gl, name, {
       configurable: true,
       value: (...args: unknown[]) => {
@@ -93,7 +96,16 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
   }
 
   return {
+    stop(): void {
+      stopped = true;
+      for (const [name, descriptor] of originals) {
+        if (descriptor) Object.defineProperty(gl, name, descriptor);
+        else delete gl[name];
+      }
+      originals.clear();
+    },
     mark(name: string): void {
+      if (stopped) return;
       if (marks.length === MARK_LIMIT) marks.shift();
       marks.push({ name, wallMs: performance.timeOrigin + performance.now() });
     },
@@ -101,9 +113,15 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
       worldRenderCpuMs = ms;
     },
     frame(time: number, begin: number, location: FrameLocation): void {
+      if (stopped) return;
       const end = performance.now();
       const intervalMs = lastTime === undefined ? null : time - lastTime;
-      if (location.floor === 3 && lastLocation?.floor === 3 && location.room !== lastLocation.room)
+      if (
+        lastLocation &&
+        location.floor !== null &&
+        location.floor === lastLocation.floor &&
+        location.room !== lastLocation.room
+      )
         lastDoorwayTime = time;
       const changed =
         !lastLocation ||

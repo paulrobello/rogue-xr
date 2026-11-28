@@ -58,3 +58,29 @@ it('retains lift and doorway operations after later frame work fills the ambient
   expect(frames.find((frame) => frame.room === 1 && frame.operations.linkProgram)).toBeDefined();
   expect(frames.length).toBeLessThan(650);
 });
+
+it('records lower-floor doorway frames and restores WebGL methods when stopped', () => {
+  const drawArrays = vi.fn();
+  const parent = { drawArrays };
+  const gl = Object.create(parent) as typeof parent;
+  const linkProgram = vi.fn();
+  const original = { configurable: true, enumerable: true, writable: true, value: linkProgram };
+  Object.defineProperty(gl, 'linkProgram', original);
+  const trace = traceTransitions(gl);
+  const where = { floor: 1, room: 3, phase: 'idle', covered: false, black: false, xr: true };
+  trace.frame(10, performance.now(), where);
+  trace.frame(20, performance.now(), { ...where, room: 10 });
+  gl.drawArrays();
+  trace.frame(30, performance.now(), { ...where, room: 10 });
+  trace.stop();
+
+  expect(gl.drawArrays).toBe(drawArrays);
+  expect(Object.hasOwn(gl, 'drawArrays')).toBe(false);
+  expect(Object.getOwnPropertyDescriptor(gl, 'linkProgram')).toEqual(original);
+  trace.mark('after stop');
+  trace.frame(40, performance.now(), where);
+  const { frames, marks } = trace.log();
+  expect(marks).toEqual([]);
+  expect(frames).toHaveLength(3);
+  expect(frames[2]).toMatchObject({ room: 10, operations: { drawArrays: { calls: 1 } } });
+});
