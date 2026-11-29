@@ -55,6 +55,15 @@ export interface QuestPerfContext {
   readonly buildId: string | null;
 }
 
+export interface QuestPerfCombatFrame {
+  readonly wallMs: number;
+  readonly intervalMs: number;
+  readonly cpuMs: number;
+  readonly worldRenderMs: number;
+  readonly overlayRenderMs: number;
+  readonly diceLookaheadMs: number;
+}
+
 export interface QuestPerfWindow {
   readonly wallMs: number;
   readonly mode: QuestPerfSample['mode'];
@@ -62,6 +71,8 @@ export interface QuestPerfWindow {
   readonly context: QuestPerfContext | null;
   readonly cadence: QuestPerfCadence;
   readonly stages: readonly QuestPerfStageSummary[];
+  /** The worst observed XR interval in this combat window, with timings from the preceding callback. */
+  readonly slowestCombatFrame?: QuestPerfCombatFrame;
   readonly peakWorldDrawCalls: number;
   readonly peakWorldTriangles: number;
 }
@@ -167,6 +178,7 @@ export function createQuestPerfProfiler(
     context: QuestPerfContext | null;
     cadence: CadenceState;
     stages: StageTotals;
+    slowestCombatFrame?: QuestPerfCombatFrame;
     peakWorldDrawCalls: number;
     peakWorldTriangles: number;
   } | null = null;
@@ -179,6 +191,12 @@ export function createQuestPerfProfiler(
   } | null = null;
   let mode: QuestPerfSample['mode'] = 'desktop';
   let targetHz = 60;
+
+  let frameWallMs = 0;
+  let frameCpuMs = 0;
+  let worldRenderMs = 0;
+  let overlayRenderMs = 0;
+  let diceLookaheadMs = 0;
 
   function aggregateStage(totals: StageTotals, label: string, ms: number): void {
     const current = totals.get(label) ?? { count: 0, totalMs: 0, maxMs: 0 };
@@ -243,6 +261,12 @@ export function createQuestPerfProfiler(
   const addSample = (label: string, ms: number, depth: number): void => {
     if (window) aggregateStage(window.stages, label, ms);
     if (fight) aggregateStage(fight.stages, label, ms);
+    if (frameWallMs !== 0) {
+      if (label === 'frame.cpu') frameCpuMs = ms;
+      if (label === 'render.submit.cpu') worldRenderMs += ms;
+      if (label === 'render.overlays.cpu') overlayRenderMs += ms;
+      if (label === 'combat.dice.throw-lookahead') diceLookaheadMs += ms;
+    }
     if (ms < QUEST_PERF_MIN_SAMPLE_MS) return;
     samples.push({
       stage: label,
@@ -299,6 +323,7 @@ export function createQuestPerfProfiler(
       context: window.context,
       cadence: cadenceLog(window.cadence),
       stages: stageLog(window.stages),
+      ...(window.slowestCombatFrame ? { slowestCombatFrame: window.slowestCombatFrame } : {}),
       peakWorldDrawCalls: window.peakWorldDrawCalls,
       peakWorldTriangles: window.peakWorldTriangles,
     };
@@ -341,6 +366,32 @@ export function createQuestPerfProfiler(
       persist();
     },
     frame(time, context = null) {
+      if (
+        frameWallMs !== 0 &&
+        mode === 'xr' &&
+        window?.mode === 'xr' &&
+        window.cadence.last !== null
+      ) {
+        const intervalMs = time - window.cadence.last;
+        if (
+          intervalMs > (window.slowestCombatFrame?.intervalMs ?? 0) &&
+          intervalMs <= CADENCE_PAUSE_MS
+        ) {
+          window.slowestCombatFrame = {
+            wallMs: frameWallMs,
+            intervalMs,
+            cpuMs: frameCpuMs,
+            worldRenderMs,
+            overlayRenderMs,
+            diceLookaheadMs,
+          };
+        }
+      }
+      frameWallMs = mode === 'xr' && context?.phase === 'combat' ? Date.now() : 0;
+      frameCpuMs = 0;
+      worldRenderMs = 0;
+      overlayRenderMs = 0;
+      diceLookaheadMs = 0;
       if (fight) recordCadence(fight.cadence[mode], time, targetHz);
       if (window?.mode === mode) recordCadence(window.cadence, time, window.targetHz);
       if (
@@ -389,6 +440,7 @@ export function createQuestPerfProfiler(
       fights.length = 0;
       windows.length = 0;
       window = null;
+      frameWallMs = 0;
       try {
         storage?.setItem(
           QUEST_PERF_STORAGE_NAME,

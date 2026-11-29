@@ -2,7 +2,7 @@ import { createPointer, createStickRadialNavigation } from '@par/xr-workspace';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { configureTextBuilder } from 'troika-three-text';
+import { BatchedText, configureTextBuilder } from 'troika-three-text';
 import { glb_sha256 as alchemyRevision } from '../assets-source/props/alchemy-kit/manifest.json';
 import { assets as portraitAssets } from '../assets-source/props/alchemy-kit/portraits/manifest.json';
 import { sha256 as architecturalFinishRevision } from '../assets-source/props/architectural-finishes/report.json';
@@ -33,6 +33,8 @@ import {
   mountTableAssetProof,
 } from './combat/table-asset-proof.ts';
 import { CanvasLabel } from './combat-view/canvas-label.ts';
+import { CastFx } from './combat-view/cast-fx.ts';
+import { CastReveal } from './combat-view/cast-reveal.ts';
 import {
   HitFeedback,
   hapticFor,
@@ -1319,7 +1321,16 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
     if (warmConservatory) perfMark('floor 3 warmup');
     if (boot) {
       showLoading('Preparing the scene…');
-      if (navigator.xr) warmDicePredictionWorker();
+      if (navigator.xr) {
+        warmDicePredictionWorker();
+        // The veil compiles hidden materials. Keep these references alive across fights so
+        // Three.js retains the programs even before a CombatSession owns matching materials.
+        const combatShaders = new THREE.Group();
+        combatShaders.name = 'combat-shader-variants';
+        combatShaders.visible = false;
+        combatShaders.add(new CastFx(), new CastReveal(), new BatchedText());
+        scene.add(combatShaders);
+      }
 
       const [rooms, models] = await Promise.all([roomAssets, loadedEnemies()]);
       await Promise.all([

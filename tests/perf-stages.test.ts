@@ -74,6 +74,47 @@ describe('Quest stage profiling', () => {
     expect(restored.log().fights).toHaveLength(1);
   });
 
+  it('retains the slow combat frame with its own CPU stages after detailed samples age out', () => {
+    let now = 0;
+    const store = storage();
+    const profiler = createQuestPerfProfiler(store, () => now);
+    const context: QuestPerfContext = {
+      seed: 'MAPTEST2',
+      floor: 3,
+      room: 2,
+      phase: 'combat',
+      scale: 1.2,
+      foveation: 0.25,
+      buildId: 'fixture',
+    };
+    profiler.setMode('xr', 90);
+    profiler.frame(0, context);
+    const cpu = profiler.start('frame.cpu');
+    const world = profiler.start('render.submit.cpu');
+    now += 114;
+    profiler.end(world);
+    now += 4;
+    profiler.end(cpu);
+    profiler.frame(173, context);
+    for (let i = 0; i <= QUEST_PERF_MAX_SAMPLES; i++) {
+      const stage = profiler.start('combat.dice.throw-lookahead');
+      now += 1;
+      profiler.end(stage);
+    }
+    profiler.frame(188, context);
+    profiler.persist();
+    expect(
+      profiler.log().samples.every(({ stage }) => stage === 'combat.dice.throw-lookahead'),
+    ).toBe(true);
+    expect(readStoredQuestPerf(store)?.currentWindow?.slowestCombatFrame).toMatchObject({
+      intervalMs: 173,
+      cpuMs: 118,
+      worldRenderMs: 114,
+      overlayRenderMs: 0,
+      diceLookaheadMs: 0,
+    });
+  });
+
   it('keeps a sustained capture bounded', () => {
     let now = 0;
     const profiler = createQuestPerfProfiler(null, () => ++now);
