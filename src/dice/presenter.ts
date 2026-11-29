@@ -20,7 +20,8 @@ import {
   dieVertices,
   faceNormals,
 } from './faces.ts';
-import { DiceWorld, type DiceWorldOptions } from './world.ts';
+import { QUAT_IDENTITY } from './quat.ts';
+import { type DiceLaunch, type DicePredictor, DiceWorld, type DiceWorldOptions } from './world.ts';
 
 /** A die that came to rest showing the engine's face. */
 export interface PresentedRoll {
@@ -417,6 +418,10 @@ export class DicePresenter {
   private crystalFallback: ReturnType<typeof buildCrystalFallback> | null = null;
   private readonly offSettled: () => void;
   private readonly halo: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  private pendingLaunch: {
+    launches: readonly (DiceLaunch & { value: number })[];
+    faces?: readonly (number | null)[] | null;
+  } | null = null;
   private waitingDie: Waiting | null = null;
   private count = 0;
   private disposed = false;
@@ -539,7 +544,7 @@ export class DicePresenter {
 
   /** True while any thrown die is still rolling or correcting. */
   get rolling(): boolean {
-    return this.dice.size > 0 && !this.world.allDone;
+    return this.pendingLaunch !== null || (this.dice.size > 0 && !this.world.allDone);
   }
 
   /** The die's mesh, for tests and effects. */
@@ -611,6 +616,7 @@ export class DicePresenter {
 
   /** Clears the tray of previous dice and any waiting die. */
   clear(): void {
+    this.pendingLaunch = null;
     this.markReroll(null);
     if (this.waitingDie) {
       this.waitingDie.mesh.removeFromParent();
@@ -636,15 +642,17 @@ export class DicePresenter {
     return this.throwMany([{ kind, face, value }])[0] as string;
   }
 
-  throwMany(specs: readonly { kind: DieKind; face: number; value: number }[]): string[] {
+  throwMany(
+    specs: readonly { kind: DieKind; face: number; value: number }[],
+    predict?: DicePredictor,
+  ): string[] {
     if (this.disposed) throw new Error('DicePresenter is disposed');
     const held = this.waitingDie?.held?.clone() ?? null;
     this.clear();
     const s = this.stream;
     const span = (k: number) => (s.next() * 2 - 1) * k;
     const { halfX, halfZ } = this.options;
-    const ids: string[] = [];
-    specs.forEach((spec, index) => {
+    const launches = specs.map((spec, index) => {
       const id = `die-${++this.count}`;
       const position = { x: span(halfX * 0.5), y: 0.1 + s.next() * 0.04, z: halfZ * 0.55 };
       const linvel = { x: span(0.25), y: -0.1 - s.next() * 0.2, z: -(0.5 + s.next() * 0.5) };
@@ -655,14 +663,37 @@ export class DicePresenter {
         position.y = Math.min(HAND_START_TOP, Math.max(position.y, held.y));
         position.z = clamp(held.z, halfZ * HAND_START_INSET);
       }
-      this.world.throwDie(id, spec.kind, position, linvel, angvel, spec.face);
-      const mesh = this.spawnMesh(spec.kind, id);
-      this.root.add(mesh);
-      this.dice.set(id, { mesh, kind: spec.kind, face: spec.face, value: spec.value, label: null });
-      this.copyPose(id);
-      ids.push(id);
+      return { id, position, linvel, angvel, ...spec };
     });
-    return ids;
+    if (predict && launches.length > 0) {
+      const pending: NonNullable<DicePresenter['pendingLaunch']> = { launches };
+      this.pendingLaunch = pending;
+      void predict(this.world.predictionBatch(launches)).then(
+        (faces) => {
+          pending.faces = faces;
+        },
+        () => {
+          pending.faces = null;
+        },
+      );
+    } else {
+      this.launch(launches);
+    }
+    return launches.map(({ id }) => id);
+  }
+
+  private launch(
+    launches: readonly (DiceLaunch & { value: number })[],
+    faces?: readonly (number | null)[] | null,
+  ): void {
+    for (const [index, { id, kind, position, linvel, angvel, face, value }] of launches.entries()) {
+      const prediction = faces === undefined ? undefined : (faces?.[index] ?? null);
+      this.world.throwDie(id, kind, position, linvel, angvel, face, QUAT_IDENTITY, prediction);
+      const mesh = this.spawnMesh(kind, id);
+      this.root.add(mesh);
+      this.dice.set(id, { mesh, kind, face, value, label: null });
+      this.copyPose(id);
+    }
   }
 
   /** The face index showing up on the die's mesh right now. */
@@ -687,6 +718,12 @@ export class DicePresenter {
   update(dt: number): void {
     if (this.disposed) return;
     if (this.waitingDie) this.stepWaiting(dt);
+    if (this.pendingLaunch) {
+      const { launches, faces } = this.pendingLaunch;
+      if (faces === undefined) return;
+      this.pendingLaunch = null;
+      this.launch(launches, faces);
+    }
     if (this.dice.size === 0) return;
     this.world.step(dt);
     for (const id of this.dice.keys()) this.copyPose(id);

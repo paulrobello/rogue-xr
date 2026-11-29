@@ -73,7 +73,7 @@ import { Stream } from '../core/rng.ts';
 import { type DiceAsset, loadDice } from '../dice/dice-asset.ts';
 import type { DieKind } from '../dice/faces.ts';
 import { DicePresenter, type PresentedRoll } from '../dice/presenter.ts';
-import { AUTHORED_TRAY_HALF, type DiceWorldOptions } from '../dice/world.ts';
+import { AUTHORED_TRAY_HALF, type DicePredictor, type DiceWorldOptions } from '../dice/world.ts';
 import type { SentryActor } from '../enemies/sentry-asset.ts';
 import type { StoneRoom } from '../floor/stone-rooms.ts';
 import type { AimRay } from '../hand/aim.ts';
@@ -374,6 +374,7 @@ export interface CombatSessionDeps {
   /** Typeset card labels with troika (off in tests). */
   syncLabels?: boolean;
   dice?: Partial<DiceWorldOptions>;
+  predictDice?: DicePredictor;
   /** The authored dice, owned by the caller; null keeps the greybox dice. */
   models?: DiceAsset | null;
   /** The room reflection probe the dice reflect (see `DicePresenterOptions.envMap`). */
@@ -1951,7 +1952,7 @@ export class CombatSession {
     this.holdingDie = false;
     if (this.held) this.held.waiting = 0;
     const lookAheadStage = questPerfStageStart('combat.dice.throw-lookahead');
-    const thrown = this.dice.throwMany(pending);
+    const thrown = this.dice.throwMany(pending, this.xr ? this.deps.predictDice : undefined);
     const best = this.lastDice?.keptRolls?.[0] ?? Math.max(...pending.map((roll) => roll.value));
     this.keptDieId = thrown[pending.findIndex((roll) => roll.value === best)] ?? null;
     questPerfStageEnd(lookAheadStage);
@@ -3454,6 +3455,7 @@ export interface CombatHookDeps {
   fightOptions?: () => CombatSessionDeps['options'];
   syncLabels?: boolean;
   dice?: Partial<DiceWorldOptions>;
+  predictDice?: DicePredictor;
   /** The dice models every fight uses, or null for greybox; loaded once and shared when absent. */
   models?: DiceAsset | null;
   /** The room reflection probe for the dice, read when each fight opens. */
@@ -3559,6 +3561,7 @@ export class CombatHook {
         camera: this.deps.camera,
         sockets: floor.tableSockets(),
         actions: this.deps.actions,
+        predictDice: this.deps.predictDice,
         actorOf: (body) => floor.actorOf?.(body) ?? null,
         ...(floor.notes && !patrol
           ? {

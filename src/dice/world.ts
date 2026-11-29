@@ -87,6 +87,25 @@ export interface SettledEvent {
   fallback: boolean;
 }
 
+export interface DiceLaunch {
+  id: string;
+  kind: DieKind;
+  position: Vec3;
+  linvel: Vec3;
+  angvel: Vec3;
+  face: number;
+}
+
+export interface DicePredictionBatch {
+  snapshot: Uint8Array;
+  options: DiceWorldOptions;
+  launches: readonly DiceLaunch[];
+}
+
+export type DicePredictor = (
+  batch: DicePredictionBatch,
+) => Promise<readonly (number | null)[] | null>;
+
 export type SettledListener = (event: SettledEvent) => void;
 
 interface DieEntry {
@@ -188,6 +207,27 @@ export class DiceWorld {
     }
   }
 
+  /** The presenter clears the tray before taking this snapshot and pauses it until launch. */
+  predictionBatch(launches: readonly DiceLaunch[]): DicePredictionBatch {
+    return { snapshot: this.world.takeSnapshot(), options: this.options, launches };
+  }
+
+  static async predictBatch({
+    snapshot,
+    options,
+    launches,
+  }: DicePredictionBatch): Promise<(number | null)[]> {
+    await initRapier();
+    const world = new DiceWorld(options, RAPIER.World.restoreSnapshot(snapshot));
+    try {
+      return launches.map(({ id, kind, position, linvel, angvel, face }) =>
+        world.throwDie(id, kind, position, linvel, angvel, face),
+      );
+    } finally {
+      world.dispose();
+    }
+  }
+
   /** Total fixed steps simulated so far. */
   get steps(): number {
     return this.stepCount;
@@ -207,7 +247,8 @@ export class DiceWorld {
   /**
    * Releases a die from the hand. `targetFace` is the face index the engine rolled (`DiceRoll.face`).
    * Throwing an id that is already in the world replaces that die. The look-ahead runs here, so the
-   * die is numbered for its landing before the first live step.
+   * die is numbered for its landing before the first live step. A provided prediction skips the
+   * synchronous simulation. Null uses the same correction as an exhausted look-ahead.
    */
   throwDie(
     id: string,
@@ -217,7 +258,8 @@ export class DiceWorld {
     angvel: Vec3,
     targetFace: number,
     orientation: Quat = QUAT_IDENTITY,
-  ): void {
+    predictedFace?: number | null,
+  ): number | null {
     if (!Number.isInteger(targetFace) || targetFace < 0 || targetFace >= faceNormals(kind).length) {
       throw new RangeError(`Face ${targetFace} does not exist on a ${kind}`);
     }
@@ -265,12 +307,13 @@ export class DiceWorld {
       fallback: false,
     };
     this.dice.set(id, die);
-    const landing = this.lookAhead(die);
+    const landing = predictedFace === undefined ? this.lookAhead(die) : predictedFace;
     if (landing !== null) {
       die.offset = numberingOffset(kind, targetFace, landing);
       die.bodyFace = landing;
       die.predicted = true;
     }
+    return landing;
   }
 
   /**

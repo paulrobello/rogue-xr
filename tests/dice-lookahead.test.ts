@@ -359,3 +359,72 @@ describe('warm-up', () => {
     world.dispose();
   });
 });
+
+it('launches the snapshot-predicted batch with the same poses and settled rolls as inline prediction', async () => {
+  const create = () =>
+    DicePresenter.create(Stream.fromKey('snapshot-prediction'), AUTHORED_TRAY_HALF);
+  const inline = await create();
+  const deferred = await create();
+  const specs = [
+    { kind: 'd6', face: 3, value: 4 },
+    { kind: 'd12', face: 6, value: 7 },
+  ] as const;
+  const inlineResults: PresentedRoll[] = [];
+  const deferredResults: PresentedRoll[] = [];
+  inline.onSettled((roll) => inlineResults.push(roll));
+  deferred.onSettled((roll) => deferredResults.push(roll));
+  try {
+    for (let batch = 0; batch < 2; batch++) {
+      const inlineIds = inline.throwMany(specs);
+      let prediction: Promise<(number | null)[]> | undefined;
+      const deferredIds = deferred.throwMany(specs, (input) => {
+        prediction = DiceWorld.predictBatch(input);
+        return prediction;
+      });
+      expect(deferred.rolling).toBe(true);
+      deferred.update(0.1);
+      expect(deferred.mesh(deferredIds[0])).toBeUndefined();
+      await prediction;
+      deferred.update(0);
+      expect(deferredIds).toEqual(inlineIds);
+
+      for (let step = 0; step < 600 && (inline.rolling || deferred.rolling); step++) {
+        for (const id of inlineIds) {
+          expect(deferred.mesh(id)?.position.toArray()).toEqual(
+            inline.mesh(id)?.position.toArray(),
+          );
+          expect(deferred.mesh(id)?.quaternion.toArray()).toEqual(
+            inline.mesh(id)?.quaternion.toArray(),
+          );
+        }
+        inline.update(FIXED_STEP);
+        deferred.update(FIXED_STEP);
+      }
+      expect(deferredResults).toEqual(inlineResults);
+      expect(deferredResults).toHaveLength((batch + 1) * specs.length);
+    }
+  } finally {
+    inline.dispose();
+    deferred.dispose();
+  }
+});
+
+it('drops a pending prediction when the tray clears and corrects the face after a worker failure', async () => {
+  const dice = await DicePresenter.create(Stream.fromKey('prediction-failure'), AUTHORED_TRAY_HALF);
+  try {
+    const [stale] = dice.throwMany([{ kind: 'd8', face: 1, value: 2 }], async () => [1]);
+    dice.clear();
+    await Promise.resolve();
+    dice.update(0);
+    expect(dice.mesh(stale)).toBeUndefined();
+    expect(dice.rolling).toBe(false);
+
+    const [id] = dice.throwMany([{ kind: 'd8', face: 4, value: 5 }], async () => null);
+    await Promise.resolve();
+    for (let step = 0; step < 600 && dice.rolling; step++) dice.update(FIXED_STEP);
+    expect(dice.rolling).toBe(false);
+    expect(dice.upFace(id)).toBe(4);
+  } finally {
+    dice.dispose();
+  }
+});

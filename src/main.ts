@@ -49,6 +49,7 @@ import { fitCombatFraming } from './desktop/combat-framing.ts';
 import { combatPitch, createDesktopControls } from './desktop/controls.ts';
 import { Walker } from './desktop/walker.ts';
 import { registerDiag } from './diag/diag.ts';
+import { predictDiceInWorker, warmDicePredictionWorker } from './dice/prediction.ts';
 import { DiceWorld } from './dice/world.ts';
 import { makeClockworkOwlAsset } from './enemies/conservatory-actors.ts';
 import {
@@ -509,6 +510,7 @@ const makeCombat = (target: FloorView): CombatHook => {
     fightOptions,
     // Read when a fight opens: `heroEnv` is declared below this hook's construction.
     diceEnv: () => heroEnv,
+    predictDice: predictDiceInWorker,
     onEnd: ({ room, outcome, playerHp }) =>
       flow.fightEnded({
         room,
@@ -1317,6 +1319,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
     if (warmConservatory) perfMark('floor 3 warmup');
     if (boot) {
       showLoading('Preparing the scene…');
+      if (navigator.xr) warmDicePredictionWorker();
 
       const [rooms, models] = await Promise.all([roomAssets, loadedEnemies()]);
       await Promise.all([
