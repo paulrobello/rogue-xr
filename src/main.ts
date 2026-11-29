@@ -234,7 +234,7 @@ let transitionTrace: ReturnType<typeof traceTransitions> | null = null;
 function setTransitionTrace(enabled: boolean): void {
   if (enabled === (transitionTrace !== null)) return;
   if (enabled) {
-    transitionTrace = traceTransitions(renderer.getContext());
+    transitionTrace = traceTransitions(renderer.getContext(), renderer);
     registerDiag('transition', transitionTrace.log);
   } else {
     transitionTrace?.stop();
@@ -1333,7 +1333,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
       }
 
       const [rooms, models] = await Promise.all([roomAssets, loadedEnemies()]);
-      await Promise.all([
+      const [cardArt] = await Promise.all([
         cardArtReady,
         soundReady,
         xr.handsReady,
@@ -1358,6 +1358,8 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         const textures = new Set([
           ...rooms.flatMap((room) => room.textures),
           ...(decor?.textures ?? []),
+          // The fan samples all atlas pages on its first draw, even for a small opening hand.
+          ...(cardArt?.pages ?? []),
           ...floorTextures(target.world.group),
         ]);
         for (const room of target.styledRooms) {

@@ -1,3 +1,5 @@
+import type { Material, Object3D, WebGLRenderer } from 'three';
+
 const GL_OPERATIONS = [
   'compileShader',
   'linkProgram',
@@ -46,12 +48,20 @@ type FrameLocation = {
   black: boolean;
   xr: boolean;
 };
+type DrawableTiming = OperationTiming & {
+  operation: GlOperation;
+  object: string;
+  parent: string;
+  material: string;
+  materialType: string;
+};
 type FrameTrace = FrameLocation & {
   wallMs: number;
   intervalMs: number | null;
   frameCpuMs: number;
   worldRenderCpuMs: number | null;
   operations: Operations;
+  drawables?: readonly DrawableTiming[];
 };
 type TraceMark = { name: string; wallMs: number };
 
@@ -59,11 +69,65 @@ const TRANSITION_FRAME_LIMIT = 2400;
 const AMBIENT_FRAME_LIMIT = 600;
 const DOORWAY_WINDOW_MS = 350;
 const MARK_LIMIT = 150;
+const DRAWABLE_LIMIT = 24;
 
 /** Measures synchronous WebGL call duration. Veil marks delimit asynchronous program waits. */
-export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
+export function traceTransitions(
+  gl: Partial<Record<GlOperation, unknown>>,
+  renderer?: Pick<WebGLRenderer, 'renderBufferDirect'>,
+) {
   const originals = new Map<GlOperation, PropertyDescriptor | undefined>();
   let operations: Operations = {};
+  let drawables: DrawableTiming[] = [];
+  let object: Object3D | null = null;
+  let material: Material | null = null;
+  const originalDraw = renderer?.renderBufferDirect;
+  if (renderer && originalDraw) {
+    renderer.renderBufferDirect = function (...args) {
+      const previousObject = object;
+      const previousMaterial = material;
+      object = args[4];
+      material = args[3];
+      try {
+        originalDraw.apply(this, args);
+      } finally {
+        object = previousObject;
+        material = previousMaterial;
+      }
+    };
+  }
+
+  function recordDrawable(operation: GlOperation, ms: number): void {
+    if (!object || !material) return;
+    const name = object.name || object.type;
+    const parent = object.parent?.name ?? '';
+    const materialName = material.name;
+    const materialType = material.type;
+    const existing = drawables.find(
+      (draw) =>
+        draw.operation === operation &&
+        draw.object === name &&
+        draw.parent === parent &&
+        draw.material === materialName &&
+        draw.materialType === materialType,
+    );
+    if (existing) {
+      existing.calls++;
+      existing.totalMs += ms;
+      existing.maxMs = Math.max(existing.maxMs, ms);
+    } else if (drawables.length < DRAWABLE_LIMIT) {
+      drawables.push({
+        operation,
+        object: name,
+        parent,
+        material: materialName,
+        materialType,
+        calls: 1,
+        totalMs: ms,
+        maxMs: ms,
+      });
+    }
+  }
   const transitions: FrameTrace[] = [];
   const ambient: FrameTrace[] = [];
   const marks: TraceMark[] = [];
@@ -90,6 +154,13 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
           stats.calls++;
           stats.totalMs += ms;
           stats.maxMs = Math.max(stats.maxMs, ms);
+          if (
+            name === 'linkProgram' ||
+            (name === 'getProgramParameter' && ms >= 2) ||
+            name === 'compressedTexImage2D' ||
+            name === 'compressedTexSubImage2D'
+          )
+            recordDrawable(name, ms);
         }
       },
     });
@@ -103,6 +174,7 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
         else delete gl[name];
       }
       originals.clear();
+      if (renderer && originalDraw) renderer.renderBufferDirect = originalDraw;
     },
     mark(name: string): void {
       if (stopped) return;
@@ -136,6 +208,7 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
       const notable =
         (intervalMs ?? 0) >= 40 ||
         (worldRenderCpuMs ?? 0) >= 30 ||
+        drawables.length > 0 ||
         !!operations.linkProgram ||
         !!operations.compileShader ||
         Object.values(operations).some((operation) => operation.maxMs >= 2);
@@ -150,12 +223,14 @@ export function traceTransitions(gl: Partial<Record<GlOperation, unknown>>) {
           frameCpuMs: end - begin,
           worldRenderCpuMs,
           operations,
+          ...(drawables.length > 0 ? { drawables } : {}),
         });
       }
       lastLocation = location;
       lastTime = time;
       worldRenderCpuMs = null;
       operations = {};
+      if (drawables.length > 0) drawables = [];
     },
     log: () => ({
       marks,

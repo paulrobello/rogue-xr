@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { traceTransitions } from '../src/perf/transition-trace.ts';
 
@@ -83,4 +84,40 @@ it('records lower-floor doorway frames and restores WebGL methods when stopped',
   expect(marks).toEqual([]);
   expect(frames).toHaveLength(3);
   expect(frames[2]).toMatchObject({ room: 10, operations: { drawArrays: { calls: 1 } } });
+});
+
+it('attributes links and compressed uploads to the drawable and restores the original draw method', () => {
+  const gl = { linkProgram: vi.fn(), compressedTexSubImage2D: vi.fn() };
+  const draw: THREE.WebGLRenderer['renderBufferDirect'] = () => {
+    gl.linkProgram();
+    gl.compressedTexSubImage2D();
+    gl.compressedTexSubImage2D();
+  };
+  const renderer = { renderBufferDirect: draw };
+  const trace = traceTransitions(gl, renderer);
+  const scene = new THREE.Scene();
+  const group = new THREE.Group();
+  group.name = 'card-fan';
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.ShaderMaterial());
+  mesh.name = 'card-fan-bodies';
+  group.add(mesh);
+  renderer.renderBufferDirect(new THREE.Camera(), scene, mesh.geometry, mesh.material, mesh, {
+    start: 0,
+    count: 3,
+  });
+  const where = { floor: 3, room: 2, phase: 'idle', covered: false, black: false, xr: true };
+  trace.frame(0, performance.now(), where);
+  trace.frame(16, performance.now(), where);
+  trace.stop();
+  expect(trace.log().frames[0].drawables).toMatchObject([
+    {
+      operation: 'linkProgram',
+      object: mesh.name,
+      parent: group.name,
+      materialType: 'ShaderMaterial',
+      calls: 1,
+    },
+    { operation: 'compressedTexSubImage2D', object: mesh.name, calls: 2 },
+  ]);
+  expect(renderer.renderBufferDirect).toBe(draw);
 });
