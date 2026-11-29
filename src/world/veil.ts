@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../palette.ts';
+import { warmFloorGeometry } from './geometry-warmup.ts';
 
 /** The actual dressed floor includes lightmaps and puzzle textures missing from the source kits. */
 export function floorTextures(root: THREE.Object3D): Set<THREE.Texture> {
@@ -32,6 +33,7 @@ export interface VeilOptions {
   checkShaderErrors?: boolean;
   /** Textures uploaded per frame. A 2048 px texture is several MB, so keep this small. */
   uploadsPerFrame?: number;
+  geometry?: { root: THREE.Object3D; isCurrent: () => boolean };
   /** Frames the veil takes to fade out once everything is resident. */
   fadeFrames?: number;
   /** Frame scheduler. Defaults to the XR session's when presenting, else `requestAnimationFrame`. */
@@ -126,6 +128,7 @@ export async function runVeil(
     primeProgramBindings = false,
     checkShaderErrors = false,
     uploadsPerFrame = 2,
+    geometry,
     fadeFrames = 24,
     onPhase,
   } = options;
@@ -167,6 +170,7 @@ export async function runVeil(
       await nextFrame();
     }
     onPhase?.('upload');
+    if (geometry) await warmFloorGeometry(renderer, geometry.root, nextFrame, geometry.isCurrent);
 
     for (let frame = 1; frame <= fadeFrames; frame++) {
       material.opacity = 1 - frame / fadeFrames;

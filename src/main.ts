@@ -1294,6 +1294,10 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
     if (floor !== target) return;
     traceFloor3?.mark('Floor 3 artwork ready');
     const warmConservatory = target.floorNumber === 3;
+    const geometry =
+      target.floorNumber === 1
+        ? { root: target.world.group, isCurrent: () => floor === target }
+        : undefined;
     const stableLights =
       warmConservatory && !boot && params.get('liftWarmup') !== 'full'
         ? stabilizeConservatoryLights(
@@ -1366,6 +1370,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
           variants,
           roomPointLights,
           primeProgramBindings: !warmConservatory,
+          geometry,
           checkShaderErrors: detailedShaderLogs,
           fadeFrames: 0,
           onPhase: (phase) => traceFloor3?.mark(`Floor 3 veil ${phase} finished`),
@@ -1390,6 +1395,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
       await runVeil(renderer, scene, camera, [...floorTextures(target.world.group)], {
         roomPointLights,
         primeProgramBindings: true,
+        geometry,
         checkShaderErrors: detailedShaderLogs,
         fadeFrames: 0,
       });

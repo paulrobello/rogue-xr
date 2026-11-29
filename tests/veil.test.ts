@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import type { FloorPlan } from '../src/floor/generate.ts';
 import { stabilizeConservatoryLights } from '../src/world/conservatory-warmup.ts';
+import { warmFloorGeometry } from '../src/world/geometry-warmup.ts';
 import { floorTextures, runVeil } from '../src/world/veil.ts';
 
 function fakeRenderer(log: string[]) {
@@ -245,4 +246,41 @@ it('keeps one bounded room light count through visibility changes', () => {
   const originalChildren = root.children.length;
   expect(stabilizeConservatoryLights(plan, root, groups, 0)).toBeNull();
   expect(root.children.length).toBe(originalChildren);
+});
+
+it('warms shared geometry in culled rooms and restores renderer state before yielding', async () => {
+  const geometry = new THREE.BoxGeometry();
+  geometry.setDrawRange(3, 9);
+  const hidden = new THREE.Group();
+  hidden.visible = false;
+  hidden.add(new THREE.Mesh(geometry), new THREE.Mesh(geometry));
+  const previous = new THREE.WebGLRenderTarget();
+  const xr = { enabled: true };
+  const renderer = {
+    xr,
+    getRenderTarget: () => previous,
+    getActiveCubeFace: () => 2,
+    getActiveMipmapLevel: () => 1,
+    setRenderTarget: vi.fn(),
+    render: vi.fn((scene: THREE.Scene) => {
+      expect(xr.enabled).toBe(false);
+      expect(scene.children).toHaveLength(1);
+      expect(scene.children[0]).toBeInstanceOf(THREE.Mesh);
+      expect((scene.children[0] as THREE.Mesh).geometry).toBe(geometry);
+      expect(geometry.drawRange).toEqual({ start: 0, count: 0 });
+    }),
+  };
+  const nextFrame = vi.fn(async () => {
+    expect(xr.enabled).toBe(true);
+    expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(previous, 2, 1);
+    expect(geometry.drawRange).toEqual({ start: 3, count: 9 });
+  });
+  await warmFloorGeometry(
+    renderer as unknown as THREE.WebGLRenderer,
+    hidden,
+    nextFrame,
+    () => true,
+  );
+  expect(renderer.render).toHaveBeenCalledOnce();
+  expect(nextFrame).toHaveBeenCalledOnce();
 });
