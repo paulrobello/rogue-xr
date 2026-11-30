@@ -3407,7 +3407,7 @@ let sharedModels: Promise<DiceAsset | null> | null = null;
  * (never disposed). A failed load resolves null so the fight keeps its greybox dice, and the next
  * fight tries again.
  */
-function sharedDiceModels(): Promise<DiceAsset | null> {
+export function sharedDiceModels(): Promise<DiceAsset | null> {
   if (!sharedModels) {
     const load = loadDice().then(
       (asset) => asset,

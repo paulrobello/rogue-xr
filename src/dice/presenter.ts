@@ -235,6 +235,7 @@ export interface DiePages {
 }
 
 let diePages: Promise<DiePages> | null = null;
+let loadedDiePages: DiePages | null = null;
 
 /**
  * Loads the UI atlas manifest and both dice pages once (KTX2), shared by every presenter. A glow
@@ -270,13 +271,34 @@ function loadDiePages(renderer: THREE.WebGLRenderer) {
         glow(manifest.dice['glass-d8']),
         glow(manifest.dice['iron-d4']),
       ]);
-      return { manifest, d6, d8, d4, d6Glow, d8Glow, d4Glow };
+      loadedDiePages = { manifest, d6, d8, d4, d6Glow, d8Glow, d4Glow };
+      return loadedDiePages;
     })();
     diePages.catch(() => {
       diePages = null;
     });
   }
   return diePages;
+}
+
+function bindAuthoredFaces(models: DiceAsset, pages: DiePages): void {
+  models.bindFaceMaps(
+    { d6: pages.d6, d8: pages.d8, ...(pages.d4 ? { d4: pages.d4 } : {}) },
+    { d6: pages.d6Glow ?? null, d8: pages.d8Glow ?? null, d4: pages.d4Glow ?? null },
+  );
+}
+
+/** Returns the shared authored d6 with the same maps and probe used by a live throw. */
+export async function prepareBrassDie(
+  renderer: THREE.WebGLRenderer,
+  models: Promise<DiceAsset | null>,
+  env: THREE.Texture | null,
+): Promise<THREE.Mesh | null> {
+  const [asset, pages] = await Promise.all([models, loadDiePages(renderer)]);
+  if (!asset?.has('d6')) return null;
+  asset.setEnvironment(env ?? roomProbe(renderer), DICE_ENV_INTENSITY);
+  bindAuthoredFaces(asset, pages);
+  return asset.spawn('d6');
 }
 
 const whitePixel = (): THREE.Texture => {
@@ -501,6 +523,10 @@ export class DicePresenter {
         material.envMapIntensity = DICE_ENV_INTENSITY;
       }
       options.models?.setEnvironment(env, DICE_ENV_INTENSITY);
+    }
+    if (loadedDiePages) {
+      this.applyFaces(loadedDiePages);
+      this.facesRequested = Boolean(env);
     }
     this.offSettled = world.onSettled((event) => {
       const entry = this.dice.get(event.id);
@@ -748,10 +774,7 @@ export class DicePresenter {
    */
   applyFaces(pages: DiePages): void {
     const glow = { d6: pages.d6Glow ?? null, d8: pages.d8Glow ?? null, d4: pages.d4Glow ?? null };
-    this.options.models?.bindFaceMaps(
-      { d6: pages.d6, d8: pages.d8, ...(pages.d4 ? { d4: pages.d4 } : {}) },
-      glow,
-    );
+    if (this.options.models) bindAuthoredFaces(this.options.models, pages);
     const d6Uv = this.d6Geometry.getAttribute('uv') as THREE.BufferAttribute;
     d6Uv.set(d6FaceUvs(pages.manifest.dice['brass-d6'], d6Uv.array));
     d6Uv.needsUpdate = true;

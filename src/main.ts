@@ -18,7 +18,12 @@ import { ARCHIVE_GATE_OPEN_SFX, audioStateForFlow, PUZZLE_GATE_OPEN_SFX } from '
 import { AudioDirector } from './audio/index.ts';
 import { requestCardFaceArt } from './cards/card-face-material.ts';
 import { mountCardProof } from './cards/card-proof.ts';
-import { CombatHook, type CombatPick, type XrHands } from './combat/combat-session.ts';
+import {
+  CombatHook,
+  type CombatPick,
+  sharedDiceModels,
+  type XrHands,
+} from './combat/combat-session.ts';
 import {
   BRASS_CACHE_VERSION,
   CONSERVATORY_SPECIMENS_VERSION,
@@ -52,6 +57,7 @@ import { combatPitch, createDesktopControls } from './desktop/controls.ts';
 import { Walker } from './desktop/walker.ts';
 import { registerDiag } from './diag/diag.ts';
 import { predictDiceInWorker, warmDicePredictionWorker } from './dice/prediction.ts';
+import { prepareBrassDie } from './dice/presenter.ts';
 import { DiceWorld } from './dice/world.ts';
 import { makeClockworkOwlAsset } from './enemies/conservatory-actors.ts';
 import {
@@ -130,6 +136,7 @@ import type { ShadowStencilControl } from './rules/shadow-stencil.ts';
 import { pipeTarget } from './rules/speaking-pipes.ts';
 import type { SpringTensionControl } from './rules/spring-tension.ts';
 import { createWorkshop } from './rules/workshop.ts';
+import { SigilPlate } from './sigil-plate/plate.ts';
 import { sharedKtx2Loader } from './ui/first-render.ts';
 import { loadIconSheet } from './ui/icon-sheet.ts';
 import { failLoading, revealGame, showLoading } from './ui/loading-screen.ts';
@@ -1321,18 +1328,28 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
     if (warmConservatory) perfMark('floor 3 warmup');
     if (boot) {
       showLoading('Preparing the scene…');
-      if (navigator.xr) {
+      const combatShaders = navigator.xr ? new THREE.Group() : null;
+      if (combatShaders) {
         warmDicePredictionWorker();
         // The veil compiles hidden materials. Keep these references alive across fights so
         // Three.js retains the programs even before a CombatSession owns matching materials.
-        const combatShaders = new THREE.Group();
         combatShaders.name = 'combat-shader-variants';
         combatShaders.visible = false;
-        combatShaders.add(new CastFx(), new CastReveal(), new BatchedText());
+        combatShaders.add(new CastFx(), new CastReveal(), new BatchedText(), new SigilPlate());
         scene.add(combatShaders);
       }
 
-      const [rooms, models] = await Promise.all([roomAssets, loadedEnemies()]);
+      const [rooms, models, brassDie] = await Promise.all([
+        roomAssets,
+        loadedEnemies(),
+        combatShaders
+          ? prepareBrassDie(renderer, sharedDiceModels(), heroEnv).catch((error: unknown) => {
+              console.warn('brass die warm-up unavailable', error);
+              return null;
+            })
+          : null,
+      ]);
+      if (brassDie) combatShaders?.add(brassDie);
       const [cardArt] = await Promise.all([
         cardArtReady,
         soundReady,
@@ -1360,6 +1377,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
           ...(decor?.textures ?? []),
           // The fan samples all atlas pages on its first draw, even for a small opening hand.
           ...(cardArt?.pages ?? []),
+          ...(brassDie ? floorTextures(brassDie) : []),
           ...floorTextures(target.world.group),
         ]);
         for (const room of target.styledRooms) {
