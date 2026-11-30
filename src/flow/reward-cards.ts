@@ -134,6 +134,7 @@ export class RewardCardFaces {
   private readonly labels = new BatchedText();
   private readonly halo: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly newHalos: (THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null)[];
+  private readonly newBadgeTexture: THREE.CanvasTexture | null;
   private readonly newBadges: (THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null)[];
   private readonly newCardIds: ReadonlySet<string>;
   private readonly fallbacks: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[];
@@ -204,8 +205,8 @@ export class RewardCardFaces {
       mesh.position.set(slot.x, slot.y, HALO_Z);
       return mesh;
     });
-    this.newBadges = slots.map((slot) => {
-      if (!this.newCardIds.has(slot.id)) return null;
+    this.newBadgeTexture = null;
+    if (slots.some((slot) => this.newCardIds.has(slot.id))) {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
       canvas.height = 64;
@@ -219,11 +220,14 @@ export class RewardCardFaces {
         ctx.textBaseline = 'middle';
         ctx.fillText('NEW', canvas.width / 2, canvas.height / 2);
       }
-      const texture = new THREE.CanvasTexture(canvas);
-      configureTextTexture(texture);
+      this.newBadgeTexture = new THREE.CanvasTexture(canvas);
+      configureTextTexture(this.newBadgeTexture);
+    }
+    this.newBadges = slots.map((slot) => {
+      if (!this.newCardIds.has(slot.id)) return null;
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(slot.width * 0.38, slot.width * 0.095),
-        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }),
+        new THREE.MeshBasicMaterial({ map: this.newBadgeTexture, toneMapped: false }),
       );
       mesh.name = `reward-card-new-badge-${slot.id}`;
       mesh.userData.semanticName = 'new-card-marker';
@@ -359,10 +363,10 @@ export class RewardCardFaces {
     this.gems.dispose();
     this.halo.geometry.dispose();
     this.halo.material.dispose();
+    this.newBadgeTexture?.dispose();
     for (const mesh of [...this.newHalos, ...this.newBadges]) {
       if (!mesh) continue;
       mesh.geometry.dispose();
-      mesh.material.map?.dispose();
       mesh.material.dispose();
     }
     for (const mesh of this.fallbacks) {

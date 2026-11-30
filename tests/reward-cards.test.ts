@@ -24,8 +24,7 @@ const atlas = parseCardAtlas(
   ),
 );
 
-/** A flow on its reward screen and the board showing it. */
-function rewardBoard(rewardCards: RewardCardFacesOptions) {
+function rewardFight(rewardCards: RewardCardFacesOptions) {
   const flow = new RunFlow({
     workshop: createWorkshop(),
     starterDeck: STARTER_DECK,
@@ -45,6 +44,13 @@ function rewardBoard(rewardCards: RewardCardFacesOptions) {
   const head = new THREE.Object3D();
   flow.newRun('BRASS042');
   flow.fightStarted(1);
+  ui.sync(head);
+  return { flow, ui, head };
+}
+
+/** A flow on its reward screen and the board showing it. */
+function rewardBoard(rewardCards: RewardCardFacesOptions) {
+  const { flow, ui, head } = rewardFight(rewardCards);
   flow.fightEnded({ room: 1, outcome: 'win', tier: 'regular' });
   ui.sync(head);
   const offer = flow.offer;
@@ -67,6 +73,72 @@ function instance(body: THREE.InstancedMesh, i: number) {
 const fakeArt = (): CardFaceArt => ({ atlas, pages: atlas.pages.map(() => new THREE.Texture()) });
 
 describe('reward board card faces (F7)', () => {
+  it('prepares the seeded offer offscreen and reuses it when the fight is won', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestIdleCallback', undefined);
+    const { flow, ui, head } = rewardFight({ art: fakeArt(), syncLabels: false });
+    try {
+      const loot = flow.run?.rng.loot;
+      const offer = flow.previewFightReward('regular');
+      if (!offer) throw new Error('expected a preview');
+      const uploaded = new Set<THREE.Texture>();
+      ui.prepareReward('regular', (texture) => uploaded.add(texture));
+      vi.runAllTimers();
+
+      expect(flow.run?.rng.loot).toBe(loot);
+      expect(flow.offer).toBeNull();
+      expect(ui.root.getObjectByName('reward-card-bodies')).toBeUndefined();
+      expect(uploaded.size).toBeGreaterThan(0);
+
+      flow.fightEnded({ room: 1, outcome: 'win', tier: 'regular' });
+      ui.sync(head);
+      expect(flow.offer).toEqual(offer);
+      const badges = offer.cards.flatMap((id) => {
+        const badge = ui.root.getObjectByName(`reward-card-new-badge-${id}`) as
+          | THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+          | undefined;
+        return badge?.material.map ? [badge.material.map] : [];
+      });
+      expect(badges.length).toBeGreaterThan(0);
+      expect(new Set(badges).size).toBe(1);
+      expect(badges.every((texture) => uploaded.has(texture))).toBe(true);
+      expect(ui.activate(`reward-${offer.cards[0]}`)).toBe(true);
+      expect(flow.run?.deck.at(-1)).toBe(offer.cards[0]);
+    } finally {
+      ui.dispose();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
+  it('disposes the prepared reward after fleeing and cancels its pending uploads', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestIdleCallback', undefined);
+    const { flow, ui, head } = rewardFight({ art: fakeArt(), syncLabels: false });
+    try {
+      const disposed = vi.fn();
+      const upload = vi.fn((texture: THREE.Texture) => {
+        texture.addEventListener('dispose', disposed);
+      });
+      ui.prepareReward('regular', upload);
+      vi.advanceTimersToNextTimer();
+      vi.advanceTimersToNextTimer();
+      vi.advanceTimersToNextTimer();
+      expect(upload).toHaveBeenCalledOnce();
+
+      expect(flow.fightEnded({ room: 1, outcome: 'flee', tier: 'regular' })).toBe(true);
+      ui.sync(head);
+      vi.runAllTimers();
+      expect(upload).toHaveBeenCalledOnce();
+      expect(disposed).toHaveBeenCalledOnce();
+      expect(ui.root.getObjectByName('reward-card-bodies')).toBeUndefined();
+    } finally {
+      ui.dispose();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
   it('draws the offered cards with the hand atlas faces, at the atlas aspect', () => {
     const art = fakeArt();
     const { ui, offer, body } = rewardBoard({ art, syncLabels: false });

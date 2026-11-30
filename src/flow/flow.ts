@@ -1791,6 +1791,14 @@ export class RunFlow {
     return this.go('combat');
   }
 
+  /** The pending fight's offer if won. The loot stream advances only in fightEnded. */
+  previewFightReward(tier: RewardTier): RewardOffer | null {
+    const run = this.runValue;
+    return this.phaseValue === 'combat' && run
+      ? rewardOffer(run, tier, this.rewardPoolForContentVersion()).offer
+      : null;
+  }
+
   /**
    * A fight ended. A win clears the room and opens the reward, including the guardian's required
    * card; claiming that card enters post-guardian exploration. A defeat ends the run in death; fleeing returns to exploring with the room still

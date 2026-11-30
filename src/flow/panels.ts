@@ -25,6 +25,7 @@ import { formatSeed, normalizeSeed } from '../core/rng.ts';
 import { appendSeedChar, SEED_ALPHABET, SEED_LENGTH } from '../desktop/seed-title.ts';
 import { HOLO_CARD_ASPECT } from '../hand/fan-layout.ts';
 import { PALETTE } from '../palette.ts';
+import { questPerfStageEnd, questPerfStageStart } from '../perf/stages.ts';
 import {
   FOVEATION_CHOICES,
   type FoveationChoice,
@@ -46,6 +47,7 @@ import {
 import { type LogbookEntry, RUBBING_LOGBOOK_CLUE as RUBBING_NOTE } from '../rules/logbook.ts';
 import type { PressureNoteId } from '../rules/pressure.ts';
 import { reliquaryGlyph } from '../rules/reliquary.ts';
+import type { RewardOffer, RewardTier } from '../rules/run.ts';
 import { gasketFor } from '../rules/valvehouse.ts';
 import {
   maxTier,
@@ -222,6 +224,24 @@ interface Board {
   readonly plates: Map<string, THREE.Mesh>;
 }
 
+interface RewardBoardParts {
+  readonly offer: RewardOffer;
+  readonly deck: readonly string[];
+  readonly boards: Board[];
+  readonly extras: THREE.Object3D[];
+  faces: RewardCardFaces | null;
+}
+
+function disposeBoard(board: Board): void {
+  for (const plate of board.plates.values()) disposeMesh(plate);
+  board.panel.dispose();
+  for (const child of board.group.children) {
+    const mesh = child as THREE.Mesh;
+    if (mesh.isMesh && mesh.userData.labelText === undefined) disposeMesh(mesh);
+  }
+  board.group.removeFromParent();
+}
+
 type MinimapPlacementKey = 'minimapHorizontal' | 'minimapVertical';
 type MinimapPlacement = Pick<Settings, MinimapPlacementKey>;
 const minimapPercentage = (value: number): number =>
@@ -391,6 +411,8 @@ export class FlowUi {
   private boards: Board[] = [];
   private extras: THREE.Object3D[] = [];
   private rewardFaces: RewardCardFaces | null = null;
+  private preparedReward: RewardBoardParts | null = null;
+  private cancelRewardPreparation: (() => void) | null = null;
   private deckFaces: RewardCardFaces | null = null;
   private deckBacks: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null =
     null;
@@ -895,6 +917,7 @@ export class FlowUi {
     const phase = this.deps.flow.phase;
     if (phase === this.shownFor) return;
     this.shownFor = phase;
+    if (phase !== 'combat' && phase !== 'reward') this.discardPreparedReward();
     this.tableDistanceMessage = '';
     this.settingsMinimap = false;
     if (phase !== 'title') this.subview = 'main';
@@ -933,6 +956,7 @@ export class FlowUi {
   }
 
   dispose(): void {
+    this.discardPreparedReward();
     this.endFlight();
     this.clear();
     this.cardTipLabel?.dispose();
@@ -978,15 +1002,7 @@ export class FlowUi {
     this.releaseDial = null;
     this.radialMenu?.dispose();
     this.radialMenu = null;
-    for (const board of this.boards) {
-      for (const plate of board.plates.values()) disposeMesh(plate);
-      board.panel.dispose();
-      for (const child of board.group.children) {
-        const mesh = child as THREE.Mesh;
-        if (mesh.isMesh && mesh.userData.labelText === undefined) disposeMesh(mesh);
-      }
-      board.group.removeFromParent();
-    }
+    for (const board of this.boards) disposeBoard(board);
     for (const extra of this.extras) {
       extra.removeFromParent();
       if ((extra as THREE.Mesh).userData.labelText !== undefined)
@@ -1085,6 +1101,7 @@ export class FlowUi {
       heading?: string;
       selected?: readonly string[];
     } = {},
+    target?: Pick<RewardBoardParts, 'boards' | 'extras'>,
   ): Board {
     const width = opts.width ?? BOARD_WIDTH;
     const rowHeight = opts.rowHeight ?? ROW;
@@ -1116,7 +1133,7 @@ export class FlowUi {
       heading.position.set(0, BOARD_PAD + 0.0, 0);
       heading.position.y = 0.05;
       group.add(heading);
-      this.extras.push(heading);
+      (target?.extras ?? this.extras).push(heading);
     }
     panel.root.position.set(0, 0, 0);
     group.add(panel.root);
@@ -1137,8 +1154,8 @@ export class FlowUi {
       plates.set(cell, plate);
     }
     const board: Board = { name, panel, group, plates };
-    this.boards.push(board);
-    this.root.add(group);
+    (target?.boards ?? this.boards).push(board);
+    if (!target) this.root.add(group);
     return board;
   }
 
@@ -2538,6 +2555,64 @@ export class FlowUi {
     this.flight = { card: slot.id, face, from: at.clone(), target, t: 0 };
   }
 
+  /** Prepare only this fight's offer, in separate idle tasks while the board is detached. */
+  prepareReward(tier: RewardTier, uploadTexture: (texture: THREE.Texture) => void): void {
+    const { flow } = this.deps;
+    const offer = flow.previewFightReward(tier);
+    const deck = flow.run?.deck;
+    if (!offer || !deck) return;
+    this.discardPreparedReward();
+    const parts: RewardBoardParts = { offer, deck, boards: [], extras: [], faces: null };
+    this.preparedReward = parts;
+    const tasks: (() => void)[] = [
+      () => this.createRewardHeader(parts),
+      () => {
+        this.createRewardCards(parts);
+        const textures = new Set<THREE.CanvasTexture>();
+        for (const { group } of parts.boards) {
+          group.traverse((object) => {
+            if (!(object instanceof THREE.Mesh) || Array.isArray(object.material)) return;
+            const map: unknown = object.material.map;
+            if (map instanceof THREE.CanvasTexture) textures.add(map);
+          });
+        }
+        for (const texture of textures) tasks.push(() => uploadTexture(texture));
+      },
+    ];
+    const step = () => {
+      this.cancelRewardPreparation = null;
+      if (flow.phase !== 'combat' || this.preparedReward !== parts) return;
+      const stage = questPerfStageStart('flow.reward-prepare');
+      try {
+        tasks.shift()?.();
+      } finally {
+        questPerfStageEnd(stage);
+      }
+      if (tasks.length) schedule();
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(step, { timeout: 450 });
+        this.cancelRewardPreparation = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(step, 0);
+        this.cancelRewardPreparation = () => window.clearTimeout(id);
+      }
+    };
+    schedule();
+  }
+
+  private discardPreparedReward(): void {
+    this.cancelRewardPreparation?.();
+    this.cancelRewardPreparation = null;
+    const parts = this.preparedReward;
+    this.preparedReward = null;
+    if (!parts) return;
+    for (const board of parts.boards) disposeBoard(board);
+    for (const extra of parts.extras) disposeScalableLabel(extra);
+    parts.faces?.dispose();
+  }
+
   /** Builds a hidden reward using the live board factories and retains its shader variants. */
   rewardShaderVariants(): THREE.Group {
     const preview = new FlowUi({
@@ -2545,22 +2620,39 @@ export class FlowUi {
       update: undefined,
       rewardCards: { ...this.deps.rewardCards, syncLabels: false, loadArt: false },
     });
-    preview.buildReward({ cards: ['strike'], cogs: 0, tier: 'regular' }, new Set());
+    preview.buildReward({ cards: ['strike'], cogs: 0, tier: 'regular' }, []);
     preview.root.name = 'reward-shader-variants';
     return preview.root;
   }
 
-  private buildReward(
-    offer: Pick<NonNullable<FlowUiDeps['flow']['offer']>, 'cards' | 'cogs' | 'tier'> | null = this
-      .deps.flow.offer,
-    deck = new Set(this.deps.flow.run?.deck ?? []),
-  ): void {
-    const { flow } = this.deps;
+  private buildReward(offer = this.deps.flow.offer, deck = this.deps.flow.run?.deck ?? []): void {
     if (!offer) return;
+    const prepared = this.preparedReward;
+    const planned = prepared?.offer;
+    const matches =
+      prepared?.deck === deck &&
+      planned?.tier === offer.tier &&
+      planned.cogs === offer.cogs &&
+      planned.cards.length === offer.cards.length &&
+      planned.cards.every((id, i) => id === offer.cards[i]);
+    if (matches) this.preparedReward = null;
+    this.discardPreparedReward();
+    const parts: RewardBoardParts = matches
+      ? prepared
+      : { offer, deck, boards: [], extras: [], faces: null };
+    if (!parts.boards.length) this.createRewardHeader(parts);
+    if (!parts.faces) this.createRewardCards(parts);
+    this.boards.push(...parts.boards);
+    this.extras.push(...parts.extras);
+    this.rewardFaces = parts.faces;
+    for (const { group } of parts.boards) this.root.add(group);
+  }
+
+  private createRewardHeader(parts: RewardBoardParts): void {
+    const { offer } = parts;
     const n = offer.cards.length;
     const width = Math.min(1.25, 0.3 * n + 0.02 * (n - 1));
-    const cardHeight = ((width - 0.02 * (n - 1)) / n) * HOLO_CARD_ASPECT;
-    const header = this.board(
+    this.board(
       'reward-info',
       [{ id: 'cogs', label: `${offer.cogs} cogs · choose one card for the deck` }],
       { x: 0, y: 0.32, z: -BOARD_DISTANCE },
@@ -2568,7 +2660,18 @@ export class FlowUi {
         width,
         heading: offer.tier === 'guardian' ? 'Guardian reward' : 'The automatons fall silent',
       },
+      parts,
     );
+  }
+
+  private createRewardCards(parts: RewardBoardParts): void {
+    const { flow } = this.deps;
+    const { offer } = parts;
+    const deck = new Set(parts.deck);
+    const header = parts.boards[0] as Board;
+    const n = offer.cards.length;
+    const width = Math.min(1.25, 0.3 * n + 0.02 * (n - 1));
+    const cardHeight = ((width - 0.02 * (n - 1)) / n) * HOLO_CARD_ASPECT;
     const cards = createMenuPanel({
       name: 'reward',
       rows: [
@@ -2598,13 +2701,12 @@ export class FlowUi {
       return [{ id, x: child.position.x, y: child.position.y, width, height }];
     });
     const newCardIds = offer.cards.filter((id) => !deck.has(id));
-    this.rewardFaces = new RewardCardFaces(slots, rewardCardTexture, {
+    parts.faces = new RewardCardFaces(slots, rewardCardTexture, {
       ...this.deps.rewardCards,
       newCardIds,
     });
-    cards.root.add(this.rewardFaces.root);
-    this.boards.push({ name: 'reward', panel: cards, group, plates: new Map() });
-    this.root.add(group);
+    cards.root.add(parts.faces.root);
+    parts.boards.push({ name: 'reward', panel: cards, group, plates: new Map() });
   }
 
   private buildGuardianCleared(): void {

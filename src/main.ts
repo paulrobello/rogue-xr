@@ -4271,7 +4271,10 @@ function updateFrame(time: number, frame?: XRFrame): void {
     flow.enterRoom(floor.world.current);
     perfRoom(floor.world);
     if (encounterStartsFight(floor.encounter.phase, flow.phase)) {
-      flow.fightStarted(floor.encounter.activeRoom, !!floor.encounter.activePatrol);
+      const room = floor.encounter.activeRoom;
+      if (flow.fightStarted(room, !!floor.encounter.activePatrol) && xr.presenting) {
+        ui?.prepareReward(fightTier(floor, room), (texture) => renderer.initTexture(texture));
+      }
     }
   }
   if (combat) combat.paused = paused;
