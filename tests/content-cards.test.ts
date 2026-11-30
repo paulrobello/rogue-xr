@@ -572,7 +572,7 @@ function effectText(effect: Effect): string {
       return `Apply ${amountText(effect.stacks)} ${status}${all}.`;
     }
     case 'conditional-block':
-      return `If its intent hits twice or more, gain ${amountText(effect.amount)} Block.`;
+      return `If the enemy plans to attack 2 or more times, gain ${amountText(effect.amount)} Block.`;
     case 'heal':
       return `Heal ${amountText(effect.amount)} HP.`;
     case 'block-from-status':

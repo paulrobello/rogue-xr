@@ -35,6 +35,10 @@ export async function exerciseCalibration({
     if (!flow.primePressure(room)) throw Error('Could not stage the service repair');
     window.__flow.ui.closeMenu();
   });
+  await crossing('pressure', false);
+  await approach('puzzle-gate-pressure', 'pressure-door-panel', 1.55, [0, 1.05, 0]);
+  await click('pressure-door-panel', [0, 1.05, 0]);
+  assert(await ev(() => window.__flow.flow.pressure.doorOpen));
   await crossing('pressure', true);
   const cabinet = 'calibration-chart-cabinet',
     bench = 'calibration-bench';
@@ -67,6 +71,16 @@ export async function exerciseCalibration({
     await click(n);
   }
   if (kind === 'gears') {
+    assert.deepEqual(await ev(() => window.__flow.flow.calibration.found), []);
+    for (const id of [0, 1, 2]) {
+      const cache = `calibration-gear-cache-${id}`;
+      const gear = `calibration-loose-gear-${id}`;
+      await approach(cache, gear);
+      await click(gear);
+      assert(await ev((id) => window.__flow.flow.calibration.found.includes(id), id));
+    }
+    await resumeAt(2);
+    assert.deepEqual(await ev(() => window.__flow.flow.calibration.found), [0, 1, 2]);
     const order = chart.match(/12|18|24/g).map((n) => [12, 18, 24].indexOf(Number(n)));
     assert.equal(order.length, 3);
     const mixed = [order[1], order[0], order[2]];

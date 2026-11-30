@@ -459,6 +459,7 @@ export interface PressureState {
 }
 
 export interface NormalizedPressureState extends PressureState {
+  readonly doorOpen: boolean;
   readonly notes: readonly PressureNoteId[];
   readonly drawerOpen: boolean;
   readonly rewardClaimed: boolean;
@@ -493,8 +494,9 @@ export interface StoredCommissionState {
   readonly payout: number;
 }
 
-/** Stored pressure state. The two fields added after v3 remain optional for old saves. */
+/** Optional fields distinguish the pressure door and drawer from the solved regulator. */
 export interface StoredPressureState extends PressureState {
+  readonly doorOpen?: boolean;
   readonly notes?: readonly PressureNoteId[];
   readonly drawerOpen?: boolean;
   readonly rewardClaimed?: boolean;
@@ -527,6 +529,8 @@ export interface StoredCalibrationState {
   readonly detents: readonly number[];
   readonly solved: boolean;
   readonly claimed: boolean;
+  /** Gear ids physically collected before they can be selected at the bench. */
+  readonly found: readonly GearId[];
 }
 export interface StoredHiddenPanelState {
   readonly discovered: boolean;

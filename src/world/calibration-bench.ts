@@ -277,6 +277,7 @@ export class CalibrationBench {
       for (const id of IDS) {
         const slot = state.slots.indexOf(id),
           wheel = this.wheels[id];
+        wheel.visible = state.found.includes(id);
         if (slot < 0) {
           wheel.position.set((id - 1) * 0.43, -0.17, 0.22);
           wheel.rotation.z = 0;
@@ -307,6 +308,7 @@ export class CalibrationBench {
   private action(input: Control): Control | null {
     const state = this.state;
     if (!state || state.solved) return null;
+    if (input.action === 'gear' && !state.found.includes(input.id)) return null;
     if (input.action === 'wind' && state.kind === 'orrery' && state.key !== 'inserted')
       return { action: 'insert-key' };
     if (input.action === 'repair' && state.repaired) return null;

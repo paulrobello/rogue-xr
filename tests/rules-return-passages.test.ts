@@ -81,6 +81,8 @@ it('preserves the two lower unlocks across stair travel, book secrets and a cold
   for (const i of [0, 1, 2] as const)
     for (let n = 1; n < code[i]; n++) flow.turnPressureValve(0, i);
   expect(flow.primePressure(0)?.solved).toBe(true);
+  expect(flow.canEnterPuzzleGate('pressure')).toBe(false);
+  expect(flow.openPressureDoor()).toBe(true);
   flow.findBookSecretKey(0);
   expect(flow.pressure.solved).toBe(true);
   expect(flow.travelToFloor(2, 0)).toBe(true);

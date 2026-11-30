@@ -14,6 +14,7 @@ export function normalizePressureState(
         dials: [...state.dials],
         solved: state.solved,
         notes: [],
+        doorOpen: state.solved,
         drawerOpen: state.solved,
         rewardClaimed: state.solved,
       };

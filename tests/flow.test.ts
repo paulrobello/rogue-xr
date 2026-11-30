@@ -416,7 +416,17 @@ describe('pressure regulator', () => {
       solved: false,
     });
     expect(flow.run?.cogs).toBe(0);
-    expect(flow.primePressure(4)).toMatchObject({ action: 'prime', solved: true, reward: 0 });
+    expect(flow.openPressureDoor()).toBe(false);
+    expect(flow.primePressure(4)).toMatchObject({
+      action: 'prime',
+      solved: true,
+      doorOpen: false,
+      reward: 0,
+    });
+    expect(flow.canEnterPuzzleGate('pressure')).toBe(false);
+    expect(flow.openPressureDoor()).toBe(true);
+    expect(flow.openPressureDoor()).toBe(false);
+    expect(flow.canEnterPuzzleGate('pressure')).toBe(true);
     expect(flow.openPressureDrawer(4)).toMatchObject({
       action: 'open',
       drawerOpen: true,
@@ -486,11 +496,14 @@ describe('pressure regulator', () => {
     const solvedClosed = await loadRunSnapshot(db);
     expect(solvedClosed?.run.pressure).toMatchObject({
       solved: true,
+      doorOpen: false,
       drawerOpen: false,
       rewardClaimed: false,
     });
     const restored = flowWith();
     restored.continueRun(structuredClone(solvedClosed) as NonNullable<typeof solvedClosed>);
+    expect(restored.canEnterPuzzleGate('pressure')).toBe(false);
+    expect(restored.openPressureDoor()).toBe(true);
     expect(restored.claimPressureReward(1)).toBeNull();
     expect(restored.openPressureDrawer(1)?.reward).toBe(0);
     expect(restored.claimPressureReward(1)?.reward).toBe(20);
@@ -522,6 +535,8 @@ describe('pressure regulator', () => {
       drawerOpen: true,
       rewardClaimed: true,
     });
+    expect(restored.canEnterPuzzleGate('pressure')).toBe(true);
+    expect(restored.openPressureDoor()).toBe(false);
     expect(restored.openPressureDrawer(0)).toBeNull();
     expect(restored.claimPressureReward(0)).toBeNull();
     expect(restored.run?.cogs).toBe(0);
@@ -529,6 +544,7 @@ describe('pressure regulator', () => {
     for (const pressure of [
       { dials: pressureTarget(SEED), solved: false, rewardClaimed: true },
       { dials: pressureTarget(SEED), solved: false, drawerOpen: true },
+      { dials: pressureTarget(SEED), solved: false, doorOpen: true },
       { dials: pressureTarget(SEED), solved: true, drawerOpen: false, rewardClaimed: true },
       { dials: pressureTarget(SEED), solved: false, notes: ['A', 'A'] },
       { dials: pressureTarget(SEED), solved: false, notes: ['D'] },

@@ -99,6 +99,10 @@ export class BookSecret {
   ) {
     if (furnishings) this.mount(furnishings);
   }
+  get rooms(): readonly number[] {
+    return [...this.books.keys()];
+  }
+
   mount(furnishings: InteriorFurnishings): void {
     for (const { object: caseObject, room, root } of furnishings.placements) {
       if (root !== 'Bookcase') continue;

@@ -376,6 +376,24 @@ describe('the shipped automatons', () => {
     asset.dispose();
   });
 
+  it('builds static warmup variants from the cached sentry and golem debris parts', async () => {
+    const [sentry, golem] = await Promise.all([load('cog-sentry'), load('bellows-golem')]);
+    const system = new BreakApart(new THREE.Scene(), QUIET);
+    const warmup = system.warmupVariants([sentry, golem]);
+    expect(warmup.name).toBe('break-apart-warmup');
+    expect(warmup.children.map((child) => child.name)).toEqual([
+      'break-apart-warmup-cog-sentry',
+      'break-apart-warmup-bellows-golem',
+    ]);
+    expect(warmup.getObjectsByProperty('name', 'piece-shinL').length).toBeGreaterThan(0);
+    expect(warmup.getObjectsByProperty('name', 'piece-chest').length).toBeGreaterThan(0);
+    expect(system.bursts).toHaveLength(0);
+    warmup.traverse((object) => {
+      if (object instanceof THREE.Mesh) expect(object.geometry).toBeDefined();
+    });
+    system.dispose();
+  });
+
   it('shatters a cog sentry where its death clip leaves it, and cleans up after itself', async () => {
     const asset = await load('cog-sentry');
     const scene = new THREE.Scene();

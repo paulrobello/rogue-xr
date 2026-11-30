@@ -37,6 +37,28 @@ it('keeps transition boundaries and WebGL activity without recording every idle 
   expect(frames[2]).toMatchObject({ room: 1, intervalMs: 109, operations: {} });
 });
 
+it('keeps long CPU frames even if render submission and the initial interval are short', () => {
+  const trace = traceTransitions({});
+  const where = {
+    floor: 1,
+    room: 2,
+    phase: 'idle',
+    gamePhase: 'reward',
+    covered: false,
+    black: false,
+    xr: true,
+  };
+  trace.frame(0, performance.now(), where);
+  trace.frame(16, performance.now(), where);
+  trace.worldRender(4);
+  trace.frame(32, performance.now() - 48, where);
+  const frames = trace.log().frames;
+  expect(frames).toHaveLength(2);
+  const slow = frames.find(({ intervalMs }) => intervalMs === 16);
+  expect(slow).toMatchObject({ gamePhase: 'reward', worldRenderCpuMs: 4 });
+  expect(slow?.frameCpuMs).toBeGreaterThanOrEqual(48);
+});
+
 it('retains lift and doorway operations after later frame work fills the ambient buffer', () => {
   const gl = { texSubImage2D: vi.fn(), linkProgram: vi.fn() };
   const trace = traceTransitions(gl);

@@ -44,6 +44,8 @@ type FrameLocation = {
   floor: number | null;
   room: number | null;
   phase: string;
+  gamePhase?: string;
+  encounterPhase?: string;
   covered: boolean;
   black: boolean;
   xr: boolean;
@@ -353,7 +355,9 @@ export function traceTransitions(
         location.xr !== lastLocation.xr;
       const focused =
         changed || location.phase !== 'idle' || time - lastDoorwayTime <= DOORWAY_WINDOW_MS;
+      const frameCpuMs = end - begin;
       const notable =
+        frameCpuMs >= 33.3 ||
         (intervalMs ?? 0) >= 40 ||
         (worldRenderCpuMs ?? 0) >= 30 ||
         drawables.length > 0 ||
@@ -368,7 +372,7 @@ export function traceTransitions(
           ...location,
           wallMs: performance.timeOrigin + begin,
           intervalMs,
-          frameCpuMs: end - begin,
+          frameCpuMs,
           worldRenderCpuMs,
           operations,
           ...(drawables.length > 0 ? { drawables } : {}),

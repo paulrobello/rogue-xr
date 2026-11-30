@@ -68,7 +68,8 @@ const MECHANIC_TEXT: Readonly<Record<Exclude<CardKeyword, StatusId | 'dice'>, st
   sigil: 'Trace its glyph on the sigil plate to cast it; a cleaner trace casts it stronger.',
   echo: 'Repeat the last successful spell at its original strength, including its die result. Aim again if the original needed a target.',
   pinned: 'Stays in your hand when you end your turn. Playing it still discards it normally.',
-  counterstroke: 'Checks the target’s shown intent when played. Two or more hits grant the shield.',
+  counterstroke:
+    'Check the enemy’s next move above its head. If it shows 2 or more hits, gain Block.',
   quench: 'Removes Overheat from the target before calculating its Block gain.',
 };
 

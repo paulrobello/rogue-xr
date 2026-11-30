@@ -72,6 +72,7 @@ import { DUNGEON_SHOWCASE_SEED } from './floor/dungeon-showcase.ts';
 import {
   type FloorPlan,
   isShowcaseFloor,
+  type PuzzleGate,
   SHOWCASE_SEED,
   type WorldRoom,
   worldRooms,
@@ -84,9 +85,11 @@ import { logbookDiscoveries } from './flow/logbook-discoveries.ts';
 import {
   chartFloor,
   type LogbookMap,
+  type MapDoorProgress,
   type MapPoint,
   type MapTransport,
 } from './flow/logbook-map.ts';
+import { mapPuzzleProgress } from './flow/map-puzzle-progress.ts';
 import { FlowUi, RUN_MENU_ITEMS, rewardCardTexture } from './flow/panels.ts';
 import { bindFlowPersistence } from './flow/persist.ts';
 import { RewardCardFaces } from './flow/reward-cards.ts';
@@ -146,6 +149,7 @@ import { finishCauldron } from './world/alchemy-conservatory.ts';
 import type { BellChimes, BellPick } from './world/bell-chimes.ts';
 import type { CalibrationAction } from './world/calibration-bench.ts';
 import type { FolioPick } from './world/calibration-cabinet.ts';
+import type { CalibrationGearPick } from './world/calibration-gears.ts';
 import type { CommissionAction } from './world/commission-office.ts';
 import { stabilizeConservatoryLights } from './world/conservatory-warmup.ts';
 import type { DispatchPick } from './world/dispatch-room.ts';
@@ -956,6 +960,7 @@ function syncPuzzles(target: FloorView, immediate = false): void {
     target.calibrationBench?.sync(flow.calibration, true);
     target.chartCabinet?.sync(flow.calibration, true);
     target.calibrationKey?.sync(flow.calibration.key !== 'missing');
+    target.calibrationGears?.sync(flow.calibration);
   }
   const state = flow.counterweight;
   target.counterweight?.sync(
@@ -965,7 +970,7 @@ function syncPuzzles(target: FloorView, immediate = false): void {
     immediate,
   );
   target.world.setPuzzleGateOpen('counterweight', state.solved, immediate);
-  target.world.setPuzzleGateOpen('pressure', flow.pressure.solved, immediate);
+  target.world.setPuzzleGateOpen('pressure', flow.pressure.doorOpen, immediate);
   target.world.setPuzzleGateOpen('thorn', flow.alchemy.opened, immediate);
   const formula = flow.conservatoryFormula;
   target.alchemy?.sync(flow.alchemy, immediate, formula);
@@ -988,6 +993,18 @@ function syncPuzzles(target: FloorView, immediate = false): void {
   target.darkCircuit?.sync(flow.darkCircuit, immediate);
   target.drumGallery?.sync(flow.drumGallery, immediate);
 }
+function recordMapFixtures(target: FloorView): void {
+  if (!target.furnishings || target.seed !== flow.floorSeed) return;
+  flow.recordMapFixtures({
+    floor: target.floorNumber,
+    bookRooms: target.book.rooms,
+    windowCache: target.windowCache !== null,
+    bells: target.floorNumber === 2 && target.chimes !== null,
+    counterweight: target.counterweight !== null,
+    calibration: target.calibrationBench !== null,
+  });
+}
+
 let pressureArt: Promise<PressureArt> | undefined;
 let interiors:
   | Promise<[Awaited<ReturnType<typeof loadInteriorFurnishings>>, THREE.Texture[]]>
@@ -1269,6 +1286,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (decor) candles.add(decor.material);
     target.setCandleMaterials([...candles], hitFx.reducedMotion);
     syncPuzzles(target, true);
+    recordMapFixtures(target);
     const lightmapOnly = target.floorNumber === 3 && params.get('roomShading') === 'lightmap';
     for (const room of target.styledRooms)
       lightRoomStyle(room, target.furnishings?.placements ?? [], lightmapOnly);
@@ -1297,6 +1315,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
   covered = true;
   loadingFailed = false;
   if (stairTransit.phase !== 'loading') showLoading('Loading the tower…');
+  let debrisVariants: THREE.Group | null = null;
   try {
     await dressFloor(target);
     if (floor !== target) return;
@@ -1306,10 +1325,18 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
     if (floor !== target) return;
     traceFloor3?.mark('Floor 3 artwork ready');
     const warmConservatory = target.floorNumber === 3;
-    const geometry =
-      target.floorNumber === 1
-        ? { root: target.world.group, isCurrent: () => floor === target }
-        : undefined;
+    if (navigator.xr) {
+      debrisVariants = target.debrisWarmupVariants();
+      // Three's compile pass traverses hidden meshes, so the same light counts as the floor
+      // are compiled without drawing or registering an enemy shatter.
+      debrisVariants.visible = false;
+      target.world.group.add(debrisVariants);
+      transitionTrace?.mark(`Floor ${target.floorNumber} debris warmup started`);
+    }
+    const geometryRoot = target.floorNumber === 1 ? target.world.group : debrisVariants;
+    const geometry = geometryRoot
+      ? { root: geometryRoot, isCurrent: () => floor === target }
+      : undefined;
     const stableLights =
       warmConservatory && !boot && params.get('liftWarmup') !== 'full'
         ? stabilizeConservatoryLights(
@@ -1416,7 +1443,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         await runVeil(renderer, scene, camera, [...textures], {
           variants,
           roomPointLights,
-          primeProgramBindings: !warmConservatory,
+          primeProgramBindings: !warmConservatory || debrisVariants !== null,
           geometry,
           checkShaderErrors: detailedShaderLogs,
           fadeFrames: 0,
@@ -1432,7 +1459,8 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
       traceFloor3?.mark('Floor 3 veil started');
       await runVeil(renderer, scene, camera, textures, {
         roomPointLights,
-        primeProgramBindings: stableLights !== null,
+        primeProgramBindings: stableLights !== null || debrisVariants !== null,
+        geometry,
         checkShaderErrors: detailedShaderLogs,
         fadeFrames: 0,
         onPhase: (phase) => traceFloor3?.mark(`Floor 3 veil ${phase} finished`),
@@ -1447,6 +1475,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         fadeFrames: 0,
       });
     }
+    if (debrisVariants) transitionTrace?.mark(`Floor ${target.floorNumber} debris warmup complete`);
     if (floor === target) {
       if (warmConservatory) perfMark('floor 3 warmup complete');
       if (liftArrival === target && target.lift) {
@@ -1468,6 +1497,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
       failLoading(error);
     }
   } finally {
+    debrisVariants?.removeFromParent();
     if (boot)
       void heroSet?.then(
         ({ ktx2 }) => ktx2.dispose(),
@@ -1506,6 +1536,10 @@ const syncNotes = (target: FloorView | null | undefined): void => {
   );
 };
 flow.onChange((event) => {
+  if (event.type === 'map-fixtures') {
+    storedSnapshot = flow.snapshot(Date.now(), floor?.world.current ?? flow.room);
+    return;
+  }
   syncNotes(floor);
   if (event.type === 'loot') {
     perfMark(`chest-${event.stage}`);
@@ -1549,6 +1583,7 @@ flow.onChange((event) => {
     );
     floor?.calibrationBench?.sync(flow.calibration);
     floor?.calibrationKey?.sync(flow.calibration.key !== 'missing');
+    floor?.calibrationGears?.sync(flow.calibration);
     storedSnapshot = flow.snapshot(Date.now(), floor?.world.current ?? flow.room);
     return;
   }
@@ -1598,21 +1633,18 @@ flow.onChange((event) => {
   }
   if (event.type === 'pressure') {
     storedSnapshot = flow.snapshot(Date.now(), event.room);
-    if (event.action === 'prime') {
-      floor?.world.setPuzzleGateOpen('pressure', event.solved);
-      floor?.office?.sync(flow.commission);
+    if (event.action === 'door') {
+      floor?.world.setPuzzleGateOpen('pressure', event.doorOpen);
+      floor?.pressure?.sync(event);
+      return;
     }
+    if (event.action === 'prime') floor?.office?.sync(flow.commission);
     if (event.action === 'note') {
       if (event.note) ui?.readNote(event.note, camera);
     } else {
       floor?.pressure?.sync(event, !hitFx.reducedMotion, event.action);
       const at = floor?.pressure?.pump.getWorldPosition(new THREE.Vector3());
-      const cue =
-        event.action === 'prime'
-          ? PUZZLE_GATE_OPEN_SFX.pressure
-          : event.action === 'claim'
-            ? 'cog-pickup'
-            : 'gear-clank';
+      const cue = event.action === 'claim' ? 'cog-pickup' : 'gear-clank';
       audio?.playSfx(cue, at);
     }
     return;
@@ -1725,6 +1757,7 @@ const startRun = (seed: string, difficulty: Difficulty): void => {
   walker.yaw = 0;
   floorUsed = true;
   flow.newRun(target.seed, difficulty);
+  recordMapFixtures(target);
 };
 const savedFloor = (snap: RunSnapshot): FloorView => {
   const preservedBookRooms = [
@@ -1851,6 +1884,7 @@ const continueRun = (): void => {
   if (snap.floorNumber && target.world.stairEntry?.room === snap.roomIndex)
     arriveAtLanding(target, target.world.stairEntry);
   flow.continueRun(snap);
+  recordMapFixtures(target);
   syncPuzzles(target, true);
   target.pressure?.sync(flow.pressure);
   syncNotes(target);
@@ -1936,6 +1970,48 @@ function readMapDiscoveries(
   });
 }
 
+function mapDoorProgress(
+  explored: NonNullable<ReturnType<RunFlow['explorationOnFloor']>>,
+): MapDoorProgress {
+  return {
+    clearedEncounters: explored.clearedEncounters,
+    isPuzzleGateUnlocked(gate: PuzzleGate): boolean {
+      switch (gate) {
+        case 'pressure':
+          return explored.pressure?.solved === true;
+        case 'counterweight':
+          return flow.counterweight.solved;
+        case 'thorn':
+          return flow.alchemy.opened;
+        case 'archive':
+          return flow.conservatoryFormula.opened;
+        case 'panel':
+          return flow.hiddenPanel.opened;
+        case 'prism':
+          return explored.prismSignal?.progress === 3;
+        case 'dispatch':
+          return explored.dispatch?.opened === true;
+        case 'cistern':
+          return explored.speakingPipes === 'open';
+        case 'reliquary':
+          return flow.reliquarySeal === 'open';
+        case 'valvehouse':
+          return flow.valvehouse === 'open';
+        case 'pendulum':
+          return explored.pendulumGallery?.open === true;
+        case 'borrowed-light':
+          return flow.borrowedLight.open;
+        case 'spring-tension':
+          return explored.springTension?.open === true;
+        case 'dark-circuit':
+          return explored.darkCircuit?.open === true;
+        case 'drum-gallery':
+          return explored.drumGallery?.open === true;
+      }
+    },
+  };
+}
+
 function readMinimap(): LogbookMap | null {
   const current = floor;
   if (!current || current.floorNumber !== flow.floorNumber) return null;
@@ -1951,6 +2027,7 @@ function readMinimap(): LogbookMap | null {
     { room: world.current, position: [eye.x, eye.z] },
     mapTransport(floorNumber, world.stairEntry),
     world.stairEntry,
+    mapDoorProgress(explored),
   );
   return {
     ...chart,
@@ -2014,9 +2091,19 @@ const ui = floor
             player,
             mapTransport(number, stair),
             stair,
+            mapDoorProgress(explored),
           );
           const discoveries = readMapDiscoveries(current, number, plan, rooms, explored);
-          return [{ ...chart, discoveries }];
+          const puzzleProgress =
+            flow.run &&
+            mapPuzzleProgress(
+              plan,
+              explored,
+              flow.run,
+              current.contentVersion,
+              flow.mapFixturesOnFloor(number),
+            );
+          return [{ ...chart, discoveries, ...(puzzleProgress && { puzzleProgress }) }];
         });
       },
       puzzlePressureNotes: () =>
@@ -2496,6 +2583,19 @@ function readFolio(input: FolioPick): boolean {
   audio?.playSfx(acquired ? 'gear-clank' : 'card-draw');
   return true;
 }
+function takeCalibrationGear({ id }: CalibrationGearPick): boolean {
+  if (!flow.takeCalibrationGear(id)) return false;
+  floor?.showBookSecret(
+    {
+      text: `${GEAR_TEETH[id]}-tooth gear found`,
+      caption: `${flow.calibration.found.length} of 3 gears`,
+    },
+    camera,
+  );
+  audio?.playSfx('gear-clank', undefined, 0.48);
+  return true;
+}
+
 function operateCalibration(hit: CalibrationAction): boolean {
   const bench = floor?.calibrationBench;
   if (!bench) return false;
@@ -2530,6 +2630,17 @@ function operateCalibration(hit: CalibrationAction): boolean {
     return true;
   }
   if (hit.action === 'wind') {
+    const state = flow.calibration;
+    if (state.kind === 'gears' && state.found.length < GEAR_TEETH.length) {
+      floor?.showBookSecret(
+        {
+          text: `${state.found.length} of 3 gears found`,
+          caption: 'Find the remaining gears around the Upper Works.',
+        },
+        camera,
+      );
+      return true;
+    }
     const outcome = flow.windCalibration();
     if (outcome) {
       bench.drive(outcome);
@@ -3019,6 +3130,7 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
   const prism = floor.prismAnnex?.pick(origin, direction);
   const evidence = floor.formulaEvidence?.pick(origin, direction);
   const office = floor.office?.pick(origin, direction);
+  const looseGear = floor.calibrationGears?.pick(origin, direction);
   const calibration = floor.calibrationBench?.pick(origin, direction),
     folio =
       floor.chartCabinet?.pick(origin, direction) ?? floor.calibrationKey?.pick(origin, direction);
@@ -3055,6 +3167,7 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
     ...(key ? [{ kind: 'brass-key' as const, hit: key }] : []),
     ...(office ? [{ kind: 'commission' as const, hit: office }] : []),
     ...(calibration ? [{ kind: 'calibration' as const, hit: calibration }] : []),
+    ...(looseGear ? [{ kind: 'calibration-gear' as const, hit: looseGear }] : []),
     ...(folio ? [{ kind: 'folio' as const, hit: folio }] : []),
     ...(panel ? [{ kind: 'hidden-panel' as const, hit: panel }] : []),
     ...(archive ? [{ kind: 'archive' as const, hit: archive }] : []),
@@ -3210,6 +3323,8 @@ const activatePickup = (
         return operateCommission(pick.hit);
       case 'calibration':
         return operateCalibration(pick.hit);
+      case 'calibration-gear':
+        return takeCalibrationGear(pick.hit);
       case 'folio':
         return readFolio(pick.hit);
       case 'hidden-panel':
@@ -3242,6 +3357,11 @@ const activatePickup = (
         return travelStairs(true);
       case 'gate': {
         const hit = pick.hit;
+        if (hit.kind === 'pressure' && flow.openPressureDoor()) {
+          const at = chimePosition.copy(origin).addScaledVector(direction, hit.distance);
+          audio?.playSfx(PUZZLE_GATE_OPEN_SFX.pressure, at);
+          return true;
+        }
         const rattle =
           hit.kind === 'encounter'
             ? undefined
@@ -3658,6 +3778,9 @@ for (const index of [0, 1]) {
       return;
     const office = floor.office?.near(position, GRAB_REACH);
     if (office && recordPuzzleInteraction('commission', operateCommission(office))) return;
+    const looseGear = floor.calibrationGears?.near(position, GRAB_REACH);
+    if (looseGear && recordPuzzleInteraction('calibration-gear', takeCalibrationGear(looseGear)))
+      return;
     const cal = floor.calibrationBench?.near(position, GRAB_REACH);
     if (cal && recordPuzzleInteraction('calibration', operateCalibration(cal))) return;
     const folio =
@@ -4567,6 +4690,8 @@ renderer.setAnimationLoop((time, frame) => {
         floor: floor?.floorNumber ?? null,
         room: floor?.world.current ?? null,
         phase: stairTransit.phase,
+        gamePhase: flow.phase,
+        encounterPhase: floor?.encounter.phase,
         covered,
         black: stairTransit.opacity === 1,
         xr: renderer.xr.isPresenting,

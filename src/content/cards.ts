@@ -421,13 +421,13 @@ export const CARDS: readonly SliceCard[] = [
       { type: 'damage', amount: 10, target: 'target' },
       { type: 'conditional-block', amount: 6, target: 'self', minTargetHits: 2 },
     ],
-    description: 'Deal 10 damage. If its intent hits twice or more, gain 6 Block.',
+    description: 'Deal 10 damage. If the enemy plans to attack 2 or more times, gain 6 Block.',
     upgrade: {
       effects: [
         { type: 'damage', amount: 13, target: 'target' },
         { type: 'conditional-block', amount: 8, target: 'self', minTargetHits: 2 },
       ],
-      description: 'Deal 13 damage. If its intent hits twice or more, gain 8 Block.',
+      description: 'Deal 13 damage. If the enemy plans to attack 2 or more times, gain 8 Block.',
     },
   },
   {

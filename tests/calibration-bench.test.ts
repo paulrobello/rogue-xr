@@ -3,10 +3,13 @@
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
+import { ENCOUNTER_CONTENT_VERSION } from '../src/combat/encounter-choice.ts';
 import { generateUpperFloor } from '../src/floor/generate.ts';
 import { calibrationPlan, GEAR_TEETH, readCalibration } from '../src/rules/calibration.ts';
+import { floorSeedFor } from '../src/rules/run.ts';
 import { CalibrationBench, pitchRadius, spindleCenters } from '../src/world/calibration-bench.ts';
 import { CalibrationCabinet, CalibrationKeyStand } from '../src/world/calibration-cabinet.ts';
+import { CalibrationGearCache } from '../src/world/calibration-gears.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
 import { nodeGeometryLoader } from './helpers/gltf-node.ts';
@@ -70,7 +73,11 @@ it.each(['gears', 'orrery'] as const)(
     const name = kind === 'gears' ? 'calibration-wheel-hit-0' : 'orrery-control-0';
     const target = bench.object.getObjectByName(name)!;
     const point = target.getWorldPosition(new THREE.Vector3());
-    expect(bench.near(point, 0.02)?.action).toBe(kind === 'gears' ? 'gear' : 'ring');
+    if (kind === 'gears') {
+      expect(bench.near(point, 0.02)).toBeNull();
+      bench.sync({ ...s, found: [0] }, true);
+      expect(bench.near(point, 0.02)?.action).toBe('gear');
+    } else expect(bench.near(point, 0.02)?.action).toBe('ring');
     const arbor = bench.object.getObjectByName('calibration-wind-target')!;
     const key = bench.object.getObjectByName('calibration-seated-key')!;
     const socket = arbor.getWorldPosition(new THREE.Vector3());
@@ -80,7 +87,7 @@ it.each(['gears', 'orrery'] as const)(
     expect(key.visible).toBe(false);
     if (kind === 'gears') {
       const order = bench.plan.gearOrder;
-      bench.sync({ ...s, slots: order, selected: null, chart: true }, true);
+      bench.sync({ ...s, found: order, slots: order, selected: null, chart: true }, true);
       expect(key.visible).toBe(true);
       expect(bench.near(socket, 0.02)?.action).toBe('wind');
       expect(bench.object.getObjectByName('calibration-wheel-' + order[0])?.position.x).toBeCloseTo(
@@ -119,6 +126,40 @@ it.each(['gears', 'orrery'] as const)(
     world.dispose();
   },
 );
+
+it('mounts all three authored gears in distinct reachable rooms and hides collected pickups', async () => {
+  const bytes = await readFile('public/assets/props/puzzle-instruments/puzzle-instruments.glb');
+  const { scene } = await nodeGeometryLoader().parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    '',
+  );
+  const seed = 'SP1RE010';
+  const plan = playableFloorPlan(floorSeedFor(seed, 2), ENCOUNTER_CONTENT_VERSION, 2);
+  const world = buildFloorWorld(plan);
+  const benchRoom = 0;
+  const cache = CalibrationGearCache.mount(world, scene, [], benchRoom);
+  const rooms = new Set<number>();
+  for (const id of [0, 1, 2] as const) {
+    const mount = world.group.getObjectByName(`calibration-gear-cache-${id}`);
+    const gear = mount?.getObjectByName(`calibration-loose-gear-${id}`);
+    if (!mount || !gear) throw Error(`Missing gear ${id}`);
+    const room = world.roomGroups.findIndex((group) => group === mount.parent);
+    expect(room).toBeGreaterThan(benchRoom);
+    rooms.add(room);
+    world.current = room;
+    const point = gear.getWorldPosition(new THREE.Vector3());
+    const from = mount.localToWorld(new THREE.Vector3(0, 0, 1));
+    const direction = point.clone().sub(from).normalize();
+    expect(cache.pick(from, direction)?.id).toBe(id);
+    expect(cache.near(point, 0.02)?.id).toBe(id);
+    cache.sync({ ...readCalibration({ seed }), found: [id] });
+    expect(cache.pick(from, direction)).toBeNull();
+    expect(cache.near(point, 0.02)).toBeNull();
+  }
+  expect(rooms.size).toBe(3);
+  cache.dispose();
+  world.dispose();
+});
 
 it('hangs a collectible authored winding key in a separate Upper Works room', async () => {
   const bytes = await readFile('public/assets/props/puzzle-instruments/puzzle-instruments.glb');

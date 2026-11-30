@@ -55,6 +55,7 @@ import {
 import { brassCacheForPlayableFloor } from '../floor/return-passages.ts';
 import type {
   FloorSnapshot,
+  MapFixtureSites,
   MapLiftDiscovery,
   PuzzleLocation,
   RunSnapshot,
@@ -93,6 +94,7 @@ import {
   seatCalibrationGear,
   selectCalibrationGear,
   takeCalibrationChart,
+  takeCalibrationGear,
   takeCalibrationKey,
   takeCalibrationSpare,
   turnCalibrationRing,
@@ -156,6 +158,7 @@ import {
   claimPressureReward,
   collectPressureNote,
   isPressureNoteId,
+  openPressureDoor,
   openPressureDrawer,
   type PressureDials,
   type PressureNoteId,
@@ -323,7 +326,8 @@ export interface UsedHearth {
 export interface PressureTurnResultView {
   readonly type: 'pressure';
   readonly room: number;
-  readonly action: 'note' | 'turn' | 'prime' | 'open' | 'claim';
+  readonly action: 'note' | 'turn' | 'prime' | 'door' | 'open' | 'claim';
+  readonly doorOpen: boolean;
   readonly note?: PressureNoteId;
   readonly dials: PressureDials;
   readonly solved: boolean;
@@ -416,6 +420,7 @@ export type LootStage = 'opened' | 'claimed';
 export type FlowEvent =
   | { readonly type: 'logbook'; readonly clue: LogbookClueId }
   | { readonly type: 'puzzle-discovered'; readonly id: string }
+  | { readonly type: 'map-fixtures' }
   | {
       readonly type: 'map-marker';
       readonly action: 'add' | 'remove';
@@ -543,6 +548,7 @@ export class RunFlow {
   private roomValue = 0;
   private floorNumberValue = 1;
   private readonly mapLifts = new Map<number, MapLiftDiscovery>();
+  private readonly mapFixtures = new Map<number, MapFixtureSites>();
   private readonly floorStates = new Map<number, FloorSnapshot>();
   private puzzleLocations: PuzzleLocation[] = [];
   private mapMarkersValue: StoredMapMarker[] = [];
@@ -1079,6 +1085,10 @@ export class RunFlow {
     const r = this.calibrationRun(1);
     return !!r && this.pressure.solved && this.applyCalibration(takeCalibrationSpare(r), 'spare');
   }
+  takeCalibrationGear(id: GearId): boolean {
+    const r = this.calibrationRun(2);
+    return !!r && this.applyCalibration(takeCalibrationGear(r, id), 'adjust');
+  }
   takeCalibrationKey(): boolean {
     const r = this.calibrationRun(2);
     return !!r && this.applyCalibration(takeCalibrationKey(r), 'key');
@@ -1275,7 +1285,7 @@ export class RunFlow {
   }
 
   canEnterPuzzleGate(gate: 'pressure' | 'counterweight'): boolean {
-    return gate === 'pressure' ? this.pressure.solved : this.counterweight.solved;
+    return gate === 'pressure' ? this.pressure.doorOpen : this.counterweight.solved;
   }
 
   listenToChimes(): boolean {
@@ -1362,6 +1372,15 @@ export class RunFlow {
     return this.applyPressureResult(room, result, 'prime');
   }
 
+  openPressureDoor(): boolean {
+    const run = this.runValue;
+    if (this.phaseValue !== 'explore' || !run || this.floorNumberValue !== 1) return false;
+    const result = openPressureDoor(run);
+    if (!result) return false;
+    this.applyPressureResult(this.roomValue, result, 'door');
+    return true;
+  }
+
   /** Claims the solved regulator compartment once. */
   claimPressureReward(room: number): PressureTurnResultView | null {
     const run = this.runValue;
@@ -1428,30 +1447,29 @@ export class RunFlow {
     this.mapLifts.set(floor, { floor, room, position });
   }
 
-  explorationOnFloor(
-    floor: number,
-  ):
-    | Pick<
-        FloorSnapshot,
-        | 'floorSeed'
-        | 'reachedRooms'
-        | 'clearedEncounters'
-        | 'openedLoot'
-        | 'pressure'
-        | 'puzzleLocations'
-      >
-    | undefined {
+  explorationOnFloor(floor: number): FloorSnapshot | undefined {
     if (!this.runValue) return undefined;
-    if (floor === this.floorNumberValue)
-      return {
-        floorSeed: this.floorSeed,
-        reachedRooms: [...this.reached],
-        clearedEncounters: this.clearedRooms.map(String),
-        openedLoot: this.runValue.openedLoot,
-        pressure: this.runValue.pressure,
-        puzzleLocations: this.puzzleLocations,
-      };
-    return this.floorStates.get(floor);
+    return floor === this.floorNumberValue ? this.archiveFloor() : this.floorStates.get(floor);
+  }
+
+  mapFixturesOnFloor(floor: number): MapFixtureSites | undefined {
+    return this.mapFixtures.get(floor);
+  }
+
+  recordMapFixtures(sites: MapFixtureSites): void {
+    if (!this.inRun || sites.floor !== this.floorNumberValue) return;
+    const previous = this.mapFixtures.get(sites.floor);
+    if (
+      previous?.windowCache === sites.windowCache &&
+      previous.bells === sites.bells &&
+      previous.counterweight === sites.counterweight &&
+      previous.calibration === sites.calibration &&
+      previous.bookRooms.length === sites.bookRooms.length &&
+      previous.bookRooms.every((room, index) => room === sites.bookRooms[index])
+    )
+      return;
+    this.mapFixtures.set(sites.floor, { ...sites, bookRooms: [...sites.bookRooms] });
+    this.emit({ type: 'map-fixtures' });
   }
 
   mapMarkersOnFloor(floor: number): readonly MapMarker[] {
@@ -1706,6 +1724,7 @@ export class RunFlow {
     this.resetRunBookkeeping(0, []);
     this.floorNumberValue = 1;
     this.mapLifts.clear();
+    this.mapFixtures.clear();
     this.floorStates.clear();
     this.mapMarkersValue = [];
     return this.go('explore');
@@ -1722,6 +1741,8 @@ export class RunFlow {
     this.floorNumberValue = snapshot.floorNumber ?? 1;
     this.mapLifts.clear();
     for (const lift of snapshot.mapLifts ?? []) this.mapLifts.set(lift.floor, lift);
+    this.mapFixtures.clear();
+    for (const sites of snapshot.mapFixtures ?? []) this.mapFixtures.set(sites.floor, sites);
     this.floorStates.clear();
     for (const floor of snapshot.floors ?? []) {
       if (floor.floorNumber === 2) {
@@ -2013,6 +2034,7 @@ export class RunFlow {
         reachedRooms: [...this.reached],
         puzzleLocations: this.puzzleLocations,
         ...(this.mapLifts.size ? { mapLifts: [...this.mapLifts.values()] } : {}),
+        ...(this.mapFixtures.size ? { mapFixtures: [...this.mapFixtures.values()] } : {}),
         floors: [...this.floorStates.values()],
         ...(this.mapMarkersValue.length ? { mapMarkers: this.mapMarkersValue } : {}),
       },
@@ -2066,6 +2088,7 @@ export class RunFlow {
       readonly run: RunState;
       readonly dials: PressureDials;
       readonly solved: boolean;
+      readonly doorOpen: boolean;
       readonly notes: readonly PressureNoteId[];
       readonly drawerOpen: boolean;
       readonly rewardClaimed: boolean;
@@ -2083,6 +2106,7 @@ export class RunFlow {
       ...(result.note === undefined ? {} : { note: result.note }),
       dials: result.dials,
       solved: result.solved,
+      doorOpen: result.doorOpen,
       notes: result.notes,
       drawerOpen: result.drawerOpen,
       rewardClaimed: result.rewardClaimed,

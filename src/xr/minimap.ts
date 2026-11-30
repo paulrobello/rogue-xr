@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   discoveryIcon,
   type LogbookMap,
+  MAP_DOOR_COLORS,
   paintMapMarker,
   transportIcon,
 } from '../flow/logbook-map.ts';
@@ -22,7 +23,6 @@ const REDRAW_SECONDS = 0.075;
 const INK = '#f7e6b5';
 const ROOM = 'rgba(247, 230, 181, 0.12)';
 const ACTIVE = '#e39a55';
-const DOOR = '#b8c9b0';
 
 function axisOffset(value: number, previousLimit: number, outerLimit: number): number {
   const distance = Math.min(MINIMAP_PLACEMENT_LIMIT, Math.abs(value));
@@ -121,6 +121,7 @@ export class Minimap {
         map.rooms.length !== previous.rooms.length ||
         map.rooms.some((room, index) => room.bounds !== previous.rooms[index].bounds) ||
         map.doors.length !== previous.doors.length ||
+        map.doors.some((door, index) => door.state !== previous.doors[index]?.state) ||
         map.transport?.length !== previous.transport?.length ||
         map.discoveries?.length !== previous.discoveries?.length ||
         map.discoveries?.some((item, index) => item.id !== previous.discoveries?.[index]?.id) ||
@@ -234,9 +235,9 @@ export class Minimap {
       ctx.fill();
       ctx.stroke();
     }
-    ctx.strokeStyle = DOOR;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     for (const door of map.doors) {
+      ctx.strokeStyle = MAP_DOOR_COLORS[door.state];
       const half = door.width / 2;
       const [x0, y0] = door.alongX
         ? project(door.center[0] - half, door.center[1])

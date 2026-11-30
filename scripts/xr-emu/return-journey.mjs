@@ -167,7 +167,7 @@ async function approach(anchor, name, away = 1.5, offset = [0, 0, 0]) {
 }
 async function click(name, offset = [0, 0, 0], button) {
   const fixture =
-    /^(Commission|ReturnSpring|instrument-chart|calibration-|orrery-|service-leaf-|service-catch-|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
+    /^(Commission|ReturnSpring|instrument-chart|calibration-|pressure-door-panel|orrery-|service-leaf-|service-catch-|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
   if (controller && fixture.test(name)) {
     const mode = await useFieldController(page, name, offset, button);
     assert.equal(mode, 'immersive-vr');
@@ -671,6 +671,10 @@ async function exerciseReturnJourney() {
     }
   });
   console.log('slips', slips);
+  await crossing('pressure', false);
+  await approach('puzzle-gate-pressure', 'pressure-door-panel', 1.55, [0, 1.05, 0]);
+  await click('pressure-door-panel', [0, 1.05, 0]);
+  assert(await ev(() => window.__flow.flow.pressure.doorOpen));
   await crossing('pressure', true);
   await stair(2);
   await lift(3);

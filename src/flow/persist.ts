@@ -83,6 +83,7 @@ export function bindFlowPersistence(
       event.type === 'drum-gallery' ||
       event.type === 'logbook' ||
       event.type === 'puzzle-discovered' ||
+      event.type === 'map-fixtures' ||
       event.type === 'map-marker'
     ) {
       const snapshot = flow.snapshot(Date.now(), roomIndex());

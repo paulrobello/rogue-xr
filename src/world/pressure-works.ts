@@ -578,7 +578,11 @@ export class PressureWorks {
     const notes = this.state.notes.filter((id) => id !== 'dispatch').length;
     this.paint(
       this.heading,
-      this.state.solved ? 'Pressure restored' : 'Pump Room',
+      this.state.doorOpen
+        ? 'Pressure restored'
+        : this.state.solved
+          ? 'Steam door unlocked'
+          : 'Pump Room',
       this.state.rewardClaimed
         ? `${PRESSURE_REWARD} run cogs collected`
         : this.state.drawerOpen

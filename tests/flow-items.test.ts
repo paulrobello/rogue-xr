@@ -320,7 +320,16 @@ it('shows a visible locked exit from one explored room and keeps an undiscovered
   const reached = [pair[0].room];
   const locked = Object.assign([pair[0], pair[1]] as const, { puzzleGate: 'valvehouse' as const });
   const concealed = Object.assign([pair[0], pair[1]] as const, { puzzleGate: 'panel' as const });
-  expect(chartFloor(1, { ...plan, connections: [locked] }, world, reached).doors).toHaveLength(1);
+  const gatedPlan = { ...plan, connections: [locked] };
+  expect(chartFloor(1, gatedPlan, world, reached).doors).toMatchObject([{ state: 'locked' }]);
+  const opened = chartFloor(1, gatedPlan, world, reached, undefined, [], null, {
+    clearedEncounters: [],
+    isPuzzleGateUnlocked: (gate) => gate === 'valvehouse',
+  });
+  expect(opened.doors).toMatchObject([{ state: 'unlocked' }]);
+  expect(chartFloor(1, { ...plan, connections: [pair] }, world, reached).doors).toMatchObject([
+    { state: 'doorway' },
+  ]);
   expect(chartFloor(1, { ...plan, connections: [concealed] }, world, reached).doors).toHaveLength(
     0,
   );

@@ -1,8 +1,14 @@
 import type { Rect } from '../content/rooms.ts';
-import type { FloorPlan, WorldRoom } from '../floor/generate.ts';
+import {
+  type FloorPlan,
+  guardedConnection,
+  type PuzzleGate,
+  type WorldRoom,
+} from '../floor/generate.ts';
 import type { StairEntry } from '../floor/stairs.ts';
 import type { LogbookDiscovery } from './logbook-discoveries.ts';
 import { MAP_MARKER_ICONS, type MapMarker, type MapMarkerIcon } from './map-markers.ts';
+import type { MapPuzzleProgress } from './map-puzzle-progress.ts';
 
 export type MapPoint = readonly [x: number, y: number];
 type MapRoom = { readonly id: number; readonly bounds: Rect };
@@ -11,7 +17,22 @@ export type MapTransport = {
   readonly room: number;
   readonly position: MapPoint;
 };
-type MapDoor = { readonly center: MapPoint; readonly alongX: boolean; readonly width: number };
+type MapDoorState = 'locked' | 'unlocked' | 'doorway';
+type MapDoor = {
+  readonly center: MapPoint;
+  readonly alongX: boolean;
+  readonly width: number;
+  readonly state: MapDoorState;
+};
+export type MapDoorProgress = {
+  readonly clearedEncounters: readonly string[];
+  readonly isPuzzleGateUnlocked: (gate: PuzzleGate) => boolean;
+};
+export const MAP_DOOR_COLORS: Readonly<Record<MapDoorState, string>> = {
+  locked: '#d94343',
+  unlocked: '#278751',
+  doorway: '#777c82',
+};
 
 export interface LogbookMap {
   readonly floor: 1 | 2 | 3;
@@ -20,6 +41,7 @@ export interface LogbookMap {
   readonly transport?: readonly MapTransport[];
   readonly doors: readonly MapDoor[];
   readonly discoveries?: readonly LogbookDiscovery[];
+  readonly puzzleProgress?: MapPuzzleProgress;
   readonly personalMarkers?: readonly MapMarker[];
   /** The explored staircase enclosure, including its far landing. */
   readonly stair?: { readonly room: number; readonly bounds: Rect; readonly position: MapPoint };
@@ -190,6 +212,7 @@ export function chartFloor(
   player?: { readonly room: number; readonly position: MapPoint },
   transport: readonly MapTransport[] = [],
   stair?: StairEntry | null,
+  doorProgress?: MapDoorProgress,
 ): LogbookMap {
   const reached = new Set(explored);
   if (player) reached.add(player.room);
@@ -197,18 +220,25 @@ export function chartFloor(
     const room = worldRooms[index];
     return room && reached.has(index) ? [{ id: index, bounds: room.footprint }] : [];
   });
-  const doors = plan.connections.flatMap((connection) => {
+  const guarded = guardedConnection(plan);
+  const doors = plan.connections.flatMap((connection): MapDoor[] => {
     const [a, b] = connection;
     if (!reached.has(a.room) && !reached.has(b.room)) return [];
     if (connection.puzzleGate === 'panel' && !(reached.has(a.room) && reached.has(b.room)))
       return [];
     const door = worldRooms[a.room]?.doors.find(({ id }) => id === a.door);
+    const unlocked = connection.puzzleGate
+      ? (doorProgress?.isPuzzleGateUnlocked(connection.puzzleGate) ?? false)
+      : connection === guarded
+        ? (doorProgress?.clearedEncounters.includes(String(a.room)) ?? false)
+        : undefined;
     return door
       ? [
           {
             center: door.world,
             alongX: door.facing === 'N' || door.facing === 'S',
             width: door.width,
+            state: unlocked === undefined ? 'doorway' : unlocked ? 'unlocked' : 'locked',
           },
         ]
       : [];
@@ -461,6 +491,17 @@ export function paintMapPage(
     context.font = 'bold 42px Georgia, serif';
     context.fillText(FLOOR_NAMES[map.floor - 1], 77, 314, 550);
     if (markerView) paintMarkerTools(context, markerView.tool);
+    context.font = '26px Georgia, serif';
+    for (const [state, label, x] of [
+      ['locked', 'Locked', 79],
+      ['unlocked', 'Unlocked', 248],
+      ['doorway', 'Doorway', 434],
+    ] as const) {
+      context.fillStyle = MAP_DOOR_COLORS[state];
+      context.fillRect(x, 459, 27, 8);
+      context.fillStyle = INK;
+      context.fillText(label, x + 36, 473);
+    }
     context.fillStyle = VISITED;
     context.fillRect(79, 497, 30, 25);
     context.strokeStyle = INK;
@@ -502,6 +543,20 @@ export function paintMapPage(
       ? 100
       : Math.floor((map.rooms.length / Math.max(1, map.totalRooms)) * 100);
   context.fillText(`${exploredPercent}% of rooms explored`, 77, 105);
+  const progress = map.puzzleProgress;
+  if (progress) {
+    context.font = '26px Georgia, serif';
+    if (progress.total > 0) {
+      const percent = Math.floor((100 * progress.completed) / progress.total);
+      const count = `${progress.completed}/${progress.total}${progress.surveyed ? '' : ' recorded'}`;
+      context.fillText(`Puzzles & secrets · ${percent}% (${count})`, 77, 139, 480);
+    } else {
+      const caption = progress.surveyed
+        ? 'No puzzles or secrets'
+        : 'Puzzles & secrets · Revisit to tally';
+      context.fillText(caption, 77, 139, 480);
+    }
+  }
   context.font = 'bold 34px Georgia, serif';
   context.textAlign = 'center';
   context.fillText('N', 604, 101);
@@ -544,8 +599,8 @@ export function paintMapPage(
     context.lineWidth = 3;
     context.strokeRect(x, y, w, h);
   }
-  context.fillStyle = INK;
   for (const door of map.doors) {
+    context.fillStyle = MAP_DOOR_COLORS[door.state];
     const x = projectX(door.center[0]);
     const y = projectZ(door.center[1]);
     const width = Math.max(10, door.width * scale);

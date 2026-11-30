@@ -95,6 +95,7 @@ import { BorrowedLight } from './borrowed-light.ts';
 import { BrassKeyStand } from './brass-key.ts';
 import { CalibrationBench } from './calibration-bench.ts';
 import { CalibrationCabinet, CalibrationKeyStand } from './calibration-cabinet.ts';
+import { CalibrationGearCache } from './calibration-gears.ts';
 import { CommissionOffice } from './commission-office.ts';
 import { ConservatoryArchive } from './conservatory-archive.ts';
 import { ConservatoryGallery } from './conservatory-gallery.ts';
@@ -244,6 +245,7 @@ export interface FloorView {
   readonly calibrationBench: CalibrationBench | null;
   readonly chartCabinet: CalibrationCabinet | null;
   readonly calibrationKey: CalibrationKeyStand | null;
+  readonly calibrationGears: CalibrationGearCache | null;
   dressCalibration(
     art: THREE.Object3D,
     tools: THREE.Object3D,
@@ -407,6 +409,8 @@ export interface FloorView {
   clearPatrol(): void;
   /** Live automaton actors on this floor. */
   readonly actors: readonly EnemyActor[];
+  /** Borrows this floor's rigid debris geometries and materials for the loading veil. */
+  debrisWarmupVariants(): THREE.Group;
   /**
    * While true, `update` still runs the encounter (so a finished fight folds away) but never starts a
    * new one. The game flow sets it outside exploration, so a lost fight cannot re-trigger.
@@ -589,7 +593,8 @@ export function mountFloorView(
   let office: CommissionOffice | null = null;
   let calibrationBench: CalibrationBench | null = null,
     chartCabinet: CalibrationCabinet | null = null,
-    calibrationKey: CalibrationKeyStand | null = null;
+    calibrationKey: CalibrationKeyStand | null = null,
+    calibrationGears: CalibrationGearCache | null = null;
   let panels: ServicePanels | null = null;
   let dispatchRoom: DispatchRoom | null = null;
   let speakingPipes: SpeakingPipes | null = null;
@@ -1272,6 +1277,9 @@ export function mountFloorView(
     get calibrationKey() {
       return calibrationKey;
     },
+    get calibrationGears() {
+      return calibrationGears;
+    },
     dressCalibration(art, tools, runSeed, face, reduced) {
       const props = furnishings?.placements ?? [];
       counterweight?.dress(art, reduced);
@@ -1281,6 +1289,8 @@ export function mountFloorView(
         calibrationBench = CalibrationBench.mount(world, art, tools, runSeed, props, reduced);
         if (calibrationBench.plan.kind === 'orrery')
           calibrationKey = CalibrationKeyStand.mount(world, tools, props, calibrationBench.room);
+        else
+          calibrationGears = CalibrationGearCache.mount(world, tools, props, calibrationBench.room);
       }
     },
     get panels() {
@@ -1474,6 +1484,9 @@ export function mountFloorView(
     get actors() {
       return [...actors.values()];
     },
+    debrisWarmupVariants() {
+      return debris.warmupVariants([...new Set([...actors.values()].map((actor) => actor.asset))]);
+    },
     actorOf(body) {
       return actors.get(body) ?? null;
     },
@@ -1589,6 +1602,7 @@ export function mountFloorView(
       calibrationBench?.dispose();
       chartCabinet?.dispose();
       calibrationKey?.dispose();
+      calibrationGears?.dispose();
       panels?.dispose();
       dispatchRoom?.dispose();
       speakingPipes?.dispose();

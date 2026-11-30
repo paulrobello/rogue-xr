@@ -180,7 +180,7 @@ Inside the restored pressure supply room is a folio. Inspect the service plate t
 
 | Instrument | Mechanism | Feedback |
 | --- | --- | --- |
-| Gear train | Select a 12-, 18-, or 24-tooth wheel, then select a spindle. The key runs the driver. A misplaced wheel can be moved again or exchanged with a wheel already seated. | Spindle spacing follows the actual pitch radii. An oversize wheel stands proud of the train; an undersize wheel leaves a gap. On a trial wind, rotation reaches the first break. |
+| Gear train | Collect the 12-, 18-, and 24-tooth gears around the Upper Works. At the bench, select a gear, then select a spindle. The key runs the driver. A misplaced wheel can be moved again or exchanged with a wheel already seated. | Spindle spacing follows the actual pitch radii. An oversize wheel stands proud of the train; an undersize wheel leaves a gap. On a trial wind, rotation reaches the first break. |
 | Orrery | Fit the spare coupling into the broken drive and insert the square key into the lower winding socket. The chart gives a compass bearing for the crescent moon, sun and ringed planet. Touch a body or use its matching control to advance it by a quarter turn. Wind the key once all three match the chart. | The repair seats a visible coupling in the drive. The three bodies move on separate coaxial arms. Their shapes and compass markings identify the settings independently of color. |
 
 Restoring the instrument releases the drawer back in the pressure supply room. The printed reward card is added to the player's deck when claimed. The key, gear layout, ring positions, repair and single card claim persist across floor travel and Continue.

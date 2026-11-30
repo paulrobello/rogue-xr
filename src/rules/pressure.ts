@@ -22,6 +22,7 @@ export interface PressureActionResult {
   readonly run: RunState;
   readonly dials: PressureDials;
   readonly solved: boolean;
+  readonly doorOpen: boolean;
   readonly notes: readonly PressureNoteId[];
   readonly drawerOpen: boolean;
   readonly rewardClaimed: boolean;
@@ -70,6 +71,8 @@ export function readPressure(run: Pick<RunState, 'pressure'>): NormalizedPressur
   return {
     dials: pressure ? [...pressure.dials] : defaultDials(),
     solved: pressure?.solved === true,
+    // Previously the door opened with the regulator. Preserve already-open save routes.
+    doorOpen: pressure?.doorOpen ?? pressure?.solved === true,
     notes: pressure?.notes ? [...pressure.notes] : [],
     drawerOpen: pressure?.drawerOpen ?? pressure?.solved === true,
     rewardClaimed: pressure?.rewardClaimed ?? pressure?.solved === true,
@@ -86,6 +89,7 @@ function result(
     run,
     dials: state.dials,
     solved: state.solved,
+    doorOpen: state.doorOpen,
     notes: state.notes,
     drawerOpen: state.drawerOpen,
     rewardClaimed: state.rewardClaimed,
@@ -121,6 +125,13 @@ export function primePressure(run: RunState, contentVersion?: number): PressureA
   const target = pressureTarget(run.floorSeed ?? run.seed, contentVersion);
   if (!current.dials.every((dial, index) => dial === target[index])) return null;
   const state: NormalizedPressureState = { ...current, solved: true };
+  return result({ ...run, pressure: state }, state, 0);
+}
+
+export function openPressureDoor(run: RunState): PressureActionResult | null {
+  const current = readPressure(run);
+  if (!current.solved || current.doorOpen) return null;
+  const state: NormalizedPressureState = { ...current, doorOpen: true };
   return result({ ...run, pressure: state }, state, 0);
 }
 

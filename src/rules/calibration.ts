@@ -38,6 +38,7 @@ export function readCalibration(
       detents: [0, 0, 0],
       solved: false,
       claimed: false,
+      found: [],
     }
   );
 }
@@ -87,9 +88,15 @@ export function repairCalibrationDrive(run: RunState): RunState | null {
 }
 export function selectCalibrationGear(run: RunState, id: GearId): RunState | null {
   const s = readCalibration(run);
-  return s.kind !== 'gears' || s.solved || ![0, 1, 2].includes(id)
+  return s.kind !== 'gears' || s.solved || !s.found.includes(id) || ![0, 1, 2].includes(id)
     ? null
     : { ...run, calibration: { ...s, selected: s.selected === id ? null : id } };
+}
+export function takeCalibrationGear(run: RunState, id: GearId): RunState | null {
+  const s = readCalibration(run);
+  return s.kind !== 'gears' || s.found.includes(id) || ![0, 1, 2].includes(id)
+    ? null
+    : { ...run, calibration: { ...s, found: [...s.found, id] } };
 }
 export function seatCalibrationGear(run: RunState, slot: GearId): RunState | null {
   const s = readCalibration(run);

@@ -116,6 +116,15 @@ export interface PuzzleLocation {
   readonly room: number;
 }
 
+export interface MapFixtureSites {
+  readonly floor: 1 | 2 | 3;
+  readonly bookRooms: readonly number[];
+  readonly windowCache: boolean;
+  readonly bells: boolean;
+  readonly counterweight: boolean;
+  readonly calibration: boolean;
+}
+
 export interface SnapshotWorld {
   readonly phase: SnapshotPhase;
   /** Seed the floor generator was given; the same seed rebuilds the same room graph. */
@@ -133,6 +142,7 @@ export interface SnapshotWorld {
   readonly floorNumber?: number;
   readonly reachedRooms?: readonly number[];
   readonly mapLifts?: readonly MapLiftDiscovery[];
+  readonly mapFixtures?: readonly MapFixtureSites[];
   readonly puzzleLocations?: readonly PuzzleLocation[];
   /** Visited floors other than the active one. */
   readonly floors?: readonly FloorSnapshot[];
@@ -403,7 +413,10 @@ function pressure(v: unknown, path: string, seed: string, version: number): Stor
   if (!r.solved && drawerOpen) fail(`${path}.drawerOpen`, 'cannot open before solving');
   if (!drawerOpen && rewardClaimed)
     fail(`${path}.rewardClaimed`, 'cannot be claimed before opening drawer');
-  return { dials, solved: r.solved, notes: [...notes], drawerOpen, rewardClaimed };
+  const doorOpen = r.doorOpen === undefined ? r.solved : r.doorOpen;
+  if (typeof doorOpen !== 'boolean') fail(`${path}.doorOpen`, 'expected a boolean');
+  if (!r.solved && doorOpen) fail(`${path}.doorOpen`, 'cannot open before solving');
+  return { dials, solved: r.solved, notes: [...notes], drawerOpen, rewardClaimed, doorOpen };
 }
 
 function dispatch(v: unknown, path: string, seed: string): StoredDispatchState {
@@ -569,7 +582,8 @@ function validateCalibration(value: unknown, path: string, seed: string): Stored
     typeof r.claimed !== 'boolean'
   )
     fail(path, 'invalid calibration state');
-  const gear = (v: unknown): v is GearId | null => v === null || v === 0 || v === 1 || v === 2;
+  const foundGear = (v: unknown): v is GearId => v === 0 || v === 1 || v === 2;
+  const gear = (v: unknown): v is GearId | null => v === null || foundGear(v);
   if (!gear(r.selected) || !Array.isArray(r.slots) || r.slots.length !== 3 || !r.slots.every(gear))
     fail(path, 'invalid gear layout');
   const occupied = r.slots.filter((id) => id !== null);
@@ -599,6 +613,7 @@ function validateCalibration(value: unknown, path: string, seed: string): Stored
   // Completed orreries from before the coupling step already released their cabinet.
   const priorRepair =
     plan.kind === 'orrery' && r.solved && r.spare === undefined && r.repaired === undefined;
+  if (r.found !== undefined && !Array.isArray(r.found)) fail(`${path}.found`, 'expected an array');
   const state: StoredCalibrationState = {
     kind: plan.kind,
     chart: r.chart,
@@ -610,11 +625,27 @@ function validateCalibration(value: unknown, path: string, seed: string): Stored
     detents: [...r.detents],
     solved: r.solved,
     claimed: r.claimed,
+    // Pre-pickup saves had no inventory field. Treat their installed/selected gears as found so
+    // upgrading never strands a partially solved cabinet.
+    found: Array.isArray(r.found)
+      ? [...r.found]
+      : [
+          ...new Set(
+            [...(r.slots as (GearId | null)[]), r.selected].filter(
+              (id): id is GearId => id !== null,
+            ),
+          ),
+        ],
   };
+  if (state.found.some((id) => !foundGear(id)) || new Set(state.found).size !== state.found.length)
+    fail(path, 'invalid found gears');
   if (
     (state.claimed && !state.solved) ||
     (state.solved && (!state.chart || !calibrated(state, plan))) ||
     (state.kind === 'orrery' && (occupied.length || state.selected !== null)) ||
+    (state.kind === 'orrery' && state.found.length > 0) ||
+    (state.kind === 'gears' &&
+      [...occupied, state.selected].some((id) => id !== null && !state.found.includes(id))) ||
     (state.repaired && (!state.spare || !state.chart)) ||
     (state.kind === 'gears' &&
       (state.key !== 'missing' ||
@@ -923,6 +954,39 @@ function validateMapLifts(value: unknown): MapLiftDiscovery[] {
   });
 }
 
+function validateMapFixtures(value: unknown): MapFixtureSites[] {
+  const path = 'snapshot.mapFixtures';
+  if (!Array.isArray(value) || value.length > 3) fail(path, 'expected up to three surveyed floors');
+  const seen = new Set<number>();
+  return value.map((item, index) => {
+    const floorPath = `${path}[${index}]`;
+    const { floor, bookRooms, windowCache, bells, counterweight, calibration } = rec(
+      item,
+      floorPath,
+    );
+    if ((floor !== 1 && floor !== 2 && floor !== 3) || seen.has(floor))
+      fail(floorPath, 'expected a unique floor');
+    if (
+      typeof windowCache !== 'boolean' ||
+      typeof bells !== 'boolean' ||
+      typeof counterweight !== 'boolean' ||
+      typeof calibration !== 'boolean'
+    )
+      fail(floorPath, 'expected fixture flags');
+    const rooms = roomIds(bookRooms, `${floorPath}.bookRooms`);
+    if (!rooms) fail(floorPath, 'expected book rooms');
+    seen.add(floor);
+    return {
+      floor,
+      bookRooms: rooms,
+      windowCache,
+      bells,
+      counterweight,
+      calibration,
+    };
+  });
+}
+
 function validateMapMarkers(value: unknown): StoredMapMarker[] {
   const path = 'snapshot.mapMarkers';
   if (!Array.isArray(value)) fail(path, 'expected an array');
@@ -1049,6 +1113,7 @@ export function validateSnapshot(raw: unknown): RunSnapshot {
       : { puzzleLocations: puzzleLocations(r.puzzleLocations, 'snapshot.puzzleLocations') }),
     ...(floors === undefined ? {} : { floors }),
     ...(r.mapLifts === undefined ? {} : { mapLifts: validateMapLifts(r.mapLifts) }),
+    ...(r.mapFixtures === undefined ? {} : { mapFixtures: validateMapFixtures(r.mapFixtures) }),
     ...(mapMarkers === undefined ? {} : { mapMarkers }),
   };
 }

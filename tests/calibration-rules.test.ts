@@ -50,6 +50,7 @@ it.each(['gears', 'orrery'] as const)(
     expect(flow.windCalibration()).toBe(kind === 'gears' ? 'stalled' : null);
     if (kind === 'gears') {
       const [a, b, c] = p.gearOrder;
+      for (const id of ids) expect(flow.takeCalibrationGear(id)).toBe(true);
       for (const [slot, id] of [
         [0, b],
         [1, a],
@@ -142,3 +143,26 @@ it.each(['gears', 'orrery'] as const)(
     ).toThrow();
   },
 );
+
+it('requires each gear to be found before it can be selected and preserves the inventory', () => {
+  const flow = make();
+  const seed = seedFor('gears');
+  flow.newRun(seed);
+  flow.travelToFloor(2, 0);
+  expect(flow.selectCalibrationGear(0)).toBe(false);
+  expect(flow.takeCalibrationGear(0)).toBe(true);
+  expect(flow.takeCalibrationGear(0)).toBe(false);
+  expect(flow.calibration.found).toEqual([0]);
+  expect(flow.selectCalibrationGear(0)).toBe(true);
+  const restored = reload(flow);
+  expect(restored.calibration.found).toEqual([0]);
+  expect(restored.selectCalibrationGear(1)).toBe(false);
+  const snapshot = flow.snapshot();
+  if (!snapshot) throw Error('Missing calibration snapshot');
+  expect(() =>
+    validateSnapshot({
+      ...snapshot,
+      run: { ...snapshot.run, calibration: { ...flow.calibration, found: [0, null] } },
+    }),
+  ).toThrow('invalid found gears');
+});

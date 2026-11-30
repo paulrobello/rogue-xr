@@ -603,6 +603,32 @@ export class BreakApart {
     });
   }
 
+  /**
+   * Builds a static representative of each cached debris material/geometry for the loading veil.
+   * These meshes are never registered as bursts and must be removed by the caller after compile.
+   */
+  warmupVariants(assets: readonly EnemyAsset[]): THREE.Group {
+    const root = new THREE.Group();
+    root.name = 'break-apart-warmup';
+    for (const asset of assets) {
+      const model = this.prepareAsset(asset);
+      const sources = skinnedMeshesOf(asset.template);
+      const sample = new THREE.Group();
+      sample.name = `break-apart-warmup-${asset.id}`;
+      for (const piece of model.pieces) {
+        for (const part of piece.parts) {
+          const mesh = new THREE.Mesh(part.geometry, part.material);
+          mesh.name = `piece-${piece.boneName}`;
+          mesh.castShadow = sources[part.mesh]?.castShadow ?? false;
+          mesh.receiveShadow = sources[part.mesh]?.receiveShadow ?? false;
+          sample.add(mesh);
+        }
+      }
+      root.add(sample);
+    }
+    return root;
+  }
+
   /** Shatters an actor at its current pose (call when its death clip has finished). */
   shatterActor(actor: EnemyActor, rng: Stream): Burst | null {
     this.prepareAsset(actor.asset);
