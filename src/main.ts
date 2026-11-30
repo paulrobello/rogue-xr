@@ -57,7 +57,7 @@ import { combatPitch, createDesktopControls } from './desktop/controls.ts';
 import { Walker } from './desktop/walker.ts';
 import { registerDiag } from './diag/diag.ts';
 import { predictDiceInWorker, warmDicePredictionWorker } from './dice/prediction.ts';
-import { prepareBrassDie } from './dice/presenter.ts';
+import { prepareDiceWarmup } from './dice/presenter.ts';
 import { DiceWorld } from './dice/world.ts';
 import { makeClockworkOwlAsset } from './enemies/conservatory-actors.ts';
 import {
@@ -1339,23 +1339,28 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         scene.add(combatShaders);
       }
 
-      const [rooms, models, brassDie] = await Promise.all([
+      const [rooms, models, diceVariants] = await Promise.all([
         roomAssets,
         loadedEnemies(),
         combatShaders
-          ? prepareBrassDie(renderer, sharedDiceModels(), heroEnv).catch((error: unknown) => {
-              console.warn('brass die warm-up unavailable', error);
+          ? prepareDiceWarmup(renderer, sharedDiceModels(), heroEnv).catch((error: unknown) => {
+              console.warn('dice warm-up unavailable', error);
               return null;
             })
           : null,
       ]);
-      if (brassDie) combatShaders?.add(brassDie);
+      if (diceVariants) combatShaders?.add(diceVariants);
       const [cardArt] = await Promise.all([
         cardArtReady,
         soundReady,
         xr.handsReady,
         loadIconSheet().catch((error: unknown) => console.warn('UI icon atlas unavailable', error)),
       ]);
+      if (combatShaders && ui) {
+        const rewardVariants = ui.rewardShaderVariants();
+        uiScene.add(rewardVariants);
+        await xr.warmBoardShaders(uiScene);
+      }
       // One instance per baked room and per loaded automaton, so every program (the corridor's
       // cloth and lamp glass, the vault's braziers, each model's skinning) links behind the veil
       // even when this floor never places it.
@@ -1377,7 +1382,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
           ...(decor?.textures ?? []),
           // The fan samples all atlas pages on its first draw, even for a small opening hand.
           ...(cardArt?.pages ?? []),
-          ...(brassDie ? floorTextures(brassDie) : []),
+          ...(diceVariants ? floorTextures(diceVariants) : []),
           ...floorTextures(target.world.group),
         ]);
         for (const room of target.styledRooms) {

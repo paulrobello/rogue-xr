@@ -288,17 +288,45 @@ function bindAuthoredFaces(models: DiceAsset, pages: DiePages): void {
   );
 }
 
-/** Returns the shared authored d6 with the same maps and probe used by a live throw. */
-export async function prepareBrassDie(
+/**
+ * Returns hidden authored dice, the procedural d4, and a result label using the same maps, probe
+ * and materials as a live throw. Keeping these representatives attached to the boot veil makes
+ * every die variant and the result-label shader resident before the first combat throw settles.
+ */
+export async function prepareDiceWarmup(
   renderer: THREE.WebGLRenderer,
   models: Promise<DiceAsset | null>,
   env: THREE.Texture | null,
-): Promise<THREE.Mesh | null> {
+): Promise<THREE.Group> {
   const [asset, pages] = await Promise.all([models, loadDiePages(renderer)]);
-  if (!asset?.has('d6')) return null;
-  asset.setEnvironment(env ?? roomProbe(renderer), DICE_ENV_INTENSITY);
-  bindAuthoredFaces(asset, pages);
-  return asset.spawn('d6');
+  const probe = env ?? roomProbe(renderer);
+  if (asset) {
+    asset.setEnvironment(probe, DICE_ENV_INTENSITY);
+    bindAuthoredFaces(asset, pages);
+  }
+  const warm = new THREE.Group();
+  warm.name = 'dice-shader-variants';
+  for (const kind of ['d6', 'd8', 'd12'] as const) {
+    if (!asset?.has(kind)) continue;
+    const die = asset.spawn(kind);
+    die.name = `warm-${kind}`;
+    warm.add(die);
+  }
+  const blank = whitePixel();
+  const d4Geometry = buildD4Geometry();
+  const d4Material = createD4Material(pages.d4 ?? d4FaceTexture(), blank);
+  d4Material.envMap = probe;
+  d4Material.envMapIntensity = DICE_ENV_INTENSITY;
+  bindD4Faces(d4Geometry, d4Material, pages, blank);
+  const d4 = new THREE.Mesh(d4Geometry, d4Material);
+  d4.name = 'warm-d4';
+  warm.add(d4);
+  const label = resultSprite(6);
+  if (label) {
+    label.name = 'warm-dice-result-label';
+    warm.add(label);
+  }
+  return warm;
 }
 
 const whitePixel = (): THREE.Texture => {
@@ -355,6 +383,41 @@ function d4FaceTexture(): THREE.CanvasTexture | null {
   const texture = new THREE.CanvasTexture(ctx.canvas);
   configureTextTexture(texture);
   return texture;
+}
+
+function createD4Material(
+  texture: THREE.Texture | null,
+  blank: THREE.Texture,
+): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: texture ? '#ffffff' : IRON_D4_COLOR,
+    map: texture,
+    emissiveMap: blank,
+    emissive: '#000000',
+    metalness: 0.58,
+    roughness: 0.43,
+    flatShading: true,
+  });
+}
+
+function bindD4Faces(
+  geometry: THREE.BufferGeometry,
+  material: THREE.MeshStandardMaterial,
+  pages: DiePages,
+  blank: THREE.Texture,
+): void {
+  const d4Set = pages.manifest.dice['iron-d4'];
+  if (!pages.d4 || !d4Set) return;
+  const uv = geometry.getAttribute('uv') as THREE.BufferAttribute;
+  uv.set(d4FaceUvs(d4Set, geometry.getAttribute('position').array));
+  uv.needsUpdate = true;
+  material.map = pages.d4;
+  material.color.set('#ffffff');
+  const mask = pages.d4Glow ?? null;
+  material.emissiveMap = mask ?? blank;
+  material.emissive.set(mask ? '#ffffff' : '#000000');
+  material.emissiveIntensity = mask ? DICE_GLOW_INTENSITY : 0;
+  material.needsUpdate = true;
 }
 
 function buildD4Geometry(): THREE.BufferGeometry {
@@ -486,15 +549,7 @@ export class DicePresenter {
       flatShading: true,
     });
     this.d4Texture = d4FaceTexture();
-    this.d4Material = new THREE.MeshStandardMaterial({
-      color: this.d4Texture ? '#ffffff' : IRON_D4_COLOR,
-      map: this.d4Texture,
-      emissiveMap: blank,
-      emissive: '#000000',
-      metalness: 0.58,
-      roughness: 0.43,
-      flatShading: true,
-    });
+    this.d4Material = createD4Material(this.d4Texture, blank);
     if (this.d4Texture) this.textures.push(this.d4Texture);
     this.materials.push(this.d6Material, this.d8Material, this.d4Material);
     // The waiting die's pulsing ring, drawn flat on the tray floor; its own resources, so the
@@ -773,7 +828,7 @@ export class DicePresenter {
    * `map`, the glow pages (when present) as `emissiveMap`, so only pips and numerals emit.
    */
   applyFaces(pages: DiePages): void {
-    const glow = { d6: pages.d6Glow ?? null, d8: pages.d8Glow ?? null, d4: pages.d4Glow ?? null };
+    const glow = { d6: pages.d6Glow ?? null, d8: pages.d8Glow ?? null };
     if (this.options.models) bindAuthoredFaces(this.options.models, pages);
     const d6Uv = this.d6Geometry.getAttribute('uv') as THREE.BufferAttribute;
     d6Uv.set(d6FaceUvs(pages.manifest.dice['brass-d6'], d6Uv.array));
@@ -783,19 +838,7 @@ export class DicePresenter {
       d8FaceUvs(pages.manifest.dice['glass-d8'], this.d8Geometry.getAttribute('position').array),
     );
     d8Uv.needsUpdate = true;
-    const d4Set = pages.manifest.dice['iron-d4'];
-    if (pages.d4 && d4Set) {
-      const d4Uv = this.d4Geometry.getAttribute('uv') as THREE.BufferAttribute;
-      d4Uv.set(d4FaceUvs(d4Set, this.d4Geometry.getAttribute('position').array));
-      d4Uv.needsUpdate = true;
-      this.d4Material.map = pages.d4;
-      this.d4Material.color.set('#ffffff');
-      const mask = glow.d4;
-      this.d4Material.emissiveMap = mask ?? this.blank;
-      this.d4Material.emissive.set(mask ? '#ffffff' : '#000000');
-      this.d4Material.emissiveIntensity = mask ? DICE_GLOW_INTENSITY : 0;
-      this.d4Material.needsUpdate = true;
-    }
+    bindD4Faces(this.d4Geometry, this.d4Material, pages, this.blank);
     for (const [material, page, lit] of [
       [this.d6Material, pages.d6, glow.d6],
       [this.d8Material, pages.d8, glow.d8],

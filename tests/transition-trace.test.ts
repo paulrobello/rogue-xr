@@ -121,3 +121,64 @@ it('attributes links and compressed uploads to the drawable and restores the ori
   ]);
   expect(renderer.renderBufferDirect).toBe(draw);
 });
+
+it('disambiguates unnamed sibling meshes and records shader-variant flags', () => {
+  const gl = { linkProgram: vi.fn() };
+  const draw: THREE.WebGLRenderer['renderBufferDirect'] = () => gl.linkProgram();
+  const renderer = { renderBufferDirect: draw };
+  const trace = traceTransitions(gl, renderer);
+  const scene = new THREE.Scene();
+  const group = new THREE.Group();
+  scene.add(group);
+  const firstMaterial = new THREE.MeshStandardMaterial({
+    transparent: true,
+    fog: false,
+    toneMapped: false,
+  });
+  firstMaterial.map = new THREE.Texture();
+  const secondMaterial = new THREE.MeshStandardMaterial({ fog: true, toneMapped: true });
+  const first = new THREE.Mesh(new THREE.PlaneGeometry(), firstMaterial);
+  const second = new THREE.Mesh(new THREE.PlaneGeometry(), secondMaterial);
+  group.add(first, second);
+
+  renderer.renderBufferDirect(new THREE.Camera(), scene, first.geometry, first.material, first, {
+    start: 0,
+    count: 3,
+  });
+  renderer.renderBufferDirect(new THREE.Camera(), scene, second.geometry, second.material, second, {
+    start: 0,
+    count: 3,
+  });
+  trace.frame(0, performance.now(), {
+    floor: 1,
+    room: 1,
+    phase: 'idle',
+    covered: false,
+    black: false,
+    xr: true,
+  });
+
+  const drawables = trace.log().frames[0].drawables ?? [];
+  expect(drawables).toHaveLength(2);
+  expect(drawables[0].scenePath).not.toBe(drawables[1].scenePath);
+  expect(drawables[0].scenePath).toMatch(/Scene\[0\]\/Group\[0\]\/Mesh\[0\]$/);
+  expect(drawables[1].scenePath).toMatch(/Scene\[0\]\/Group\[0\]\/Mesh\[1\]$/);
+  expect(drawables[0].geometryFlags).toMatchObject({
+    indexed: true,
+    attributes: ['normal', 'position', 'uv'],
+    morphTargets: false,
+    instanced: false,
+  });
+  expect(drawables[0].materialFlags).toMatchObject({
+    maps: ['map'],
+    transparent: true,
+    fog: false,
+    toneMapped: false,
+  });
+  expect(drawables[1].materialFlags).toMatchObject({
+    maps: [],
+    transparent: false,
+    fog: true,
+    toneMapped: true,
+  });
+});

@@ -2538,11 +2538,25 @@ export class FlowUi {
     this.flight = { card: slot.id, face, from: at.clone(), target, t: 0 };
   }
 
-  private buildReward(): void {
+  /** Builds a hidden reward using the live board factories and retains its shader variants. */
+  rewardShaderVariants(): THREE.Group {
+    const preview = new FlowUi({
+      ...this.deps,
+      update: undefined,
+      rewardCards: { ...this.deps.rewardCards, syncLabels: false, loadArt: false },
+    });
+    preview.buildReward({ cards: ['strike'], cogs: 0, tier: 'regular' }, new Set());
+    preview.root.name = 'reward-shader-variants';
+    return preview.root;
+  }
+
+  private buildReward(
+    offer: Pick<NonNullable<FlowUiDeps['flow']['offer']>, 'cards' | 'cogs' | 'tier'> | null = this
+      .deps.flow.offer,
+    deck = new Set(this.deps.flow.run?.deck ?? []),
+  ): void {
     const { flow } = this.deps;
-    const offer = flow.offer;
     if (!offer) return;
-    const deck = new Set(flow.run?.deck ?? []);
     const n = offer.cards.length;
     const width = Math.min(1.25, 0.3 * n + 0.02 * (n - 1));
     const cardHeight = ((width - 0.02 * (n - 1)) / n) * HOLO_CARD_ASPECT;

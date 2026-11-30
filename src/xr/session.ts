@@ -72,6 +72,7 @@ export interface XrRig {
   trackedPalm(side: Side): TrackedPalm | null;
   /** Draws in-world boards against nearer hands in the same pass. */
   renderBoards(boards: THREE.Scene): void;
+  warmBoardShaders(boards: THREE.Scene): Promise<void>;
   /**
    * Aims each controller's pointer beam (hidden for tracked hands and outside XR) and returns the
    * scene holding the beams, for a pass drawn after the menu boards. A hit distance ends that
@@ -268,6 +269,10 @@ export function createXrRig(
     indexFingertips: () => byHand<THREE.Vector3>(sources, (source) => source.indexFingertip),
     trackedPalm: (side) =>
       sources.find((source) => source.input?.handedness === side)?.palm ?? null,
+    async warmBoardShaders(boards) {
+      await renderer.compileAsync(boards, camera);
+      await handDepth.warm(boards, camera);
+    },
     renderBoards(boards) {
       if (session.presenting) handDepth.render(boards, camera);
       else renderer.render(boards, camera);

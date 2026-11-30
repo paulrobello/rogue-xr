@@ -1,4 +1,4 @@
-import type { Material, Object3D, WebGLRenderer } from 'three';
+import type { BufferGeometry, Material, Object3D, WebGLRenderer } from 'three';
 
 const GL_OPERATIONS = [
   'compileShader',
@@ -52,8 +52,42 @@ type DrawableTiming = OperationTiming & {
   operation: GlOperation;
   object: string;
   parent: string;
+  scenePath: string;
   material: string;
   materialType: string;
+  target: string | null;
+  geometryFlags: {
+    indexed: boolean;
+    attributes: readonly string[];
+    morphTargets: boolean;
+    morphNormals: boolean;
+    instanced: boolean;
+  };
+  materialFlags: {
+    maps: readonly string[];
+    transparent: boolean;
+    alphaTest: number;
+    fog: boolean;
+    toneMapped: boolean;
+    vertexColors: boolean;
+    flatShading: boolean;
+    side: number;
+    depthPacking: number | null;
+  };
+  objectFlags: {
+    instanced: boolean;
+    skinned: boolean;
+    morphTargets: boolean;
+  };
+};
+type DrawableIdentity = {
+  operation: GlOperation;
+  object: Object3D;
+  material: Material;
+  geometry: BufferGeometry | null;
+  target: string | null;
+  side: number;
+  depthPacking: number | null;
 };
 type FrameTrace = FrameLocation & {
   wallMs: number;
@@ -71,28 +105,119 @@ const DOORWAY_WINDOW_MS = 350;
 const MARK_LIMIT = 150;
 const DRAWABLE_LIMIT = 24;
 
+function scenePath(object: Object3D): string {
+  const segments: string[] = [];
+  let current: Object3D | null = object;
+  while (current) {
+    const siblingIndex = current.parent?.children.indexOf(current) ?? 0;
+    const label = current.name || current.type;
+    segments.unshift(`${label}[${siblingIndex}]`);
+    current = current.parent;
+  }
+  return segments.join('/');
+}
+
+function geometryFlags(geometry: BufferGeometry): DrawableTiming['geometryFlags'] {
+  return {
+    indexed: geometry.index !== null,
+    attributes: Object.keys(geometry.attributes).sort(),
+    morphTargets: Object.keys(geometry.morphAttributes).length > 0,
+    morphNormals: geometry.morphAttributes.normal !== undefined,
+    instanced:
+      'isInstancedBufferGeometry' in geometry && geometry.isInstancedBufferGeometry === true,
+  };
+}
+
+const EMPTY_GEOMETRY_FLAGS: DrawableTiming['geometryFlags'] = {
+  indexed: false,
+  attributes: [],
+  morphTargets: false,
+  morphNormals: false,
+  instanced: false,
+};
+
+function materialFlags(material: Material): DrawableTiming['materialFlags'] {
+  const maps = [
+    'map',
+    'alphaMap',
+    'aoMap',
+    'bumpMap',
+    'displacementMap',
+    'emissiveMap',
+    'envMap',
+    'lightMap',
+    'metalnessMap',
+    'normalMap',
+    'roughnessMap',
+    'specularMap',
+  ].filter((name) => (material as Material & Record<string, unknown>)[name] != null);
+  const values = material as Material & {
+    alphaTest?: number;
+    fog?: boolean;
+    vertexColors?: boolean;
+    flatShading?: boolean;
+    depthPacking?: number;
+  };
+  return {
+    maps,
+    transparent: material.transparent,
+    alphaTest: values.alphaTest ?? 0,
+    fog: values.fog ?? false,
+    toneMapped: material.toneMapped,
+    vertexColors: values.vertexColors ?? false,
+    flatShading: values.flatShading ?? false,
+    side: material.side,
+    depthPacking: values.depthPacking ?? null,
+  };
+}
+
+function objectFlags(object: Object3D): DrawableTiming['objectFlags'] {
+  const candidate = object as Object3D & {
+    isInstancedMesh?: boolean;
+    isSkinnedMesh?: boolean;
+    morphTargetInfluences?: readonly number[];
+    morphTexture?: unknown;
+  };
+  return {
+    instanced: candidate.isInstancedMesh === true,
+    skinned: candidate.isSkinnedMesh === true,
+    morphTargets: candidate.morphTargetInfluences !== undefined,
+  };
+}
+
 /** Measures synchronous WebGL call duration. Veil marks delimit asynchronous program waits. */
 export function traceTransitions(
   gl: Partial<Record<GlOperation, unknown>>,
-  renderer?: Pick<WebGLRenderer, 'renderBufferDirect'>,
+  renderer?: Pick<WebGLRenderer, 'renderBufferDirect'> &
+    Partial<Pick<WebGLRenderer, 'getRenderTarget'>>,
 ) {
   const originals = new Map<GlOperation, PropertyDescriptor | undefined>();
   let operations: Operations = {};
   let drawables: DrawableTiming[] = [];
   let object: Object3D | null = null;
   let material: Material | null = null;
+  let geometry: BufferGeometry | null = null;
+  let target: string | null = null;
+  let drawableKeys: DrawableIdentity[] = [];
   const originalDraw = renderer?.renderBufferDirect;
   if (renderer && originalDraw) {
     renderer.renderBufferDirect = function (...args) {
       const previousObject = object;
       const previousMaterial = material;
+      const previousGeometry = geometry;
+      const previousTarget = target;
       object = args[4];
       material = args[3];
+      geometry = args[2];
+      const renderTarget = renderer?.getRenderTarget?.();
+      target = renderTarget ? renderTarget.texture.name || renderTarget.constructor.name : null;
       try {
         originalDraw.apply(this, args);
       } finally {
         object = previousObject;
         material = previousMaterial;
+        geometry = previousGeometry;
+        target = previousTarget;
       }
     };
   }
@@ -103,25 +228,48 @@ export function traceTransitions(
     const parent = object.parent?.name ?? '';
     const materialName = material.name;
     const materialType = material.type;
-    const existing = drawables.find(
-      (draw) =>
-        draw.operation === operation &&
-        draw.object === name &&
-        draw.parent === parent &&
-        draw.material === materialName &&
-        draw.materialType === materialType,
+    const values = material as Material & { depthPacking?: number };
+    const depthPacking = values.depthPacking ?? null;
+    const keyIndex = drawableKeys.findIndex(
+      (key) =>
+        key.operation === operation &&
+        key.object === object &&
+        key.material === material &&
+        key.geometry === geometry &&
+        key.target === target &&
+        key.side === material.side &&
+        key.depthPacking === depthPacking,
     );
-    if (existing) {
+    if (keyIndex >= 0) {
+      const existing = drawables[keyIndex];
       existing.calls++;
       existing.totalMs += ms;
       existing.maxMs = Math.max(existing.maxMs, ms);
     } else if (drawables.length < DRAWABLE_LIMIT) {
+      drawableKeys.push({
+        operation,
+        object,
+        material,
+        geometry,
+        target,
+        side: material.side,
+        depthPacking,
+      });
+      const path = scenePath(object);
+      const geometryVariantFlags = geometry ? geometryFlags(geometry) : EMPTY_GEOMETRY_FLAGS;
+      const materialVariantFlags = materialFlags(material);
+      const objectVariantFlags = objectFlags(object);
       drawables.push({
         operation,
         object: name,
         parent,
+        scenePath: path,
         material: materialName,
         materialType,
+        target,
+        geometryFlags: geometryVariantFlags,
+        materialFlags: materialVariantFlags,
+        objectFlags: objectVariantFlags,
         calls: 1,
         totalMs: ms,
         maxMs: ms,
@@ -231,6 +379,7 @@ export function traceTransitions(
       worldRenderCpuMs = null;
       operations = {};
       if (drawables.length > 0) drawables = [];
+      drawableKeys = [];
     },
     log: () => ({
       marks,

@@ -16,7 +16,7 @@ it('draws hand depth and boards in one render and restores live hand properties'
   world.add(hands);
   const camera = new THREE.PerspectiveCamera();
   const render = vi.fn();
-  const depth = createHandDepthPass({ render }, world, hands);
+  const depth = createHandDepthPass({ render, compileAsync: vi.fn() }, world, hands);
   rig.visible = false;
   depth.render(boards, camera);
   expect(render).toHaveBeenCalledOnce();
@@ -44,5 +44,38 @@ it('draws hand depth and boards in one render and restores live hand properties'
   expect(hands.parent).toBe(world);
   expect(hand.material).toBe(original);
   expect(rig.renderOrder).toBe(0);
+  depth.dispose();
+});
+
+it('prepares both hidden hand variants against the board scene with the live depth material', async () => {
+  const world = new THREE.Scene();
+  const boards = new THREE.Scene();
+  const hands = new THREE.Group();
+  hands.visible = false;
+  world.add(hands);
+  const arm = new THREE.Mesh();
+  const skin = new THREE.SkinnedMesh();
+  hands.add(arm, skin);
+  const originals = [arm.material, skin.material];
+  const materials: THREE.Material[] = [];
+  const camera = new THREE.Camera();
+  const compileAsync = vi.fn(async (object: THREE.Object3D, ..._args: unknown[]) => {
+    const mesh = object as THREE.Mesh;
+    materials.push(mesh.material as THREE.Material);
+    await Promise.resolve();
+    expect(mesh.material).toBe(originals[mesh === arm ? 0 : 1]);
+    return mesh;
+  });
+  const render = vi.fn();
+  const depth = createHandDepthPass({ render, compileAsync }, world, hands);
+  await depth.warm(boards, camera);
+  expect(compileAsync.mock.calls).toEqual([
+    [arm, camera, boards],
+    [skin, camera, boards],
+  ]);
+  expect(materials[0]).toBe(materials[1]);
+  expect(materials[0]).toMatchObject({ colorWrite: false });
+  expect(hands.parent).toBe(world);
+  expect(render).not.toHaveBeenCalled();
   depth.dispose();
 });

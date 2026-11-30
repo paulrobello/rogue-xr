@@ -4,13 +4,37 @@ const HAND_DEPTH_ORDER = -10_000;
 
 /** Draws hand depth and the boards together, before the XR target can discard depth. */
 export function createHandDepthPass(
-  renderer: Pick<THREE.WebGLRenderer, 'render'>,
+  renderer: Pick<THREE.WebGLRenderer, 'render' | 'compileAsync'>,
   world: THREE.Scene,
   hands: THREE.Group,
 ) {
   const depth = new THREE.MeshDepthMaterial({ colorWrite: false });
+  const depthMaterials = (material: THREE.Mesh['material']): THREE.Mesh['material'] =>
+    Array.isArray(material)
+      ? material.map((entry) => (entry.visible ? depth : entry))
+      : material.visible
+        ? depth
+        : material;
 
   return {
+    async warm(boards: THREE.Scene, camera: THREE.Camera): Promise<void> {
+      const meshes: THREE.Mesh[] = [];
+      hands.traverse((object) => {
+        if (object instanceof THREE.Mesh) meshes.push(object);
+      });
+      for (const mesh of meshes) {
+        const original = mesh.material;
+        mesh.material = depthMaterials(original);
+        let linking: Promise<THREE.Object3D>;
+        try {
+          // compileAsync captures the material synchronously, then waits for its program.
+          linking = renderer.compileAsync(mesh, camera, boards);
+        } finally {
+          mesh.material = original;
+        }
+        await linking;
+      }
+    },
     render(boards: THREE.Scene, camera: THREE.Camera): void {
       if (!hands.visible || !hands.children.some((hand) => hand.visible)) {
         renderer.render(boards, camera);
@@ -29,11 +53,7 @@ export function createHandDepthPass(
           if (!(object instanceof THREE.Mesh)) return;
           const original = object.material;
           materials.set(object, original);
-          object.material = Array.isArray(original)
-            ? original.map((material) => (material.visible ? depth : material))
-            : original.visible
-              ? depth
-              : original;
+          object.material = depthMaterials(original);
         });
         renderer.render(boards, camera);
       } finally {
