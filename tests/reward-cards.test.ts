@@ -73,6 +73,44 @@ function instance(body: THREE.InstancedMesh, i: number) {
 const fakeArt = (): CardFaceArt => ({ atlas, pages: atlas.pages.map(() => new THREE.Texture()) });
 
 describe('reward board card faces (F7)', () => {
+  it('reuses the warmed header, updates its payout, and keeps its backing until UI disposal', () => {
+    const { flow, ui, head } = rewardFight({ art: fakeArt(), syncLabels: false });
+    const uploads = new Set<THREE.Texture>();
+    const upload = vi.fn((texture: THREE.Texture) => uploads.add(texture));
+    ui.warmRewardHeaders(upload);
+    const uploadCount = upload.mock.calls.length;
+    expect(uploadCount).toBeGreaterThan(0);
+    ui.warmRewardHeaders(upload);
+    expect(upload).toHaveBeenCalledTimes(uploadCount);
+
+    flow.fightEnded({ room: 1, outcome: 'win', tier: 'regular' });
+    ui.sync(head);
+    const header = ui.root.getObjectByName('reward-info-board');
+    if (!header) throw new Error('missing reward header');
+    const backing = header.children.find(
+      (child): child is THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> =>
+        child instanceof THREE.Mesh && uploads.has(child.material.map),
+    );
+    if (!backing?.material.map) throw new Error('reward backing was not warmed');
+    const disposed = vi.fn();
+    backing.material.map.addEventListener('dispose', disposed);
+
+    flow.pickReward('skip');
+    ui.sync(head);
+    expect(header.parent).toBeNull();
+    expect(disposed).not.toHaveBeenCalled();
+
+    flow.fightStarted(2);
+    flow.fightEnded({ room: 2, outcome: 'win', tier: 'elite' });
+    ui.sync(head);
+    expect(ui.root.getObjectByName('reward-info-board')).toBe(header);
+    expect(header.getObjectByName('reward-info-cogs')?.userData.labelText).toBe(
+      `${flow.offer?.cogs} cogs · choose one card for the deck`,
+    );
+    ui.dispose();
+    expect(disposed).toHaveBeenCalledOnce();
+  });
+
   it('prepares the seeded offer offscreen and reuses it when the fight is won', () => {
     vi.useFakeTimers();
     vi.stubGlobal('requestIdleCallback', undefined);

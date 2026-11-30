@@ -1364,6 +1364,7 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         loadIconSheet().catch((error: unknown) => console.warn('UI icon atlas unavailable', error)),
       ]);
       if (combatShaders && ui) {
+        ui.warmRewardHeaders((texture) => renderer.initTexture(texture));
         const rewardVariants = ui.rewardShaderVariants();
         uiScene.add(rewardVariants);
         await xr.warmBoardShaders(uiScene);
