@@ -53,7 +53,7 @@ function bulwark(): THREE.Group {
   return root;
 }
 
-function plating(environment: THREE.Texture | null): THREE.Group {
+export function createRivetPlateEffect(environment: THREE.Texture | null): THREE.Group {
   const root = new THREE.Group();
   const alloy = (
     color: number,
@@ -253,7 +253,7 @@ export class FoundryFx extends THREE.Group {
       return { root, materials: [...materials], age: LIFETIME, height: 0 };
     };
     this.poses = {
-      'rivet-plate': make(plating(environment), 'rivet-plate'),
+      'rivet-plate': make(createRivetPlateEffect(environment), 'rivet-plate'),
       'brass-bulwark': make(bulwark(), 'brass-bulwark'),
       'anchor-glyph': make(anchor(), 'anchor-glyph'),
       'quench-seal': make(quenchWard(), 'quench-seal'),

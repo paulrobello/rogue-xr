@@ -62,6 +62,7 @@ export interface QuestPerfCombatFrame {
   readonly worldRenderMs: number;
   readonly overlayRenderMs: number;
   readonly diceLookaheadMs: number;
+  readonly rewardUiMs?: number;
 }
 
 export interface QuestPerfWindow {
@@ -73,6 +74,7 @@ export interface QuestPerfWindow {
   readonly stages: readonly QuestPerfStageSummary[];
   /** The worst observed XR interval in this combat window, with timings from the preceding callback. */
   readonly slowestCombatFrame?: QuestPerfCombatFrame;
+  readonly rewardRevealFrame?: QuestPerfCombatFrame;
   readonly peakWorldDrawCalls: number;
   readonly peakWorldTriangles: number;
 }
@@ -179,6 +181,7 @@ export function createQuestPerfProfiler(
     cadence: CadenceState;
     stages: StageTotals;
     slowestCombatFrame?: QuestPerfCombatFrame;
+    rewardRevealFrame?: QuestPerfCombatFrame;
     peakWorldDrawCalls: number;
     peakWorldTriangles: number;
   } | null = null;
@@ -197,6 +200,7 @@ export function createQuestPerfProfiler(
   let worldRenderMs = 0;
   let overlayRenderMs = 0;
   let diceLookaheadMs = 0;
+  let rewardUiMs = 0;
 
   function aggregateStage(totals: StageTotals, label: string, ms: number): void {
     const current = totals.get(label) ?? { count: 0, totalMs: 0, maxMs: 0 };
@@ -266,6 +270,7 @@ export function createQuestPerfProfiler(
       if (label === 'render.submit.cpu') worldRenderMs += ms;
       if (label === 'render.overlays.cpu') overlayRenderMs += ms;
       if (label === 'combat.dice.throw-lookahead') diceLookaheadMs += ms;
+      if (label === 'flow.reward-ui') rewardUiMs += ms;
     }
     if (ms < QUEST_PERF_MIN_SAMPLE_MS) return;
     samples.push({
@@ -324,6 +329,7 @@ export function createQuestPerfProfiler(
       cadence: cadenceLog(window.cadence),
       stages: stageLog(window.stages),
       ...(window.slowestCombatFrame ? { slowestCombatFrame: window.slowestCombatFrame } : {}),
+      ...(window.rewardRevealFrame ? { rewardRevealFrame: window.rewardRevealFrame } : {}),
       peakWorldDrawCalls: window.peakWorldDrawCalls,
       peakWorldTriangles: window.peakWorldTriangles,
     };
@@ -373,18 +379,22 @@ export function createQuestPerfProfiler(
         window.cadence.last !== null
       ) {
         const intervalMs = time - window.cadence.last;
-        if (
+        const slowest =
           intervalMs > (window.slowestCombatFrame?.intervalMs ?? 0) &&
-          intervalMs <= CADENCE_PAUSE_MS
-        ) {
-          window.slowestCombatFrame = {
+          intervalMs <= CADENCE_PAUSE_MS;
+        const rewardReveal = context?.phase === 'reward';
+        if (slowest || rewardReveal) {
+          const previousFrame = {
             wallMs: frameWallMs,
             intervalMs,
             cpuMs: frameCpuMs,
             worldRenderMs,
             overlayRenderMs,
             diceLookaheadMs,
+            rewardUiMs,
           };
+          if (slowest) window.slowestCombatFrame = previousFrame;
+          if (rewardReveal) window.rewardRevealFrame = previousFrame;
         }
       }
       frameWallMs = mode === 'xr' && context?.phase === 'combat' ? Date.now() : 0;
@@ -392,6 +402,7 @@ export function createQuestPerfProfiler(
       worldRenderMs = 0;
       overlayRenderMs = 0;
       diceLookaheadMs = 0;
+      rewardUiMs = 0;
       if (fight) recordCadence(fight.cadence[mode], time, targetHz);
       if (window?.mode === mode) recordCadence(window.cadence, time, window.targetHz);
       if (

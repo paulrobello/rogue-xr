@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseCardAtlas } from '../src/cards/card-atlas.ts';
 import type { CardFaceArt } from '../src/cards/card-face-material.ts';
 import { STARTER_DECK } from '../src/content/cards.ts';
@@ -83,7 +83,7 @@ describe('reward board card faces (F7)', () => {
       expect(frameUv.getX(i)).toBeCloseTo(atlas.frames[definition.frame].uv[0]);
     });
     for (const id of offer.cards) {
-      expect(ui.root.getObjectByName(`reward-card-fallback-${id}`)?.visible).toBe(false);
+      expect(ui.root.getObjectByName(`reward-card-fallback-${id}`)).toBeUndefined();
     }
     const { scale } = instance(body, 0);
     expect(scale.y / scale.x).toBeCloseTo(HOLO_CARD_ASPECT, 5);
@@ -132,19 +132,15 @@ describe('reward board card faces (F7)', () => {
 
   it('frees its geometry and materials when the board closes, never the atlas pages', () => {
     const art = fakeArt();
-    const { flow, ui, head, offer, body } = rewardBoard({ art, syncLabels: false });
+    const { flow, ui, head, body } = rewardBoard({ art, syncLabels: false });
     const disposed: string[] = [];
     body.geometry.addEventListener('dispose', () => disposed.push('geometry'));
     (body.material as THREE.Material).addEventListener('dispose', () => disposed.push('material'));
-    const fallback = ui.root.getObjectByName(
-      `reward-card-fallback-${offer.cards[0]}`,
-    ) as THREE.Mesh;
-    fallback.geometry.addEventListener('dispose', () => disposed.push('fallback'));
     for (const page of art.pages) page.addEventListener('dispose', () => disposed.push('page'));
     flow.pickReward('skip');
     ui.sync(head);
     expect(ui.root.getObjectByName('reward-card-bodies')).toBeUndefined();
-    expect(disposed).toEqual(expect.arrayContaining(['geometry', 'material', 'fallback']));
+    expect(disposed).toEqual(expect.arrayContaining(['geometry', 'material']));
     expect(disposed).not.toContain('page');
     ui.dispose();
   });
@@ -164,7 +160,10 @@ describe('reward board card faces (F7)', () => {
     expect(fallback.position.z).toBeCloseTo(z + REWARD_HOVER_LIFT);
     ui.hover(null);
     expect(fallback.position.z).toBeCloseTo(z);
+    const disposed = vi.fn();
+    fallback.geometry.addEventListener('dispose', disposed);
     ui.dispose();
+    expect(disposed).toHaveBeenCalledOnce();
   });
 
   it('frees its blank placeholder page after the art replaced it, late art included', () => {

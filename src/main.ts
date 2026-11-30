@@ -40,6 +40,7 @@ import {
 import { CanvasLabel } from './combat-view/canvas-label.ts';
 import { CastFx } from './combat-view/cast-fx.ts';
 import { CastReveal } from './combat-view/cast-reveal.ts';
+import { createRivetPlateEffect } from './combat-view/foundry-fx.ts';
 import {
   HitFeedback,
   hapticFor,
@@ -1335,7 +1336,13 @@ async function prepareFloor(target: FloorView, boot = false): Promise<void> {
         // Three.js retains the programs even before a CombatSession owns matching materials.
         combatShaders.name = 'combat-shader-variants';
         combatShaders.visible = false;
-        combatShaders.add(new CastFx(), new CastReveal(), new BatchedText(), new SigilPlate());
+        combatShaders.add(
+          new CastFx(),
+          new CastReveal(),
+          new BatchedText(),
+          new SigilPlate(),
+          createRivetPlateEffect(heroEnv),
+        );
         scene.add(combatShaders);
       }
 
@@ -4280,7 +4287,9 @@ function updateFrame(time: number, frame?: XRFrame): void {
     hands && (flow.phase === 'explore' || flow.phase === 'combat') ? xr.trackedPalm('left') : null;
   if (glyphPalm) camera.getWorldPosition(handMenuEye);
   if (handMenu.update(glyphPalm, hands?.right ?? null, handMenuEye)) toggleMenu();
+  const rewardUiStage = flow.phase === 'reward' ? questPerfStageStart('flow.reward-ui') : null;
   ui?.sync(camera);
+  if (rewardUiStage !== null) questPerfStageEnd(rewardUiStage);
   let touchHover: string | null = null;
   const menuInteractive = xr.presenting && !busy() && ui?.visible;
   const leftTip = menuInteractive ? (hands?.left ?? null) : null;

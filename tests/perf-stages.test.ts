@@ -93,7 +93,9 @@ describe('Quest stage profiling', () => {
     const world = profiler.start('render.submit.cpu');
     now += 114;
     profiler.end(world);
+    const reward = profiler.start('flow.reward-ui');
     now += 4;
+    profiler.end(reward);
     profiler.end(cpu);
     profiler.frame(173, context);
     for (let i = 0; i <= QUEST_PERF_MAX_SAMPLES; i++) {
@@ -112,6 +114,16 @@ describe('Quest stage profiling', () => {
       worldRenderMs: 114,
       overlayRenderMs: 0,
       diceLookaheadMs: 0,
+      rewardUiMs: 4,
+    });
+    const reveal = profiler.start('flow.reward-ui');
+    now += 2;
+    profiler.end(reveal);
+    profiler.frame(205, { ...context, phase: 'reward' });
+    profiler.persist();
+    expect(readStoredQuestPerf(store)?.windows[0]).toMatchObject({
+      slowestCombatFrame: { intervalMs: 173 },
+      rewardRevealFrame: { intervalMs: 17, rewardUiMs: 2 },
     });
   });
 

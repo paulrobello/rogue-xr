@@ -158,6 +158,7 @@ export class RewardCardFaces {
     this.syncLabels = opts.syncLabels ?? true;
     this.newCardIds = new Set(opts.newCardIds ?? []);
     this.root.name = 'reward-card-faces';
+    const ready = opts.art === undefined ? loadedCardFaceArt() : opts.art;
 
     const geometry = new THREE.PlaneGeometry(1, 1);
     addCardFaceAttributes(geometry, slots.length);
@@ -231,7 +232,7 @@ export class RewardCardFaces {
       return mesh;
     });
 
-    this.fallbacks = slots.map((slot) => {
+    this.fallbacks = (ready ? [] : slots).map((slot) => {
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(slot.width, slot.height),
         new THREE.MeshBasicMaterial({ map: fallbackFace(slot.id, false), toneMapped: false }),
@@ -255,7 +256,6 @@ export class RewardCardFaces {
     }
     this.write();
 
-    const ready = opts.art === undefined ? loadedCardFaceArt() : opts.art;
     if (ready) this.setArt(ready);
     else if (opts.loadArt ?? true) {
       onFirstRender(this.body, (renderer) => {
@@ -373,6 +373,7 @@ export class RewardCardFaces {
   }
 
   private paintFallback(index: number, on: boolean): void {
+    if (this.art) return;
     const mesh = this.fallbacks[index];
     const slot = this.slots[index];
     if (!mesh || !slot) return;
