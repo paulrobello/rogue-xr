@@ -51,6 +51,8 @@ export interface FloatElevatorState {
 export type ShadowStencilDetent = 0 | 1 | 2 | 3 | 4;
 export type ShadowStencilTile = 0 | 1 | 2;
 export interface ShadowStencilState {
+  readonly plate?: 'missing' | 'held' | 'installed';
+  readonly entry?: readonly ShadowStencilTile[];
   readonly detent: ShadowStencilDetent;
   readonly pitch?: 0 | 1 | 2 | 3;
   readonly opened: boolean;

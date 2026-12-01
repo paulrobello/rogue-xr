@@ -134,6 +134,7 @@ describe('Float Elevator', () => {
       floor.world.current = apparatus.room;
       const clue = floor.world.group.getObjectByName('reservoir-instructions');
       expect(clue).toBeDefined();
+      expect(clue?.userData.labelText).toContain('Float Elevator Service');
       expect(clue?.parent?.parent).not.toBe(floor.world.roomGroups[apparatus.room]);
       const water = apparatus.object.getObjectByName('reservoir-water');
       const basket = apparatus.object.getObjectByName('reservoir-float');

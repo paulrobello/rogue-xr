@@ -133,9 +133,9 @@ Select or grip a socket to set that beat's pitch. Select a different socket in t
 
 ## Shadow Stencil
 
-An optional Lower Works hall has a caged lantern, a pierced shutter and three floor tiles. Select or grip a detent on the lantern rail to slide the shutter, then adjust the lamp pitch. When the projection fits inside the brass frame, it shows a triangle, square, or circle. Select the floor tile embossed with that shape. The tile depresses and the coffer’s locking bar swings up with a latch and scrape. The room uses the modular stone shell, independent shelf, plants, dishes, and torches.
+An optional Lower Works hall contains a projector and a locked coffer. Find the etched plate in a separate reachable room and fit it into the brass slot. Use the shutter and lamp pitch controls to center the live silhouette in the viewfinder. When the projection resolves into three symbols, enter them from left to right on the raised keys. A wrong symbol clears the sequence. The correct sequence releases the coffer’s lock.
 
-The selected detent, lamp pitch, and released coffer survive Continue. The `MAPTEST2` showcase has the room off Lower Works room 9.
+Plate, alignment, and entered symbols survive Continue. The `MAPTEST2` showcase has the projector room off Lower Works room 9.
 
 ## Reservoir
 

@@ -164,6 +164,8 @@ const WALL_ART_CENTRE_Y = 2.345;
 // The center plank is lower than the brass strips at the ends of the table.
 const DINING_TABLE_SURFACE_Y = 0.84;
 const TABLE_CANDELABRUM_SCALE = 0.44;
+const CURTAIN_MOUNT_Y = 1.3;
+const CURTAIN_HEM_Y = 1.36;
 
 const THEME_ROOTS: Readonly<Record<InteriorTheme, readonly InteriorFurnishingRoot[]>> = {
   library: ['Bookcase', 'WallClock', 'Candelabrum'],
@@ -400,7 +402,7 @@ function candidatesFor(
       root: 'Curtain',
       x: windowX,
       z: fp.min[1],
-      y: 1.3,
+      y: CURTAIN_MOUNT_Y,
       yaw: 0,
     };
     fitWallCandidate(curtain, rootBounds.Curtain, fp);
@@ -415,6 +417,32 @@ function fitWallCandidate(candidate: Candidate, bounds: THREE.Box3, fp: Rect): v
   else if (candidate.yaw === Math.PI) candidate.z = fp.max[1] - inset;
   else if (candidate.yaw === Math.PI / 2) candidate.x = fp.min[0] + inset;
   else candidate.x = fp.max[0] - inset;
+}
+
+const curtainHems = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+
+function lengthenCurtain(curtain: THREE.Object3D): void {
+  const cloth = curtain.getObjectByName('Curtain_WineVelvetNap');
+  if (!(cloth instanceof THREE.Mesh)) return;
+  const original: THREE.BufferGeometry = cloth.geometry;
+  let fitted = curtainHems.get(original);
+  if (!fitted) {
+    fitted = original.clone();
+    fitted.computeBoundingBox();
+    const bottom = fitted.boundingBox?.min.y ?? 0;
+    const tieback = 0.97;
+    const drop = bottom + CURTAIN_MOUNT_Y - CURTAIN_HEM_Y;
+    const positions = fitted.getAttribute('position');
+    for (let i = 0; i < positions.count; i++) {
+      const y = positions.getY(i);
+      const fall = 1 - THREE.MathUtils.smoothstep(y, bottom, tieback);
+      positions.setY(i, y - drop * fall);
+    }
+    fitted.computeBoundingBox();
+    fitted.computeBoundingSphere();
+    curtainHems.set(original, fitted);
+  }
+  cloth.geometry = fitted;
 }
 
 /** The authored bookcase keeps a small export-safe clearance above each shelf. Remove that visual
@@ -726,6 +754,7 @@ export class InteriorFurnishings {
         const box = boxFor(c, rootBounds);
         const object = asset.roots[c.root].clone(true);
         if (c.root === 'Bookcase') settleShelfBooks(object);
+        if (c.root === 'Curtain') lengthenCurtain(object);
         object.name = `interior-${c.root}-${room}`;
         object.position.set(c.x, c.y ?? 0, c.z);
         object.rotation.y = c.yaw;

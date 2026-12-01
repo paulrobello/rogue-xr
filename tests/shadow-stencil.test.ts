@@ -22,40 +22,41 @@ const fresh = () =>
 
 describe('shadow stencil', () => {
   it('starts closed and derives a stable target', () => {
-    expect(readShadowStencil({})).toEqual({ detent: 0, pitch: 0, opened: false });
+    expect(readShadowStencil({})).toEqual({
+      detent: 0,
+      pitch: 0,
+      opened: false,
+      plate: 'missing',
+      entry: [],
+    });
     expect(shadowStencilTarget('ALPHA')).toEqual(shadowStencilTarget('ALPHA'));
   });
 
-  it('moves only by valid detents and releases on the aligned tile', () => {
+  it('requires a fitted plate, aligned projector and the full sequence', () => {
     const seed = 'ALPHA';
     const target = shadowStencilTarget(seed);
-    const moved = operateShadowStencil(
-      seed,
-      { detent: 0, opened: false },
-      { kind: 'slide', detent: target.detent },
+    const start = readShadowStencil({});
+    expect(operateShadowStencil(seed, start, { kind: 'slide', detent: target.detent })).toBe(start);
+    expect(operateShadowStencil(seed, start, { kind: 'insert-plate' })).toBe(start);
+    const held = operateShadowStencil(seed, start, { kind: 'take-plate' });
+    const installed = operateShadowStencil(seed, held, { kind: 'insert-plate' });
+    expect(installed.plate).toBe('installed');
+    const moved = operateShadowStencil(seed, installed, { kind: 'slide', detent: target.detent });
+    const aligned = operateShadowStencil(seed, moved, { kind: 'pitch', pitch: target.pitch });
+    const first = operateShadowStencil(seed, aligned, { kind: 'tile', tile: target.code[0] });
+    expect(first).toMatchObject({ entry: target.code.slice(0, 1), opened: false });
+    expect(operateShadowStencil(seed, first, { kind: 'tile', tile: target.code[0] })).toMatchObject(
+      {
+        entry: [],
+        opened: false,
+      },
     );
-    expect(moved).toEqual({ detent: target.detent, opened: false });
-    expect(operateShadowStencil(seed, moved, { kind: 'tile', tile: target.tile })).toEqual(moved);
-    const pitched = operateShadowStencil(seed, moved, { kind: 'pitch', pitch: target.pitch });
-    expect(pitched).toEqual({ detent: target.detent, pitch: target.pitch, opened: false });
-    expect(
-      operateShadowStencil(seed, pitched, {
-        kind: 'tile',
-        tile: ((target.tile + 1) % 3) as 0 | 1 | 2,
-      }),
-    ).toEqual(pitched);
-    expect(operateShadowStencil(seed, pitched, { kind: 'tile', tile: target.tile })).toEqual({
-      detent: target.detent,
-      pitch: target.pitch,
-      opened: true,
-    });
-    expect(
-      operateShadowStencil(
-        seed,
-        { detent: target.detent, opened: true },
-        { kind: 'slide', detent: 0 },
-      ),
-    ).toEqual({ detent: target.detent, opened: true });
+    const opened = target.code.reduce(
+      (state, tile) => operateShadowStencil(seed, state, { kind: 'tile', tile }),
+      aligned,
+    );
+    expect(opened).toMatchObject({ entry: target.code, opened: true });
+    expect(operateShadowStencil(seed, opened, { kind: 'slide', detent: 0 })).toBe(opened);
   });
 
   it('adds the hall without changing rooms, stairs, exposed windows, or puzzle-gated routes', () => {
@@ -98,29 +99,33 @@ describe('shadow stencil', () => {
     expect(placed).toBeGreaterThan(35);
   });
 
-  it('preserves the detent and release through save validation and floor travel', () => {
+  it('preserves the plate, tuning, sequence progress and release through Continue', () => {
     const flow = fresh();
     flow.newRun(SEED);
     const target = shadowStencilTarget(SEED);
-    expect(flow.operateShadowStencil({ kind: 'tile', tile: target.tile })).toBe('ignored');
-    expect(flow.operateShadowStencil({ kind: 'slide', detent: target.detent })).toBe('moved');
-    const draft = validateSnapshot(flow.snapshot(10));
+    expect(flow.operateShadowStencil({ kind: 'insert-plate' })).toBe('ignored');
+    expect(flow.operateShadowStencil({ kind: 'take-plate' })).toBe('moved');
     const continued = fresh();
-    expect(continued.continueRun(draft)).toBe(true);
-    expect(continued.shadowStencil).toEqual({ detent: target.detent, pitch: 0, opened: false });
-    expect(continued.operateShadowStencil({ kind: 'pitch', pitch: target.pitch })).toBe('moved');
-    expect(continued.operateShadowStencil({ kind: 'tile', tile: target.tile })).toBe('released');
+    expect(continued.continueRun(validateSnapshot(flow.snapshot(10)))).toBe(true);
+    expect(continued.shadowStencil.plate).toBe('held');
+    expect(continued.operateShadowStencil({ kind: 'insert-plate' })).toBe('moved');
+    expect(continued.operateShadowStencil({ kind: 'slide', detent: target.detent })).toBe('moved');
+    continued.operateShadowStencil({ kind: 'pitch', pitch: target.pitch });
+    expect(continued.operateShadowStencil({ kind: 'tile', tile: target.code[0] })).toBe('moved');
     expect(continued.travelToFloor(2, 0)).toBe(true);
-    expect(continued.operateShadowStencil({ kind: 'slide', detent: 0 })).toBe('ignored');
     const restored = fresh();
     expect(restored.continueRun(validateSnapshot(continued.snapshot(20)))).toBe(true);
     expect(restored.travelToFloor(1, 0)).toBe(true);
-    expect(restored.shadowStencil).toEqual({
+    expect(restored.shadowStencil).toMatchObject({
       detent: target.detent,
       pitch: target.pitch,
-      opened: true,
+      plate: 'installed',
+      entry: [target.code[0]],
+      opened: false,
     });
-    expect(restored.operateShadowStencil({ kind: 'tile', tile: target.tile })).toBe('ignored');
+    expect(restored.operateShadowStencil({ kind: 'tile', tile: target.code[1] })).toBe('moved');
+    expect(restored.operateShadowStencil({ kind: 'tile', tile: target.code[2] })).toBe('released');
+    expect(restored.shadowStencil.opened).toBe(true);
   });
 
   it('slides the projection, then releases the coffer padlock before allowing loot', () => {
@@ -129,6 +134,19 @@ describe('shadow stencil', () => {
       floor.dressShadowStencil(undefined, SEED, false, null);
       const station = floor.shadowStencil;
       if (!station) throw Error('Missing the showcase station');
+      expect(station.plateRoom).not.toBe(station.room);
+      const holder = floor.world.group.getObjectByName('stencil-plate-rack');
+      const pickup = holder?.getObjectByName('stencil-loose-plate-target');
+      if (!holder || !pickup) throw Error('Missing remote stencil plate');
+      floor.world.current = station.plateRoom;
+      const at = pickup.getWorldPosition(new THREE.Vector3());
+      const fromRack = holder.localToWorld(new THREE.Vector3(0, 0, 1.1));
+      expect(station.pick(fromRack, at.clone().sub(fromRack).normalize())?.action.kind).toBe(
+        'take-plate',
+      );
+      expect(station.near(at, 0.08)?.action.kind).toBe('take-plate');
+      station.sync({ detent: 0, plate: 'held', opened: false });
+      expect(station.pick(fromRack, at.clone().sub(fromRack).normalize())).toBeNull();
       floor.world.current = station.room;
       const slider = station.object.getObjectByName('shadow-stencil-slider');
       const cast = station.object.getObjectByName('stencil-floor-projection');
@@ -150,7 +168,13 @@ describe('shadow stencil', () => {
       expect(station.aligned).toBe(false);
       const from = slider.position.x;
       const magnification = cast.position.x / from;
-      station.sync({ detent: station.target.detent, pitch: station.target.pitch, opened: false });
+      expect(cast.visible).toBe(false);
+      station.sync({
+        detent: station.target.detent,
+        pitch: station.target.pitch,
+        plate: 'installed',
+        opened: false,
+      });
       station.update(STENCIL_SLIDE_SECONDS / 2);
       expect(slider.position.x).toBeGreaterThan(from);
       expect(cast.position.x).toBeCloseTo(slider.position.x * magnification);
@@ -170,7 +194,7 @@ describe('shadow stencil', () => {
         floor.world.roomGroups[station.room].getObjectByName('stencil-lock-crossbar'),
       ).toBeUndefined();
       expect(floor.loot.open(station.room, 'chest', reward)).toBe(false);
-      station.sync({ detent: station.target.detent, opened: true });
+      station.sync({ detent: station.target.detent, plate: 'installed', opened: true });
       station.update(STENCIL_RELEASE_SECONDS / 2);
       expect(floor.loot.open(station.room, 'chest', reward)).toBe(false);
       station.update(STENCIL_RELEASE_SECONDS / 2);

@@ -219,6 +219,7 @@ describe('interior furnishings', () => {
         expect(['hall', 'study']).toContain(template.id);
         expect(curtain.position.x).toBe(template.id === 'hall' ? 2.6 : 0);
         expect(curtain.position.z).toBeCloseTo(template.footprint.min[1] + 0.1685, 3);
+        expect(curtain.position.y).toBeCloseTo(1.3, 3);
       }
       furnishings.dispose();
     }
@@ -228,6 +229,22 @@ describe('interior furnishings', () => {
     const noteFurnishings = new InteriorFurnishings(noteWorld, asset());
     expect(noteFurnishings.placements.some((p) => p.root === 'FramedPainting')).toBe(true);
     noteFurnishings.dispose();
+  });
+
+  it('extends the cloth past the sill while keeping the authored brass in place', async () => {
+    const kit = await realAsset();
+    const world = buildFloorWorld(generateFloor('SP1RE010'));
+    const furnishings = new InteriorFurnishings(world, kit);
+    const curtain = furnishings.placements.find((p) => p.root === 'Curtain');
+    const cloth = curtain?.object.getObjectByName('Curtain_WineVelvetNap');
+    const brass = curtain?.object.getObjectByName('Curtain_AntiqueBrass');
+    const original = kit.roots.Curtain.getObjectByName('Curtain_AntiqueBrass');
+    if (!curtain || !cloth || !brass || !original) throw Error('Missing curtain asset');
+    expect(new THREE.Box3().setFromObject(cloth).min.y).toBeCloseTo(1.36);
+    expect(brass.position.toArray()).toEqual(original.position.toArray());
+    expect(brass.quaternion.toArray()).toEqual(original.quaternion.toArray());
+    furnishings.dispose();
+    world.dispose();
   });
 
   it('does not hang a curtain over the solid timber study finish', () => {

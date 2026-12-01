@@ -88,6 +88,11 @@ export class ShadowStencil {
   readonly room: number;
   readonly target: ReturnType<typeof shadowStencilTarget>;
   private readonly slider = new THREE.Group();
+  readonly plateRoom: number;
+  private readonly loosePlate: THREE.Mesh;
+  private readonly loosePlateHit: THREE.Mesh;
+  private readonly screen?: CanvasLabel;
+  private screenState = '';
   private readonly cast = new THREE.Group();
   private readonly crestShadow: THREE.Mesh;
   private readonly tileCaps: readonly THREE.Group[];
@@ -172,6 +177,11 @@ export class ShadowStencil {
     this.buildLamp(art);
     this.crestShadow = this.buildReceiver();
     this.tileCaps = TILES.map((tile) => this.makeTile(tile));
+    const pickup = this.mountLoosePlate(furnishings);
+    this.plateRoom = pickup.room;
+    this.loosePlate = pickup.object;
+    this.loosePlateHit = pickup.hit;
+    this.screen = this.makeScreen();
     const bounds = new THREE.Box3(
       new THREE.Vector3(-0.58, 0, 0.025),
       new THREE.Vector3(0.58, 1.23, 0.41),
@@ -187,6 +197,7 @@ export class ShadowStencil {
 
   get aligned(): boolean {
     return (
+      this.state.plate === 'installed' &&
       this.age >= STENCIL_SLIDE_SECONDS &&
       this.state.detent === this.target.detent &&
       (this.state.pitch ?? 0) === this.target.pitch
@@ -244,6 +255,155 @@ export class ShadowStencil {
     material: THREE.Material,
   ): THREE.Mesh {
     return this.mesh(name, parent, new THREE.BoxGeometry(...size), material, position);
+  }
+
+  private mountLoosePlate(furnishings: readonly InteriorPlacement[]) {
+    const plan = this.world.plan;
+    const reached = new Set([this.world.stairEntry?.room ?? 0]);
+    for (const room of reached) {
+      for (const edge of plan.connections) {
+        if (edge.puzzleGate) continue;
+        const [a, b] = edge;
+        if (a.room === room) reached.add(b.room);
+        else if (b.room === room) reached.add(a.room);
+      }
+    }
+    const rooms = plan.rooms.filter(
+      ({ index, role }) => index !== this.room && reached.has(index) && role !== 'guardian',
+    );
+    const mount = (candidates: readonly number[]) =>
+      findPuzzleMount(this.world, candidates, furnishings, 'shadow-stencil-plate', 0.23, 0.42);
+    const site =
+      mount(rooms.filter(({ encounter }) => !encounter).map(({ index }) => index)) ??
+      mount(rooms.map(({ index }) => index));
+    if (!site) throw Error('Missing an accessible Lower Works room for the stencil plate');
+    const rack = new THREE.Group();
+    rack.name = 'stencil-plate-rack';
+    rack.position.copy(site.wallSurface);
+    rack.rotation.y = site.yaw;
+    this.world.roomGroups[site.room].add(rack);
+    this.block('stencil-plate-rest', rack, [0.28, 0.038, 0.22], [0, -0.1, 0.108], this.wood);
+    const sheet = plate(0.21, 0.155);
+    for (const tile of TILES) {
+      const opening = crest(tile, 0.021).map((point) =>
+        point.add(new THREE.Vector2((tile - 1) * 0.055, 0)),
+      );
+      sheet.holes.push(new THREE.Path(opening));
+    }
+    const object = this.mesh(
+      'stencil-loose-plate',
+      rack,
+      new THREE.ExtrudeGeometry(sheet, { depth: 0.014, bevelEnabled: false }),
+      this.brass,
+      [0, -0.003, 0.135],
+    );
+    object.rotation.x = -0.16;
+    const hit = this.block(
+      'stencil-loose-plate-target',
+      object,
+      [0.23, 0.17, 0.032],
+      [0, 0, 0.008],
+      this.keep(new THREE.MeshBasicMaterial({ visible: false })),
+    );
+    return { room: site.room, object, hit };
+  }
+
+  private makeScreen(): CanvasLabel | undefined {
+    this.block(
+      'stencil-screen-frame',
+      this.object,
+      [0.9, 0.33, 0.084],
+      [0, 0.751, 0.467],
+      this.brass,
+    );
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
+      return undefined;
+    const label = this.keep(new CanvasLabel(872, 308, 0.85, false));
+    label.mesh.name = 'stencil-focus-screen';
+    label.mesh.position.set(0, 0.751, 0.512);
+    this.object.add(label.mesh);
+    return label;
+  }
+
+  private paintScreen(): void {
+    if (!this.screen) return;
+    const plate = this.state.plate ?? 'missing';
+    const entry = this.state.entry ?? [];
+    const stamp = `${plate}/${this.state.opened}/${this.aligned}/${entry.length}/${this.state.detent}/${this.state.pitch ?? 0}`;
+    if (stamp === this.screenState) return;
+    this.screenState = stamp;
+    this.screen.draw((ctx, w, h) => {
+      ctx.fillStyle = '#282b22';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#b89358';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(7, 7, w - 14, h - 14);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff0c4';
+      ctx.font = 'bold 50px Georgia';
+      const heading = this.state.opened
+        ? 'Chest unlocked'
+        : plate === 'missing'
+          ? 'Etched plate missing'
+          : plate === 'held'
+            ? 'Fit the plate in the slot'
+            : this.aligned
+              ? 'Enter the symbols left to right'
+              : 'Center the projection';
+      ctx.fillText(heading, w / 2, 59, w - 52);
+      const symbol = (
+        glyph: ShadowStencilTile,
+        x: number,
+        y: number,
+        radius: number,
+        angle = 0,
+      ) => {
+        const points = crest(glyph, radius);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        for (const [index, point] of points.entries()) {
+          if (index === 0) ctx.moveTo(point.x, -point.y);
+          else ctx.lineTo(point.x, -point.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      if (this.state.opened || plate !== 'installed') {
+        ctx.font = '43px system-ui, sans-serif';
+        const hint = this.state.opened
+          ? 'The reward is in the coffer.'
+          : plate === 'held'
+            ? 'Select the brass slot above.'
+            : 'Look for the plate in another Lower Works room.';
+        ctx.fillText(hint, w / 2, 177, w - 68);
+        return;
+      }
+      if (this.aligned) {
+        for (const [index, glyph] of this.target.code.entries()) {
+          const x = 207 + index * 229;
+          ctx.fillStyle = index < entry.length ? '#98ebbc' : '#ffdb87';
+          symbol(glyph, x, 146, 53);
+        }
+        ctx.font = '41px system-ui, sans-serif';
+        ctx.fillStyle = '#fff0c4';
+        ctx.fillText(`${entry.length} of 3 entered`, w / 2, 258, w - 50);
+        return;
+      }
+      ctx.strokeStyle = '#ddba79';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([9, 6]);
+      ctx.strokeRect(w / 2 - 67, 80, 134, 142);
+      ctx.setLineDash([]);
+      const sideways = (this.state.detent - this.target.detent) * 56;
+      const tilt = (this.state.pitch ?? 0) - this.target.pitch;
+      ctx.fillStyle = '#ffce76';
+      symbol(this.target.tile, w / 2 + sideways, 151 + tilt * 18, 51, tilt * 0.23);
+      ctx.font = '37px system-ui, sans-serif';
+      ctx.fillText('Brass keys shift. Dark keys tilt.', w / 2, 268, w - 55);
+    });
   }
 
   private buildLamp(art: THREE.Object3D | undefined): void {
@@ -356,13 +516,22 @@ export class ShadowStencil {
           this.brass,
         );
     }
+    const slot = this.block(
+      'stencil-plate-slot',
+      station,
+      [0.34, 0.079, 0.06],
+      [0, 1.35, 0.47],
+      this.brass,
+    );
+    this.block('stencil-slot-recess', slot, [0.26, 0.038, 0.008], [0, 0, 0.032], this.iron);
+    this.targets.set(slot, { kind: 'insert-plate' });
     for (const detent of DETENTS) {
       const x = (detent - 2) * 0.174;
       const button = this.block(
         `stencil-detent-${detent}`,
         station,
         [0.146, 0.076, 0.071],
-        [x, 1.055, 0.56],
+        [x, 1.115, 0.56],
         this.brass,
       );
       this.block('stencil-detent-notch', button, [0.011, 0.04, 0.01], [0, 0, 0.039], this.iron);
@@ -373,36 +542,18 @@ export class ShadowStencil {
         `stencil-pitch-${pitch}`,
         station,
         [0.12, 0.05, 0.06],
-        [(pitch - 1.5) * 0.16, 0.93, 0.59],
+        [(pitch - 1.5) * 0.16, 1.0, 0.59],
         this.iron,
       );
+      const indicator = this.block(
+        'stencil-pitch-notch',
+        button,
+        [0.048, 0.009, 0.01],
+        [0, 0, 0.033],
+        this.brass,
+      );
+      indicator.rotation.z = (pitch - 1.5) * 0.29;
       this.targets.set(button, { kind: 'pitch', pitch });
-    }
-    if (typeof document !== 'undefined') {
-      const label = this.keep(new CanvasLabel(920, 300, 1.28, false));
-      label.mesh.name = 'shadow-stencil-instructions';
-      const instructions = [
-        'Set shutter and lamp pitch.',
-        'Fit the shadow inside the frame.',
-        'Select the matching tile.',
-      ] as const;
-      label.mesh.userData.labelText = ['Shadow Stencil', ...instructions].join('\n');
-      label.mesh.position.set(0, 1.866, 0.18);
-      label.draw((ctx, width, height) => {
-        ctx.fillStyle = '#222924';
-        ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = '#bc9454';
-        ctx.lineWidth = 7;
-        ctx.strokeRect(4, 4, width - 8, height - 8);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#f4d99d';
-        ctx.font = 'bold 66px Georgia';
-        ctx.fillText('SHADOW STENCIL', width / 2, 70, width - 54);
-        ctx.font = '42px system-ui';
-        for (const [index, line] of instructions.entries())
-          ctx.fillText(line, width / 2, 134 + 53 * index, width - 54);
-      });
-      station.add(label.mesh);
     }
   }
 
@@ -457,16 +608,16 @@ export class ShadowStencil {
   private makeTile(tile: ShadowStencilTile): THREE.Group {
     const base = new THREE.Group();
     base.name = `stencil-tile-base-${tile}`;
-    base.position.set((tile - 1) * 0.72, 0, 3.34);
+    base.position.set((tile - 1) * 0.29, 0.48, 0.47);
     this.object.add(base);
-    this.block('stencil-tile-surround', base, [0.578, 0.033, 0.578], [0, 0.018, 0], this.iron);
+    this.block('stencil-tile-surround', base, [0.249, 0.18, 0.045], [0, 0, 0], this.iron);
     const cap = new THREE.Group();
     base.add(cap);
     const face = this.block(
       `stencil-tile-${tile}`,
       cap,
-      [0.48, 0.035, 0.48],
-      [0, 0.046, 0],
+      [0.219, 0.152, 0.042],
+      [0, 0, 0.043],
       this.stone,
     );
     face.userData.crest = NAMES[tile];
@@ -474,14 +625,14 @@ export class ShadowStencil {
     const emblem = this.mesh(
       'stencil-embossed-crest',
       cap,
-      new THREE.ExtrudeGeometry(new THREE.Shape(crest(tile, 0.132)), {
+      new THREE.ExtrudeGeometry(new THREE.Shape(crest(tile, 0.052)), {
         depth: 0.012,
         bevelEnabled: false,
       }),
       this.brass,
-      [0, 0.063, 0],
+      [0, 0, 0.065],
     );
-    emblem.rotation.x = -Math.PI / 2;
+    emblem.renderOrder = 2;
     return cap;
   }
 
@@ -490,7 +641,7 @@ export class ShadowStencil {
       this.age = STENCIL_SLIDE_SECONDS;
       this.releaseAge = state.opened ? STENCIL_RELEASE_SECONDS : 0;
     } else {
-      if (state.detent !== this.state.detent) {
+      if (state.detent !== this.state.detent || state.pitch !== this.state.pitch) {
         this.from = this.shown;
         this.age = 0;
       }
@@ -518,22 +669,33 @@ export class ShadowStencil {
     const offset = (this.shown - this.target.detent) * DETENT_STEP;
     this.slider.position.x = offset;
     this.slider.rotation.z = ((this.state.pitch ?? 0) - this.target.pitch) * 0.035;
+    this.cast.visible = this.state.plate === 'installed';
+    this.slider.visible = this.cast.visible;
+    this.loosePlate.visible = !this.state.opened && (this.state.plate ?? 'missing') === 'missing';
     this.cast.position.x = offset * PROJECT_SCALE;
     this.crestShadow.visible = this.aligned;
+    this.paintScreen();
     const motion = THREE.MathUtils.smoothstep(this.releaseAge, 0, STENCIL_RELEASE_SECONDS);
-    this.tileCaps[this.target.tile].position.y = -0.018 * motion;
+    this.tileCaps[this.target.code[2]].position.z = -0.018 * motion;
   }
 
   pick(origin: THREE.Vector3, direction: THREE.Vector3): Pick | null {
-    if (this.state.opened || this.world.current !== this.room) return null;
-    this.object.updateWorldMatrix(true, true);
+    if (this.state.opened) return null;
+    const pickup = this.world.current === this.plateRoom && this.loosePlate.visible;
+    if (!pickup && this.world.current !== this.room) return null;
+    if (pickup) this.loosePlateHit.updateWorldMatrix(true, false);
+    else this.object.updateWorldMatrix(true, true);
     this.ray.set(origin, direction);
     this.ray.far = 3.85;
-    const hit = this.ray.intersectObjects([...this.targets.keys()], false)[0];
+    const hit = pickup
+      ? this.ray.intersectObject(this.loosePlateHit, false)[0]
+      : this.ray.intersectObjects([...this.targets.keys()], false)[0];
     if (!hit) return null;
-    const action = this.targets.get(hit.object as THREE.Mesh);
+    const action: ShadowStencilControl | undefined = pickup
+      ? { kind: 'take-plate' }
+      : this.targets.get(hit.object as THREE.Mesh);
     if (!action) return null;
-    const blocked = this.world.colliders[this.room].some(({ min, max }) => {
+    const blocked = this.world.colliders[this.world.current].some(({ min, max }) => {
       this.box.min.fromArray(min);
       this.box.max.fromArray(max);
       return (
@@ -545,7 +707,12 @@ export class ShadowStencil {
   }
 
   near(position: THREE.Vector3, reach: number): Pick | null {
-    if (this.state.opened || this.world.current !== this.room) return null;
+    if (this.state.opened) return null;
+    if (this.world.current === this.plateRoom && this.loosePlate.visible) {
+      const distance = this.loosePlate.getWorldPosition(this.at).distanceTo(position);
+      return distance <= reach ? { action: { kind: 'take-plate' }, distance } : null;
+    }
+    if (this.world.current !== this.room) return null;
     let best: Pick | null = null;
     for (const [mesh, action] of this.targets) {
       const distance = mesh.getWorldPosition(this.at).distanceTo(position);
@@ -555,6 +722,8 @@ export class ShadowStencil {
   }
 
   soundPosition(action: ShadowStencilControl, out: THREE.Vector3): THREE.Vector3 {
+    if (action.kind === 'take-plate') return this.loosePlate.getWorldPosition(out);
+    if (action.kind === 'insert-plate') return this.object.getWorldPosition(out);
     if (action.kind === 'slide') return this.slider.getWorldPosition(out);
     return (
       this.coffer.object.getObjectByName('coffer-padlock') ?? this.coffer.object
@@ -563,6 +732,7 @@ export class ShadowStencil {
 
   dispose(): void {
     this.object.removeFromParent();
+    this.loosePlate.parent?.removeFromParent();
     this.removeCollider();
     for (const resource of this.resources) resource.dispose();
   }

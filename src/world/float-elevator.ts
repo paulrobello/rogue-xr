@@ -17,6 +17,67 @@ import { findPuzzleMount } from './puzzle-placement.ts';
 
 type Pick = { readonly action: FloatElevatorControl; readonly distance: number };
 
+/** A small service slip that can be archived through the normal clue interaction. */
+class FloatServiceNote {
+  readonly object = new THREE.Group();
+  private readonly parts: { dispose(): void }[] = [];
+  private readonly label?: CanvasLabel;
+
+  constructor(title: string, line1: string, line2: string) {
+    const paper = new THREE.Mesh(
+      new THREE.BoxGeometry(0.47, 0.29, 0.012),
+      new THREE.MeshStandardMaterial({ color: 0xe4c78e, roughness: 0.88 }),
+    );
+    paper.name = 'reservoir-instructions';
+    paper.userData.labelText = [title, line1, line2].join('\n');
+    this.object.name = 'reservoir-service-note';
+    this.object.add(paper);
+    this.parts.push(paper.geometry, paper.material);
+    const pin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.011, 0.009, 0.012, 12),
+      new THREE.MeshStandardMaterial({ color: 0xb18b45, roughness: 0.4, metalness: 0.55 }),
+    );
+    pin.rotation.x = Math.PI / 2;
+    pin.position.set(0, 0.128, 0.015);
+    this.object.add(pin);
+    this.parts.push(pin.geometry, pin.material);
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
+      return;
+    const label = new CanvasLabel(620, 380, 0.45, false);
+    label.draw((ctx, w, h) => {
+      const paperTone = ctx.createLinearGradient(0, 0, w, h);
+      paperTone.addColorStop(0, '#eee0bf');
+      paperTone.addColorStop(0.76, '#f2e2bc');
+      paperTone.addColorStop(1, '#e4c895');
+      ctx.fillStyle = paperTone;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#3d2c22';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'italic bold 40px Georgia, serif';
+      ctx.fillText(title, 36, 93, w - 72);
+      ctx.strokeStyle = '#a47e55';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(36, 120);
+      ctx.lineTo(w - 48, 122);
+      ctx.stroke();
+      ctx.font = '30px Georgia, serif';
+      ctx.fillText(line1, 36, 174, w - 72);
+      ctx.fillText(line2, 36, 227, w - 72);
+      ctx.font = 'italic 26px Georgia, serif';
+      ctx.fillText('Lower Works maintenance', 36, 310, w - 72);
+    });
+    label.mesh.position.z = 0.008;
+    this.object.add(label.mesh);
+    this.label = label;
+  }
+
+  dispose(): void {
+    this.label?.dispose();
+    for (const part of this.parts) part.dispose();
+  }
+}
+
 export const FLOAT_TRAVEL_SECONDS = 0.66;
 export const FLOAT_RELEASE_SECONDS = 0.2;
 const TUBE_BOTTOM = 0.17;
@@ -68,10 +129,10 @@ export class FloatElevator {
   private readonly drain: THREE.Mesh;
   private readonly take: THREE.Mesh;
   private readonly readyLabel: THREE.Mesh;
-  private readonly clue?: ClockInscription;
+  private readonly clue?: FloatServiceNote;
   readonly clueRoom?: number;
 
-  get clueObject(): THREE.Mesh | undefined {
+  get clueObject(): THREE.Object3D | undefined {
     return this.clue?.object;
   }
   private readonly hit = new THREE.Raycaster();
@@ -146,19 +207,17 @@ export class FloatElevator {
     );
     const quietRooms = clueRooms.filter((id) => !world.plan.rooms[id].encounter);
     const clueMount =
-      findPuzzleMount(world, quietRooms, furnishings, 'reservoir-clue', 0.62, 0.5) ??
-      findPuzzleMount(world, clueRooms, furnishings, 'reservoir-clue', 0.62, 0.5);
+      findPuzzleMount(world, quietRooms, furnishings, 'reservoir-clue', 0.47, 0.38) ??
+      findPuzzleMount(world, clueRooms, furnishings, 'reservoir-clue', 0.47, 0.38);
     if (clueMount) {
       this.clueRoom = clueMount.room;
-      this.clue = new ClockInscription(
-        'reservoir-instructions',
-        1.03,
-        'Float Elevator',
-        `Raise to hatch ${this.target} to prime the release.`,
+      this.clue = new FloatServiceNote(
+        'Float Elevator Service',
+        `Raise to hatch ${this.target} to prime the catch.`,
         'Bleed one mark, then refill to lift the fitting.',
       );
       this.clue.object.position.copy(clueMount.wallSurface).setY(1.49);
-      this.clue.object.rotation.y = clueMount.yaw;
+      this.clue.object.rotation.set(0, clueMount.yaw, -0.035);
       this.clue.object.translateZ(0.055);
       world.roomGroups[clueMount.room].add(this.clue.object);
       this.resources.push(this.clue);

@@ -17,6 +17,7 @@ import {
   PRESSURE_WORKS_VERSION,
   PRISM_ANNEX_VERSION,
   QUIET_EXPLORATION_VERSION,
+  QUIET_ROUTES_VERSION,
   RELIQUARY_VERSION,
   RETURN_PASSAGES_VERSION,
   SHADOW_STENCIL_VERSION,
@@ -60,7 +61,7 @@ import { attachHiddenPassage } from '../floor/hidden-passage.ts';
 import { type PatrolRoute, patrolPeriod, planPatrol, samplePatrol } from '../floor/patrol.ts';
 import { attachPendulumGallery } from '../floor/pendulum-gallery.ts';
 import { attachPrismAnnex } from '../floor/prism-annex.ts';
-import { attachQuietExploration } from '../floor/quiet-exploration.ts';
+import { attachQuietExploration, attachQuietRoutes } from '../floor/quiet-exploration.ts';
 import { attachReliquary } from '../floor/reliquary.ts';
 import {
   attachFloorOneTopology,
@@ -555,7 +556,9 @@ export function playableFloorPlan(
     return base;
   const landing = floorNumber === 3 ? null : placeStairEntry(base);
   const windows = exposedWindowBays(base, floorNumber);
-  return attachQuietExploration(base, landing, (candidate) => {
+  const expand =
+    contentVersion >= QUIET_ROUTES_VERSION ? attachQuietRoutes : attachQuietExploration;
+  return expand(base, landing, (candidate) => {
     if (landing) {
       const next = placeStairEntry(candidate);
       if (landing.room !== next?.room || landing.door !== next.door) return false;

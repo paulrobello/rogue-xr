@@ -1,0 +1,44 @@
+{
+  "source_sha256": "23fe59e8a98009e870c39cd507a66d5a20715a8fa3156ff979d49bbb9836aad3",
+  "output_sha256": "357bd6a54d1c439046c8f67399c00b31123ced0ad19f6b1bd48635198070752c",
+  "blender": "5.2.2 LTS",
+  "triangles": 6764,
+  "blender_bounds_min": [
+    -0.24944747984409332,
+    -0.24944747984409332,
+    0.0
+  ],
+  "blender_bounds_max": [
+    0.24944747984409332,
+    0.24944747984409332,
+    1.5499999523162842
+  ],
+  "materials": [
+    "ClockmakerStone",
+    "ClockmakerWornBrass",
+    "tripo_material_01a232a4-b628-7d4d-a95b-4bbb58e484ea"
+  ],
+  "source_images": {
+    "Color_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+      1024,
+      1024
+    ],
+    "NormalGL_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+      1024,
+      1024
+    ],
+    "ORM_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+      1024,
+      1024
+    ]
+  },
+  "exported_maps": [
+    "base color",
+    "metallic-roughness"
+  ],
+  "warnings": [
+    "Original tangent normal map removed after topology reduction; rebake required for normal detail.",
+    "Provider pedestal replaced with Blender-authored stone plinth; wheel material uses a geometric mask; in-engine evaluation pending."
+  ],
+  "owner_visual_approval": "pending in-engine"
+}

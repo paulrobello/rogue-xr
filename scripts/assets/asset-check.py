@@ -159,6 +159,36 @@ def check_mechanism_kit(errors: list[str], kit: str) -> None:
         errors.append(f"{kit} materials require embedded color, roughness and normal textures")
 
 
+def check_clockmaker_statue(errors: list[str]) -> None:
+    name = "clockmaker-statue"
+    source = ROOT / "assets-source/props" / name
+    runtime = ROOT / "public/assets/props" / name / f"{name}.glb"
+    provenance = json.loads((source / "provenance.json").read_text())
+    inputs = {
+        runtime: "glb_sha256",
+        source / "raw-tripo.glb": "source_sha256",
+        source / "approved-concept.png": "reference_sha256",
+        source / f"{name}.blend": "blend_sha256",
+        ROOT / "scripts/assets" / f"build-{name}.py": "generator_sha256",
+    }
+    for path, key in inputs.items():
+        if not path.is_file() or sha256(path) != provenance[key]:
+            errors.append(f"{name} asset missing or hash mismatch: {path.name}")
+    if not runtime.is_file():
+        return
+    glb = glb_json(runtime)
+    scene = glb["scenes"][glb.get("scene", 0)]
+    if [glb["nodes"][i].get("name") for i in scene["nodes"]] != ["ClockmakerStatue"]:
+        errors.append(f"{name} is missing its single centered root")
+    stats = glb_stats(runtime)
+    if stats["triangles"] != provenance["triangles"] or stats["triangles"] > 7500:
+        errors.append(f"{name} has an unexpected triangle count: {stats['triangles']}")
+    if len(stats["materials"]) > 3 or glb.get("animations") or glb.get("skins"):
+        errors.append(f"{name} exceeded the static prop material or animation budget")
+    if any("bufferView" not in image for image in glb.get("images", [])):
+        errors.append(f"{name} has an unbundled texture")
+
+
 def check_stairwell(errors: list[str]) -> None:
     source = ROOT / "assets-source/props/stairwell"
     path = ROOT / "public/assets/props/stairwell/stairwell.glb"
@@ -1402,6 +1432,7 @@ def main() -> int:
         sizes = ", ".join(f"{k} {v['width']}px" for k, v in s.get("maps", {}).items())
         print(f"asset-check props/table-decor: tris {s.get('perKind')}, {len(s.get('glb', {}).get('materials', []))} material; {sizes}")
     check_stairwell(errors)
+    check_clockmaker_statue(errors)
     check_hidden_panel(errors)
     check_alchemy(errors)
     check_mechanism_kit(errors, "archive-kit")

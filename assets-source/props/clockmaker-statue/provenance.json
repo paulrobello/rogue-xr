@@ -1,0 +1,22 @@
+{
+  "provider": "Tripo Studio multiview with original approved reference",
+  "model_version": "v3.1-20260211",
+  "authoring": "Blender 5.2.2 LTS",
+  "reference_sha256": "0e3e9ce822a828ccade08911aaf561bf204681d4204a297231ebd1ab68634bb0",
+  "source_sha256": "23fe59e8a98009e870c39cd507a66d5a20715a8fa3156ff979d49bbb9836aad3",
+  "generator_sha256": "e965d9b8beeb8a6c200e6f9226415b803f06c9017f8c393bab3c9cd6fc4c6a5a",
+  "blend_sha256": "c054f7b03221ccb5f7c1e629d90743cd2aa140a60abbc764ff2872b924c9f8bd",
+  "glb_sha256": "357bd6a54d1c439046c8f67399c00b31123ced0ad19f6b1bd48635198070752c",
+  "triangles": 6764,
+  "license_or_terms": "Tripo generation using original project artwork. Provider terms apply.",
+  "owner_concept_approval": "Approved by Paul on 2026-12-01.",
+  "owner_in_game_approval": "pending",
+  "independent_visual_review": {
+    "score": 84,
+    "reviewed": "Blender render and Three.js hallway capture",
+    "evidence": [
+      "staging/review-model.png",
+      "staging/review-hall.jpg"
+    ]
+  }
+}

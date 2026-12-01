@@ -66,7 +66,7 @@ import {
 import type { StoredPrismState } from '../rules/prism-signal.ts';
 import type { PendingLoot, RewardOffer, RewardTier, RunState } from '../rules/run.ts';
 import { floorSeedFor } from '../rules/run.ts';
-import type { ShadowStencilState } from '../rules/shadow-stencil.ts';
+import { type ShadowStencilState, shadowStencilTarget } from '../rules/shadow-stencil.ts';
 import { MAX_SPRING_TENSION } from '../rules/spring-tension.ts';
 import type {
   BrassKeyState,
@@ -232,12 +232,41 @@ function floatElevator(value: unknown, path: string): FloatElevatorState {
   };
 }
 
-function shadowStencil(value: unknown, path: string): ShadowStencilState {
+function shadowStencil(value: unknown, path: string, seed: string): ShadowStencilState {
   const r = rec(value, path);
   const detent = int(r.detent, `${path}.detent`, 0, 4) as ShadowStencilState['detent'];
   const pitch = r.pitch === undefined ? 0 : (int(r.pitch, `${path}.pitch`, 0, 3) as 0 | 1 | 2 | 3);
   if (typeof r.opened !== 'boolean') fail(`${path}.opened`, 'expected a boolean');
-  return { detent, pitch, opened: r.opened };
+  const plate = r.plate;
+  if (plate !== undefined && plate !== 'missing' && plate !== 'held' && plate !== 'installed')
+    fail(`${path}.plate`, 'invalid stencil plate state');
+  const entry = r.entry;
+  if (
+    entry !== undefined &&
+    (!Array.isArray(entry) ||
+      entry.length > (r.opened ? 3 : 2) ||
+      entry.some((glyph) => glyph !== 0 && glyph !== 1 && glyph !== 2))
+  )
+    fail(`${path}.entry`, 'invalid stencil entry');
+  if (Array.isArray(entry) && entry.length && plate !== 'installed')
+    fail(`${path}.entry`, 'fit the plate before entering a code');
+  if (Array.isArray(entry) && entry.length) {
+    const target = shadowStencilTarget(seed);
+    if (
+      detent !== target.detent ||
+      pitch !== target.pitch ||
+      entry.some((glyph, index) => glyph !== target.code[index]) ||
+      (r.opened && entry.length !== target.code.length)
+    )
+      fail(`${path}.entry`, 'code must match the aligned projection');
+  }
+  return {
+    detent,
+    pitch,
+    opened: r.opened,
+    ...(plate !== undefined && { plate }),
+    ...(Array.isArray(entry) && { entry }),
+  };
 }
 
 function springTension(value: unknown, path: string): SpringTensionState {
@@ -875,7 +904,7 @@ function validateRunState(
   const shadowStencilState =
     r.shadowStencil === undefined
       ? undefined
-      : shadowStencil(r.shadowStencil, `${path}.shadowStencil`);
+      : shadowStencil(r.shadowStencil, `${path}.shadowStencil`, seed);
   const springTensionState =
     r.springTension === undefined
       ? undefined
@@ -1238,7 +1267,7 @@ function validateFloors(
         : { floatElevator: floatElevator(r.floatElevator, `${path}.floatElevator`) }),
       ...(r.shadowStencil === undefined
         ? {}
-        : { shadowStencil: shadowStencil(r.shadowStencil, `${path}.shadowStencil`) }),
+        : { shadowStencil: shadowStencil(r.shadowStencil, `${path}.shadowStencil`, runSeed) }),
       ...(r.springTension === undefined
         ? {}
         : { springTension: springTension(r.springTension, `${path}.springTension`) }),

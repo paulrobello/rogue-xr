@@ -9,6 +9,7 @@ import { sha256 as architecturalFinishRevision } from '../assets-source/props/ar
 import { glb_sha256 as archiveRevision } from '../assets-source/props/archive-kit/manifest.json';
 import { glb_sha256 as brassKeyRevision } from '../assets-source/props/brass-key-kit/manifest.json';
 import { glb_sha256 as calibrationRevision } from '../assets-source/props/calibration-kit/manifest.json';
+import { glb_sha256 as clockmakerRevision } from '../assets-source/props/clockmaker-statue/provenance.json';
 import { glb_sha256 as commissionRevision } from '../assets-source/props/commission-kit/manifest.json';
 import { glb_sha256 as specimensRevision } from '../assets-source/props/conservatory-specimens/manifest.json';
 import { glb_sha256 as panelRevision } from '../assets-source/props/panel-kit/manifest.json';
@@ -161,6 +162,7 @@ import {
 } from './world/floor-view.ts';
 import { buildFloorWorld } from './world/floor-world.ts';
 import { RECORD_TITLES } from './world/formula-clue.ts';
+import { dressHallStatues, hallStatueSites } from './world/hall-statues.ts';
 import { type HearthPick, hearthSocket } from './world/hearth.ts';
 import { dressHeroRooms, fetchHeroRooms, loadHeroAssets } from './world/hero-rooms.ts';
 import {
@@ -1006,6 +1008,7 @@ function recordMapFixtures(target: FloorView): void {
 }
 
 let pressureArt: Promise<PressureArt> | undefined;
+let clockmakerStatue: Promise<THREE.Group | null> | undefined;
 let interiors:
   | Promise<[Awaited<ReturnType<typeof loadInteriorFurnishings>>, THREE.Texture[]]>
   | undefined;
@@ -1031,6 +1034,24 @@ const dressFloor = async (target: FloorView): Promise<void> => {
           if (target === floor) target.pressure?.dress(art);
         })
         .catch((error: unknown) => console.warn('Pressure Works dressing unavailable', error)),
+    );
+  }
+  const statueSites = hallStatueSites(target.world);
+  if (statueSites.length) {
+    clockmakerStatue ??= new GLTFLoader()
+      .loadAsync(`/assets/props/clockmaker-statue/clockmaker-statue.glb?v=${clockmakerRevision}`)
+      .then(({ scene }) => {
+        reflect(scene, 0.48);
+        return scene;
+      })
+      .catch((error: unknown) => {
+        console.warn('Hall statue unavailable', error);
+        return null;
+      });
+    dressed.push(
+      clockmakerStatue.then((asset) => {
+        if (target === floor && asset) dressHallStatues(target.world, statueSites, asset);
+      }),
     );
   }
   const furnish = Boolean(target.pressure) || target.floorNumber === 2;
@@ -2982,25 +3003,46 @@ function operateFloatElevator(action: FloatElevatorControl): boolean {
 function operateShadowStencil(action: ShadowStencilControl): boolean {
   const station = floor?.shadowStencil;
   if (!floor || !station) return false;
+  const state = flow.shadowStencil;
+  if (action.kind === 'take-plate') {
+    if (
+      floor.world.current !== station.plateRoom ||
+      flow.operateShadowStencil(action) === 'ignored'
+    )
+      return false;
+    audio?.playSfx('gear-clank', station.soundPosition(action, chimePosition));
+    floor.showBookSecret(
+      { text: 'Etched stencil plate', caption: 'Bring it back to the projector.' },
+      camera,
+    );
+    return true;
+  }
+  if (floor.world.current !== station.room) return false;
+  if (state.plate !== 'installed' && !(action.kind === 'insert-plate' && state.plate === 'held')) {
+    floor.showBookSecret(
+      state.plate === 'held'
+        ? { text: 'Plate on hand', caption: 'Select the brass slot above the shutter.' }
+        : { text: 'Plate missing', caption: 'Look for the etched plate in another room.' },
+      camera,
+    );
+    return true;
+  }
   if (action.kind === 'tile' && !station.aligned) {
     floor.showBookSecret(
-      {
-        text: 'Shadow out of line',
-        caption: 'Adjust the shutter and lamp pitch to fit the frame.',
-      },
+      { text: 'Projection out of line', caption: 'Center it with the shutter and lamp pitch.' },
       camera,
     );
     return true;
   }
   const result = flow.operateShadowStencil(action);
-  if (result === 'ignored') {
-    if (action.kind !== 'tile') return false;
+  if (action.kind === 'tile' && action.tile !== station.target.code[state.entry?.length ?? 0]) {
     floor.showBookSecret(
-      { text: 'Different crest', caption: 'Match the shape inside the lit frame.' },
+      { text: 'Sequence reset', caption: 'Read the projected symbols from left to right.' },
       camera,
     );
     return true;
   }
+  if (result === 'ignored') return false;
   audio?.playSfx(
     result === 'released' ? 'stencil-release' : 'stencil-slide',
     station.soundPosition(action, chimePosition),
@@ -3273,12 +3315,6 @@ function inspectInstructionalPlaque(
       floor.floatElevator?.clueObject,
       floor.floatElevator?.clueRoom,
       /^reservoir-instructions$/,
-    ],
-    [
-      'plaque-shadow-stencil',
-      floor.shadowStencil?.object,
-      plan.shadowStencil?.room,
-      /^shadow-stencil-instructions$/,
     ],
     [
       'plaque-drum-gallery',

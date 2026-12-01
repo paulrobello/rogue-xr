@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
-import { QUIET_EXPLORATION_VERSION } from '../src/combat/encounter-choice.ts';
-import { guardedConnection, rectsOverlap, worldRooms } from '../src/floor/generate.ts';
+import { QUIET_EXPLORATION_VERSION, QUIET_ROUTES_VERSION } from '../src/combat/encounter-choice.ts';
+import {
+  type FloorPlan,
+  guardedConnection,
+  rectsOverlap,
+  worldRooms,
+} from '../src/floor/generate.ts';
 import { placeStairEntry } from '../src/floor/stairs.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
@@ -38,3 +43,63 @@ it.each([1, 2, 3] as const)(
     expect(expanded).toBeGreaterThan(12);
   },
 );
+
+function reachable(plan: FloorPlan, start: number) {
+  const rooms = new Set([start]);
+  const guard = guardedConnection(plan);
+  for (const room of rooms) {
+    for (const edge of plan.connections) {
+      if (edge.puzzleGate || edge === guard) continue;
+      const [a, b] = edge;
+      if (a.room === room) rooms.add(b.room);
+      if (b.room === room) rooms.add(a.room);
+    }
+  }
+  return rooms;
+}
+
+it.each([1, 2, 3] as const)('SP1RE010 floor %i has two walkable quiet loops', (floor) => {
+  const seed = floorSeedFor('SP1RE010', floor);
+  const base = playableFloorPlan(seed, QUIET_EXPLORATION_VERSION - 1, floor);
+  const plan = playableFloorPlan(seed, QUIET_ROUTES_VERSION, floor);
+  expect(plan.rooms.slice(0, base.rooms.length)).toEqual(base.rooms);
+  expect(plan.connections.slice(0, base.connections.length)).toEqual(base.connections);
+  expect(plan.connections.length - base.connections.length).toBe(
+    plan.rooms.length - base.rooms.length + 2,
+  );
+  expect(plan.rooms.length).toBeGreaterThan(
+    playableFloorPlan(seed, QUIET_EXPLORATION_VERSION, floor).rooms.length,
+  );
+  expect(plan).toEqual(playableFloorPlan(seed, QUIET_ROUTES_VERSION, floor));
+  expect(guardedConnection(plan)).toEqual(guardedConnection(base));
+  for (const { index } of base.rooms)
+    expect(new Set([...reachable(plan, index)].filter((room) => room < base.rooms.length))).toEqual(
+      reachable(base, index),
+    );
+  if (floor !== 3) expect(placeStairEntry(plan)).toEqual(placeStairEntry(base));
+  expect(exposedWindowBays(plan, floor).filter(({ room }) => room < base.rooms.length)).toEqual(
+    exposedWindowBays(base, floor),
+  );
+  const rooms = worldRooms(plan);
+  for (const room of rooms.slice(base.rooms.length)) {
+    const i = rooms.indexOf(room);
+    expect(plan.rooms[i]).toMatchObject({ encounter: null, loot: [], role: 'corridor' });
+    expect(rooms.slice(0, i).some((old) => rectsOverlap(room.footprint, old.footprint))).toBe(
+      false,
+    );
+  }
+  const quiet = plan.connections.slice(base.connections.length);
+  for (const edge of quiet) {
+    expect(edge.quietPassage).toBe(true);
+    const [a, b] = edge.map((ref) => rooms[ref.room].doors.find((d) => d.id === ref.door));
+    expect(a?.world).toBeDefined();
+    expect(a?.world).toEqual(b?.world);
+  }
+  const terminal = plan.rooms
+    .slice(base.rooms.length)
+    .filter(
+      ({ index }) => quiet.filter((edge) => edge.some(({ room }) => room === index)).length === 1,
+    );
+  expect(terminal).toHaveLength(1);
+  expect(terminal[0].templateId).toBe('corridor');
+});
