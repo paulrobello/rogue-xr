@@ -32,10 +32,10 @@ export {
   readCommission,
 } from './commissions.ts';
 export {
+  type CounterweightId,
   type CounterweightPuzzle,
   type CounterweightResult,
   counterweightPuzzle,
-  counterweightTarget,
   hangCounterweight,
   readCounterweight,
 } from './counterweight.ts';

@@ -167,7 +167,7 @@ async function approach(anchor, name, away = 1.5, offset = [0, 0, 0]) {
 }
 async function click(name, offset = [0, 0, 0], button) {
   const fixture =
-    /^(Commission|ReturnSpring|instrument-chart|calibration-|pressure-door-panel|orrery-|service-leaf-|service-catch-|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
+    /^(Commission|ReturnSpring|instrument-chart|calibration-|pressure-door-panel|counterweight-|orrery-|service-leaf-|service-catch-|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
   if (controller && fixture.test(name)) {
     const mode = await useFieldController(page, name, offset, button);
     assert.equal(mode, 'immersive-vr');
@@ -627,18 +627,26 @@ async function exerciseReturnJourney() {
       lift: window.__combat.floor.lift.room,
     })),
   );
-  const correct = await ev(() => window.__flow.flow.counterweightPuzzle.correct);
-  const weight = async (i) => {
-    const name = 'counterweight-' + (i === 0 ? 'a' : 'b') + '-target';
+  const solution = await ev(() => window.__flow.flow.counterweightPuzzle.solution);
+  const wrong = [0, 1, 2].find((i) => !solution.includes(i));
+  const weight = async (i, selected) => {
+    const name = `counterweight-${'abc'[i]}-target`;
     await approach('counterweight-balance-station', name, 1.45);
     await click(name);
-    assert.equal(await ev(() => window.__flow.flow.counterweight.selected), i);
+    assert.equal(
+      await ev((id) => window.__flow.flow.counterweight.selected.includes(id), i),
+      selected,
+    );
   };
-  await weight(1 - correct);
+  await weight(wrong, true);
+  await weight(solution[0], true);
   await approach('counterweight-balance-station', 'counterweight-hook');
   await click('counterweight-hook');
   assert.equal(await ev(() => window.__flow.flow.counterweight.solved), false);
-  await weight(correct);
+  await weight(wrong, false);
+  await weight(solution[1], true);
+  await page.waitForFunction(() => window.__combat.floor.counterweight.hookReady);
+  assert.equal(await ev(() => window.__flow.flow.counterweight.solved), false);
   await shot('balance');
   await approach('counterweight-balance-station', 'counterweight-hook');
   await click('counterweight-hook');

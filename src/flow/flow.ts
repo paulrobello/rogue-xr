@@ -221,6 +221,7 @@ import {
   type SpringTensionOutcome,
 } from '../rules/spring-tension.ts';
 import type {
+  CounterweightId,
   FloatElevatorControl,
   FloatElevatorState,
   SpeakingPipesState,
@@ -349,7 +350,7 @@ export interface CommissionEvent {
 export interface CounterweightResultView {
   readonly type: 'counterweight';
   readonly room: number;
-  readonly weight: 0 | 1 | null;
+  readonly selected: readonly CounterweightId[];
   readonly solved: boolean;
   readonly correct: boolean;
 }
@@ -1144,11 +1145,8 @@ export class RunFlow {
     this.applyCalibration(result.run, 'claim');
     return result.card;
   }
-  get counterweight(): Omit<ReturnType<typeof readCounterweight>, 'selected'> & {
-    readonly selected: 0 | 1 | null;
-  } {
-    const state = readCounterweight(this.runValue ?? { counterweight: undefined });
-    return { ...state, selected: state.selected ?? null };
+  get counterweight(): ReturnType<typeof readCounterweight> {
+    return readCounterweight(this.runValue ?? {});
   }
 
   get counterweightPuzzle(): ReturnType<typeof counterweightPuzzle> {
@@ -1257,7 +1255,7 @@ export class RunFlow {
     return true;
   }
 
-  weighCounterweight(weight: 0 | 1): boolean {
+  weighCounterweight(weight: CounterweightId): boolean {
     const run = this.runValue;
     if (
       this.phaseValue !== 'explore' ||
@@ -1267,11 +1265,18 @@ export class RunFlow {
       run.counterweight?.solved
     )
       return false;
-    this.runValue = { ...run, counterweight: { ...readCounterweight(run), selected: weight } };
+    const state = readCounterweight(run);
+    const selected = state.selected;
+    const removing = selected.includes(weight);
+    if (!removing && selected.length === 2) return false;
+    const nextSelected = removing
+      ? selected.filter((id) => id !== weight)
+      : [...selected, weight].sort((a, b) => a - b);
+    this.runValue = { ...run, counterweight: { ...state, selected: nextSelected } };
     this.emit({
       type: 'counterweight',
       room: this.roomValue,
-      weight,
+      selected: nextSelected,
       solved: false,
       correct: false,
     });
@@ -1282,7 +1287,6 @@ export class RunFlow {
     const run = this.runValue;
     if (this.phaseValue !== 'explore' || !run || this.floorNumberValue !== 2) return null;
     const selected = readCounterweight(run).selected;
-    if (selected === undefined) return null;
     const result = hangCounterweight(run, selected);
     if (!result) return null;
     this.enterRoom(room);
@@ -1290,7 +1294,7 @@ export class RunFlow {
     const event: CounterweightResultView = {
       type: 'counterweight',
       room,
-      weight: selected,
+      selected,
       solved: result.solved,
       correct: result.correct,
     };

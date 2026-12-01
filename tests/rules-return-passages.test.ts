@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RETURN_PASSAGES_VERSION } from '../src/combat/encounter-choice.ts';
 import { counterweightResumeRoom } from '../src/floor/return-passages.ts';
-import { counterweightTarget, hangCounterweight } from '../src/rules/counterweight.ts';
+import { counterweightPuzzle, hangCounterweight } from '../src/rules/counterweight.ts';
 import { pressureTarget } from '../src/rules/pressure.ts';
 import { createRun } from '../src/rules/run.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
@@ -18,12 +18,17 @@ describe('return passage rules', () => {
 
   it('recovers from a wrong counterweight and refuses changes after solving', () => {
     const run = createRun('RETRY001', []);
-    const target = counterweightTarget(run.seed);
-    const wrong = hangCounterweight(run, target === 0 ? 1 : 0);
+    const { solution } = counterweightPuzzle(run.seed);
+    const outside = ([0, 1, 2] as const).find((id) => !solution.includes(id));
+    if (outside === undefined) throw Error('Missing third weight');
+    expect(hangCounterweight(run, [])?.solved).toBe(false);
+    expect(hangCounterweight(run, [solution[0]])?.solved).toBe(false);
+    const wrong = hangCounterweight(run, [solution[0], outside]);
     expect(wrong?.solved).toBe(false);
-    const solved = hangCounterweight(wrong!.run, target);
-    expect(solved?.solved).toBe(true);
-    expect(hangCounterweight(solved!.run, target)).toBeNull();
+    const solved = hangCounterweight(wrong?.run ?? run, solution);
+    if (!solved) throw Error('No balanced pair result');
+    expect(solved.solved).toBe(true);
+    expect(hangCounterweight(solved.run, solution)).toBeNull();
   });
 
   it('locks both existing entrances to the shortcut chest room', () => {
@@ -86,7 +91,15 @@ it('preserves the two lower unlocks across stair travel, book secrets and a cold
   flow.findBookSecretKey(0);
   expect(flow.pressure.solved).toBe(true);
   expect(flow.travelToFloor(2, 0)).toBe(true);
-  flow.weighCounterweight(counterweightTarget(flow.run!.seed));
+  const { solution } = flow.counterweightPuzzle;
+  for (const id of solution) expect(flow.weighCounterweight(id)).toBe(true);
+  const spare = ([0, 1, 2] as const).find((id) => !solution.includes(id));
+  if (spare === undefined) throw Error('Missing third weight');
+  expect(flow.weighCounterweight(spare)).toBe(false);
+  expect(validateSnapshot(flow.snapshot()).run.counterweight).toEqual({
+    selected: solution,
+    solved: false,
+  });
   expect(flow.hangCounterweight()).toBe('solved');
   expect(flow.travelToFloor(1, 0)).toBe(true);
   const fresh = make();

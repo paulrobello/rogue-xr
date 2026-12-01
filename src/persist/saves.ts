@@ -32,7 +32,12 @@ import {
   commissionPlan,
   type StoredCommissionState,
 } from '../rules/commissions.ts';
-import { counterweightTarget, type StoredCounterweightState } from '../rules/counterweight.ts';
+import {
+  type CounterweightId,
+  counterweightPuzzle,
+  legacyCounterweightTarget,
+  type StoredCounterweightState,
+} from '../rules/counterweight.ts';
 import {
   CIRCUIT_BRIDGES,
   CIRCUIT_SOCKET_MASKS,
@@ -461,15 +466,28 @@ function pendulumGallery(v: unknown, path: string): PendulumGalleryState {
 
 function counterweight(v: unknown, path: string, seed: string): StoredCounterweightState {
   const r = rec(v, path);
-  if (r.selected !== undefined && r.selected !== 0 && r.selected !== 1)
-    fail(`${path}.selected`, 'expected 0 or 1');
   if (typeof r.solved !== 'boolean') fail(`${path}.solved`, 'expected a boolean');
-  if (r.solved && r.selected !== counterweightTarget(seed))
-    fail(path, 'wrong weight for completed counterweight');
-  return {
-    solved: r.solved,
-    ...(r.selected === undefined ? {} : { selected: r.selected as 0 | 1 }),
-  };
+  // Migrate the former single-weight representation. Solved saves remain solved even though
+  // the puzzle layout changed. Unsolved partial selections are intentionally reset.
+  if (!Array.isArray(r.selected)) {
+    if (r.selected !== undefined && r.selected !== 0 && r.selected !== 1)
+      fail(`${path}.selected`, 'expected a counterweight selection array');
+    if (r.solved && r.selected !== legacyCounterweightTarget(seed))
+      fail(path, 'does not match the original seeded solution');
+    return r.solved
+      ? { solved: true, selected: [...counterweightPuzzle(seed).solution] }
+      : { solved: false, selected: [] };
+  }
+  if (r.selected.length > 2) fail(`${path}.selected`, 'expected at most two weights');
+  const selected = r.selected.map(
+    (id, index) => int(id, `${path}.selected[${index}]`, 0, 2) as CounterweightId,
+  );
+  if (new Set(selected).size !== selected.length)
+    fail(`${path}.selected`, 'expected distinct weights');
+  const solution = counterweightPuzzle(seed).solution;
+  const matches = selected.length === 2 && solution.every((id) => selected.includes(id));
+  if (r.solved && !matches) fail(path, 'does not match the seeded solution');
+  return { solved: r.solved, selected };
 }
 
 function potionCarried(value: unknown, path: string, ready: boolean): boolean {

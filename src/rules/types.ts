@@ -504,9 +504,11 @@ export interface StoredPressureState extends PressureState {
   readonly rewardClaimed?: boolean;
 }
 
+export type CounterweightId = 0 | 1 | 2;
+
 /** Progress for the seeded Upper Works counterweight lock. */
 export interface StoredCounterweightState {
-  readonly selected?: 0 | 1;
+  readonly selected: readonly CounterweightId[];
   readonly solved: boolean;
 }
 

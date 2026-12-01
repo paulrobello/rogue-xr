@@ -124,7 +124,6 @@ import {
   COMMISSION_TITLES,
   commissionPlan,
 } from './rules/commissions.ts';
-import { counterweightTarget } from './rules/counterweight.ts';
 import type { CircuitSocket } from './rules/dark-circuit.ts';
 import {
   DEFAULT_DIFFICULTY,
@@ -963,12 +962,7 @@ function syncPuzzles(target: FloorView, immediate = false): void {
     target.calibrationGears?.sync(flow.calibration);
   }
   const state = flow.counterweight;
-  target.counterweight?.sync(
-    state.selected,
-    counterweightTarget(run.seed),
-    state.solved,
-    immediate,
-  );
+  target.counterweight?.sync(state.selected, flow.counterweightPuzzle, state.solved, immediate);
   target.world.setPuzzleGateOpen('counterweight', state.solved, immediate);
   target.world.setPuzzleGateOpen('pressure', flow.pressure.doorOpen, immediate);
   target.world.setPuzzleGateOpen('thorn', flow.alchemy.opened, immediate);
@@ -2498,9 +2492,12 @@ function operateWeight(
 ): boolean {
   const station = floor?.counterweight;
   if (!station || station.room !== floor?.world.current) return false;
+  if (hit.action === 'hang' && !station.hookReady) {
+    audio?.playSfx('gear-clank', station.hook.getWorldPosition(chimePosition), 0.4);
+    return true;
+  }
   const result =
     hit.action === 'weigh' ? flow.weighCounterweight(hit.weight) : flow.hangCounterweight();
-  if (result === 'mistake') station.miss();
   if (result)
     audio?.playSfx(
       result === 'solved' ? PUZZLE_GATE_OPEN_SFX.counterweight : 'gear-clank',

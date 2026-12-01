@@ -1,13 +1,13 @@
 import { normalizeSeed, Stream } from '../core/rng.ts';
 import type { RunState } from './run.ts';
-import type { StoredCounterweightState } from './types.ts';
+import type { CounterweightId, StoredCounterweightState } from './types.ts';
 
-export type { StoredCounterweightState } from './types.ts';
+export type { CounterweightId, StoredCounterweightState } from './types.ts';
 
 export interface CounterweightPuzzle {
-  readonly left: number;
-  readonly right: number;
-  readonly correct: 0 | 1;
+  readonly weights: readonly [number, number, number];
+  readonly target: number;
+  readonly solution: readonly [CounterweightId, CounterweightId];
 }
 
 export interface CounterweightResult {
@@ -17,31 +17,42 @@ export interface CounterweightResult {
   readonly correct: boolean;
 }
 
-/** Two distinct weights, generated independently from the pressure station stream. */
+/** A seeded target has exactly one solution among the three differently sized weights. */
 export function counterweightPuzzle(seed: string): CounterweightPuzzle {
+  const stream = Stream.fromKey(`${normalizeSeed(seed)}:counterweight-target-v2`);
+  const weights = [2, 3, 4] as const;
+  const solution = stream.pick([
+    [0, 1],
+    [0, 2],
+    [1, 2],
+  ] as const);
+  return { weights, target: weights[solution[0]] + weights[solution[1]], solution };
+}
+
+/** Original target for validating an already-open shortcut in older saves. */
+export function legacyCounterweightTarget(seed: string): 0 | 1 {
   const stream = Stream.fromKey(`${normalizeSeed(seed)}:counterweight-target-v1`);
   const left = stream.int(1, 9);
   let right = stream.int(1, 9);
   if (right === left) right = right === 9 ? 1 : right + 1;
-  return { left, right, correct: left > right ? 0 : 1 };
-}
-
-/** Index of the heavier weight, for controller-facing consumers. */
-export function counterweightTarget(seed: string): 0 | 1 {
-  return counterweightPuzzle(seed).correct;
+  return left > right ? 0 : 1;
 }
 
 export function readCounterweight(run: Pick<RunState, 'counterweight'>): StoredCounterweightState {
-  return run.counterweight ?? { solved: false };
+  return run.counterweight ?? { selected: [], solved: false };
 }
 
-/** Hanging the wrong weight is recoverable: it records the attempt but leaves the lock unsolved. */
-export function hangCounterweight(run: RunState, side: 0 | 1): CounterweightResult | null {
-  const current = readCounterweight(run);
-  if (current.solved) return null;
-  const solved = counterweightTarget(run.seed) === side;
+/** Hanging anything except the exact seeded pair is recoverable and leaves the lock unsolved. */
+export function hangCounterweight(
+  run: RunState,
+  selection: readonly CounterweightId[],
+): CounterweightResult | null {
+  if (readCounterweight(run).solved) return null;
+  const selected = [...selection];
+  const solution = counterweightPuzzle(run.seed).solution;
+  const solved = selected.length === 2 && solution.every((id) => selected.includes(id));
   const state: StoredCounterweightState = {
-    selected: side,
+    selected,
     solved,
   };
   return { run: { ...run, counterweight: state }, state, solved, correct: solved };

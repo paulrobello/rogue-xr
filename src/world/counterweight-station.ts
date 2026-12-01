@@ -1,10 +1,26 @@
 import * as THREE from 'three';
+import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import {
+  type CounterweightId,
+  type CounterweightPuzzle,
+  counterweightPuzzle,
+} from '../rules/counterweight.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
 
-type Weight = 0 | 1;
-export type CounterweightPick = ({ action: 'weigh'; weight: Weight } | { action: 'hang' }) & {
+const WEIGHTS = [0, 1, 2] as const;
+const TARGET_NAMES = [
+  'counterweight-a-target',
+  'counterweight-b-target',
+  'counterweight-c-target',
+] as const;
+const PARK_SCALES = [0.78, 0.9, 1] as const;
+const ON_PAN_SCALE = 0.72;
+export type CounterweightPick = (
+  | { action: 'weigh'; weight: CounterweightId }
+  | { action: 'hang' }
+) & {
   distance: number;
 };
 export class CounterweightStation {
@@ -21,14 +37,34 @@ export class CounterweightStation {
   private goal = 0;
   private unloadedAngle = 0;
   private solved = false;
-  private selected: Weight | null = null;
-  private correct: Weight = 0;
+  private selected: readonly CounterweightId[] = [];
+  private puzzle = counterweightPuzzle('00000000');
+  private readonly cueMaterial = new THREE.MeshBasicMaterial({
+    color: 0x98f4bf,
+    toneMapped: false,
+  });
+  private readonly statusLabel?: CanvasLabel;
+  private status = '';
+  private cue?: THREE.Mesh;
+  private hangBar?: THREE.Group;
+  private readonly brass: THREE.Material;
+
+  get hookReady(): boolean {
+    return (
+      !this.solved &&
+      this.selected.length === 2 &&
+      this.goal === 0 &&
+      this.flights.size === 0 &&
+      Math.abs(this.beam.rotation.z) < 0.012 &&
+      Math.abs(this.velocity) < 0.05
+    );
+  }
   private initialized = false;
   private reduced = false;
   private pans: THREE.Object3D[] = [];
   private hanger?: THREE.Object3D;
   private readonly flights = new Map<
-    Weight,
+    CounterweightId,
     {
       from: THREE.Vector3;
       to: THREE.Vector3;
@@ -42,7 +78,6 @@ export class CounterweightStation {
     }
   >();
   private velocity = 0;
-  private shake = 0;
   private release?: () => void;
   static mount(
     world: FloorWorld,
@@ -83,6 +118,7 @@ export class CounterweightStation {
     ) as THREE.Mesh;
     const brass = knob.material as THREE.Material,
       iron = body.material as THREE.Material;
+    this.brass = brass;
     const hardware = (
       geom: THREE.BufferGeometry,
       mat: THREE.Material,
@@ -110,7 +146,7 @@ export class CounterweightStation {
     reference.name = 'counterweight-reference';
     reference.position.set(0.22, -0.18, 0);
     this.beam.add(reference);
-    for (const i of [0, 1] as const) {
+    for (const i of WEIGHTS) {
       const w = weight();
       this.object.add(w);
       w.scale.setScalar(1.35);
@@ -123,7 +159,7 @@ export class CounterweightStation {
         0,
         w,
       );
-      target.name = i ? 'counterweight-b-target' : 'counterweight-a-target';
+      target.name = TARGET_NAMES[i];
       this.targets.push(target);
     }
     const ring = hardware(new THREE.TorusGeometry(0.097, 0.02, 8, 24), brass, 0.52, 0.035, 0.23);
@@ -140,11 +176,20 @@ export class CounterweightStation {
     this.hook = hardware(new THREE.SphereGeometry(0.12, 12, 8), this.hitMaterial, 0, 0, 0, ring);
     this.hook.name = 'counterweight-hook';
     this.targets.push(this.hook as THREE.Mesh);
-    this.sync(null, 0, false, true);
+    this.makeCue(this.object, 0.52, 0.035, 0.23);
+    if (typeof document !== 'undefined' && document.createElement('canvas').getContext('2d')) {
+      this.statusLabel = new CanvasLabel(864, 228, 0.94, false);
+      this.statusLabel.mesh.name = 'counterweight-instructions';
+      this.statusLabel.mesh.position.set(-0.08, 0.485, 0.12);
+      this.object.add(this.statusLabel.mesh);
+    }
+    this.sync([], this.puzzle, false, true);
   }
   dress(art: THREE.Object3D, reduced = false): void {
     if (this.hanger || !art.getObjectByName('AssayCase')) return;
+    const label = this.statusLabel?.mesh;
     this.object.clear();
+    if (label) this.object.add(label);
     for (const g of this.geometry) g.dispose();
     this.geometry.length = this.targets.length = this.weights.length = 0;
     this.flights.clear();
@@ -174,56 +219,123 @@ export class CounterweightStation {
       this.targets.push(hit);
       return hit;
     };
-    for (const i of [0, 1] as const) {
+    for (const i of WEIGHTS) {
       const w = new THREE.Group();
-      w.add(part(i ? 'AssayWeightB' : 'AssayWeightA'));
+      const model = part(i === 0 ? 'AssayWeightA' : i === 1 ? 'AssayWeightB' : 'AssayReference');
+      if (i === 2) model.name = 'AssayWeightC';
+      w.add(model);
       this.object.add(w);
       this.weights.push(w);
-      target(w, i ? 'counterweight-b-target' : 'counterweight-a-target', 0.07).position.y = 0.065;
+      target(w, TARGET_NAMES[i], 0.064).position.y = 0.065;
     }
     this.hook = target(this.hanger, 'counterweight-hook', 0.073);
     this.hook.position.set(0.485, 0.006, 0.206);
-    this.sync(this.selected, this.correct, this.solved, true);
+    this.makeCue(this.hanger, 0.485, 0.006, 0.206);
+    this.sync(this.selected, this.puzzle, this.solved, true);
   }
-  sync(selected: Weight | null, correct: Weight, solved: boolean, immediate = false): void {
+  private makeCue(hanger: THREE.Object3D, x: number, y: number, z: number): void {
+    const ring = new THREE.RingGeometry(0.08, 0.09, 28);
+    this.geometry.push(ring);
+    this.cue = new THREE.Mesh(ring, this.cueMaterial);
+    this.cue.name = 'counterweight-hook-ready';
+    this.cue.position.set(x, y, z + 0.044);
+    hanger.add(this.cue);
+    const bar = new THREE.Group();
+    bar.position.set(x, y - 0.054, z);
+    for (const [shape, offset] of [
+      [new THREE.BoxGeometry(0.125, 0.013, 0.014), 0],
+      [new THREE.BoxGeometry(0.012, 0.058, 0.012), 0.03],
+    ] as const) {
+      this.geometry.push(shape);
+      const piece = new THREE.Mesh(shape, this.brass);
+      piece.position.y = offset;
+      bar.add(piece);
+    }
+    this.hangBar = bar;
+    hanger.add(bar);
+  }
+
+  private updateCue(): void {
+    if (this.cue) this.cue.visible = this.hookReady;
+    if (this.hangBar) this.hangBar.visible = this.solved;
+    const status = this.solved
+      ? 'Shortcut open downstairs'
+      : this.hookReady
+        ? 'Balanced. Select the highlighted hook.'
+        : this.selected.length === 2
+          ? this.goal === 0
+            ? 'Let the beam settle.'
+            : this.goal < 0
+              ? 'Too light. Select a weight to remove it.'
+              : 'Too heavy. Select a weight to remove it.'
+          : this.selected.length === 1
+            ? 'Select a second weight.'
+            : 'Select two weights for the left pan.';
+    if (status === this.status) return;
+    this.status = status;
+    this.statusLabel?.draw((ctx, width, height) => {
+      ctx.fillStyle = '#a48858';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#202c2a';
+      ctx.fillRect(6, 6, width - 12, height - 12);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f4deab';
+      ctx.font = 'bold 56px Georgia, serif';
+      ctx.fillText('Counterweight scale', width / 2, 75, width - 45);
+      ctx.fillStyle = this.hookReady ? '#abf4cc' : '#fff3d6';
+      ctx.font = '42px system-ui, sans-serif';
+      ctx.fillText(status, width / 2, 142, width - 45);
+      ctx.fillStyle = '#e2cfab';
+      ctx.font = '32px system-ui, sans-serif';
+      ctx.fillText('Level the beam, then use the hook.', width / 2, 192, width - 45);
+    });
+  }
+
+  sync(
+    selected: readonly CounterweightId[],
+    puzzle: CounterweightPuzzle,
+    solved: boolean,
+    immediate = false,
+  ): void {
     if (
       this.initialized &&
       !immediate &&
-      selected === this.selected &&
-      correct === this.correct &&
+      selected.length === this.selected.length &&
+      selected.every((id, i) => id === this.selected[i]) &&
+      puzzle.target === this.puzzle.target &&
       solved === this.solved
     )
       return;
     this.initialized = true;
     this.selected = selected;
-    this.correct = correct;
+    this.puzzle = puzzle;
     this.solved = solved;
     this.unloadedAngle = this.beam.rotation.z;
-    this.goal =
-      solved || selected === null
-        ? -0.12
-        : selected === correct
-          ? 0
-          : selected === 0
-            ? 0.21
-            : -0.21;
-    for (const i of [0, 1] as const) {
+    const load = selected.reduce<number>((sum, id) => sum + puzzle.weights[id], 0);
+    this.goal = solved ? -0.12 : THREE.MathUtils.clamp((load - puzzle.target) * 0.072, -0.22, 0.22);
+    for (const i of WEIGHTS) {
       const part = this.weights[i];
-      const weighing = i === selected && !solved,
-        hanging = i === selected && solved;
+      const index = selected.indexOf(i);
+      const weighing = index >= 0 && !solved;
+      const hanging = index >= 0 && solved;
       const dest = weighing
         ? (this.pans[0] ?? this.beam)
         : hanging
           ? (this.hanger ?? this.object)
           : this.object;
       const fitted = this.hanger !== undefined;
+      const offset = selected.length === 1 ? 0 : index === 0 ? -0.041 : 0.041;
       const to = new THREE.Vector3();
-      if (weighing) to.set(fitted ? 0 : -0.22, fitted ? -0.192 : -0.18, 0);
+      if (weighing) to.set((fitted ? 0 : -0.22) + offset, fitted ? -0.192 : -0.18, 0);
       else if (hanging)
-        to.set(fitted ? 0.485 : 0.52, fitted ? -0.169 : -0.18, fitted ? 0.207 : 0.23);
-      else if (fitted) to.set(i ? 0.36 : -0.55, -0.343, 0.352);
-      else to.set(i ? 0.27 : -0.41, -0.38, 0.48);
-      const scale = fitted ? 1 : weighing ? 0.89 : 1.35;
+        to.set(
+          (fitted ? 0.485 : 0.52) + offset,
+          (fitted ? 0.006 : 0.035) - 0.155,
+          fitted ? 0.206 : 0.23,
+        );
+      else if (fitted) to.set([-0.55, 0.36, 0.55][i], i === 2 ? -0.3585 : -0.343, 0.352);
+      else to.set([-0.48, 0.08, 0.47][i], -0.38, 0.48);
+      const scale = weighing || hanging ? ON_PAN_SCALE : PARK_SCALES[i] * (fitted ? 1 : 1.35);
       const yaw = hanging && fitted ? Math.PI / 2 : 0;
       dest.attach(part);
       const distance = part.position.distanceTo(to);
@@ -251,9 +363,7 @@ export class CounterweightStation {
       for (const pan of this.pans) pan.rotation.z = -this.goal;
       this.velocity = 0;
     }
-  }
-  miss() {
-    this.shake = 0.32;
+    this.updateCue();
   }
   update(dt: number) {
     for (const [i, f] of this.flights) {
@@ -272,8 +382,15 @@ export class CounterweightStation {
       );
       if (t === 1) this.flights.delete(i);
     }
-    const load = this.selected === null ? undefined : this.flights.get(this.selected);
-    const amount = load ? THREE.MathUtils.smoothstep(load.elapsed / load.duration, 0.39, 0.96) : 1;
+    let amount = 1;
+    for (const weight of this.selected) {
+      const load = this.flights.get(weight);
+      if (load)
+        amount = Math.min(
+          amount,
+          THREE.MathUtils.smoothstep(load.elapsed / load.duration, 0.39, 0.96),
+        );
+    }
     const desired = THREE.MathUtils.lerp(this.unloadedAngle, this.goal, amount);
     const x = this.beam.rotation.z - desired;
     const w = 11,
@@ -281,8 +398,7 @@ export class CounterweightStation {
       decay = Math.exp(-drag * dt),
       c = Math.cos(w * dt),
       s = Math.sin(w * dt);
-    const v = this.velocity + this.shake * 1.2;
-    this.shake = 0;
+    const v = this.velocity;
     this.beam.rotation.z = this.reduced
       ? desired
       : desired + decay * (x * c + ((v + drag * x) * s) / w);
@@ -295,11 +411,12 @@ export class CounterweightStation {
         9,
         dt,
       );
+    this.updateCue();
   }
   private hit(index: number, distance: number): CounterweightPick {
-    return index === 2
+    return index === WEIGHTS.length
       ? { action: 'hang', distance }
-      : { action: 'weigh', weight: index as Weight, distance };
+      : { action: 'weigh', weight: index as CounterweightId, distance };
   }
   pick(origin: THREE.Vector3, direction: THREE.Vector3): CounterweightPick | null {
     if (this.solved || this.world.current !== this.room) return null;
@@ -335,6 +452,8 @@ export class CounterweightStation {
     this.release?.();
     for (const g of this.geometry) g.dispose();
     this.hitMaterial.dispose();
+    this.cueMaterial.dispose();
+    this.statusLabel?.dispose();
     this.object.removeFromParent();
   }
 }
