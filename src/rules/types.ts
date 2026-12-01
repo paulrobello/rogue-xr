@@ -508,6 +508,7 @@ export type CounterweightId = 0 | 1 | 2;
 
 /** Progress for the seeded Upper Works counterweight lock. */
 export interface StoredCounterweightState {
+  readonly found?: true;
   readonly selected: readonly CounterweightId[];
   readonly solved: boolean;
 }

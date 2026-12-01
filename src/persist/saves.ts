@@ -467,6 +467,8 @@ function pendulumGallery(v: unknown, path: string): PendulumGalleryState {
 function counterweight(v: unknown, path: string, seed: string): StoredCounterweightState {
   const r = rec(v, path);
   if (typeof r.solved !== 'boolean') fail(`${path}.solved`, 'expected a boolean');
+  if (r.found !== undefined && r.found !== true)
+    fail(`${path}.found`, 'expected true when collected');
   // Migrate the former single-weight representation. Solved saves remain solved even though
   // the puzzle layout changed. Unsolved partial selections are intentionally reset.
   if (!Array.isArray(r.selected)) {
@@ -484,10 +486,15 @@ function counterweight(v: unknown, path: string, seed: string): StoredCounterwei
   );
   if (new Set(selected).size !== selected.length)
     fail(`${path}.selected`, 'expected distinct weights');
-  const solution = counterweightPuzzle(seed).solution;
+  const { solution, missing } = counterweightPuzzle(seed);
   const matches = selected.length === 2 && solution.every((id) => selected.includes(id));
   if (r.solved && !matches) fail(path, 'does not match the seeded solution');
-  return { solved: r.solved, selected };
+  if (r.found === true) return { solved: r.solved, selected, found: true };
+  // An unfinished save may have placed the former shelf weight before it became a pickup.
+  return {
+    solved: r.solved,
+    selected: r.solved ? selected : selected.filter((id) => id !== missing),
+  };
 }
 
 function potionCarried(value: unknown, path: string, ready: boolean): boolean {

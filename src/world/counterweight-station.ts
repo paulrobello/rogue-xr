@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { guardedConnection } from '../floor/generate.ts';
 import {
   type CounterweightId,
   type CounterweightPuzzle,
@@ -19,7 +20,7 @@ const PARK_SCALES = [0.78, 0.9, 1] as const;
 const ON_PAN_SCALE = 0.72;
 export type CounterweightPick = (
   | { action: 'weigh'; weight: CounterweightId }
-  | { action: 'hang' }
+  | { action: 'hang' | 'collect' }
 ) & {
   distance: number;
 };
@@ -37,6 +38,12 @@ export class CounterweightStation {
   private goal = 0;
   private unloadedAngle = 0;
   private solved = false;
+  private found = false;
+  private pickup?: { room: number; mount: THREE.Group; weight: THREE.Group; target: THREE.Mesh };
+
+  get pickupRoom(): number | undefined {
+    return this.pickup?.room;
+  }
   private selected: readonly CounterweightId[] = [];
   private puzzle = counterweightPuzzle('00000000');
   private readonly cueMaterial = new THREE.MeshBasicMaterial({
@@ -52,6 +59,7 @@ export class CounterweightStation {
   get hookReady(): boolean {
     return (
       !this.solved &&
+      this.found &&
       this.selected.length === 2 &&
       this.goal === 0 &&
       this.flights.size === 0 &&
@@ -231,8 +239,61 @@ export class CounterweightStation {
     this.hook = target(this.hanger, 'counterweight-hook', 0.073);
     this.hook.position.set(0.485, 0.006, 0.206);
     this.makeCue(this.hanger, 0.485, 0.006, 0.206);
-    this.sync(this.selected, this.puzzle, this.solved, true);
+    this.sync(this.selected, this.puzzle, this.solved, true, this.found);
   }
+  placeLooseWeight(puzzle: CounterweightPuzzle, props: readonly InteriorPlacement[]): void {
+    if (this.pickup) return;
+    const plan = this.world.plan;
+    const guarded = guardedConnection(plan);
+    const entry = this.world.stairEntry?.room ?? 0;
+    const reachable = (skipGuarded: boolean) => {
+      const seen = new Set([entry]);
+      for (const room of seen) {
+        for (const edge of plan.connections) {
+          if (edge.puzzleGate || (skipGuarded && edge === guarded)) continue;
+          const [a, b] = edge;
+          if (a.room === room) seen.add(b.room);
+          else if (b.room === room) seen.add(a.room);
+        }
+      }
+      return plan.rooms.filter(
+        ({ index, role }) => seen.has(index) && index !== this.room && role !== 'guardian',
+      );
+    };
+    const nearby = reachable(true);
+    const mountAt = (rooms: readonly number[]) =>
+      findPuzzleMount(this.world, rooms, props, 'counterweight-pickup', 0.24, 0.38);
+    const site =
+      mountAt(nearby.filter(({ encounter }) => !encounter).map(({ index }) => index)) ??
+      mountAt(nearby.map(({ index }) => index)) ??
+      mountAt(reachable(false).map(({ index }) => index));
+    if (!site) throw Error('Missing accessible Upper Works counterweight shelf');
+    const mount = new THREE.Group();
+    mount.name = 'counterweight-pickup-shelf';
+    mount.position.copy(site.wallSurface);
+    mount.rotation.y = site.yaw;
+    const shelfShape = new THREE.BoxGeometry(0.25, 0.04, 0.28);
+    const shelf = new THREE.Mesh(shelfShape, this.brass);
+    shelf.position.set(0, 0, 0.13);
+    const weight = new THREE.Group();
+    weight.name = 'counterweight-pickup';
+    weight.position.set(0, 0.02, 0.16);
+    const source = this.weights[puzzle.missing];
+    for (const child of source.children) {
+      if (child !== this.targets[puzzle.missing]) weight.add(child.clone(true));
+    }
+    const hitShape = new THREE.SphereGeometry(0.08, 12, 8);
+    const target = new THREE.Mesh(hitShape, this.hitMaterial);
+    target.name = 'counterweight-pickup-target';
+    target.position.y = 0.07;
+    weight.add(target);
+    mount.add(shelf, weight);
+    this.world.roomGroups[site.room].add(mount);
+    this.geometry.push(shelfShape, hitShape);
+    this.pickup = { room: site.room, mount, weight, target };
+    weight.visible = !this.found && !this.solved;
+  }
+
   private makeCue(hanger: THREE.Object3D, x: number, y: number, z: number): void {
     const ring = new THREE.RingGeometry(0.08, 0.09, 28);
     this.geometry.push(ring);
@@ -287,7 +348,14 @@ export class CounterweightStation {
       ctx.fillText(status, width / 2, 142, width - 45);
       ctx.fillStyle = '#e2cfab';
       ctx.font = '32px system-ui, sans-serif';
-      ctx.fillText('Level the beam, then use the hook.', width / 2, 192, width - 45);
+      ctx.fillText(
+        this.found || this.solved
+          ? 'Level the beam, then use the hook.'
+          : 'One weight is missing. Search Upper Works.',
+        width / 2,
+        192,
+        width - 45,
+      );
     });
   }
 
@@ -296,6 +364,7 @@ export class CounterweightStation {
     puzzle: CounterweightPuzzle,
     solved: boolean,
     immediate = false,
+    found = false,
   ): void {
     if (
       this.initialized &&
@@ -303,18 +372,24 @@ export class CounterweightStation {
       selected.length === this.selected.length &&
       selected.every((id, i) => id === this.selected[i]) &&
       puzzle.target === this.puzzle.target &&
+      puzzle.missing === this.puzzle.missing &&
+      found === this.found &&
       solved === this.solved
     )
       return;
     this.initialized = true;
     this.selected = selected;
     this.puzzle = puzzle;
+    if (this.found !== found) this.status = '';
+    this.found = found;
     this.solved = solved;
+    if (this.pickup) this.pickup.weight.visible = !found && !solved;
     this.unloadedAngle = this.beam.rotation.z;
     const load = selected.reduce<number>((sum, id) => sum + puzzle.weights[id], 0);
     this.goal = solved ? -0.12 : THREE.MathUtils.clamp((load - puzzle.target) * 0.072, -0.22, 0.22);
     for (const i of WEIGHTS) {
       const part = this.weights[i];
+      part.visible = found || solved || i !== puzzle.missing;
       const index = selected.indexOf(i);
       const weighing = index >= 0 && !solved;
       const hanging = index >= 0 && solved;
@@ -419,15 +494,19 @@ export class CounterweightStation {
       : { action: 'weigh', weight: index as CounterweightId, distance };
   }
   pick(origin: THREE.Vector3, direction: THREE.Vector3): CounterweightPick | null {
-    if (this.solved || this.world.current !== this.room) return null;
-    this.object.updateWorldMatrix(true, true);
+    const pickup = this.pickupInRoom();
+    if (this.solved || (!pickup && this.world.current !== this.room)) return null;
+    if (pickup) pickup.updateWorldMatrix(true, false);
+    else this.object.updateWorldMatrix(true, true);
     this.cast.set(origin, direction);
     this.cast.far = 4;
-    const h = this.cast.intersectObjects(this.targets, false)[0];
+    const hits = pickup
+      ? this.cast.intersectObject(pickup, false)
+      : this.cast.intersectObjects(this.targets, false);
+    const h = hits.find(({ object }) => object.parent?.visible);
     if (!h) return null;
-    const local = this.object.worldToLocal(this.point.copy(origin));
-    if (local.z < 0.05) return null;
-    for (const b of this.world.colliders[this.room]) {
+    if (!pickup && this.object.worldToLocal(this.point.copy(origin)).z < 0.05) return null;
+    for (const b of this.world.colliders[this.world.current]) {
       this.box.min.fromArray(b.min);
       this.box.max.fromArray(b.max);
       if (this.box.containsPoint(h.point)) continue;
@@ -437,12 +516,28 @@ export class CounterweightStation {
       )
         return null;
     }
-    return this.hit(this.targets.indexOf(h.object as THREE.Mesh), h.distance);
+    return pickup
+      ? { action: 'collect', distance: h.distance }
+      : this.hit(this.targets.indexOf(h.object as THREE.Mesh), h.distance);
   }
+
+  private pickupInRoom(): THREE.Mesh | undefined {
+    return this.pickup?.room === this.world.current && this.pickup.weight.visible
+      ? this.pickup.target
+      : undefined;
+  }
+
   near(point: THREE.Vector3, reach: number): CounterweightPick | null {
-    if (this.solved || this.world.current !== this.room) return null;
+    if (this.solved) return null;
+    const pickup = this.pickupInRoom();
+    if (pickup) {
+      const distance = pickup.getWorldPosition(this.point).distanceTo(point);
+      return distance <= reach ? { action: 'collect', distance } : null;
+    }
+    if (this.world.current !== this.room) return null;
     let best: CounterweightPick | null = null;
     this.targets.forEach((t, i) => {
+      if (!t.parent?.visible) return;
       const d = t.getWorldPosition(this.point).distanceTo(point);
       if (d <= reach && (!best || d < best.distance)) best = this.hit(i, d);
     });
@@ -454,6 +549,7 @@ export class CounterweightStation {
     this.hitMaterial.dispose();
     this.cueMaterial.dispose();
     this.statusLabel?.dispose();
+    this.pickup?.mount.removeFromParent();
     this.object.removeFromParent();
   }
 }

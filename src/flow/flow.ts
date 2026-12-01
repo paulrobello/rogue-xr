@@ -1255,6 +1255,28 @@ export class RunFlow {
     return true;
   }
 
+  collectCounterweight(): boolean {
+    const run = this.runValue;
+    if (
+      !run ||
+      this.phaseValue !== 'explore' ||
+      this.floorNumberValue !== 2 ||
+      this.contentVersionValue < RETURN_PASSAGES_VERSION
+    )
+      return false;
+    const state = readCounterweight(run);
+    if (state.found || state.solved) return false;
+    this.runValue = { ...run, counterweight: { ...state, found: true } };
+    this.emit({
+      type: 'counterweight',
+      room: this.roomValue,
+      selected: state.selected,
+      solved: false,
+      correct: false,
+    });
+    return true;
+  }
+
   weighCounterweight(weight: CounterweightId): boolean {
     const run = this.runValue;
     if (
@@ -1266,6 +1288,7 @@ export class RunFlow {
     )
       return false;
     const state = readCounterweight(run);
+    if (!state.found && weight === counterweightPuzzle(run.seed).missing) return false;
     const selected = state.selected;
     const removing = selected.includes(weight);
     if (!removing && selected.length === 2) return false;

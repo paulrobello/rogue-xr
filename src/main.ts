@@ -962,7 +962,13 @@ function syncPuzzles(target: FloorView, immediate = false): void {
     target.calibrationGears?.sync(flow.calibration);
   }
   const state = flow.counterweight;
-  target.counterweight?.sync(state.selected, flow.counterweightPuzzle, state.solved, immediate);
+  target.counterweight?.sync(
+    state.selected,
+    flow.counterweightPuzzle,
+    state.solved,
+    immediate,
+    state.found,
+  );
   target.world.setPuzzleGateOpen('counterweight', state.solved, immediate);
   target.world.setPuzzleGateOpen('pressure', flow.pressure.doorOpen, immediate);
   target.world.setPuzzleGateOpen('thorn', flow.alchemy.opened, immediate);
@@ -2491,7 +2497,17 @@ function operateWeight(
   hit: NonNullable<ReturnType<NonNullable<FloorView['counterweight']>['pick']>>,
 ): boolean {
   const station = floor?.counterweight;
-  if (!station || station.room !== floor?.world.current) return false;
+  if (!floor || !station) return false;
+  if (hit.action === 'collect') {
+    if (station.pickupRoom !== floor.world.current || !flow.collectCounterweight()) return false;
+    audio?.playSfx('gear-clank');
+    floor.showBookSecret(
+      { text: 'Counterweight found', caption: 'Return to the Upper Works scale.' },
+      camera,
+    );
+    return true;
+  }
+  if (station.room !== floor.world.current) return false;
   if (hit.action === 'hang' && !station.hookReady) {
     audio?.playSfx('gear-clank', station.hook.getWorldPosition(chimePosition), 0.4);
     return true;
@@ -3137,10 +3153,7 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
   const hearth = floor.hearth.pick(origin, direction);
   const book = floor.book.pick(origin, direction);
   const chime = floor.chimes?.pick(origin, direction);
-  const weight =
-    floor.counterweight?.room === floor.world.current
-      ? floor.counterweight.pick(origin, direction)
-      : null;
+  const weight = floor.counterweight?.pick(origin, direction);
   const gate = floor.world.pickLockedDoor(origin, direction);
   const lift = floor.lift?.pick(origin, direction);
   const brew = floor.alchemy?.pick(origin, direction);
@@ -3877,10 +3890,7 @@ for (const index of [0, 1]) {
       return;
     const brew = floor.alchemy?.near(position, GRAB_REACH);
     if (brew && recordPuzzleInteraction('alchemy', operateAlchemy(brew, side))) return;
-    const weight =
-      floor.counterweight?.room === floor.world.current
-        ? floor.counterweight.near(position, GRAB_REACH)
-        : null;
+    const weight = floor.counterweight?.near(position, GRAB_REACH);
     if (weight && recordPuzzleInteraction('counterweight', operateWeight(weight))) return;
     const chime = floor.chimes?.near(position, GRAB_REACH);
     if (chime && recordPuzzleInteraction('chime', operateChimes(chime))) return;

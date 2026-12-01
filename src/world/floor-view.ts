@@ -78,6 +78,7 @@ import { PALETTE } from '../palette.ts';
 import type { RunSnapshot } from '../persist/saves.ts';
 import { conservatoryFormula } from '../rules/alchemy.ts';
 import type { CommissionKind } from '../rules/commissions.ts';
+import { counterweightPuzzle } from '../rules/counterweight.ts';
 import type { TreasureLoot } from '../rules/run.ts';
 import type { BellNote } from '../rules/types.ts';
 import {
@@ -1308,6 +1309,7 @@ export function mountFloorView(
     dressCalibration(art, tools, runSeed, face, reduced) {
       const props = furnishings?.placements ?? [];
       counterweight?.dress(art, reduced);
+      counterweight?.placeLooseWeight(counterweightPuzzle(runSeed), props);
       if (floorNumber === 1 && !chartCabinet)
         chartCabinet = CalibrationCabinet.mount(world, art, tools, runSeed, props, face, reduced);
       if (floorNumber === 2 && !calibrationBench) {

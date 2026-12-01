@@ -25,7 +25,11 @@ describe('return passage rules', () => {
     expect(hangCounterweight(run, [solution[0]])?.solved).toBe(false);
     const wrong = hangCounterweight(run, [solution[0], outside]);
     expect(wrong?.solved).toBe(false);
-    const solved = hangCounterweight(wrong?.run ?? run, solution);
+    expect(hangCounterweight(run, solution)?.solved).toBe(false);
+    const solved = hangCounterweight(
+      { ...run, counterweight: { found: true, solved: false, selected: [] } },
+      solution,
+    );
     if (!solved) throw Error('No balanced pair result');
     expect(solved.solved).toBe(true);
     expect(hangCounterweight(solved.run, solution)).toBeNull();
@@ -91,7 +95,11 @@ it('preserves the two lower unlocks across stair travel, book secrets and a cold
   flow.findBookSecretKey(0);
   expect(flow.pressure.solved).toBe(true);
   expect(flow.travelToFloor(2, 0)).toBe(true);
-  const { solution } = flow.counterweightPuzzle;
+  const { solution, missing } = flow.counterweightPuzzle;
+  expect(solution).toContain(missing);
+  expect(flow.weighCounterweight(missing)).toBe(false);
+  expect(flow.collectCounterweight()).toBe(true);
+  expect(flow.collectCounterweight()).toBe(false);
   for (const id of solution) expect(flow.weighCounterweight(id)).toBe(true);
   const spare = ([0, 1, 2] as const).find((id) => !solution.includes(id));
   if (spare === undefined) throw Error('Missing third weight');
@@ -99,6 +107,7 @@ it('preserves the two lower unlocks across stair travel, book secrets and a cold
   expect(validateSnapshot(flow.snapshot()).run.counterweight).toEqual({
     selected: solution,
     solved: false,
+    found: true,
   });
   expect(flow.hangCounterweight()).toBe('solved');
   expect(flow.travelToFloor(1, 0)).toBe(true);
@@ -106,4 +115,5 @@ it('preserves the two lower unlocks across stair travel, book secrets and a cold
   expect(fresh.continueRun(validateSnapshot(flow.snapshot()))).toBe(true);
   expect(fresh.canEnterPuzzleGate('pressure')).toBe(true);
   expect(fresh.canEnterPuzzleGate('counterweight')).toBe(true);
+  expect(fresh.counterweight.found).toBe(true);
 });

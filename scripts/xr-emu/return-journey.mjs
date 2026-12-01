@@ -627,7 +627,12 @@ async function exerciseReturnJourney() {
       lift: window.__combat.floor.lift.room,
     })),
   );
-  const solution = await ev(() => window.__flow.flow.counterweightPuzzle.solution);
+  const { solution } = await ev(() => window.__flow.flow.counterweightPuzzle);
+  assert.notEqual(await ev(() => window.__flow.flow.counterweight.found), true);
+  await approach('counterweight-pickup-shelf', 'counterweight-pickup-target', 1.16);
+  await shot('counterweight-pickup');
+  await click('counterweight-pickup-target');
+  assert.equal(await ev(() => window.__flow.flow.counterweight.found), true);
   const wrong = [0, 1, 2].find((i) => !solution.includes(i));
   const weight = async (i, selected) => {
     const name = `counterweight-${'abc'[i]}-target`;

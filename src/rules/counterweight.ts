@@ -7,6 +7,7 @@ export type { CounterweightId, StoredCounterweightState } from './types.ts';
 export interface CounterweightPuzzle {
   readonly weights: readonly [number, number, number];
   readonly target: number;
+  readonly missing: CounterweightId;
   readonly solution: readonly [CounterweightId, CounterweightId];
 }
 
@@ -26,7 +27,12 @@ export function counterweightPuzzle(seed: string): CounterweightPuzzle {
     [0, 2],
     [1, 2],
   ] as const);
-  return { weights, target: weights[solution[0]] + weights[solution[1]], solution };
+  return {
+    weights,
+    target: weights[solution[0]] + weights[solution[1]],
+    solution,
+    missing: stream.pick(solution),
+  };
 }
 
 /** Original target for validating an already-open shortcut in older saves. */
@@ -47,11 +53,16 @@ export function hangCounterweight(
   run: RunState,
   selection: readonly CounterweightId[],
 ): CounterweightResult | null {
-  if (readCounterweight(run).solved) return null;
+  const current = readCounterweight(run);
+  if (current.solved) return null;
   const selected = [...selection];
   const solution = counterweightPuzzle(run.seed).solution;
-  const solved = selected.length === 2 && solution.every((id) => selected.includes(id));
+  const solved =
+    current.found === true &&
+    selected.length === 2 &&
+    solution.every((id) => selected.includes(id));
   const state: StoredCounterweightState = {
+    ...current,
     selected,
     solved,
   };

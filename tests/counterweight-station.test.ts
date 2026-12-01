@@ -13,6 +13,7 @@ const puzzle = {
   weights: [2, 3, 4],
   target: 6,
   solution: [0, 2],
+  missing: 2,
 } as const satisfies CounterweightPuzzle;
 
 it('waits for the balanced pair to settle before highlighting the hook', () => {
@@ -37,16 +38,16 @@ it('waits for the balanced pair to settle before highlighting the hook', () => {
   const station = new CounterweightStation(world, 0, art);
   const moving = station.object.getObjectByName('counterweight-b-target')!;
   const from = moving.getWorldPosition(new THREE.Vector3());
-  station.sync([1], puzzle, false);
+  station.sync([1], puzzle, false, false, true);
   expect(moving.getWorldPosition(new THREE.Vector3()).distanceTo(from)).toBeLessThan(1e-5);
   station.update(0.2);
   const lifted = moving.getWorldPosition(new THREE.Vector3());
   expect(lifted.y).toBeGreaterThan(from.y + 0.025);
   station.update(0.8);
   expect(Math.abs(station.beam.rotation.z)).toBeGreaterThan(0.15);
-  station.sync([0, 1], puzzle, false, true);
+  station.sync([0, 1], puzzle, false, true, true);
   expect(station.hookReady).toBe(false);
-  station.sync(puzzle.solution, puzzle, false);
+  station.sync(puzzle.solution, puzzle, false, false, true);
   expect(station.hookReady).toBe(false);
   const cue = station.object.getObjectByName('counterweight-hook-ready');
   expect(cue?.visible).toBe(false);
@@ -56,7 +57,7 @@ it('waits for the balanced pair to settle before highlighting the hook', () => {
   expect(cue?.visible).toBe(true);
   const target = station.object.getObjectByName('counterweight-a-target')!;
   expect(target.parent?.parent).toBe(station.beam);
-  station.sync(puzzle.solution, puzzle, true);
+  station.sync(puzzle.solution, puzzle, true, false, true);
   expect(station.hookReady).toBe(false);
   expect(cue?.visible).toBe(false);
   expect(target.parent?.parent).toBe(station.object);
@@ -80,6 +81,27 @@ it('seats the shipped weights on level pans and keeps parked weights clear throu
   const world = buildFloorWorld(generateFloor('MAPTEST2'));
   const station = new CounterweightStation(world, 0, instrument);
   station.dress(calibration);
+  station.placeLooseWeight(puzzle, []);
+  station.sync([], puzzle, false, true);
+  const parked = kitPart(station.object, 'counterweight-c-target');
+  expect(parked.parent?.visible).toBe(false);
+  expect(station.pickupRoom).toBeDefined();
+  expect(station.pickupRoom).not.toBe(station.room);
+  const mount = kitPart(world.group, 'counterweight-pickup-shelf');
+  const loose = kitPart(mount, 'counterweight-pickup-target');
+  const pickupAt = loose.getWorldPosition(new THREE.Vector3());
+  const origin = mount.localToWorld(new THREE.Vector3(0, 0.1, 1));
+  const direction = pickupAt.clone().sub(origin).normalize();
+  world.current = station.room;
+  expect(station.near(pickupAt, 0.02)).toBeNull();
+  world.current = station.pickupRoom ?? station.room;
+  expect(station.near(pickupAt, 0.02)?.action).toBe('collect');
+  expect(station.pick(origin, direction)?.action).toBe('collect');
+  station.sync([], puzzle, false, true, true);
+  expect(parked.parent?.visible).toBe(true);
+  expect(station.near(pickupAt, 0.02)).toBeNull();
+  expect(station.pick(origin, direction)).toBeNull();
+  world.current = station.room;
   const pans = station.beam.children.filter((part) => part.name === 'AssayPan');
   expect(pans).toHaveLength(2);
   const dishes = pans.map((pan) => kitPart(pan, 'AssayPan_Visual'));
@@ -120,8 +142,8 @@ it('seats the shipped weights on level pans and keeps parked weights clear throu
     [[1, 2], [0]],
     [puzzle.solution, [1]],
   ] as const) {
-    station.sync([], puzzle, false, true);
-    station.sync(selected, puzzle, false);
+    station.sync([], puzzle, false, true, true);
+    station.sync(selected, puzzle, false, false, true);
     for (let frame = 0; frame < 120; frame++) {
       station.update(1 / 60);
       checkPans(parked);
@@ -136,7 +158,7 @@ it('seats the shipped weights on level pans and keeps parked weights clear throu
     expect(station.beam.rotation.z).toBeCloseTo((load - puzzle.target) * 0.072, 4);
     expect(station.hookReady).toBe(load === puzzle.target);
   }
-  station.sync(puzzle.solution, puzzle, true);
+  station.sync(puzzle.solution, puzzle, true, false, true);
   for (let frame = 0; frame < 100; frame++) station.update(1 / 60);
   checkPans([1]);
   for (const id of puzzle.solution) expect(weights[id].parent?.parent?.name).toBe('AssayHanger');
