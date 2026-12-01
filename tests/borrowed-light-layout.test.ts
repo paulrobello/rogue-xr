@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BORROWED_LIGHT_VERSION } from '../src/combat/encounter-choice.ts';
+import {
+  BORROWED_LIGHT_VERSION,
+  ENCOUNTER_CONTENT_VERSION,
+} from '../src/combat/encounter-choice.ts';
 import { attachBorrowedLight } from '../src/floor/borrowed-light.ts';
 import { rectsOverlap, worldRooms } from '../src/floor/generate.ts';
 import { placeStairEntry } from '../src/floor/stairs.ts';
@@ -43,5 +46,19 @@ describe('borrowed light layout', () => {
       expect(placeStairEntry(plan)).toEqual(placeStairEntry(base));
     }
     expect(count).toBeGreaterThan(40);
+  });
+
+  it('places the two remote parts in distinct pre-existing reachable rooms', () => {
+    for (const seed of ['MAPTEST2', 'SP1RE010']) {
+      const plan = playableFloorPlan(floorSeedFor(seed, 3), ENCOUNTER_CONTENT_VERSION, 3);
+      const layout = plan.borrowedLight;
+      expect(layout?.relayRoom).toBeDefined();
+      expect(layout?.keyRoom).toBeDefined();
+      expect(layout?.relayRoom).not.toBe(layout?.keyRoom);
+      expect(plan.decorationRooms).not.toContain(layout?.relayRoom);
+      expect(plan.decorationRooms).not.toContain(layout?.keyRoom);
+      expect(plan.rooms[layout?.relayRoom ?? -1]?.decorOnly).toBeUndefined();
+      expect(plan.rooms[layout?.keyRoom ?? -1]?.decorOnly).toBeUndefined();
+    }
   });
 });

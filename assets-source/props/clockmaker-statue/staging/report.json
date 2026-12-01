@@ -1,44 +1,56 @@
 {
-  "source_sha256": "23fe59e8a98009e870c39cd507a66d5a20715a8fa3156ff979d49bbb9836aad3",
-  "output_sha256": "357bd6a54d1c439046c8f67399c00b31123ced0ad19f6b1bd48635198070752c",
-  "blender": "5.2.2 LTS",
-  "triangles": 6764,
-  "blender_bounds_min": [
-    -0.24944747984409332,
-    -0.24944747984409332,
-    0.0
+  "source_sha256": "94e9ed448f1e281dadab8465c126aed8af28a7fd8e51bbe66b9db50ea421533e",
+  "low_sha256": "ab7ab0550ac98dcb515febd5d6f23822396b1f4c889ffbc83946d2269f9c5c60",
+  "output_sha256": "be22a1d805e48c3794cca0c4534c40de56f007997beae6ea687dbca75d5fbe20",
+  "blender": "5.3.0",
+  "device": "GPU",
+  "triangles": 7000,
+  "vertices": 9129,
+  "nonmanifold_edges_after_position_weld": 0,
+  "nonmanifold_edges_before_position_weld": 8676,
+  "welded_vertices": 3438,
+  "bounds": [
+    [
+      -0.2739536166191101,
+      0.2739536166191101
+    ],
+    [
+      -0.27081581950187683,
+      0.27081581950187683
+    ],
+    [
+      0.0,
+      1.5500000715255737
+    ]
   ],
-  "blender_bounds_max": [
-    0.24944747984409332,
-    0.24944747984409332,
-    1.5499999523162842
+  "objects": [
+    [
+      "ClockmakerStatue",
+      "EMPTY"
+    ],
+    [
+      "ClockmakerMesh",
+      "MESH"
+    ]
   ],
-  "materials": [
-    "ClockmakerStone",
-    "ClockmakerWornBrass",
-    "tripo_material_01a232a4-b628-7d4d-a95b-4bbb58e484ea"
-  ],
-  "source_images": {
-    "Color_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+  "elapsed_seconds": 2.615222930908203,
+  "cage_extrusion": 0.003,
+  "max_ray_distance": 0.01,
+  "normal_strength": 0.5,
+  "embedded_maps": {
+    "base_color": [
       1024,
       1024
     ],
-    "NormalGL_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+    "metallic_roughness": [
       1024,
       1024
     ],
-    "ORM_01a232a4-b628-7d4d-a95b-4bbb58e484ea": [
+    "normal": [
       1024,
       1024
     ]
   },
-  "exported_maps": [
-    "base color",
-    "metallic-roughness"
-  ],
-  "warnings": [
-    "Original tangent normal map removed after topology reduction; rebake required for normal detail.",
-    "Provider pedestal replaced with Blender-authored stone plinth; wheel material uses a geometric mask; in-engine evaluation pending."
-  ],
-  "owner_visual_approval": "pending in-engine"
+  "normal_comparison": "front.png versus front-no-normal.png; high source reference archived separately",
+  "visual_notes": "Tight projection eliminates visible neck spots in front view; softened fine detail compared with high source."
 }

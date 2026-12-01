@@ -21,6 +21,8 @@ export interface PlacedRoom {
   /** World offset of the room origin on the floor plane, [x, z]. */
   position: readonly [number, number];
   role: RoomKind;
+  /** Encounter-free room reserved for deterministic decoration only. */
+  decorOnly?: true;
   /** Wing number from the entry, or -1 for the entry itself. */
   wing: number;
   /** Doors crossed from the entry. */
@@ -85,12 +87,20 @@ export interface FloorPlan {
   valvehouse?: { source: DoorRef; supplyRoom: number; valvehouseRoom: number };
   pendulumGallery?: { source: DoorRef; galleryRoom: number };
   armoryAlcove?: { room: number };
-  borrowedLight?: { opticsRoom: number; recessRoom: number; gate: DoorRef };
+  borrowedLight?: {
+    opticsRoom: number;
+    recessRoom: number;
+    gate: DoorRef;
+    relayRoom?: number;
+    keyRoom?: number;
+  };
   drumGallery?: { gallery: number; recess: number; gate: DoorRef };
   springTension?: { workshop: number; recess: number; gate: DoorRef };
   darkCircuit?: { switchboard: number; recess: number; gate: DoorRef };
   floatElevator?: { room: number };
   shadowStencil?: { room: number };
+  /** Fresh v41 decoration-only rooms, appended after the prior quiet topology. */
+  decorationRooms?: readonly number[];
 }
 
 export interface FloorParams {

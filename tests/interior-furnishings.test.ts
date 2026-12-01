@@ -3,14 +3,18 @@
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { FURNISHED_ROOMS_VERSION } from '../src/combat/encounter-choice.ts';
 import { parseRoomTemplate, templateById } from '../src/content/rooms.ts';
 import { generateFloor } from '../src/floor/generate.ts';
+import { floorSeedFor } from '../src/rules/run.ts';
+import { playableFloorPlan } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
 import {
   dressBookcaseWood,
   InteriorFurnishings,
   type InteriorFurnishingsAsset,
 } from '../src/world/interior-furnishings.ts';
+import { findPuzzleMount } from '../src/world/puzzle-placement.ts';
 import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
 const ROOTS = [
@@ -246,6 +250,42 @@ describe('interior furnishings', () => {
     furnishings.dispose();
     world.dispose();
   });
+
+  it.each(['SP1RE010', 'F0RNTST1', 'F0RNTST2'])(
+    'fits distinct passive furnishings on every new room in %s',
+    async (run) => {
+      const kit = await realAsset();
+      const paintings = Array.from({ length: 5 }, () => new THREE.Texture());
+      for (const floor of [1, 2, 3] as const) {
+        const seed = floorSeedFor(run, floor);
+        const plan = playableFloorPlan(seed, FURNISHED_ROOMS_VERSION, floor);
+        const world = buildFloorWorld(plan);
+        const furnishings = new InteriorFurnishings(world, kit, {
+          floorNumber: floor,
+          explorationOnly: floor === 3,
+          paintings,
+          seededClues: true,
+        });
+        const decoration = plan.rooms.filter((room) => room.decorOnly);
+        expect(decoration.length).toBeGreaterThanOrEqual(3);
+        expect(
+          new Set(decoration.map(({ index }) => furnishings.themes.get(index))).size,
+        ).toBeGreaterThanOrEqual(3);
+        for (const { index } of decoration) {
+          const props = furnishings.placements.filter(({ room }) => room === index);
+          expect(props.length, `${run} floor ${floor}, room ${index}`).toBeGreaterThanOrEqual(2);
+          expect(findPuzzleMount(world, [index], props)).toBeNull();
+          for (const { object } of props) {
+            expect(object.getObjectByName('Bookcase_PullBook')?.userData.bookSecret).not.toBe(true);
+            expect(object.getObjectByName('bookcase-drawer-knob')).toBeUndefined();
+          }
+        }
+        furnishings.dispose();
+        world.dispose();
+      }
+      for (const painting of paintings) painting.dispose();
+    },
+  );
 
   it('does not hang a curtain over the solid timber study finish', () => {
     const world = buildFloorWorld(generateFloor('MAPTEST2'));

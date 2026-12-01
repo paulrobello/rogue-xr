@@ -139,6 +139,7 @@ export function findPuzzleMount(
     : undefined;
   const offered = rooms.filter(
     (room) =>
+      !world.plan.rooms[room].decorOnly &&
       room !== world.plan.hiddenPassage?.treasureRoom &&
       (rooms.length === 1 ||
         (room !== world.plan.dispatchRoom?.vaultRoom &&

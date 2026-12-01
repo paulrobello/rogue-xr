@@ -90,6 +90,10 @@ export function borrowedLightTarget(seed: string): BorrowedLightState['detents']
   return [0, random.int(0, 3) as BorrowedLightDetent, random.int(0, 3) as BorrowedLightDetent];
 }
 
+export function borrowedLightAlignmentTarget(seed: string): BorrowedLightDetent {
+  return Stream.fromKey(`${seed}:borrowed-light-alignment`).int(0, 3) as BorrowedLightDetent;
+}
+
 export interface BorrowedLightTrace {
   readonly normals: readonly [Vec3, Vec3, Vec3];
   readonly points: readonly Vec3[];
@@ -145,34 +149,49 @@ function next(detent: BorrowedLightDetent): BorrowedLightDetent {
   return ((detent + 1) % 4) as BorrowedLightDetent;
 }
 
-export function readBorrowedLight(run: {
-  readonly seed: string;
-  readonly borrowedLight?: BorrowedLightState;
-}): BorrowedLightState {
-  if (run.borrowedLight)
+const initialAlignment = (seed: string): BorrowedLightDetent =>
+  next(borrowedLightAlignmentTarget(seed));
+
+export function borrowedLightRelayReady(seed: string, state: BorrowedLightState): boolean {
+  return (
+    state.alignment === undefined ||
+    (state.relayInstalled === true && state.alignment === borrowedLightAlignmentTarget(seed))
+  );
+}
+
+export function readBorrowedLight(
+  run: { readonly seed: string; readonly borrowedLight?: BorrowedLightState },
+  staged = run.borrowedLight?.alignment !== undefined,
+): BorrowedLightState {
+  const stored = run.borrowedLight;
+  const stage = staged
+    ? {
+        relayFound: stored?.relayFound ?? false,
+        keyFound: stored?.keyFound ?? false,
+        relayInstalled: stored?.relayInstalled ?? false,
+        alignment: stored?.alignment ?? initialAlignment(run.seed),
+      }
+    : {};
+  if (stored)
     return {
-      detents: [
-        run.borrowedLight.detents[0],
-        run.borrowedLight.detents[1],
-        run.borrowedLight.detents[2] ?? 0,
-      ],
-      reflector: run.borrowedLight.reflector ?? run.borrowedLight.open ?? false,
-      reflectorFound:
-        run.borrowedLight.reflectorFound ??
-        run.borrowedLight.reflector ??
-        run.borrowedLight.open ??
-        false,
-      open: run.borrowedLight.open,
+      detents: [stored.detents[0], stored.detents[1], stored.detents[2] ?? 0],
+      reflector: stored.reflector ?? stored.open,
+      reflectorFound: stored.reflectorFound ?? stored.reflector ?? stored.open,
+      open: stored.open,
+      ...stage,
     };
   const [, b, c] = borrowedLightTarget(run.seed);
   const random = Stream.fromKey(`${run.seed}:borrowed-light-start`);
-  let left = random.int(0, 3) as BorrowedLightDetent;
+  const left = (random.int(0, 3) || 1) as BorrowedLightDetent;
   const right = random.int(0, 3) as BorrowedLightDetent;
   const third = random.int(0, 3) as BorrowedLightDetent;
-  if (left === 0) left = 1;
-  let detents: BorrowedLightState['detents'] = [left, right, third];
-  if (detents[1] === b && detents[2] === c) detents = [left, right, next(third)];
-  return { detents, reflectorFound: false, reflector: false, open: false };
+  return {
+    detents: [left, right, right === b && third === c ? next(third) : third],
+    reflectorFound: false,
+    reflector: false,
+    open: false,
+    ...stage,
+  };
 }
 
 export function operateBorrowedLight(
@@ -181,34 +200,53 @@ export function operateBorrowedLight(
   control: BorrowedLightControl,
 ): BorrowedLightState {
   if (state.open) return state;
-  const [a, b, c] = state.detents;
+  const staged = state.alignment !== undefined;
   if (control === 'reset') {
     const initial = readBorrowedLight({ seed });
+    if (staged) {
+      const alignment = initialAlignment(seed);
+      return state.alignment === alignment &&
+        initial.detents.every((value, i) => value === state.detents[i])
+        ? state
+        : { ...state, detents: initial.detents, alignment };
+    }
     return initial.detents.every((value, i) => value === state.detents[i]) &&
       state.reflector === initial.reflector &&
-      state.reflectorFound === initial.reflectorFound &&
-      state.open === initial.open
+      state.reflectorFound === initial.reflectorFound
       ? state
       : initial;
+  }
+  if (control === 'take-relay')
+    return !staged || state.relayFound ? state : { ...state, relayFound: true };
+  if (control === 'take-key')
+    return !staged || state.keyFound ? state : { ...state, keyFound: true };
+  if (control === 'install-relay')
+    return !staged || state.relayInstalled || !state.relayFound || !state.keyFound
+      ? state
+      : { ...state, relayInstalled: true };
+  const solved = (candidate: BorrowedLightState): BorrowedLightState => ({
+    ...candidate,
+    open:
+      candidate.reflector === true &&
+      borrowedLightRelayReady(seed, candidate) &&
+      traceBorrowedLight(seed, candidate.detents).reachesReceiver,
+  });
+  if (control === 'align') {
+    if (!staged || !state.relayInstalled) return state;
+    return solved({ ...state, alignment: next(state.alignment ?? 0) });
   }
   if (control === 'take-reflector')
     return state.reflectorFound ? state : { ...state, reflectorFound: true };
   if (control === 'install')
-    return !state.reflectorFound || state.reflector
+    return !borrowedLightRelayReady(seed, state) || !state.reflectorFound || state.reflector
       ? state
-      : {
-          ...state,
-          reflector: true,
-          open: traceBorrowedLight(seed, state.detents).reachesReceiver,
-        };
+      : solved({ ...state, reflector: true });
   if (control === 2 && !state.reflector) return state;
-  const detents: BorrowedLightState['detents'] =
-    control === 0 ? [next(a), b, c] : control === 1 ? [a, next(b), c] : [a, b, next(c)];
-  if (detents.every((value, i) => value === state.detents[i])) return state;
-  return {
-    ...state,
-    detents,
-    open:
-      state.open || (state.reflector === true && traceBorrowedLight(seed, detents).reachesReceiver),
-  };
+  const detents = [...state.detents] as [
+    BorrowedLightDetent,
+    BorrowedLightDetent,
+    BorrowedLightDetent,
+  ];
+  detents[control] = next(detents[control]);
+  return solved({ ...state, detents });
 }

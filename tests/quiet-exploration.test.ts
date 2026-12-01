@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { QUIET_EXPLORATION_VERSION, QUIET_ROUTES_VERSION } from '../src/combat/encounter-choice.ts';
+import {
+  FURNISHED_ROOMS_VERSION,
+  QUIET_EXPLORATION_VERSION,
+  QUIET_ROUTES_VERSION,
+} from '../src/combat/encounter-choice.ts';
 import {
   type FloorPlan,
   guardedConnection,
@@ -102,4 +106,31 @@ it.each([1, 2, 3] as const)('SP1RE010 floor %i has two walkable quiet loops', (f
     );
   expect(terminal).toHaveLength(1);
   expect(terminal[0].templateId).toBe('corridor');
+});
+
+const decorationCases = ([1, 2, 3] as const).flatMap((floor) =>
+  Array.from({ length: 24 }, (_, index) => ({ floor, run: `W${String(index).padStart(7, '0')}` })),
+);
+
+it.each(decorationCases)(
+  '$run adds three full decoration rooms on floor $floor',
+  ({ run, floor }) => {
+    const seed = floorSeedFor(run, floor);
+    const plan = playableFloorPlan(seed, FURNISHED_ROOMS_VERSION, floor);
+    expect(plan.decorationRooms).toHaveLength(3);
+    for (const roomIndex of plan.decorationRooms ?? []) {
+      const room = plan.rooms[roomIndex];
+      expect(room).toMatchObject({ decorOnly: true, role: 'corridor', encounter: null, loot: [] });
+      expect(['hall', 'study']).toContain(room.templateId);
+    }
+  },
+);
+
+it('keeps a crowded Upper Works seed playable with three furnished rooms', () => {
+  const seed = floorSeedFor('000R0117', 2);
+  const plan = playableFloorPlan(seed, FURNISHED_ROOMS_VERSION, 2);
+  expect(plan.seed).toBe(seed);
+  expect(plan.rooms.filter(({ decorOnly }) => decorOnly)).toHaveLength(3);
+  expect(plan).toEqual(playableFloorPlan(seed, FURNISHED_ROOMS_VERSION, 2));
+  expect(placeStairEntry(plan)).not.toBeNull();
 });

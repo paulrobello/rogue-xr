@@ -3,25 +3,46 @@ import type { DoorRef, FloorPlan } from './generate.ts';
 import { attachRoom } from './return-passages.ts';
 import { placeStairEntry } from './stairs.ts';
 
-function reachable(plan: FloorPlan): Set<number> {
+function reachable(plan: FloorPlan, excluded?: number): Set<number> {
   const seen = new Set([0]);
-  let changed = true;
-  while (changed) {
-    changed = false;
+  for (const room of seen) {
     for (const edge of plan.connections) {
       if (edge.puzzleGate) continue;
       const [a, b] = edge;
-      if (seen.has(a.room) && !seen.has(b.room)) {
-        seen.add(b.room);
-        changed = true;
-      }
-      if (seen.has(b.room) && !seen.has(a.room)) {
-        seen.add(a.room);
-        changed = true;
-      }
+      if (a.room === excluded || b.room === excluded) continue;
+      if (a.room === room) seen.add(b.room);
+      if (b.room === room) seen.add(a.room);
     }
   }
   return seen;
+}
+
+export function withBorrowedLightParts(plan: FloorPlan): FloorPlan {
+  const optics = plan.borrowedLight;
+  if (!optics) return plan;
+  const seen = reachable(plan, optics.opticsRoom);
+  const special = new Set([
+    plan.guardianRoom,
+    optics.opticsRoom,
+    optics.recessRoom,
+    plan.prismAnnex?.clueRoom,
+    plan.prismAnnex?.annexRoom,
+    plan.pendulumGallery?.galleryRoom,
+    plan.drumGallery?.gallery,
+    plan.drumGallery?.recess,
+  ]);
+  const rank = ({ index, encounter }: FloorPlan['rooms'][number]): number =>
+    Number(!!encounter) * 2 + Number(index === 0);
+  const [relay, key] = Stream.fromKey(`${plan.seed}:borrowed-light-remote-sites`)
+    .shuffle(
+      plan.rooms.filter(
+        ({ index, decorOnly }) => seen.has(index) && !special.has(index) && !decorOnly,
+      ),
+    )
+    .sort((a, b) => rank(a) - rank(b));
+  return relay && key
+    ? { ...plan, borrowedLight: { ...optics, relayRoom: relay.index, keyRoom: key.index } }
+    : plan;
 }
 
 const same = (a: DoorRef, b: DoorRef): boolean => a.room === b.room && a.door === b.door;

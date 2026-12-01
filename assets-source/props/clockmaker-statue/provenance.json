@@ -1,22 +1,40 @@
 {
-  "provider": "Tripo Studio multiview with original approved reference",
-  "model_version": "v3.1-20260211",
-  "authoring": "Blender 5.2.2 LTS",
+  "provider": "Meshy API multiview from the game\u2019s approved original artwork",
+  "model_version": "Meshy 7.1 geometry and Meshy 7 textures",
+  "authoring": "Blender 5.3.0",
   "reference_sha256": "0e3e9ce822a828ccade08911aaf561bf204681d4204a297231ebd1ab68634bb0",
-  "source_sha256": "23fe59e8a98009e870c39cd507a66d5a20715a8fa3156ff979d49bbb9836aad3",
-  "generator_sha256": "e965d9b8beeb8a6c200e6f9226415b803f06c9017f8c393bab3c9cd6fc4c6a5a",
-  "blend_sha256": "c054f7b03221ccb5f7c1e629d90743cd2aa140a60abbc764ff2872b924c9f8bd",
-  "glb_sha256": "357bd6a54d1c439046c8f67399c00b31123ced0ad19f6b1bd48635198070752c",
-  "triangles": 6764,
-  "license_or_terms": "Tripo generation using original project artwork. Provider terms apply.",
+  "source_sha256": "94e9ed448f1e281dadab8465c126aed8af28a7fd8e51bbe66b9db50ea421533e",
+  "receiver_sha256": "ab7ab0550ac98dcb515febd5d6f23822396b1f4c889ffbc83946d2269f9c5c60",
+  "source_archive": {
+    "high": ".local/asset-sources/clockmaker-statue/meshy-7.1/raw-meshy.glb",
+    "receiver": ".local/asset-sources/clockmaker-statue/meshy-7.1/meshy-quest.glb"
+  },
+  "generator_sha256": "23f21164e116c03f77123e91b792e29f96a75352cf4f5ceffa5c13a66a1cf236",
+  "blend_sha256": "381e348ed054317440ed8788a5642c1fc1e421c474fc5f1a4ca859e974cae155",
+  "glb_sha256": "be22a1d805e48c3794cca0c4534c40de56f007997beae6ea687dbca75d5fbe20",
+  "triangles": 7000,
+  "normal_bake": {
+    "size": [
+      1024,
+      1024
+    ],
+    "sha256": "7c4aa61f97d5b1ce20971aef39b99c89be4133b5c971fdd70a5534153e442b1b",
+    "strength": 0.5,
+    "space": "glTF tangent space"
+  },
+  "license_or_terms": "Statue generated with Meshy from original project artwork. Blender reduction and bake by the project.",
+  "terms_url": "https://www.meshy.ai/terms-of-use",
   "owner_concept_approval": "Approved by Paul on 2026-12-01.",
-  "owner_in_game_approval": "pending",
+  "owner_game_asset_selection": "Paul selected the Blender-reduced Meshy clockmaker on 2026-12-01.",
+  "physical_quest_review": "pending",
   "independent_visual_review": {
-    "score": 84,
-    "reviewed": "Blender render and Three.js hallway capture",
+    "score": 89,
     "evidence": [
       "staging/review-model.png",
+      "staging/back.png",
+      "staging/side.png",
       "staging/review-hall.jpg"
-    ]
+    ],
+    "match": "Identical Three.js camera with the normal map on and off. Details improve in the face, hands, gear, and boots."
   }
 }

@@ -131,6 +131,7 @@ export interface InteriorFurnishingsOptions {
   readonly preservedBookRooms?: readonly number[];
   readonly floorNumber?: 1 | 2 | 3;
   readonly seededClues?: boolean;
+  readonly explorationOnly?: boolean;
 }
 
 interface Candidate {
@@ -336,7 +337,7 @@ function candidatesFor(
       [1, 1],
     ]);
     const centers = corners.map(([sx, sz]) => [sx * (fp.max[0] - 1.85), sz * (fp.max[1] - 1.85)]);
-    if (world.plan.seed === 'MAPTEST2') {
+    if (world.plan.seed === 'MAPTEST2' || placed.decorOnly) {
       for (const x of [-0.55, 0, 0.55])
         for (const z of [-0.54, -0.28, 0.28, 0.54]) centers.push([x * fp.max[0], z * fp.max[1]]);
     }
@@ -388,7 +389,7 @@ function candidatesFor(
   for (const root of theme === 'dining' ? [] : requested) {
     if (root === 'Curtain') continue;
     const c = placeOnWall(root);
-    if (c && root === 'FramedPainting') {
+    if (c && root === 'FramedPainting' && !placed.decorOnly) {
       c.clueEligible = Boolean(placeOnWall('Bookcase', c));
     }
   }
@@ -409,6 +410,32 @@ function candidatesFor(
     sane([curtain]);
   }
   return result;
+}
+
+function decorationCandidates(
+  world: FloorWorld,
+  room: number,
+  theme: InteriorTheme,
+  bounds: RootBounds,
+): Candidate[] {
+  const stream = Stream.fromKey(`${world.plan.seed}:exploration-furnishings:${room}`);
+  const display = {
+    library: ['Bookcase', 'FramedPainting'],
+    gallery: ['FramedPainting', 'ClockworkArmor'],
+    workshop: ['ClockworkArmor', 'Bookcase'],
+  } as const;
+  const candidates =
+    theme === 'dining'
+      ? candidatesFor(world, room, theme, stream, bounds)
+      : candidatesFor(world, room, theme, stream, bounds, [], display[theme]);
+  if (candidates.filter(({ root }) => root !== 'Curtain').length >= 2) return candidates;
+  const fallback = stream
+    .shuffle(['FramedPainting', 'Bookcase', 'ClockworkArmor'] as const)
+    .filter((root) => !candidates.some((candidate) => candidate.root === root));
+  return [
+    ...candidates,
+    ...candidatesFor(world, room, 'workshop', stream, bounds, candidates, fallback).slice(0, 2),
+  ];
 }
 
 function fitWallCandidate(candidate: Candidate, bounds: THREE.Box3, fp: Rect): void {
@@ -607,8 +634,9 @@ export class InteriorFurnishings {
       return new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false });
     });
     const stream = Stream.fromKey(`${world.plan.seed}:interior-furnishings`);
+    const decorativePalette = this.paintingMaterials.slice(2).map((_, index) => index + 2);
     const decorativeIndices = Stream.fromKey(`${world.plan.seed}:interior-paintings`).shuffle(
-      this.paintingMaterials.slice(2).map((_, index) => index + 2),
+      decorativePalette,
     );
     const paintingsToDress: { object: THREE.Object3D; room: number; eligible: boolean }[] = [];
     const planned: { room: number; theme: InteriorTheme; candidates: Candidate[] }[] = [];
@@ -618,7 +646,24 @@ export class InteriorFurnishings {
     const curtainRooms = new Set(
       exposedWindowBays(world.plan, options.floorNumber ?? 1).map((bay) => bay.room),
     );
+    const explorationThemes = Stream.fromKey(`${world.plan.seed}:exploration-room-themes`).shuffle([
+      'library',
+      'dining',
+      'gallery',
+      'workshop',
+    ] as const);
+    let explorationIndex = 0;
     for (let room = 0; room < world.plan.rooms.length; room++) {
+      if (world.plan.rooms[room].decorOnly) {
+        const theme = explorationThemes[explorationIndex++ % explorationThemes.length];
+        planned.push({
+          room,
+          theme,
+          candidates: decorationCandidates(world, room, theme, rootBounds),
+        });
+        continue;
+      }
+      if (options.explorationOnly) continue;
       if (
         world.plan.pressureWing &&
         [world.plan.pressureWing.gallery, world.plan.pressureWing.pumpRoom].includes(room)
@@ -663,7 +708,9 @@ export class InteriorFurnishings {
     }
     const showcase = world.plan.seed === 'MAPTEST2';
     const secrets = Stream.fromKey(`${world.plan.seed}:bookcase-secrets`);
-    const preserved = new Set(options.preservedBookRooms ?? []);
+    const preserved = new Set(
+      (options.preservedBookRooms ?? []).filter((room) => !world.plan.rooms[room]?.decorOnly),
+    );
     for (const entry of planned) {
       if (!preserved.has(entry.room) || entry.candidates.some((c) => c.root === 'Bookcase'))
         continue;
@@ -685,8 +732,10 @@ export class InteriorFurnishings {
         entry.candidates.push(restored);
       }
     }
-    const paired = planned.filter((entry) =>
-      entry.candidates.some((c) => c.root === 'FramedPainting' && c.clueEligible),
+    const paired = planned.filter(
+      (entry) =>
+        !world.plan.rooms[entry.room].decorOnly &&
+        entry.candidates.some((c) => c.root === 'FramedPainting' && c.clueEligible),
     );
     const secretRoom = preserved.size
       ? paired.find((p) => preserved.has(p.room))?.room
@@ -699,14 +748,21 @@ export class InteriorFurnishings {
     const activeBooks = new Set(preserved);
     if (secretRoom !== undefined) activeBooks.add(secretRoom);
     const plainRooms = planned.filter(
-      (p) => !activeBooks.has(p.room) && p.candidates.some((c) => c.root === 'Bookcase'),
+      (p) =>
+        !world.plan.rooms[p.room].decorOnly &&
+        !activeBooks.has(p.room) &&
+        p.candidates.some((c) => c.root === 'Bookcase'),
     );
     const ordinaryRoom =
       plainRooms.length && (showcase || secrets.next() < 0.65)
         ? secrets.pick(plainRooms).room
         : undefined;
     for (const entry of planned) {
-      if (!activeBooks.has(entry.room) && entry.room !== ordinaryRoom)
+      if (
+        !world.plan.rooms[entry.room].decorOnly &&
+        !activeBooks.has(entry.room) &&
+        entry.room !== ordinaryRoom
+      )
         entry.candidates = entry.candidates.filter((c) => c.root !== 'Bookcase');
     }
     if (showcase) {
@@ -791,7 +847,7 @@ export class InteriorFurnishings {
         const lock = p.object.getObjectByName('Lock_escutcheon');
         if (lock) lock.visible = false;
         const panel = p.object.getObjectByName('Bookcase_Slider');
-        if (panel) {
+        if (panel && !world.plan.rooms[p.room].decorOnly) {
           const knob = new THREE.Mesh(this.knobGeometry, this.knobMaterial);
           knob.name = 'bookcase-drawer-knob';
           knob.scale.set(1, 1, 0.65);
@@ -804,7 +860,11 @@ export class InteriorFurnishings {
       if (clue) this.setPainting(clue.object, 0);
       for (const painting of paintingsToDress) {
         if (painting === clue) continue;
-        const index = decorativeIndices.shift();
+        const index = world.plan.rooms[painting.room].decorOnly
+          ? Stream.fromKey(`${world.plan.seed}:exploration-painting:${painting.room}`).pick(
+              decorativePalette.length ? decorativePalette : [0],
+            )
+          : decorativeIndices.shift();
         if (index !== undefined) this.setPainting(painting.object, index);
         else painting.object.removeFromParent();
       }

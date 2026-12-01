@@ -1054,7 +1054,10 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       }),
     );
   }
-  const furnish = Boolean(target.pressure) || target.floorNumber === 2;
+  const furnish =
+    Boolean(target.pressure) ||
+    target.floorNumber === 2 ||
+    target.world.plan.rooms.some((room) => room.decorOnly);
   if (furnish) {
     interiors ??= Promise.all([
       Promise.all([loadInteriorFurnishings(), libraryBindings, heroSet?.catch(() => null)]).then(

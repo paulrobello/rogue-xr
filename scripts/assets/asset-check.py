@@ -20,6 +20,7 @@ import math
 import runpy
 import struct
 import sys
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -159,6 +160,85 @@ def check_mechanism_kit(errors: list[str], kit: str) -> None:
         errors.append(f"{kit} materials require embedded color, roughness and normal textures")
 
 
+def check_closed_statue_meshes(path: Path, glb: dict, errors: list[str]) -> None:
+    data = path.read_bytes()
+    json_length = struct.unpack_from("<I", data, 12)[0]
+    binary_start = 28 + json_length
+
+    def read_accessor(index: int, fmt: str) -> list[tuple]:
+        accessor = glb["accessors"][index]
+        view = glb["bufferViews"][accessor["bufferView"]]
+        offset = binary_start + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        record = struct.Struct("<" + fmt)
+        stride = view.get("byteStride", record.size)
+        return [record.unpack_from(data, offset + i * stride) for i in range(accessor["count"])]
+
+    index_formats = {5121: "B", 5123: "H", 5125: "I"}
+    for mesh in glb["meshes"]:
+        edges: Counter = Counter()
+        winding: Counter = Counter()
+        vertices: dict[tuple[int, int, int], int] = {}
+        degenerate = 0
+        for prim in mesh["primitives"]:
+            positions = read_accessor(prim["attributes"]["POSITION"], "fff")
+            ids = []
+            # Rejoin the UV and material seams split by glTF, to a tolerance of one micron.
+            for position in positions:
+                key = tuple(round(component * 1_000_000) for component in position)
+                ids.append(vertices.setdefault(key, len(vertices)))
+            order = range(len(ids))
+            if "indices" in prim:
+                index = prim["indices"]
+                fmt = index_formats[glb["accessors"][index]["componentType"]]
+                order = [vertex for (vertex,) in read_accessor(index, fmt)]
+            for i in range(0, len(order), 3):
+                a, b, c = (ids[order[j]] for j in range(i, i + 3))
+                if len({a, b, c}) != 3:
+                    degenerate += 1
+                    continue
+                for before, after in ((a, b), (b, c), (c, a)):
+                    edge = (min(before, after), max(before, after))
+                    edges[edge] += 1
+                    winding[edge] += 1 if before < after else -1
+        open_edges = sum(count == 1 for count in edges.values())
+        nonmanifold = sum(count > 2 for count in edges.values())
+        reversed_pairs = sum(count == 2 and winding[edge] != 0 for edge, count in edges.items())
+        if open_edges or nonmanifold or reversed_pairs or degenerate:
+            errors.append(
+                f"clockmaker-statue {mesh.get('name')}: {open_edges} open edges, "
+                f"{nonmanifold} nonmanifold edges, {reversed_pairs} winding conflicts, "
+                f"{degenerate} degenerate triangles"
+            )
+
+
+def check_statue_normal_map(path: Path, glb: dict, bake: dict, errors: list[str]) -> None:
+    normals = [material["normalTexture"] for material in glb["materials"]
+               if "normalTexture" in material]
+    if len(normals) != 1:
+        errors.append("clockmaker-statue must bind its baked tangent normal map")
+        return
+    texture = glb["textures"][normals[0]["index"]]
+    image = glb["images"][texture["source"]]
+    if image.get("mimeType") != "image/png" or "bufferView" not in image:
+        errors.append("clockmaker-statue normal map must be an embedded PNG")
+        return
+
+    view = glb["bufferViews"][image["bufferView"]]
+    data = path.read_bytes()
+    offset = 28 + struct.unpack_from("<I", data, 12)[0] + view.get("byteOffset", 0)
+    png = data[offset : offset + view["byteLength"]]
+    if len(png) < 24 or png[:8] != b"\x89PNG\r\n\x1a\n":
+        errors.append("clockmaker-statue embedded normal map is not a PNG")
+        return
+    width, height = struct.unpack_from(">II", png, 16)
+    if (width, height) != (1024, 1024) or bake["size"] != [width, height]:
+        errors.append(f"clockmaker-statue normal map size is {width}x{height}; expected 1024x1024")
+    if hashlib.sha256(png).hexdigest() != bake["sha256"]:
+        errors.append("clockmaker-statue embedded normal map hash does not match the bake")
+    if not math.isclose(normals[0].get("scale", 1), bake["strength"], abs_tol=1e-6):
+        errors.append("clockmaker-statue normal map strength does not match the reviewed bake")
+
+
 def check_clockmaker_statue(errors: list[str]) -> None:
     name = "clockmaker-statue"
     source = ROOT / "assets-source/props" / name
@@ -166,11 +246,20 @@ def check_clockmaker_statue(errors: list[str]) -> None:
     provenance = json.loads((source / "provenance.json").read_text())
     inputs = {
         runtime: "glb_sha256",
-        source / "raw-tripo.glb": "source_sha256",
         source / "approved-concept.png": "reference_sha256",
         source / f"{name}.blend": "blend_sha256",
         ROOT / "scripts/assets" / f"build-{name}.py": "generator_sha256",
     }
+    if provenance.get("source_archive"):
+        report = json.loads((source / "staging/report.json").read_text())
+        if (
+            report["source_sha256"] != provenance["source_sha256"]
+            or report["low_sha256"] != provenance["receiver_sha256"]
+            or report["output_sha256"] != provenance["glb_sha256"]
+        ):
+            errors.append("clockmaker-statue bake report and asset provenance disagree")
+    else:
+        inputs[source / "raw-tripo.glb"] = "source_sha256"
     for path, key in inputs.items():
         if not path.is_file() or sha256(path) != provenance[key]:
             errors.append(f"{name} asset missing or hash mismatch: {path.name}")
@@ -187,6 +276,13 @@ def check_clockmaker_statue(errors: list[str]) -> None:
         errors.append(f"{name} exceeded the static prop material or animation budget")
     if any("bufferView" not in image for image in glb.get("images", [])):
         errors.append(f"{name} has an unbundled texture")
+    if provenance.get("source_archive"):
+        bake = provenance.get("normal_bake")
+        if bake:
+            check_statue_normal_map(runtime, glb, bake, errors)
+        else:
+            errors.append("clockmaker-statue must record the normal bake for the archived source")
+    check_closed_statue_meshes(runtime, glb, errors)
 
 
 def check_stairwell(errors: list[str]) -> None:

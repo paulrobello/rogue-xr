@@ -13,6 +13,7 @@ import {
   FIELD_DRESSING_VERSION,
   FLOAT_ELEVATOR_VERSION,
   FOUNDRY_VERSION,
+  FURNISHED_ROOMS_VERSION,
   HIDDEN_PANEL_VERSION,
   LENS_FOCUS_VERSION,
   MECHANISM_CONTENT_VERSION,
@@ -84,7 +85,11 @@ import {
   listenToChimes,
   strikeChime,
 } from '../rules/bell-chimes.ts';
-import { operateBorrowedLight, readBorrowedLight } from '../rules/borrowed-light.ts';
+import {
+  type BorrowedLightControl,
+  operateBorrowedLight,
+  readBorrowedLight,
+} from '../rules/borrowed-light.ts';
 import {
   claimCalibrationCard,
   type GearId,
@@ -609,7 +614,10 @@ export class RunFlow {
     return readPendulumGallery(this.runValue ?? { pendulumGallery: undefined });
   }
   get borrowedLight() {
-    return readBorrowedLight(this.runValue ?? { seed: '', borrowedLight: undefined });
+    return readBorrowedLight(
+      this.runValue ?? { seed: '' },
+      this.contentVersionValue >= FURNISHED_ROOMS_VERSION,
+    );
   }
   get floatElevator(): FloatElevatorState {
     return readFloatElevator(this.runValue ?? {});
@@ -730,9 +738,7 @@ export class RunFlow {
     this.emit({ type: 'float-elevator', result: 'key-used', state: next });
     return true;
   }
-  operateBorrowedLight(
-    control: 0 | 1 | 2 | 'take-reflector' | 'install' | 'reset',
-  ): 'ignored' | 'adjusted' | 'opened' {
+  operateBorrowedLight(control: BorrowedLightControl): 'ignored' | 'adjusted' | 'opened' {
     if (
       !this.runValue ||
       this.phaseValue !== 'explore' ||

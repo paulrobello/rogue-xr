@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import {
   BORROWED_MIRRORS,
   BORROWED_RECEIVER,
@@ -7,6 +8,8 @@ import {
   type BorrowedLightControl,
   type BorrowedLightState,
   type BorrowedLightTrace,
+  borrowedLightAlignmentTarget,
+  borrowedLightRelayReady,
   readBorrowedLight,
   traceBorrowedLight,
   traceBorrowedLightNormals,
@@ -14,6 +17,7 @@ import {
 import { ClockInscription } from './clock-inscription.ts';
 import { DOOR_HEIGHT, type FloorWorld } from './floor-world.ts';
 import type { PbrSet } from './materials.ts';
+import { findPuzzleMount } from './puzzle-placement.ts';
 
 type Layout = NonNullable<FloorWorld['plan']['borrowedLight']>;
 type Pick = { readonly action: BorrowedLightControl; readonly distance: number };
@@ -83,8 +87,9 @@ export class BorrowedLight {
   private readonly leaf = new THREE.Group();
   private readonly resources: Resource[] = [];
   private readonly remove: (() => void)[] = [];
-  private readonly controls: THREE.Mesh[] = [];
-  private readonly controlActions: BorrowedLightControl[] = [];
+  private readonly controls = new Map<THREE.Mesh, { action: BorrowedLightControl; room: number }>();
+  private relayStatus?: CanvasLabel;
+  private readonly remoteParts = new Map<'relay' | 'key', THREE.Object3D>();
   private readonly brass = new THREE.MeshStandardMaterial({
     color: 0xb68b48,
     metalness: 0.64,
@@ -135,7 +140,10 @@ export class BorrowedLight {
     art?: THREE.Object3D,
     environment?: THREE.Texture | null,
   ) {
-    this.state = readBorrowedLight({ seed });
+    this.state = readBorrowedLight(
+      { seed },
+      layout.relayRoom !== undefined && layout.keyRoom !== undefined,
+    );
     this.object.name = 'borrowed-light-station';
     this.gate.name = 'borrowed-light-gate';
     this.leaf.name = 'borrowed-light-stone-leaf';
@@ -173,8 +181,8 @@ export class BorrowedLight {
       [spareX, 0.36, spareZ],
       this.dark,
     );
-    this.controls.push(pedestal, this.looseReflector);
-    this.controlActions.push('take-reflector', 'take-reflector');
+    this.control(pedestal, 'take-reflector');
+    this.control(this.looseReflector, 'take-reflector');
     this.installLabel = this.inscription(
       'borrowed-light-install',
       0.55,
@@ -187,8 +195,8 @@ export class BorrowedLight {
       BORROWED_REFLECTOR[1] - 0.48,
       BORROWED_REFLECTOR[2] + 0.288,
     );
-    this.controls.push(this.installLabel);
-    this.controlActions.push('install');
+    this.control(this.installLabel, 'install');
+    if (this.state.alignment !== undefined) this.buildRelay();
     this.buildReceiver();
     const reset = this.inscription(
       'borrowed-light-reset',
@@ -205,8 +213,7 @@ export class BorrowedLight {
       [0.68, 0.405, 2.31],
       this.dark,
     );
-    this.controls.push(reset);
-    this.controlActions.push('reset');
+    this.control(reset, 'reset');
     this.collider({ min: [0.52, 0, 2.2], max: [0.84, 0.81, 2.44] });
 
     const light = new THREE.MeshBasicMaterial({
@@ -283,6 +290,160 @@ export class BorrowedLight {
         min: bounds.min.toArray(),
         max: bounds.max.toArray(),
       }),
+    );
+  }
+
+  private control(
+    mesh: THREE.Mesh,
+    action: BorrowedLightControl,
+    room = this.layout.opticsRoom,
+  ): void {
+    this.controls.set(mesh, { action, room });
+  }
+
+  private buildRelay(): void {
+    const { relayRoom, keyRoom } = this.layout;
+    this.buildRemotePart(relayRoom, 'relay', 'take-relay', 'Borrowed Light Relay');
+    this.buildRemotePart(keyRoom, 'key', 'take-key', 'Mirror Alignment Key');
+    const position = [BORROWED_REFLECTOR[0] - 0.81, 0.83, BORROWED_REFLECTOR[2] + 0.34] as const;
+    this.box(
+      'borrowed-light-relay-base',
+      this.object,
+      [0.68, 0.1, 0.33],
+      [position[0], 0.05, position[2]],
+      this.dark,
+    );
+    this.box(
+      'borrowed-light-relay-post',
+      this.object,
+      [0.19, 0.72, 0.21],
+      [position[0], 0.44, position[2]],
+      this.dark,
+    );
+    this.box('borrowed-light-relay-panel', this.object, [0.67, 0.41, 0.16], position, this.dark);
+    const socket = this.box(
+      'borrowed-light-relay-install',
+      this.object,
+      [0.21, 0.11, 0.053],
+      [position[0] - 0.17, 0.72, position[2] + 0.098],
+      this.brass,
+    );
+    this.control(socket, 'install-relay');
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.047, 16), this.brass);
+    dial.name = 'borrowed-light-relay-align';
+    dial.rotation.x = Math.PI / 2;
+    dial.position.set(position[0] + 0.17, 0.72, position[2] + 0.103);
+    this.object.add(dial);
+    this.resources.push(dial.geometry);
+    this.control(dial, 'align');
+    this.collider({
+      min: [position[0] - 0.34, 0, position[2] - 0.165],
+      max: [position[0] + 0.34, 1.035, position[2] + 0.165],
+    });
+    if (typeof document !== 'undefined' && document.createElement('canvas').getContext('2d')) {
+      const status = new CanvasLabel(864, 266, 0.59, false);
+      status.mesh.name = 'borrowed-light-relay-status';
+      status.mesh.position.set(position[0], 0.944, position[2] + 0.082);
+      this.object.add(status.mesh);
+      this.relayStatus = status;
+      this.resources.push(status);
+    }
+  }
+
+  private paintRelay(): void {
+    const { relayFound, keyFound, relayInstalled, alignment } = this.state;
+    const notch = borrowedLightAlignmentTarget(this.seed) + 1;
+    const ready = borrowedLightRelayReady(this.seed, this.state);
+    const message = relayInstalled
+      ? ready
+        ? 'Aligned · fit the silver disk'
+        : `Key notch ${notch} · dial ${(alignment ?? 0) + 1}`
+      : relayFound && keyFound
+        ? 'Seat the lens and key'
+        : 'Recover the lens and key';
+    this.relayStatus?.draw((ctx, w, h) => {
+      ctx.fillStyle = '#28403b';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8e3af';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 66px Georgia';
+      ctx.fillText('Optical Relay', w / 2, 84, w - 44);
+      ctx.font = '56px system-ui';
+      ctx.fillText(message, w / 2, 175, w - 44);
+      ctx.font = '42px system-ui';
+      ctx.fillText('Socket                     Dial', w / 2, 245, w - 44);
+    });
+  }
+
+  private buildRemotePart(
+    room: number | undefined,
+    id: 'relay' | 'key',
+    action: 'take-relay' | 'take-key',
+    title: string,
+  ): void {
+    if (room === undefined) return;
+    const mount = findPuzzleMount(this.world, [room], [], `borrowed-light-${id}`, 0.38, 0.34);
+    if (!mount) throw Error(`Missing borrowed-light ${id} mount in room ${room}`);
+    const group = new THREE.Group();
+    group.name = `borrowed-light-${id}-cache`;
+    group.position.copy(mount.wallSurface);
+    group.rotation.y = mount.yaw;
+    const sign = this.inscription(
+      `borrowed-light-${id}-label`,
+      0.53,
+      title,
+      id === 'key'
+        ? `Cut to notch ${borrowedLightAlignmentTarget(this.seed) + 1}`
+        : 'Fits the optical relay',
+      'Select to take',
+    );
+    sign.position.set(0, 0.28, 0.015);
+    group.add(sign);
+    const support = this.box(
+      `borrowed-light-${id}-shelf`,
+      group,
+      [0.62, 0.072, 0.29],
+      [0, -0.12, 0.143],
+      this.dark,
+    );
+    const part = new THREE.Group();
+    group.add(part);
+    const ring = new THREE.Mesh(
+      id === 'relay'
+        ? new THREE.TorusGeometry(0.12, 0.026, 8, 24)
+        : new THREE.TorusGeometry(0.068, 0.019, 8, 16),
+      this.brass,
+    );
+    ring.position.set(id === 'relay' ? 0 : -0.12, id === 'relay' ? 0.061 : 0.006, 0.167);
+    part.add(ring);
+    this.resources.push(ring.geometry);
+    if (id === 'key') {
+      this.box('mirror-key-shaft', part, [0.26, 0.031, 0.034], [0.047, 0.004, 0.167], this.brass);
+      this.box('mirror-key-bit', part, [0.067, 0.062, 0.034], [0.154, -0.022, 0.167], this.brass);
+    } else {
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 8), this.silver);
+      lens.position.copy(ring.position);
+      lens.scale.z = 0.22;
+      part.add(lens);
+      this.resources.push(lens.geometry);
+    }
+    const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    this.resources.push(hitMaterial);
+    const target = this.box(
+      `borrowed-light-${id}`,
+      part,
+      [0.42, 0.29, 0.12],
+      [0, 0.043, 0.176],
+      hitMaterial,
+    );
+    this.remoteParts.set(id, part);
+    this.world.roomGroups[room].add(group);
+    this.control(target, action, room);
+    this.remove.push(() => group.removeFromParent());
+    group.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3().setFromObject(support);
+    this.remove.push(
+      this.world.addFixtureCollider(room, { min: bounds.min.toArray(), max: bounds.max.toArray() }),
     );
   }
 
@@ -410,8 +571,7 @@ export class BorrowedLight {
       id === 0 ? 'Follow the beam' : 'Select to turn',
     );
     pick.position.set(x, y - (id === 2 ? 0.52 : 0.48), z + 0.288);
-    this.controls.push(face, rim, pick);
-    this.controlActions.push(id, id, id);
+    for (const target of [face, rim, pick]) this.control(target, id);
     this.box(
       `borrowed-light-detent-dial-${id}`,
       this.object,
@@ -492,6 +652,10 @@ export class BorrowedLight {
       this.state.detents[2] === state.detents[2] &&
       this.state.reflector === state.reflector &&
       this.state.reflectorFound === state.reflectorFound &&
+      this.state.relayFound === state.relayFound &&
+      this.state.keyFound === state.keyFound &&
+      this.state.relayInstalled === state.relayInstalled &&
+      this.state.alignment === state.alignment &&
       this.state.open === state.open
     )
       return;
@@ -500,6 +664,9 @@ export class BorrowedLight {
     this.mirrors[2].label.visible = state.reflector === true;
     this.installLabel.visible = state.reflector !== true;
     this.looseReflector.visible = !state.reflectorFound;
+    this.remoteParts.get('relay')?.traverse((node) => (node.visible = state.relayFound !== true));
+    this.remoteParts.get('key')?.traverse((node) => (node.visible = state.keyFound !== true));
+    this.paintRelay();
     const trace = traceBorrowedLight(this.seed, state.detents);
     this.aimAge = immediate || this.reducedMotion ? TURN_SECONDS : 0;
     for (const id of [0, 1, 2] as const) {
@@ -542,6 +709,10 @@ export class BorrowedLight {
   }
 
   private drawBeam(trace: BorrowedLightTrace): void {
+    if (!borrowedLightRelayReady(this.seed, this.state)) {
+      const [sky, first] = trace.points;
+      trace = { ...trace, points: [sky, first], reachesReceiver: false };
+    }
     for (const [i, beam] of this.beams.entries()) {
       const end = trace.points[i + 1];
       beam.visible = end !== undefined;
@@ -565,14 +736,18 @@ export class BorrowedLight {
   }
 
   pick(origin: THREE.Vector3, direction: THREE.Vector3): Pick | null {
-    if (this.world.current !== this.layout.opticsRoom) return null;
     this.object.updateWorldMatrix(true, true);
     this.ray.set(origin, direction);
     this.ray.far = 4.1;
-    const active = this.controls.filter((_, i) => this.canOperate(this.controlActions[i]));
+    const active: THREE.Mesh[] = [];
+    for (const [mesh, { action, room }] of this.controls) {
+      if (room !== this.world.current || !this.canOperate(action)) continue;
+      mesh.updateWorldMatrix(true, false);
+      active.push(mesh);
+    }
     const [hit] = this.ray.intersectObjects(active, false);
     if (!hit) return null;
-    const blocked = this.world.colliders[this.layout.opticsRoom].some((box) => {
+    const blocked = this.world.colliders[this.world.current].some((box) => {
       this.plane.min.fromArray(box.min);
       this.plane.max.fromArray(box.max);
       return (
@@ -581,30 +756,39 @@ export class BorrowedLight {
         this.crossing.distanceTo(origin) < hit.distance - 0.028
       );
     });
-    return blocked
-      ? null
-      : {
-          action: this.controlActions[this.controls.indexOf(hit.object as THREE.Mesh)],
-          distance: hit.distance,
-        };
+    const target = this.controls.get(hit.object as THREE.Mesh);
+    return blocked || !target ? null : { action: target.action, distance: hit.distance };
   }
 
   private canOperate(action: BorrowedLightControl): boolean {
     if (this.state.open) return false;
     if (action === 'take-reflector') return !this.state.reflectorFound;
-    if (action === 'install') return this.state.reflectorFound === true && !this.state.reflector;
+    if (action === 'take-relay') return this.state.relayFound !== true;
+    if (action === 'take-key') return this.state.keyFound !== true;
+    if (action === 'install-relay')
+      return (
+        this.state.relayInstalled !== true &&
+        this.state.relayFound === true &&
+        this.state.keyFound === true
+      );
+    if (action === 'align') return this.state.relayInstalled === true;
+    if (action === 'install')
+      return (
+        this.state.reflectorFound === true &&
+        !this.state.reflector &&
+        borrowedLightRelayReady(this.seed, this.state)
+      );
     return action !== 2 || this.state.reflector === true;
   }
 
   near(position: THREE.Vector3, reach: number): Pick | null {
-    if (this.world.current !== this.layout.opticsRoom) return null;
     let closest: Pick | null = null;
-    this.controls.forEach((control, i) => {
-      if (!this.canOperate(this.controlActions[i])) return;
-      const distance = control.getWorldPosition(this.at).distanceTo(position);
+    for (const [mesh, { action, room }] of this.controls) {
+      if (room !== this.world.current || !this.canOperate(action)) continue;
+      const distance = mesh.getWorldPosition(this.at).distanceTo(position);
       if (distance <= reach && (!closest || distance < closest.distance))
-        closest = { action: this.controlActions[i], distance };
-    });
+        closest = { action, distance };
+    }
     return closest;
   }
 

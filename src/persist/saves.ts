@@ -352,6 +352,11 @@ function borrowedLight(v: unknown, path: string, seed: string): BorrowedLightSta
     fail(`${path}.reflector`, 'expected a boolean');
   if (r.reflectorFound !== undefined && typeof r.reflectorFound !== 'boolean')
     fail(`${path}.reflectorFound`, 'expected a boolean');
+  for (const key of ['relayFound', 'keyFound', 'relayInstalled'] as const)
+    if (r[key] !== undefined && typeof r[key] !== 'boolean')
+      fail(`${path}.${key}`, 'expected a boolean');
+  if (r.alignment !== undefined && ![0, 1, 2, 3].includes(r.alignment as number))
+    fail(`${path}.alignment`, 'expected a detent in [0, 3]');
   return {
     detents:
       r.open && r.detents.length === 2
@@ -363,6 +368,10 @@ function borrowedLight(v: unknown, path: string, seed: string): BorrowedLightSta
           ]),
     reflector: r.reflector ?? r.open,
     reflectorFound: r.reflectorFound ?? r.reflector ?? r.open,
+    ...(r.relayFound === undefined ? {} : { relayFound: r.relayFound as boolean }),
+    ...(r.keyFound === undefined ? {} : { keyFound: r.keyFound as boolean }),
+    ...(r.relayInstalled === undefined ? {} : { relayInstalled: r.relayInstalled as boolean }),
+    ...(r.alignment === undefined ? {} : { alignment: r.alignment as 0 | 1 | 2 | 3 }),
     open: r.open,
   };
 }

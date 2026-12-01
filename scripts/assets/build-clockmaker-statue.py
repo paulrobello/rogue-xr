@@ -1,184 +1,152 @@
-"""Build the staged clockmaker statue from its immutable Tripo GLB source."""
-import argparse
-import hashlib
-import json
-import math
+import bpy, bmesh, sys, argparse, time, json, hashlib, math
 from pathlib import Path
-import sys
-
-import bpy
-import bmesh
-import numpy as np
 from mathutils import Vector
 
-args = argparse.ArgumentParser()
-args.add_argument('--source', required=True)
-args.add_argument('--out', required=True)
-a = args.parse_args(sys.argv[sys.argv.index('--') + 1:])
-source = Path(a.source).resolve()
-out = Path(a.out).resolve()
+p = argparse.ArgumentParser()
+p.add_argument("--source", required=True)
+p.add_argument("--low", required=True)
+p.add_argument("--out", required=True)
+p.add_argument("--device", choices=["CPU", "GPU"], required=True)
+a = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
-bpy.ops.object.select_all(action='SELECT')
+start = time.time()
+bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.gltf(filepath=str(source))
-objects = [o for o in bpy.context.scene.objects if o.type == 'MESH']
-assert len(objects) == 1
-obj = objects[0]
-obj.name = 'ClockmakerStatueMesh'
-bpy.context.view_layer.objects.active = obj
-obj.select_set(True)
+bpy.ops.import_scene.gltf(filepath=a.source)
+high = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+assert len(high) == 1
+h = high[0]
+bpy.context.view_layer.objects.active = h
+h.select_set(True)
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-# The provider's front points along Blender +X. Blender -Y exports as glTF +Z.
-obj.rotation_mode = 'XYZ'
-obj.rotation_euler[2] = -math.pi / 2
-bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-coords = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+coords = [h.matrix_world @ Vector(c) for c in h.bound_box]
 lo = Vector([min(v[i] for v in coords) for i in range(3)])
 hi = Vector([max(v[i] for v in coords) for i in range(3)])
-scale = 1.55 / (hi.z - lo.z)
-obj.scale = (scale,) * 3
-obj.location = (-(lo.x + hi.x) * scale / 2, -(lo.y + hi.y) * scale / 2, -lo.z * scale)
+s = 1.55 / (hi.z - lo.z)
+h.scale = (s,) * 3
+h.location = (-(lo.x + hi.x) * s / 2, -(lo.y + hi.y) * s / 2, -lo.z * s)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-for image in bpy.data.images:
-    if image.source == 'FILE' and image.size[0] > 1024:
-        image.scale(1024, 1024)
-        if image.name.startswith('Color_'):
-            pixels = np.empty(len(image.pixels), dtype=np.float32)
-            image.pixels.foreach_get(pixels)
-            pixels = pixels.reshape((-1, 4))
-            pixels[:, :3] *= (0.70, 0.65, 0.54)
-            image.pixels.foreach_set(pixels.ravel())
-        image.pack()
-bpy.ops.wm.save_as_mainfile(filepath=str(out / 'clockmaker-high.blend'))
-modifier = obj.modifiers.new('ClockmakerReduction', 'DECIMATE')
-modifier.ratio = 8150 / sum(len(p.vertices) - 2 for p in obj.data.polygons)
-bpy.ops.object.modifier_apply(modifier=modifier.name)
-obj.data.normals_split_custom_set([(0.0, 0.0, 0.0)] * len(obj.data.loops))
-for material in obj.data.materials:
-    principled = next((n for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-    if principled:
-        for link in list(principled.inputs['Normal'].links):
-            material.node_tree.links.remove(link)
-# Decimation can move boundary vertices slightly; restore exact ground and scale.
-coords = [v.co for v in obj.data.vertices]
-lo = Vector([min(v[i] for v in coords) for i in range(3)])
-hi = Vector([max(v[i] for v in coords) for i in range(3)])
-correction = 1.55 / (hi.z - lo.z)
-for vertex in obj.data.vertices:
-    vertex.co = (vertex.co - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))) * correction
-obj.data.update()
-# Replace the distorted lower provider pedestal with an octagonal stone plinth.
-mesh = bmesh.new()
-mesh.from_mesh(obj.data)
-bmesh.ops.bisect_plane(mesh, geom=list(mesh.verts) + list(mesh.edges) + list(mesh.faces),
-                       plane_co=(0, 0, 0.405), plane_no=(0, 0, 1), clear_inner=True)
-mesh.to_mesh(obj.data)
-mesh.free()
-obj.data.update()
-profile = [(0.0, 0.270), (0.025, 0.270), (0.045, 0.248), (0.060, 0.248),
-           (0.070, 0.238), (0.320, 0.238), (0.330, 0.248), (0.350, 0.248),
-           (0.365, 0.270), (0.382, 0.270), (0.390, 0.250), (0.397, 0.250),
-           (0.405, 0.225)]
-verts = [(r * math.cos(2 * math.pi * i / 8 + math.pi / 8),
-          r * math.sin(2 * math.pi * i / 8 + math.pi / 8), z)
-         for z, r in profile for i in range(8)]
-faces = [tuple(reversed(range(8)))]
-for ring in range(len(profile) - 1):
-    for i in range(8):
-        j = (i + 1) % 8
-        faces.append((ring * 8 + i, ring * 8 + j, (ring + 1) * 8 + j, (ring + 1) * 8 + i))
-faces.append(tuple((len(profile) - 1) * 8 + i for i in range(8)))
-base_mesh = bpy.data.meshes.new('ClockmakerStonePedestalMesh')
-base_mesh.from_pydata(verts, [], faces)
-base_mesh.update()
-base = bpy.data.objects.new('ClockmakerStonePedestal', base_mesh)
-bpy.context.collection.objects.link(base)
-stone = bpy.data.materials.new('ClockmakerStone')
-stone.diffuse_color = (0.12, 0.085, 0.067, 1.0)
-stone.use_nodes = True
-shader = stone.node_tree.nodes.get('Principled BSDF')
-shader.inputs['Base Color'].default_value = stone.diffuse_color
-shader.inputs['Roughness'].default_value = 0.82
-base.data.materials.append(stone)
-# Assign warm metal only on the visible wheel, whose silhouette lies in a vertical plane.
-brass = bpy.data.materials.new('ClockmakerWornBrass')
-brass.use_nodes = True
-brass.diffuse_color = (0.42, 0.25, 0.09, 1.0)
-shader = brass.node_tree.nodes.get('Principled BSDF')
-shader.inputs['Base Color'].default_value = brass.diffuse_color
-shader.inputs['Metallic'].default_value = 0.65
-shader.inputs['Roughness'].default_value = 0.58
-obj.data.materials.append(brass)
-base.data.materials.append(brass)
-for band in (3, 9):
-    for i in range(8):
-        base.data.polygons[1 + band * 8 + i].material_index = 1
-for polygon in obj.data.polygons:
-    c = polygon.center
-    x, y, z = c.x - 0.035, c.y, c.z - 1.16
-    radius = math.hypot(x, z)
-    ring = 0.073 < radius < 0.108
-    spokes = radius < 0.075 and (
-        abs(x) < 0.010 or abs(z - x * 0.58) < 0.010 or abs(z + x * 0.58) < 0.010
-    )
-    if -0.22 < y < -0.11 and z > -0.055 and (ring or spokes):
-        polygon.material_index = 1
-# A small, shallow gear medallion marks the front of the new stone pedestal.
-verts2 = []
-for y in (-0.232, -0.239):
-    for i in range(24):
-        angle = 2 * math.pi * i / 24
-        r = 0.026 if i % 3 == 1 else 0.021
-        verts2.append((r * math.cos(angle), y, 0.205 + r * math.sin(angle)))
-faces2 = [tuple(range(24, 48))]
-for i in range(24):
-    j = (i + 1) % 24
-    faces2.append((i, j, 24 + j, 24 + i))
-medallion_mesh = bpy.data.meshes.new('ClockmakerMedallionMesh')
-medallion_mesh.from_pydata(verts2, [], faces2)
-medallion_mesh.update()
-medallion = bpy.data.objects.new('ClockmakerMedallion', medallion_mesh)
-bpy.context.collection.objects.link(medallion)
-medallion.data.materials.append(brass)
-root = bpy.data.objects.new('ClockmakerStatue', None)
-bpy.context.collection.objects.link(root)
-obj.parent = root
-base.parent = root
-medallion.parent = root
-bpy.ops.wm.save_as_mainfile(filepath=str(out / 'clockmaker-low.blend'))
-bpy.ops.object.select_all(action='DESELECT')
+h.name = "HighSource"
+bpy.ops.object.select_all(action="DESELECT")
+bpy.ops.import_scene.gltf(filepath=a.low)
+low = [o for o in bpy.context.scene.objects if o.type == "MESH" and o != h]
+assert len(low) == 1
+l = low[0]
+l.name = "ClockmakerMesh"
+bpy.context.view_layer.objects.active = l
+bpy.ops.object.select_all(action="DESELECT")
+l.select_set(True)
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+# Finalize the exact triangles before calculating tangent space.
+mod = l.modifiers.new("FinalTriangulation", "TRIANGULATE")
+bpy.ops.object.modifier_apply(modifier=mod.name)
+assert len(l.data.polygons) == 7000, len(l.data.polygons)
+assert l.data.uv_layers.active
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 1
+scene.cycles.device = a.device
+if a.device == "GPU":
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "METAL"
+    prefs.get_devices()
+    print("DEVICES", [(d.name, d.type) for d in prefs.devices], flush=True)
+    for d in prefs.devices:
+        d.use = d.type == "METAL"
+    assert any(d.use for d in prefs.devices)
+img = bpy.data.images.new("ClockmakerNormal", width=1024, height=1024, alpha=False)
+img.colorspace_settings.name = "Non-Color"
+for mat in l.data.materials:
+    nodes = mat.node_tree.nodes
+    node = nodes.new("ShaderNodeTexImage")
+    node.name = "BakedNormalTarget"
+    node.image = img
+    nodes.active = node
+bpy.ops.object.select_all(action="DESELECT")
+h.select_set(True)
+l.select_set(True)
+bpy.context.view_layer.objects.active = l
+scene.render.bake.use_selected_to_active = True
+scene.render.bake.cage_extrusion = 0.003
+scene.render.bake.max_ray_distance = 0.01
+scene.render.bake.margin = 8
+print("BAKE START", flush=True)
+bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
+print("BAKE END", time.time() - start, flush=True)
+img.filepath_raw = str(out / "normal.png")
+img.file_format = "PNG"
+img.save()
+img.pack()
+for mat in l.data.materials:
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    tex = nodes["BakedNormalTarget"]
+    n = nodes.new("ShaderNodeNormalMap")
+    n.inputs["Strength"].default_value = 0.5
+    links.new(tex.outputs["Color"], n.inputs["Color"])
+    shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    links.new(n.outputs["Normal"], shader.inputs["Normal"])
+# Keep the editable high source, but export only the identity root and receiver.
+bpy.data.objects.remove(h, do_unlink=True)
+bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+root = bpy.data.objects.new("ClockmakerStatue", None)
+scene.collection.objects.link(root)
+l.parent = root
+bpy.ops.object.select_all(action="DESELECT")
 root.select_set(True)
-obj.select_set(True)
-base.select_set(True)
-medallion.select_set(True)
-bpy.context.view_layer.objects.active = root
-output = out / 'clockmaker-statue.glb'
-bpy.ops.export_scene.gltf(filepath=str(output), export_format='GLB', use_selection=True, export_animations=False)
-tris = sum(len(p.vertices) - 2 for o in (obj, base, medallion) for p in o.data.polygons)
-coords = [o.matrix_world @ Vector(c) for o in (obj, base, medallion) for c in o.bound_box]
-lo = [min(v[i] for v in coords) for i in range(3)]
-hi = [max(v[i] for v in coords) for i in range(3)]
+l.select_set(True)
+bpy.context.view_layer.objects.active = l
+bpy.ops.wm.save_as_mainfile(filepath=str(out / "clockmaker-statue.blend"))
+bpy.ops.export_scene.gltf(
+    filepath=str(out / "clockmaker-statue.glb"),
+    export_format="GLB",
+    use_selection=True,
+    export_animations=False,
+    export_tangents=True,
+)
+print("EXPORT END", flush=True)
+# Inspect the saved export independently in a cleared scene.
+for existing in list(bpy.data.objects):
+    bpy.data.objects.remove(existing, do_unlink=True)
+bpy.ops.import_scene.gltf(filepath=str(out / "clockmaker-statue.glb"))
+objs = list(bpy.context.scene.objects)
+meshes = [o for o in objs if o.type == "MESH"]
+assert len(meshes) == 1
+obj = meshes[0]
+bm = bmesh.new()
+bm.from_mesh(obj.data)
+split_nonmanifold = sum(not e.is_manifold for e in bm.edges)
+bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-6)
+nonmanifold = sum(not e.is_manifold for e in bm.edges)
+welded_vertices = len(bm.verts)
+bm.free()
+coords = [obj.matrix_world @ v.co for v in obj.data.vertices]
+bounds = [[min(v[i] for v in coords), max(v[i] for v in coords)] for i in range(3)]
 report = {
-    'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
-    'output_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
-    'blender': bpy.app.version_string,
-    'triangles': tris,
-    'blender_bounds_min': lo,
-    'blender_bounds_max': hi,
-    'materials': sorted({
-        material.name for part in (obj, base, medallion) for material in part.data.materials
-    }),
-    'source_images': {
-        image.name: list(image.size) for image in bpy.data.images if image.source == 'FILE'
-    },
-    'exported_maps': ['base color', 'metallic-roughness'],
-    'warnings': [
-        'Original tangent normal map removed after topology reduction; rebake required for normal detail.',
-        'Provider pedestal replaced with Blender-authored stone plinth; wheel material uses a geometric mask; in-engine evaluation pending.',
+    "source_sha256": hashlib.sha256(Path(a.source).read_bytes()).hexdigest(),
+    "low_sha256": hashlib.sha256(Path(a.low).read_bytes()).hexdigest(),
+    "output_sha256": hashlib.sha256(
+        (out / "clockmaker-statue.glb").read_bytes()
+    ).hexdigest(),
+    "blender": bpy.app.version_string,
+    "device": a.device,
+    "triangles": len(obj.data.polygons),
+    "vertices": len(obj.data.vertices),
+    "nonmanifold_edges_after_position_weld": nonmanifold,
+    "nonmanifold_edges_before_position_weld": split_nonmanifold,
+    "welded_vertices": welded_vertices,
+    "bounds": bounds,
+    "objects": [(o.name, o.type) for o in objs],
+    "images": [
+        (i.name, list(i.size), i.packed_file is not None)
+        for i in bpy.data.images
+        if i.users
     ],
-    'owner_visual_approval': 'pending in-engine',
+    "elapsed_seconds": time.time() - start,
+    "cage_extrusion": 0.003,
+    "max_ray_distance": 0.01,
+    "normal_strength": 0.5,
 }
-(out / 'conversion-report.json').write_text(json.dumps(report, indent=2) + '\n')
-assert tris <= 7100 and abs(lo[2]) < 1e-5 and abs(hi[2] - 1.55) < 1e-5
-assert hi[0] - lo[0] <= .62 and hi[1] - lo[1] <= .62
-print(json.dumps(report, indent=2))
+(out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+print(json.dumps(report), flush=True)

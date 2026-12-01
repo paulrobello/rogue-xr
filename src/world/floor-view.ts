@@ -11,6 +11,7 @@ import {
   DUNGEON_CONTENT_VERSION,
   ENCOUNTER_CONTENT_VERSION,
   FLOAT_ELEVATOR_VERSION,
+  FURNISHED_ROOMS_VERSION,
   HIDDEN_PANEL_VERSION,
   PATROL_VERSION,
   PENDULUM_GALLERY_VERSION,
@@ -38,7 +39,7 @@ import { ClockworkOwlFlight, makeOwlPerch } from '../enemies/conservatory-actors
 import type { EnemyActor, EnemyAsset } from '../enemies/enemy-asset.ts';
 import { type PatrolClips, PatrolVisual } from '../enemies/patrol-visual.ts';
 import { attachArmoryAlcove } from '../floor/armory-alcove.ts';
-import { attachBorrowedLight } from '../floor/borrowed-light.ts';
+import { attachBorrowedLight, withBorrowedLightParts } from '../floor/borrowed-light.ts';
 import { conservatoryPlan } from '../floor/conservatory.ts';
 import { attachDarkCircuit } from '../floor/dark-circuit.ts';
 import { attachDispatchRoom } from '../floor/dispatch-room.ts';
@@ -61,7 +62,11 @@ import { attachHiddenPassage } from '../floor/hidden-passage.ts';
 import { type PatrolRoute, patrolPeriod, planPatrol, samplePatrol } from '../floor/patrol.ts';
 import { attachPendulumGallery } from '../floor/pendulum-gallery.ts';
 import { attachPrismAnnex } from '../floor/prism-annex.ts';
-import { attachQuietExploration, attachQuietRoutes } from '../floor/quiet-exploration.ts';
+import {
+  attachQuietExploration,
+  attachQuietRooms,
+  attachQuietRoutes,
+} from '../floor/quiet-exploration.ts';
 import { attachReliquary } from '../floor/reliquary.ts';
 import {
   attachFloorOneTopology,
@@ -547,27 +552,49 @@ export function playableFloorPlan(
   floorNumber: 1 | 2 | 3 = 1,
 ): FloorPlan {
   const base = basePlayableFloorPlan(seed, contentVersion, floorNumber);
-  if (
-    contentVersion < QUIET_EXPLORATION_VERSION ||
+  if (contentVersion < QUIET_EXPLORATION_VERSION) return base;
+  const fixedShowcase =
     (floorNumber !== 3 && isShowcaseFloor(seed, floorNumber)) ||
     seed === DUNGEON_SHOWCASE_SEED ||
-    seed === DUNGEON_SHOWCASE_UPPER_SEED
-  )
-    return base;
-  const landing = floorNumber === 3 ? null : placeStairEntry(base);
-  const windows = exposedWindowBays(base, floorNumber);
+    seed === DUNGEON_SHOWCASE_UPPER_SEED;
   const expand =
     contentVersion >= QUIET_ROUTES_VERSION ? attachQuietRoutes : attachQuietExploration;
-  return expand(base, landing, (candidate) => {
-    if (landing) {
-      const next = placeStairEntry(candidate);
-      if (landing.room !== next?.room || landing.door !== next.door) return false;
-    }
-    const retained = exposedWindowBays(candidate, floorNumber);
-    return windows.every((old) =>
-      retained.some((bay) => bay.room === old.room && bay.x === old.x && bay.z === old.z),
+  const decorate = contentVersion >= FURNISHED_ROOMS_VERSION;
+  function completeDraft(draft: FloorPlan, skipPassages: boolean): FloorPlan | null {
+    const landing = floorNumber === 3 ? null : placeStairEntry(draft);
+    const windows = exposedWindowBays(draft, floorNumber);
+    const preserve = (candidate: FloorPlan): boolean => {
+      if (landing) {
+        const next = placeStairEntry(candidate);
+        if (landing.room !== next?.room || landing.door !== next.door) return false;
+      }
+      const retained = exposedWindowBays(candidate, floorNumber);
+      return windows.every((old) =>
+        retained.some((bay) => bay.room === old.room && bay.x === old.x && bay.z === old.z),
+      );
+    };
+    const parts = decorate && floorNumber === 3 ? withBorrowedLightParts(draft) : draft;
+    const expanded = skipPassages ? parts : expand(parts, landing, preserve);
+    if (!decorate) return expanded;
+    return (
+      attachQuietRooms(expanded, landing, preserve) ??
+      (expanded === parts ? null : attachQuietRooms(parts, landing, preserve))
     );
-  });
+  }
+
+  const primary = completeDraft(base, fixedShowcase);
+  if (primary) return primary;
+
+  // A new floor may have no exterior path for a third room. Retry its layout stream while
+  // retaining the original seed for puzzle solutions, encounters, furnishings, and save identity.
+  const stream = Stream.fromKey(`${seed}:furnished-floor-layout`);
+  for (let i = 0; i < 24; i++) {
+    const layoutSeed = stream.nextUint32().toString(16).padStart(8, '0').toUpperCase();
+    const draft = { ...basePlayableFloorPlan(layoutSeed, contentVersion, floorNumber), seed };
+    const candidate = completeDraft(draft, false);
+    if (candidate) return candidate;
+  }
+  throw Error(`Could not fit three furnished rooms on floor ${floorNumber} for seed ${seed}`);
 }
 
 /** The former upper pressure wing occupied the two appended room indices. */
@@ -1419,6 +1446,7 @@ export function mountFloorView(
         furnishings = new InteriorFurnishings(world, asset, {
           paintings,
           seededClues: contentVersion >= RETURN_PASSAGES_VERSION,
+          explorationOnly: !pressure && floorNumber !== 2,
           reducedMotion,
           floorNumber,
           preservedBookRooms: options.preservedBookRooms,

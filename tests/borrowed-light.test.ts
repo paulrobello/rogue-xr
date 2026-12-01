@@ -1,19 +1,21 @@
 // @vitest-environment node
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BORROWED_LIGHT_VERSION } from '../src/combat/encounter-choice.ts';
+import { BORROWED_LIGHT_VERSION, FURNISHED_ROOMS_VERSION } from '../src/combat/encounter-choice.ts';
 import { RunFlow } from '../src/flow/flow.ts';
 import { validateSnapshot } from '../src/persist/saves.ts';
 import {
   BORROWED_MIRRORS,
   BORROWED_RECEIVER,
   BORROWED_SCREEN,
+  borrowedLightAlignmentTarget,
   borrowedLightTarget,
   operateBorrowedLight,
   readBorrowedLight,
   traceBorrowedLight,
 } from '../src/rules/borrowed-light.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
+import type { BorrowedLightState } from '../src/rules/types.ts';
 import { createWorkshop } from '../src/rules/workshop.ts';
 import { BorrowedLight } from '../src/world/borrowed-light.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
@@ -84,6 +86,8 @@ describe('Borrowed Light', () => {
     expect(flow.travelToFloor(3, layout.opticsRoom)).toBe(true);
     const partial = flow.operateBorrowedLight(1);
     expect(partial).toBe('adjusted');
+    expect(flow.operateBorrowedLight('take-relay')).toBe('adjusted');
+    expect(flow.operateBorrowedLight('install-relay')).toBe('ignored');
     const unfinished = validateSnapshot(flow.snapshot(12));
     const restored = fresh();
     expect(restored.continueRun(unfinished)).toBe(true);
@@ -95,6 +99,12 @@ describe('Borrowed Light', () => {
     const target = borrowedLightTarget(SEED);
     expect(restored.operateBorrowedLight('install')).toBe('ignored');
     expect(restored.operateBorrowedLight('take-reflector')).toBe('adjusted');
+    expect(restored.operateBorrowedLight('install')).toBe('ignored');
+    expect(restored.operateBorrowedLight('take-key')).toBe('adjusted');
+    expect(restored.operateBorrowedLight('install-relay')).toBe('adjusted');
+    const notch = borrowedLightAlignmentTarget(SEED);
+    for (let steps = 0; steps < 4 && restored.borrowedLight.alignment !== notch; steps++)
+      expect(restored.operateBorrowedLight('align')).toBe('adjusted');
     expect(restored.operateBorrowedLight('install')).toBe('adjusted');
     for (const axis of [0, 1, 2] as const) {
       const turns = (target[axis] - restored.borrowedLight.detents[axis] + 4) % 4;
@@ -104,6 +114,10 @@ describe('Borrowed Light', () => {
       detents: target,
       reflectorFound: true,
       reflector: true,
+      relayFound: true,
+      keyFound: true,
+      relayInstalled: true,
+      alignment: notch,
       open: true,
     });
     expect(restored.operateBorrowedLight('reset')).toBe('ignored');
@@ -127,6 +141,7 @@ describe('Borrowed Light', () => {
     if (!snapshot) throw Error('Missing run snapshot');
     const legacy = {
       ...snapshot,
+      contentVersion: FURNISHED_ROOMS_VERSION - 1,
       run: { ...snapshot.run, borrowedLight: { detents: [0, 1], open: true } },
     };
     const restored = fresh();
@@ -137,6 +152,59 @@ describe('Borrowed Light', () => {
       reflector: true,
       open: true,
     });
+  });
+
+  it('requires the separated relay stage and seeded alignment before the reflector can open it', () => {
+    const seed = 'STAGED-BORROWED-LIGHT';
+    let state: BorrowedLightState = {
+      ...readBorrowedLight({ seed }),
+      relayFound: false,
+      keyFound: false,
+      relayInstalled: false,
+      alignment: 0 as const,
+    };
+    state = operateBorrowedLight(seed, state, 'take-relay');
+    state = operateBorrowedLight(seed, state, 'take-key');
+    expect(operateBorrowedLight(seed, state, 'install')).toEqual(state);
+    state = operateBorrowedLight(seed, state, 'install-relay');
+    const target = borrowedLightAlignmentTarget(seed);
+    for (let i = 0; i < target; i++) state = operateBorrowedLight(seed, state, 'align');
+    state = operateBorrowedLight(seed, state, 'take-reflector');
+    state = operateBorrowedLight(seed, state, 'install');
+    expect(state.open).toBe(false);
+    expect(state.relayInstalled).toBe(true);
+  });
+
+  it('mounts and retires both remote controls in their own rooms', () => {
+    const plan = playableFloorPlan(floorSeedFor(SEED, 3), FURNISHED_ROOMS_VERSION, 3);
+    const layout = plan.borrowedLight;
+    if (!layout || layout.relayRoom === undefined || layout.keyRoom === undefined)
+      throw Error('Missing Borrowed Light fixture rooms');
+    const world = buildFloorWorld(plan);
+    const station = new BorrowedLight(world, layout, SEED, true);
+    let state = readBorrowedLight({ seed: SEED }, true);
+    for (const [name, room, action] of [
+      ['relay', layout.relayRoom, 'take-relay'],
+      ['key', layout.keyRoom, 'take-key'],
+    ] as const) {
+      const shelf = world.roomGroups[room].getObjectByName(`borrowed-light-${name}-cache`);
+      const part = shelf?.getObjectByName(`borrowed-light-${name}`);
+      if (!shelf || !part) throw Error('Missing physical pickup');
+      const partPoint = part.getWorldPosition(new THREE.Vector3());
+      const eye = shelf.localToWorld(new THREE.Vector3(0, 0.12, 0.78));
+      const direction = partPoint.clone().sub(eye).normalize();
+      world.current = layout.opticsRoom;
+      expect(station.pick(eye, direction)).toBeNull();
+      world.current = room;
+      expect(station.pick(eye, direction)?.action).toBe(action);
+      expect(station.near(partPoint, 0.03)?.action).toBe(action);
+      state = operateBorrowedLight(SEED, state, action);
+      station.sync(state);
+      expect(part.visible).toBe(false);
+      expect(station.pick(eye, direction)).toBeNull();
+    }
+    station.dispose();
+    world.dispose();
   });
 
   it('runs the floor stencil and the door collider from the same solved state', () => {

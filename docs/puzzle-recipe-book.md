@@ -145,9 +145,11 @@ Fill or drain one graduation at a time. Raise the float to the numbered hatch, b
 
 ## Borrowed Light
 
-A Conservatory side room puts two brass mirrors and an empty reflector socket between a modular skylight and a floor seal. Take the loose silver disk from the stand and seat it in the socket. Turn Mirror I toward Mirror II, aim Mirror II at the fitted reflector, then turn the reflector until the floor seal reads **THE WAY IS OPEN**. The light and the message show where the beam lands, even without color.
+Borrowed Light starts in a Conservatory optics room. Find the relay lens and the alignment key on shelves in two separate rooms. The key carries a numbered notch. Return to the optics room, select the brass socket to seat both parts, and turn the dial to that notch.
 
-The receiver rings and the stone leaf lowers into its threshold. The doorway stays blocked until the leaf clears. The instruction plaque resets the mirrors. A released recess stays open, and Continue restores the last mirror settings. The `MAPTEST2` showcase includes the room on Floor 3.
+Once the relay is aligned, take the silver reflector from its stand and fit it into the socket. Aim Mirror I at Mirror II, aim Mirror II at the reflector, and turn the reflector until the floor seal reads **THE WAY IS OPEN**. Follow the beam to see where it stops. The receiver rings and the stone leaf lowers. The doorway stays blocked until the leaf clears.
+
+The instruction plaque resets the mirror angles and dial. Collected and fitted parts, settings, and the released recess survive Continue. The `MAPTEST2` showcase includes the room on Floor 3.
 
 ## Armory Alcove
 

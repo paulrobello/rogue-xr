@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { QUIET_ROUTES_VERSION } from '../src/combat/encounter-choice.ts';
+import { FURNISHED_ROOMS_VERSION } from '../src/combat/encounter-choice.ts';
 import { STAIR_OUTWARD } from '../src/floor/stair-footprint.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
@@ -9,7 +9,7 @@ import { dressHallStatues, hallStatueSites } from '../src/world/hall-statues.ts'
 
 it.each([1, 2, 3] as const)('grounds a statue in the floor %i dead-end corridor', (floor) => {
   const world = buildFloorWorld(
-    playableFloorPlan(floorSeedFor('SP1RE010', floor), QUIET_ROUTES_VERSION, floor),
+    playableFloorPlan(floorSeedFor('SP1RE010', floor), FURNISHED_ROOMS_VERSION, floor),
   );
   const sites = hallStatueSites(world);
   expect(sites).toHaveLength(1);

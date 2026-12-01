@@ -211,3 +211,83 @@ export function attachQuietRoutes(
   }
   return plan;
 }
+
+/**
+ * Adds three reachable, full-size decoration rooms after the v40 quiet topology. These rooms are
+ * deliberately corridor-role and empty of encounters/loot so furnishing can dress them without
+ * making them puzzle or combat locations.
+ */
+export function attachQuietRooms(
+  base: FloorPlan,
+  landing: StairEntry | null,
+  preservesLayout: LayoutCheck,
+): FloorPlan | null {
+  const stream = Stream.fromKey(`${base.seed}:quiet-decoration-rooms`);
+  const templates = stream.shuffle(['hall', 'study'] as const);
+  let plan = base;
+  const decorationRooms: number[] = [];
+  const terminalCorridors = new Set(
+    base.rooms
+      .filter(
+        ({ index, templateId }) =>
+          templateId === 'corridor' &&
+          base.connections.filter((edge) => edge.some(({ room }) => room === index)).length === 1,
+      )
+      .map(({ index }) => index),
+  );
+
+  function findFullRoom(source: FloorPlan, entry: DoorRef, hops: number): FloorPlan | null {
+    for (const template of templates) {
+      for (const turns of stream.shuffle(templateById(template).rotations)) {
+        const candidate = attachRoom(
+          source,
+          entry,
+          turns,
+          'corridor',
+          undefined,
+          landing,
+          template,
+        );
+        if (candidate && preservesLayout(candidate)) return candidate;
+      }
+    }
+    if (hops === 0) return null;
+    const corridor = templateById('corridor');
+    for (const turns of stream.shuffle(corridor.rotations)) {
+      const connector = attachRoom(
+        source,
+        entry,
+        turns,
+        'corridor',
+        undefined,
+        landing,
+        corridor.id,
+      );
+      if (!connector) continue;
+      const room = connector.rooms.length - 1;
+      for (const exit of connector.sealed.filter((door) => door.room === room)) {
+        const candidate = findFullRoom(connector, exit, hops - 1);
+        if (candidate) return candidate;
+      }
+    }
+    return null;
+  }
+
+  for (let count = 0; count < 3; count++) {
+    let next: FloorPlan | null = null;
+    for (const entry of spareSites(plan, landing, stream)) {
+      if (terminalCorridors.has(entry.room)) continue;
+      next = findFullRoom(plan, entry, 3);
+      if (next) break;
+    }
+    if (!next) return null;
+    const room = next.rooms.length - 1;
+    const decorated = {
+      ...next,
+      rooms: [...next.rooms.slice(0, room), { ...next.rooms[room], decorOnly: true as const }],
+    };
+    plan = markQuiet(plan, decorated);
+    decorationRooms.push(room);
+  }
+  return { ...plan, decorationRooms };
+}

@@ -23,7 +23,9 @@ export function windowCacheBay(
   windows: readonly WindowBay[],
   seed: string,
 ): WindowKeySite | undefined {
-  const candidates = Stream.fromKey(`${seed}:window-cache`).shuffle([...windows]);
+  const candidates = Stream.fromKey(`${seed}:window-cache`).shuffle(
+    windows.filter(({ room }) => !world.plan.rooms[room].decorOnly),
+  );
   for (const bay of candidates) {
     if (world.plan.rooms[bay.room].role === 'guardian') continue;
     const parent = world.roomGroups[bay.room];

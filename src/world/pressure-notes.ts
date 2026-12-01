@@ -230,7 +230,12 @@ export class PressureNotes {
       });
     }
     for (let room = 1; room <= lastRoom; room++) {
-      if (room === world.plan.guardianRoom || room === world.plan.pressureWing?.pumpRoom) continue;
+      if (
+        room === world.plan.guardianRoom ||
+        room === world.plan.pressureWing?.pumpRoom ||
+        world.plan.rooms[room].decorOnly
+      )
+        continue;
       candidates.push(...furniture(world, room, decor));
       const floor = floorCandidate(world, room);
       if (floor) candidates.push(floor);

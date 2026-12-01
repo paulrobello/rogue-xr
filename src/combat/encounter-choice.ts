@@ -70,7 +70,9 @@ export const RISK_CARDS_VERSION = 37;
 export const RISK_CARD_EXPANSION_VERSION = 38;
 export const QUIET_EXPLORATION_VERSION = 39;
 export const QUIET_ROUTES_VERSION = 40;
-export const ENCOUNTER_CONTENT_VERSION = QUIET_ROUTES_VERSION;
+/** Three or more full-size, encounter-free rooms are added to every fresh floor. */
+export const FURNISHED_ROOMS_VERSION = 41;
+export const ENCOUNTER_CONTENT_VERSION = FURNISHED_ROOMS_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',

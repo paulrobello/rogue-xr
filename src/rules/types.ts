@@ -32,11 +32,26 @@ export interface PendulumGalleryState {
 }
 
 export type BorrowedLightDetent = 0 | 1 | 2 | 3;
-export type BorrowedLightControl = 0 | 1 | 2 | 'take-reflector' | 'install' | 'reset';
+export type BorrowedLightControl =
+  | 0
+  | 1
+  | 2
+  | 'take-reflector'
+  | 'install'
+  | 'take-relay'
+  | 'take-key'
+  | 'install-relay'
+  | 'align'
+  | 'reset';
 export interface BorrowedLightState {
   readonly detents: readonly [BorrowedLightDetent, BorrowedLightDetent, BorrowedLightDetent];
   readonly reflector?: boolean;
   readonly reflectorFound?: boolean;
+  /** Stage-one parts recovered from the two remote mirror rooms. */
+  readonly relayFound?: boolean;
+  readonly keyFound?: boolean;
+  readonly relayInstalled?: boolean;
+  readonly alignment?: BorrowedLightDetent;
   readonly open: boolean;
 }
 
