@@ -16,6 +16,7 @@ import {
   PENDULUM_GALLERY_VERSION,
   PRESSURE_WORKS_VERSION,
   PRISM_ANNEX_VERSION,
+  QUIET_EXPLORATION_VERSION,
   RELIQUARY_VERSION,
   RETURN_PASSAGES_VERSION,
   SHADOW_STENCIL_VERSION,
@@ -59,6 +60,7 @@ import { attachHiddenPassage } from '../floor/hidden-passage.ts';
 import { type PatrolRoute, patrolPeriod, planPatrol, samplePatrol } from '../floor/patrol.ts';
 import { attachPendulumGallery } from '../floor/pendulum-gallery.ts';
 import { attachPrismAnnex } from '../floor/prism-annex.ts';
+import { attachQuietExploration } from '../floor/quiet-exploration.ts';
 import { attachReliquary } from '../floor/reliquary.ts';
 import {
   attachFloorOneTopology,
@@ -468,11 +470,7 @@ export interface FloorViewOptions {
   contentVersion?: number;
 }
 
-export function playableFloorPlan(
-  seed: string,
-  contentVersion: number,
-  floorNumber: 1 | 2 | 3 = 1,
-) {
+function basePlayableFloorPlan(seed: string, contentVersion: number, floorNumber: 1 | 2 | 3 = 1) {
   if (floorNumber === 3) {
     const plan = conservatoryPlan(seed);
     const prism = contentVersion >= PRISM_ANNEX_VERSION ? attachPrismAnnex(plan) : plan;
@@ -539,6 +537,33 @@ export function playableFloorPlan(
   return contentVersion >= SHADOW_STENCIL_VERSION
     ? attachShadowStencil(reservoir, preservesWindows)
     : reservoir;
+}
+
+export function playableFloorPlan(
+  seed: string,
+  contentVersion: number,
+  floorNumber: 1 | 2 | 3 = 1,
+): FloorPlan {
+  const base = basePlayableFloorPlan(seed, contentVersion, floorNumber);
+  if (
+    contentVersion < QUIET_EXPLORATION_VERSION ||
+    (floorNumber !== 3 && isShowcaseFloor(seed, floorNumber)) ||
+    seed === DUNGEON_SHOWCASE_SEED ||
+    seed === DUNGEON_SHOWCASE_UPPER_SEED
+  )
+    return base;
+  const landing = floorNumber === 3 ? null : placeStairEntry(base);
+  const windows = exposedWindowBays(base, floorNumber);
+  return attachQuietExploration(base, landing, (candidate) => {
+    if (landing) {
+      const next = placeStairEntry(candidate);
+      if (landing.room !== next?.room || landing.door !== next.door) return false;
+    }
+    const retained = exposedWindowBays(candidate, floorNumber);
+    return windows.every((old) =>
+      retained.some((bay) => bay.room === old.room && bay.x === old.x && bay.z === old.z),
+    );
+  });
 }
 
 /** The former upper pressure wing occupied the two appended room indices. */

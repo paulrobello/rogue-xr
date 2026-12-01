@@ -219,7 +219,12 @@ function floatElevator(value: unknown, path: string): FloatElevatorState {
   if (typeof f.collected !== 'boolean') fail(`${path}.collected`, 'expected a boolean');
   const serviceStep =
     f.serviceStep === undefined ? 0 : int(f.serviceStep, `${path}.serviceStep`, 0, 3);
-  return { level, collected: f.collected, serviceStep };
+  return {
+    level,
+    collected: f.collected,
+    ...(f.keyUsed === true ? { keyUsed: true } : {}),
+    serviceStep,
+  };
 }
 
 function shadowStencil(value: unknown, path: string): ShadowStencilState {

@@ -85,3 +85,30 @@ it('paints each floor percentage with the count of completed objectives', () => 
   );
   expect(text).toContain('No puzzles or secrets');
 });
+
+it('separates the left-page marker instruction, door legend and room key', () => {
+  const baselines = new Map<string, number>();
+  const context = new Proxy(
+    {},
+    {
+      get: (_, key) =>
+        key === 'fillText'
+          ? (line: string, _x: number, y: number) => baselines.set(line, y)
+          : () => undefined,
+    },
+  ) as CanvasRenderingContext2D;
+  const map: LogbookMap = { floor: 1, totalRooms: 1, rooms: [], doors: [] };
+  for (const [tool, hint] of [
+    [null, 'Choose an icon, then select a spot on the map.'],
+    ['star', 'Select a spot in an explored room.'],
+    ['erase', 'Select a marker to erase it.'],
+  ] as const) {
+    baselines.clear();
+    paintMapPage(context, map, false, undefined, false, 0, { tool, markers: [] });
+    const help = baselines.get(hint) ?? -1;
+    const legend = baselines.get('Locked') ?? -1;
+    expect(help).toBeGreaterThan(0);
+    expect(legend - help).toBeGreaterThanOrEqual(26);
+    expect((baselines.get('Explored room') ?? -1) - legend).toBeGreaterThanOrEqual(34);
+  }
+});

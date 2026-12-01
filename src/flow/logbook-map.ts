@@ -498,24 +498,24 @@ export function paintMapPage(
       ['doorway', 'Doorway', 434],
     ] as const) {
       context.fillStyle = MAP_DOOR_COLORS[state];
-      context.fillRect(x, 459, 27, 8);
+      context.fillRect(x, 503, 27, 8);
       context.fillStyle = INK;
-      context.fillText(label, x + 36, 473);
+      context.fillText(label, x + 36, 517);
     }
     context.fillStyle = VISITED;
-    context.fillRect(79, 497, 30, 25);
+    context.fillRect(79, 543, 30, 25);
     context.strokeStyle = INK;
     context.lineWidth = 3;
-    context.strokeRect(79, 497, 30, 25);
+    context.strokeRect(79, 543, 30, 25);
     context.fillStyle = INK;
     context.font = '34px Georgia, serif';
-    context.fillText('Explored room', 131, 521);
+    context.fillText('Explored room', 131, 567);
     if (map.player) {
-      locationArrow(context, 94, 583, 0);
+      locationArrow(context, 94, 611, 0);
       context.fillStyle = INK;
-      context.fillText('You are here', 131, 594);
+      context.fillText('You are here', 131, 622);
       context.font = 'italic 30px Georgia, serif';
-      context.fillText(map.player.label, 131, 636, 480);
+      context.fillText(map.player.label, 131, 655, 480);
     }
     discoveryIcon(context, 'chest', 94, 683);
     discoveryIcon(context, 'note', 254, 683);

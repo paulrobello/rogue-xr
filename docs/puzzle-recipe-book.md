@@ -95,7 +95,7 @@ These are design ingredients. The component kits supply physical starting pieces
 | 4 | Prism signal (playable) | Turn a prism to direct light to three receivers. A notch, a star and a ring distinguish the channels as well as their colors. |
 | 5 | Misrouted post (playable) | Read the return station’s routing slip, select its line, and send a brass capsule. Collect the reply to open the vault. |
 | 6 | Speaking pipes (playable) | Sound the sender, then identify the reply by pitch or raised marker in a separate room. Select the matching handle and return to the cistern grille. |
-| 7 | Float elevator (playable) | Admit water to a sight tube. Raise the float to its seeded hatch, bleed one mark, refill, and take the fitting to release the chest lock. |
+| 7 | Float elevator (playable) | Admit water to a sight tube. Find the service instructions elsewhere on the floor. Set the water level as directed, take the key, and use it on the chest lock. |
 | 8 | Steam leak (playable) | Find the hissing joint, seat a recovered gasket, and repressurize the line. The repaired branch powers the next device. |
 | 9 | Counterfeit counterweight | Two weights have the same crest but different mass. Compare them on a balance, then install the genuine one to lift a grille. |
 | 10 | Pendulum rendezvous (playable) | Match the two periods on the first trial, set the phase latch, then run a second trial. |
@@ -141,7 +141,7 @@ The selected detent, lamp pitch, and released coffer survive Continue. The `MAPT
 
 The Lower Works Reservoir uses modular stone walls, floor, shelving, pottery, plants, and torch sockets. Its sight glass, fill and drain valves, and locked coffer mount independently.
 
-Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. When the fitting settles and the ready plate appears, select or grab it to release the chest lock. Continue restores the water level, service steps, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
+Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. Find the hatch number and service instructions on a plaque in another room. When the ready plate appears, take the key, select the padlock, then open the lid. Continue restores the water level, service steps, key, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
 
 ## Borrowed Light
 

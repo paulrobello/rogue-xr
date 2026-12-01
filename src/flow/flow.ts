@@ -140,7 +140,11 @@ import {
   windDrum,
 } from '../rules/drum-gallery.ts';
 import { canFlee } from '../rules/flee.ts';
-import { operateFloatElevator, readFloatElevator } from '../rules/float-elevator.ts';
+import {
+  operateFloatElevator,
+  readFloatElevator,
+  useFloatElevatorKey,
+} from '../rules/float-elevator.ts';
 import {
   isLogbookClueId,
   isWorldLogbookClueId,
@@ -396,7 +400,7 @@ export interface BorrowedLightEvent {
 }
 export interface FloatElevatorEvent {
   readonly type: 'float-elevator';
-  readonly result: 'ignored' | 'adjusted' | 'released';
+  readonly result: 'ignored' | 'adjusted' | 'released' | 'key-used';
   readonly state: FloatElevatorState;
 }
 export interface ShadowStencilEvent {
@@ -714,6 +718,16 @@ export class RunFlow {
       state: next,
     });
     return control === 'take' ? 'released' : 'adjusted';
+  }
+  useFloatElevatorKey(): boolean {
+    if (!this.runValue || this.phaseValue !== 'explore' || this.floorNumberValue !== 1)
+      return false;
+    const state = this.floatElevator;
+    const next = useFloatElevatorKey(state);
+    if (next === state) return false;
+    this.runValue = { ...this.runValue, floatElevator: next };
+    this.emit({ type: 'float-elevator', result: 'key-used', state: next });
+    return true;
   }
   operateBorrowedLight(
     control: 0 | 1 | 2 | 'take-reflector' | 'install' | 'reset',

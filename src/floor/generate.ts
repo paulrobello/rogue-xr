@@ -58,7 +58,10 @@ export type PuzzleGate =
   | 'dark-circuit'
   | 'drum-gallery';
 
-export type FloorConnection = readonly [DoorRef, DoorRef] & { puzzleGate?: PuzzleGate };
+export type FloorConnection = readonly [DoorRef, DoorRef] & {
+  puzzleGate?: PuzzleGate;
+  quietPassage?: true;
+};
 
 /** Chance that a floor boards up one of its dead-end doors; every other one is plain wall. */
 export const BOARDED_DOOR_CHANCE = 0.5;
@@ -426,6 +429,7 @@ export function guardedConnection(plan: FloorPlan): readonly [DoorRef, DoorRef] 
     const [from, to] = connection;
     return (
       !connection.puzzleGate &&
+      !connection.quietPassage &&
       to.room <= (plan.pressureWing?.pumpRoom ?? Infinity) &&
       plan.rooms[from.room]?.encounter != null &&
       (plan.rooms[to.room]?.depth ?? 0) > (plan.rooms[from.room]?.depth ?? 0) &&

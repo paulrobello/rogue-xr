@@ -68,7 +68,8 @@ export const FIELD_DRESSING_VERSION = 36;
 export const RISK_CARDS_VERSION = 37;
 /** Additional risk/reward cards. Earlier snapshots retain the original risk-card pool. */
 export const RISK_CARD_EXPANSION_VERSION = 38;
-export const ENCOUNTER_CONTENT_VERSION = RISK_CARD_EXPANSION_VERSION;
+export const QUIET_EXPLORATION_VERSION = 39;
+export const ENCOUNTER_CONTENT_VERSION = QUIET_EXPLORATION_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',

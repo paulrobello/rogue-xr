@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import { getCard, type SliceCard } from '../content/cards.ts';
 import type { CombatCard } from '../rules/types.ts';
@@ -13,6 +14,8 @@ type Slot = {
   readonly label: CanvasLabel | null;
   uid: number | null;
   model: THREE.Object3D | null;
+  muzzle: THREE.Object3D | undefined;
+  windingKey: THREE.Object3D | undefined;
   pulse: number;
 };
 
@@ -35,6 +38,7 @@ export class MechanismRack {
   private readonly iron: THREE.MeshStandardMaterial;
   private readonly walnut: THREE.MeshStandardMaterial;
   private readonly jade: THREE.MeshStandardMaterial;
+  private readonly blueEnamel: THREE.MeshStandardMaterial;
   private readonly ivory: THREE.MeshStandardMaterial;
   private readonly copper: THREE.MeshStandardMaterial;
   private readonly ember: THREE.MeshStandardMaterial;
@@ -61,6 +65,7 @@ export class MechanismRack {
     this.iron = alloy(0x293039, 0.58, 0.47);
     this.walnut = alloy(0x392519, 0.1, 0.66);
     this.jade = alloy(0x186c65, 0.34, 0.31);
+    this.blueEnamel = alloy(0x153d69, 0.4, 0.31);
     this.copper = alloy(0xaf5033, 0.64, 0.45);
     this.ivory = alloy(0xe6d4a4, 0.1, 0.57);
     this.ember = this.keep(
@@ -103,7 +108,16 @@ export class MechanismRack {
           // Geometry still identifies each device without a canvas in the renderer.
         }
       }
-      this.slots.push({ root, lamp, label, uid: null, model: null, pulse: 0 });
+      this.slots.push({
+        root,
+        lamp,
+        label,
+        uid: null,
+        model: null,
+        muzzle: undefined,
+        windingKey: undefined,
+        pulse: 0,
+      });
     }
   }
 
@@ -166,44 +180,9 @@ export class MechanismRack {
         drum(0.017, 0.028, [0.048, 0.139, -0.004], this.copper);
         break;
       }
-      case 'clockwork-turret': {
-        for (const [x, z] of [
-          [-0.042, 0.033],
-          [0.042, 0.033],
-          [0, -0.049],
-        ])
-          this.box(root, [0.023, 0.053, 0.035], [x, 0.022, z], this.brass).rotation.z = -x * 7;
-        // Keep the turret open around its moving shoulder and barrel. The old solid chassis read
-        // as a rectangular backing in the headset and obscured the mechanism's silhouette.
-        const shoulder = this.box(root, [0.086, 0.044, 0.062], [0, 0.128, -0.005], this.brass);
-        shoulder.name = 'turret-brass-shoulder';
-        const barrel = drum(0.022, 0.125, [0, 0.14, -0.054], this.brass);
-        barrel.name = 'turret-cannon-barrel';
-        barrel.rotation.x = Math.PI / 2;
-        const bore = drum(0.012, 0.008, [0, 0.14, -0.119], this.iron);
-        bore.name = 'turret-cannon-bore';
-        bore.rotation.x = Math.PI / 2;
-        const muzzle = ring(0.029, 0.006, [0, 0.14, -0.121], this.brass);
-        muzzle.name = 'turret-muzzle-ring';
-        const rearBand = ring(0.026, 0.004, [0, 0.14, 0.008], this.copper);
-        rearBand.name = 'turret-rear-band';
-        for (const side of [-1, 1] as const) {
-          const pivot = ring(0.027, 0.006, [side * 0.051, 0.128, -0.006], this.brass);
-          pivot.name = `turret-pivot-${side < 0 ? 'left' : 'right'}`;
-          pivot.rotation.y = Math.PI / 2;
-          this.mesh(
-            root,
-            new THREE.CylinderGeometry(0.009, 0.009, 0.014, 10),
-            [side * 0.055, 0.128, -0.006],
-            this.iron,
-          ).rotation.z = Math.PI / 2;
-        }
-        const winding = this.box(root, [0.009, 0.036, 0.009], [0, 0.135, 0.032], this.copper);
-        winding.name = 'turret-winding-key';
-        winding.rotation.z = Math.PI / 2;
-        ring(0.018, 0.004, [0, 0.135, 0.032], this.brass).rotation.x = Math.PI / 2;
+      case 'clockwork-turret':
+        this.buildTurret(root);
         break;
-      }
       case 'furnace-heart': {
         for (const side of [-1, 1]) {
           const vessel = this.mesh(
@@ -224,6 +203,143 @@ export class MechanismRack {
     return root;
   }
 
+  private buildTurret(root: THREE.Group): void {
+    const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    type Point = readonly [number, number, number];
+    const add = (material: THREE.Material, geometry: THREE.BufferGeometry, [x, y, z]: Point) => {
+      const batch = parts.get(material) ?? [];
+      batch.push(geometry.translate(x, y, z));
+      parts.set(material, batch);
+    };
+    const drum = (
+      material: THREE.Material,
+      top: number,
+      bottom: number,
+      height: number,
+      at: Point,
+      axis: 'x' | 'y' | 'z' = 'y',
+    ) => {
+      const geometry = new THREE.CylinderGeometry(top, bottom, height, 16);
+      if (axis === 'x') geometry.rotateZ(-Math.PI / 2);
+      if (axis === 'z') geometry.rotateX(-Math.PI / 2);
+      add(material, geometry, at);
+    };
+    const band = (
+      material: THREE.Material,
+      radius: number,
+      tube: number,
+      at: Point,
+      side = false,
+    ) => {
+      const geometry = new THREE.TorusGeometry(radius, tube, 6, 20);
+      if (side) geometry.rotateY(Math.PI / 2);
+      add(material, geometry, at);
+    };
+
+    // A shallow mounting plate supports the feet where they overhang the round rack socket.
+    add(
+      this.iron,
+      new THREE.CylinderGeometry(0.083, 0.088, 0.011, 20).scale(1, 1, 0.7),
+      [0, 0.005, 0],
+    );
+    // Each leg overlaps both its foot and the swivel hub.
+    for (const [x, z] of [
+      [-0.057, 0.036],
+      [0.057, 0.036],
+      [0, -0.041],
+    ]) {
+      drum(this.brass, 0.014, 0.018, 0.012, [x, 0.006, z]);
+      const foot = new THREE.Vector3(x, 0.009, z);
+      const hinge = new THREE.Vector3(x * 0.43, 0.061, z * 0.43);
+      const axis = hinge.clone().sub(foot);
+      const rotation = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        axis.clone().normalize(),
+      );
+      const mid = foot.lerp(hinge, 0.5).toArray();
+      const leg = new THREE.CylinderGeometry(0.013, 0.012, axis.length() + 0.005, 8);
+      add(this.brass, leg.applyQuaternion(rotation), mid);
+      const insert = new THREE.BoxGeometry(0.011, axis.length() * 0.65, 0.006);
+      const offset = new THREE.Vector3(x, 0, z).normalize().multiplyScalar(0.011);
+      add(
+        this.blueEnamel,
+        insert.applyQuaternion(rotation),
+        offset.add(new THREE.Vector3(...mid)).toArray(),
+      );
+      add(this.brass, new THREE.SphereGeometry(0.015, 12, 8), hinge.toArray());
+    }
+    drum(this.iron, 0.028, 0.031, 0.027, [0, 0.064, 0]);
+    drum(this.brass, 0.034, 0.034, 0.013, [0, 0.08, 0]);
+    drum(this.iron, 0.042, 0.042, 0.078, [0, 0.114, 0], 'x');
+    for (const side of [-1, 1]) {
+      const plate: Point = [side * 0.041, 0.114, 0];
+      drum(this.blueEnamel, 0.036, 0.036, 0.007, plate, 'x');
+      band(this.brass, 0.035, 0.0035, [side * 0.044, 0.114, 0], true);
+      drum(this.brass, 0.018, 0.018, 0.011, [side * 0.049, 0.114, 0], 'x');
+      for (let tooth = 0; tooth < 10; tooth++) {
+        const angle = (tooth * Math.PI) / 5;
+        add(this.brass, new THREE.BoxGeometry(0.007, 0.009, 0.008).rotateX(angle), [
+          side * 0.052,
+          0.114 + 0.019 * Math.cos(angle),
+          0.019 * Math.sin(angle),
+        ]);
+      }
+      drum(this.iron, 0.008, 0.008, 0.005, [side * 0.056, 0.114, 0], 'x');
+    }
+
+    // The curved, hollow emitter repeats the card silhouette and anchors to the front collar.
+    drum(this.iron, 0.024, 0.024, 0.037, [0, 0.121, -0.04], 'z');
+    band(this.brass, 0.024, 0.004, [0, 0.121, -0.051]);
+    const bell = new THREE.LatheGeometry(
+      [
+        [0.019, 0],
+        [0.024, 0],
+        [0.025, 0.022],
+        [0.037, 0.057],
+        [0.039, 0.072],
+        [0.032, 0.072],
+        [0.03, 0.057],
+        [0.018, 0.015],
+        [0.019, 0],
+      ].map(([radius, length]) => new THREE.Vector2(radius, length)),
+      20,
+    ).rotateX(-Math.PI / 2);
+    add(this.brass, bell, [0, 0.121, -0.051]);
+    band(this.copper, 0.027, 0.003, [0, 0.121, -0.081]);
+    band(this.brass, 0.037, 0.0035, [0, 0.121, -0.123]);
+    drum(this.iron, 0.018, 0.018, 0.006, [0, 0.121, -0.073], 'z');
+    const muzzle = new THREE.Object3D();
+    muzzle.name = 'turret-muzzle';
+    muzzle.position.set(0, 0.121, -0.127);
+    root.add(muzzle);
+
+    drum(this.brass, 0.01, 0.01, 0.039, [0, 0.114, 0.052], 'z');
+    const windingKey = new THREE.Group();
+    windingKey.name = 'turret-winding-key';
+    windingKey.position.set(0, 0.114, 0.071);
+    for (const height of [-0.011, 0.011])
+      this.mesh(
+        windingKey,
+        new THREE.TorusGeometry(0.01, 0.003, 6, 20),
+        [0, height, 0],
+        this.brass,
+      );
+    root.add(windingKey);
+    add(
+      this.brass,
+      new THREE.TorusGeometry(0.023, 0.004, 6, 16, Math.PI).rotateY(Math.PI / 2),
+      [0, 0.154, 0],
+    );
+    for (const z of [-0.023, 0.023])
+      add(this.brass, new THREE.BoxGeometry(0.014, 0.01, 0.015), [0, 0.153, z]);
+
+    for (const [material, geometries] of parts) {
+      const merged = mergeGeometries(geometries);
+      for (const geometry of geometries) geometry.dispose();
+      this.mesh(root, merged, [0, 0, 0], material);
+    }
+  }
+
   sync(cards: readonly CombatCard[], available: boolean): void {
     this.root.visible = available || cards.length > 0;
     this.slots.forEach((slot, index) => {
@@ -231,6 +347,8 @@ export class MechanismRack {
       if (slot.uid === (entry?.uid ?? null)) return;
       slot.model?.removeFromParent();
       slot.model = null;
+      slot.muzzle = undefined;
+      slot.windingKey = undefined;
       slot.uid = entry?.uid ?? null;
       slot.root.userData.cardId = entry?.def.id;
       slot.pulse = 0;
@@ -244,6 +362,8 @@ export class MechanismRack {
         this.molds.set(id, mold);
       }
       slot.model = mold.clone(true);
+      slot.muzzle = slot.model.getObjectByName('turret-muzzle');
+      slot.windingKey = slot.model.getObjectByName('turret-winding-key');
       slot.model.position.y = 0.04;
       slot.root.add(slot.model);
       const card = getCard(entry.def.id);
@@ -269,7 +389,9 @@ export class MechanismRack {
     if (!slot) return null;
     slot.pulse = PULSE_SECONDS;
     slot.lamp.emissiveIntensity = 2.6;
-    return slot.root.localToWorld(this.at.set(0, 0.13, 0));
+    return (
+      slot.muzzle?.getWorldPosition(this.at) ?? slot.root.localToWorld(this.at.set(0, 0.13, 0))
+    );
   }
 
   update(dt: number): void {
@@ -278,7 +400,9 @@ export class MechanismRack {
       slot.pulse = Math.max(0, slot.pulse - dt);
       const power = slot.pulse / PULSE_SECONDS;
       slot.lamp.emissiveIntensity = 0.34 + 2.26 * power;
-      if (!this.reduced && slot.model) slot.model.rotation.z = 0.065 * Math.sin(power * 15) * power;
+      if (this.reduced) continue;
+      if (slot.windingKey) slot.windingKey.rotation.z = (1 - power * power) * Math.PI * 2;
+      else if (slot.model) slot.model.rotation.z = 0.065 * Math.sin(power * 15) * power;
     }
   }
 

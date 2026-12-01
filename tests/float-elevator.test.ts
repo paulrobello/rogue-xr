@@ -90,9 +90,10 @@ describe('Float Elevator', () => {
     expect(state).toEqual({ level, collected: true, serviceStep: FLOAT_SERVICE_READY });
   });
 
-  it('restores the unfinished water level and the released coffer across floor travel', () => {
+  it('restores the water level, held key, and spent key across floor travel', () => {
     const flow = fresh();
     flow.newRun(SEED);
+    expect(flow.useFloatElevatorKey()).toBe(false);
     expect(flow.operateFloatElevator('fill')).toBe('adjusted');
     const draft = validateSnapshot(flow.snapshot(11));
     expect(draft.run.floatElevator).toMatchObject({ level: 1, collected: false, serviceStep: 0 });
@@ -114,6 +115,11 @@ describe('Float Elevator', () => {
     expect(restored.travelToFloor(1, 0)).toBe(true);
     expect(restored.floatElevator).toEqual(solved);
     expect(restored.operateFloatElevator('take')).toBe('ignored');
+    const room = playableFloorPlan(SEED, FLOAT_ELEVATOR_VERSION, 1).floatElevator?.room;
+    if (room === undefined) throw Error('Missing reservoir chest');
+    expect(restored.useFloatElevatorKey()).toBe(true);
+    expect(restored.useFloatElevatorKey()).toBe(false);
+    expect(validateSnapshot(restored.snapshot()).run.floatElevator?.keyUsed).toBe(true);
   });
 
   it('moves water and float together, and holds the pickup and shutter until their animations settle', () => {
@@ -126,6 +132,9 @@ describe('Float Elevator', () => {
       const apparatus = floor.floatElevator;
       if (!apparatus) throw Error('The fixture needs a reservoir');
       floor.world.current = apparatus.room;
+      const clue = floor.world.group.getObjectByName('reservoir-instructions');
+      expect(clue).toBeDefined();
+      expect(clue?.parent?.parent).not.toBe(floor.world.roomGroups[apparatus.room]);
       const water = apparatus.object.getObjectByName('reservoir-water');
       const basket = apparatus.object.getObjectByName('reservoir-float');
       const pick = apparatus.object.getObjectByName('reservoir-take-fitting');
@@ -172,8 +181,11 @@ describe('Float Elevator', () => {
       apparatus.update(FLOAT_RELEASE_SECONDS / 2);
       expect(apparatus.released).toBe(true);
       coffer.update(FLOAT_RELEASE_SECONDS);
-      expect(lock.visible).toBe(false);
+      expect(lock.visible).toBe(true);
       expect(lid.rotation.x).toBe(0);
+      expect(coffer.keyLockHit).not.toBeNull();
+      apparatus.sync({ ...closed, collected: true, keyUsed: true });
+      expect(coffer.keyLockHit).toBeNull();
       coffer.open(false);
       expect(coffer.opened).toBe(true);
       expect(floor.world.colliders[apparatus.room]).toHaveLength(barriers);

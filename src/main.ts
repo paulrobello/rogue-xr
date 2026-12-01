@@ -2325,8 +2325,25 @@ function takeBrassKey(): boolean {
   );
   return true;
 }
-function tryBrassLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
+function tryCofferKeyLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
   const current = floor;
+  const float = current?.world.plan.floatElevator;
+  if (current && float?.room === pick.room && pick.socketId === 'chest' && pick.lock) {
+    const opened = flow.useFloatElevatorKey();
+    const coffer = cofferAt(current, pick.room, pick.socketId);
+    audio?.playSfx(
+      'gear-clank',
+      coffer?.object.getWorldPosition(chimePosition),
+      opened ? 0.85 : 0.55,
+    );
+    current.showBookSecret(
+      opened
+        ? { text: 'Lock released', caption: 'Open the lid to claim what is inside.' }
+        : { text: 'Reservoir lock', caption: 'The key is in the float elevator.' },
+      camera,
+    );
+    return true;
+  }
   const cache = current?.world.plan.brassCache;
   const { room, socketId } = pick;
   if (
@@ -2368,7 +2385,7 @@ function tryBrassLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
 /** Opens the shut coffer, or claims the card waiting over an open one, that a pick found. */
 const openCoffer = (pick: LootPick, keyStart: THREE.Vector3): boolean => {
   if (!canOpenLoot()) return false;
-  if (tryBrassLock(pick, keyStart)) return true;
+  if (tryCofferKeyLock(pick, keyStart)) return true;
   if (floor?.loot.showLock(pick.room, pick.socketId)) {
     const coffer = floor.loot.coffers.find(
       (c) => c.room === pick.room && c.socketId === pick.socketId,
@@ -2941,6 +2958,11 @@ function operateFloatElevator(action: FloatElevatorControl): boolean {
         ? 'reservoir-fill'
         : 'reservoir-drain';
   audio?.playSfx(cue, station.soundPosition(action, chimePosition));
+  if (result === 'released')
+    floor?.showBookSecret(
+      { text: 'Reservoir key found', caption: 'Select the chest’s padlock to use it.' },
+      camera,
+    );
   return true;
 }
 
@@ -3235,6 +3257,12 @@ function inspectInstructionalPlaque(
       floor.valvehouse?.supply,
       plan.valvehouse?.supplyRoom,
       /^valvehouse-supply-sign$/,
+    ],
+    [
+      'plaque-reservoir',
+      floor.floatElevator?.clueObject,
+      floor.floatElevator?.clueRoom,
+      /^reservoir-instructions$/,
     ],
     [
       'plaque-shadow-stencil',

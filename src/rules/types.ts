@@ -45,6 +45,7 @@ export type FloatElevatorControl = 'fill' | 'drain' | 'take';
 export interface FloatElevatorState {
   readonly level: FloatElevatorLevel;
   readonly collected: boolean;
+  readonly keyUsed?: boolean;
   readonly serviceStep?: number;
 }
 export type ShadowStencilDetent = 0 | 1 | 2 | 3 | 4;
@@ -439,6 +440,7 @@ export const WORLD_LOGBOOK_CLUES = [
   'plaque-speaking-pipes-receiver',
   'plaque-valvehouse',
   'plaque-valvehouse-supply',
+  'plaque-reservoir',
   'plaque-shadow-stencil',
   'plaque-drum-gallery',
 ] as const;

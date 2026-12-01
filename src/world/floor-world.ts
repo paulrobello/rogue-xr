@@ -261,7 +261,9 @@ function buildRoom(
   // The guardian vault's reward is paid by the win itself.
   const coffers: Coffer[] = [];
   for (const pickup of placed.loot) {
-    const keyed = brassKey?.room === index && brassKey.socketId === pickup.socketId;
+    const keyed =
+      (brassKey?.room === index && brassKey.socketId === pickup.socketId) ||
+      (plan.floatElevator?.room === index && pickup.socketId === 'chest');
     if (!keyed && placed.role !== 'treasure' && placed.role !== 'combat') continue;
     const s = t.lootSockets.find((socket) => socket.id === pickup.socketId);
     if (!s) continue;

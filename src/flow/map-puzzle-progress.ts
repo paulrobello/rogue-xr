@@ -49,7 +49,7 @@ export function mapPuzzleProgress(
       );
     }
     count(plan.valvehouse, run.valvehouse === 'open');
-    count(plan.floatElevator, explored.floatElevator?.collected);
+    count(plan.floatElevator, explored.floatElevator?.keyUsed);
     count(plan.shadowStencil, explored.shadowStencil?.opened);
   } else if (explored.floorNumber === 2) {
     count(fixtures?.bells ?? run.bellChimes?.clueHeard, run.bellChimes?.solved);

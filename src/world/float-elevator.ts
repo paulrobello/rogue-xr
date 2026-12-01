@@ -68,6 +68,12 @@ export class FloatElevator {
   private readonly drain: THREE.Mesh;
   private readonly take: THREE.Mesh;
   private readonly readyLabel: THREE.Mesh;
+  private readonly clue?: ClockInscription;
+  readonly clueRoom?: number;
+
+  get clueObject(): THREE.Mesh | undefined {
+    return this.clue?.object;
+  }
   private readonly hit = new THREE.Raycaster();
   private readonly obstacle = new THREE.Box3();
   private readonly at = new THREE.Vector3();
@@ -128,14 +134,35 @@ export class FloatElevator {
     this.fill.position.set(-0.7, 0.75, 0.365);
     this.drain = this.sign('reservoir-drain-control', 0.45, 'Drain', 'Lower one mark', '');
     this.drain.position.set(0.86, 0.75, 0.365);
-    const instructions = this.sign(
-      'reservoir-instructions',
-      1.03,
-      'Float Elevator',
-      `Raise to hatch ${this.target} to prime the release.`,
-      'Bleed one mark, then refill to lift the fitting.',
+    const reachable = new Set<number>([0]);
+    for (const reachableRoom of reachable)
+      for (const edge of world.plan.connections) {
+        if (edge.puzzleGate) continue;
+        if (edge[0].room === reachableRoom) reachable.add(edge[1].room);
+        if (edge[1].room === reachableRoom) reachable.add(edge[0].room);
+      }
+    const clueRooms = [...reachable].filter(
+      (id) => id !== room && world.plan.rooms[id].role !== 'guardian',
     );
-    instructions.position.set(0, 1.93, 0.285);
+    const quietRooms = clueRooms.filter((id) => !world.plan.rooms[id].encounter);
+    const clueMount =
+      findPuzzleMount(world, quietRooms, furnishings, 'reservoir-clue', 0.62, 0.5) ??
+      findPuzzleMount(world, clueRooms, furnishings, 'reservoir-clue', 0.62, 0.5);
+    if (clueMount) {
+      this.clueRoom = clueMount.room;
+      this.clue = new ClockInscription(
+        'reservoir-instructions',
+        1.03,
+        'Float Elevator',
+        `Raise to hatch ${this.target} to prime the release.`,
+        'Bleed one mark, then refill to lift the fitting.',
+      );
+      this.clue.object.position.copy(clueMount.wallSurface).setY(1.49);
+      this.clue.object.rotation.y = clueMount.yaw;
+      this.clue.object.translateZ(0.055);
+      world.roomGroups[clueMount.room].add(this.clue.object);
+      this.resources.push(this.clue);
+    }
     this.readyLabel = this.sign(
       'reservoir-fitting-ready',
       0.5,
@@ -520,7 +547,7 @@ export class FloatElevator {
       this.age = FLOAT_TRAVEL_SECONDS;
       if (state.collected) this.releaseAge = FLOAT_RELEASE_SECONDS;
     }
-    if (state.collected) this.coffer.unlock(immediate || this.reduced);
+    this.coffer.syncKeyLock(state.keyUsed === true, immediate || this.reduced);
     this.drawLevel();
   }
 
@@ -596,6 +623,7 @@ export class FloatElevator {
 
   dispose(): void {
     this.object.removeFromParent();
+    this.clue?.object.removeFromParent();
     for (const remove of this.releases) remove();
     for (const entry of this.resources) entry.dispose();
   }

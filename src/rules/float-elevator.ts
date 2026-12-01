@@ -12,7 +12,11 @@ export const FLOAT_SERVICE_READY = 3;
 export function readFloatElevator(run: {
   readonly floatElevator?: FloatElevatorState;
 }): FloatElevatorState {
-  return run.floatElevator ?? { level: 0, collected: false, serviceStep: 0 };
+  return run.floatElevator ?? { level: 0, collected: false, keyUsed: false, serviceStep: 0 };
+}
+
+export function useFloatElevatorKey(state: FloatElevatorState): FloatElevatorState {
+  return state.collected && !state.keyUsed ? { ...state, keyUsed: true } : state;
 }
 
 export function operateFloatElevator(

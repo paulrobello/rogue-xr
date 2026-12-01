@@ -1,4 +1,5 @@
 // @vitest-environment node
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { MechanismRack } from '../src/combat/mechanism-rack.ts';
 import { CombatController } from '../src/combat-view/controller.ts';
@@ -33,14 +34,30 @@ const installed = (combat: CombatController) =>
   (combat.state.mechanisms ?? []).map((c) => c.def.id);
 
 describe('mechanisms', () => {
-  it('keeps the clockwork turret open instead of rendering a solid chassis backing', () => {
-    const rack = new MechanismRack(true, null, false);
+  it.each([false, true])('keeps the turret planted and honors reduced motion %s', (reduced) => {
+    const rack = new MechanismRack(reduced, null, false);
     const combat = duel(['clockwork-turret']);
-    install(combat, 'clockwork-turret');
+    const uid = install(combat, 'clockwork-turret');
     rack.sync(combat.state.mechanisms ?? [], true);
-    expect(rack.root.getObjectByName('turret-chassis')).toBeUndefined();
-    expect(rack.root.getObjectByName('turret-brass-shoulder')).toBeDefined();
-    expect(rack.root.getObjectByName('turret-cannon-barrel')).toBeDefined();
+    const model = rack.root.getObjectByName('installed-clockwork-turret');
+    const muzzle = model?.getObjectByName('turret-muzzle');
+    const key = model?.getObjectByName('turret-winding-key');
+    if (!model || !muzzle || !key) throw Error('Installed turret is missing');
+    const bounds = new THREE.Box3().setFromObject(model);
+    expect(bounds.min.y).toBeCloseTo(0.04, 2);
+    expect(bounds.max.x - bounds.min.x).toBeLessThan(0.2);
+    expect(model.children.filter((child) => child instanceof THREE.Mesh)).toHaveLength(4);
+    model.updateWorldMatrix(true, true);
+    const swivel = model.localToWorld(new THREE.Vector3(0.1, 0.058, 0));
+    const ray = new THREE.Raycaster(swivel, new THREE.Vector3(-1, 0, 0));
+    expect(ray.intersectObject(model, true).length).toBeGreaterThan(0);
+    expect(rack.fire(uid)).toEqual(muzzle.getWorldPosition(new THREE.Vector3()));
+    rack.update(0.15);
+    expect(model.rotation.z).toBeCloseTo(0, 8);
+    if (reduced) expect(key.rotation.z).toBeCloseTo(0);
+    else expect(key.rotation.z).toBeGreaterThan(0);
+    rack.update(1);
+    expect(key.rotation.z).toBeCloseTo(reduced ? 0 : 2 * Math.PI);
     rack.dispose();
   });
 
