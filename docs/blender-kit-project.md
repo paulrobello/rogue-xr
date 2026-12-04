@@ -55,7 +55,7 @@ A checked-in generator under `scripts/assets/`, staged outputs under `assets-sou
 
 ## 11. Runtime loader
 
-three.js 0.186.1 `GLTFLoader`. No meshopt or quantization yet. Lightmaps load through `TextureLoader` (`KTX2Loader` once encoded) in `src/world/lightmap.ts`. A template that fails to load falls back to its greybox.
+Room templates load through the pinned three.js `GLTFLoader`. No meshopt or quantization yet. Lightmaps load through `TextureLoader` (`KTX2Loader` once encoded) in `src/world/lightmap.ts`. A template that fails to load falls back to its greybox.
 
 ## 12. Runtime couplings
 

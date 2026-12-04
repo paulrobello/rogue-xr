@@ -38,19 +38,19 @@ The first deliverable is a **vertical slice**: one floor at final visual quality
 
 | Repo | Reused for |
 | --- | --- |
-| `mux-xr` → `packages/xr-workspace` (`@par/xr-workspace` 0.2.0) | XR session creation with medium fixed foveation (`createXrSession`), standard hands retinted (`createStandardHand`), pointer and button-edge helpers (`createPointer`, `createButtonEdges`, `createAxisRepeat`), radial and wrist menus, `createMenuPanel` for workshop/settings UI, `createPerfGaugeWidget` for the dev FPS readout, `keepAbove` for UI draw order, `findControl`/`controlId` for automated checks, `stageWorkspaceAssets` for fonts and hand models. Public exports only, never `/internal/*`. |
+| `mux-xr` → `packages/xr-workspace` (`@par/xr-workspace` 0.4.1) | XR session creation with medium fixed foveation (`createXrSession`), standard hands retinted (`createStandardHand`), pointer and button-edge helpers (`createPointer`, `createButtonEdges`, `createAxisRepeat`), radial and wrist menus, `createMenuPanel` for workshop/settings UI, `createPerfGaugeWidget` for the dev FPS readout, `keepAbove` for UI draw order, `findControl`/`controlId` for automated checks, `stageWorkspaceAssets` for fonts and hand models. Public exports only, never `/internal/*`. |
 | `gogh-xr` | Quest 3 performance discipline (`~/.claude/guides/webxr.md`, Quest 3 section): fixed framebuffer scale chosen at session start, foveation 0.5 re-asserted per frame, program precompilation behind a veil, uploads spread over frames, `createImageBitmap` decode. Makefile shape. |
 | `the-cube` | three.js + `@dimforge/rapier3d-compat` pairing, Vite + bun + Vitest gate, module-per-domain layout, object pooling. |
 | `mux-xr` (app) | Vite/bun/Biome/TypeScript/Vitest toolchain versions, Makefile gate shape, new-version Reload notice, observatory Blender asset contract (`docs/blender-kit-project.md`) as the template for room-template contracts. |
 
 ## Architecture Direction
 
-### Stack (pinned in plans, not manifests)
+### Stack
 
-- Runtime: three.js **0.186.1** (exact; peer dependency of `@par/xr-workspace`), WebGL2, raw `WebXRManager`.
-- Toolkit: `@par/xr-workspace` via `"file:../mux-xr/packages/xr-workspace"`; its `troika-three-text` 0.52.5 for SDF labels.
+- Runtime: three.js **0.187.0** (exact; peer dependency of `@par/xr-workspace`), WebGL2, raw `WebXRManager`.
+- Toolkit: `@par/xr-workspace` via `"file:../mux-xr/packages/xr-workspace"`. CI checks out the sibling revision from `toolkit-release.json`. The game and toolkit share `troika-three-text` 0.54.0 for SDF labels.
 - Physics: `@dimforge/rapier3d-compat` **0.21.0**, used only for dice and the combat table surface.
-- Tooling: bun 1.4.4, Vite 8.3.5, TypeScript 7.0.2 (strict), Biome 2.5.15, Vitest 5.0.3 + happy-dom 21.0.4, `@types/three` 0.186.0, `@types/webxr` 0.5.24.
+- Tooling: bun 1.4.4, Vite 8.3.5, TypeScript 7.0.2 (strict), Biome 2.5.15, Vitest 5.0.3 + happy-dom 21.0.4, `@types/three` 0.187.0, `@types/webxr` 0.5.24.
 - Asset tools: Blender 5.2.2 LTS (headless generators + Cycles bakes), Higgsfield CLI (images), Suno (music), ElevenLabs (SFX). KTX2 texture compression.
 - Ports: 4260 dev (LAN + adb-reverse headset preview), 4261 production preview. Reserved in `~/.claude/used_ports.md`.
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Clockwork Spire (`rogue-xr`) is a seated WebXR roguelike deckbuilder for Quest 3, built on three.js 0.186.1 and `@par/xr-workspace` from the sibling `../mux-xr` checkout. [PRD.md](PRD.md) holds goals, design decisions D1–D10, budgets and the phase ladder; [plans/](plans/) holds per-phase tasks; cards live on the kanban board (project `rogue-xr`).
+Clockwork Spire (`rogue-xr`) is a seated WebXR roguelike deckbuilder for Quest 3, built on three.js 0.187.0 and `@par/xr-workspace` from the sibling `../mux-xr` checkout. [PRD.md](PRD.md) holds goals, design decisions D1–D10, budgets and the phase ladder; [plans/](plans/) holds per-phase tasks; cards live on the kanban board (project `rogue-xr`).
 
 ## Development and verification
 
