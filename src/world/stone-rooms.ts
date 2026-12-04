@@ -43,6 +43,8 @@ const WALL_YAW: Record<Facing, number> = { N: 0, E: -Math.PI / 2, S: Math.PI, W:
 const UP = new THREE.Vector3(0, 1, 0);
 const SURFACES = new Set<StonePart>(['StoneFloor', 'StoneCeiling', 'StoneSkylight']);
 const SKY_TILE = [-1, 4, 1] as const;
+// The back of the authored torch plate sits 42 mm behind its origin.
+export const STONE_TORCH_WALL_OFFSET = 0.042;
 // Backing may reach 0.165 m behind a bay. Keep it behind the nearest visible stone on either side of a shared wall.
 const MORTAR_DEPTH = new THREE.Matrix4().makeScale(1, 1, 0.14);
 // Thin the authored wall behind its face so it stays inside its half of a shared seam.
@@ -222,7 +224,7 @@ export function furnishStoneRoom(
     const torch = kit.StoneTorch.clone(true);
     torch.position.copy(mount.wallSurface).setY(1.54);
     torch.rotation.y = mount.yaw;
-    torch.translateZ(0.14);
+    torch.translateZ(STONE_TORCH_WALL_OFFSET);
     room.add(torch);
     const light = kitPart(torch, 'SocketTorchLight');
     torchSockets.push(light);

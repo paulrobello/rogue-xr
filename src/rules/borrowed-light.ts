@@ -6,7 +6,8 @@ export type { BorrowedLightControl, BorrowedLightDetent, BorrowedLightState } fr
 type Vec3 = readonly [number, number, number];
 type Box = { readonly min: Vec3; readonly max: Vec3 };
 
-export const BORROWED_SKY: Vec3 = [-1, 3.98, 1];
+// The stone skylight grille leaves a clear pane at this offset from its center.
+export const BORROWED_SKY: Vec3 = [-1.175, 3.97, 1.175];
 export const BORROWED_MIRRORS: readonly [Vec3, Vec3] = [
   [-1, 1.38, 1],
   [2.45, 1.26, 1],
@@ -97,6 +98,7 @@ export function borrowedLightAlignmentTarget(seed: string): BorrowedLightDetent 
 export interface BorrowedLightTrace {
   readonly normals: readonly [Vec3, Vec3, Vec3];
   readonly points: readonly Vec3[];
+  readonly lastMirror: 0 | 1 | 2;
   readonly reachesReceiver: boolean;
 }
 
@@ -116,10 +118,12 @@ export function traceBorrowedLight(
 export function traceBorrowedLightNormals(
   normals: BorrowedLightTrace['normals'],
   installed = true,
+  relayReady = true,
 ): BorrowedLightTrace {
   let origin = BORROWED_MIRRORS[0];
   let direction = reflect(incoming, normals[0]);
   const points = [BORROWED_SKY, origin];
+  let lastMirror: BorrowedLightTrace['lastMirror'] = 0;
   const nextMirrors = installed ? ([1, 2] as const) : ([1] as const);
   for (const index of nextMirrors) {
     const mirror = index === 1 ? BORROWED_MIRRORS[1] : BORROWED_REFLECTOR;
@@ -130,9 +134,11 @@ export function traceBorrowedLightNormals(
     const bounce = add(origin, direction, t);
     if (t <= EPS || t >= limit || length(delta(bounce, mirror)) > BORROWED_MIRROR_RADIUS) {
       points.push(add(origin, direction, limit));
-      return { normals, points, reachesReceiver: false };
+      return { normals, points, lastMirror, reachesReceiver: false };
     }
     points.push(bounce);
+    lastMirror = index;
+    if (index === 2 && !relayReady) return { normals, points, lastMirror, reachesReceiver: false };
     origin = bounce;
     direction = reflect(direction, normals[index]);
   }
@@ -141,6 +147,7 @@ export function traceBorrowedLightNormals(
   return {
     normals,
     points,
+    lastMirror,
     reachesReceiver: installed && length(delta(end, BORROWED_RECEIVER)) < 0.16,
   };
 }
@@ -157,6 +164,43 @@ export function borrowedLightRelayReady(seed: string, state: BorrowedLightState)
     state.alignment === undefined ||
     (state.relayInstalled === true && state.alignment === borrowedLightAlignmentTarget(seed))
   );
+}
+
+export function borrowedLightAligned(seed: string, state: BorrowedLightState): boolean {
+  return (
+    state.reflector === true &&
+    borrowedLightRelayReady(seed, state) &&
+    traceBorrowedLight(seed, state.detents).reachesReceiver
+  );
+}
+
+const SEAL_GLYPHS = [
+  [
+    { x: -0.32, y: 0.45 },
+    { x: 0.36, y: 0.45 },
+    { x: -0.2, y: -0.02 },
+    { x: 0.2, y: -0.02 },
+    { x: -0.22, y: -0.49 },
+  ],
+  [
+    { x: -0.42, y: -0.32 },
+    { x: -0.42, y: 0.27 },
+    { x: 0.03, y: 0.46 },
+    { x: 0.41, y: 0.17 },
+    { x: 0.08, y: -0.32 },
+  ],
+  [
+    { x: -0.46, y: -0.25 },
+    { x: -0.11, y: 0.45 },
+    { x: 0.43, y: -0.19 },
+    { x: 0, y: -0.46 },
+    { x: 0, y: 0.1 },
+  ],
+] as const;
+
+export function borrowedLightGlyph(seed: string): readonly { x: number; y: number }[] {
+  const index = Stream.fromKey(`${seed}:borrowed-light-glyph`).int(0, SEAL_GLYPHS.length - 1);
+  return SEAL_GLYPHS[index];
 }
 
 export function readBorrowedLight(
@@ -224,23 +268,14 @@ export function operateBorrowedLight(
     return !staged || state.relayInstalled || !state.relayFound || !state.keyFound
       ? state
       : { ...state, relayInstalled: true };
-  const solved = (candidate: BorrowedLightState): BorrowedLightState => ({
-    ...candidate,
-    open:
-      candidate.reflector === true &&
-      borrowedLightRelayReady(seed, candidate) &&
-      traceBorrowedLight(seed, candidate.detents).reachesReceiver,
-  });
   if (control === 'align') {
     if (!staged || !state.relayInstalled) return state;
-    return solved({ ...state, alignment: next(state.alignment ?? 0) });
+    return { ...state, alignment: next(state.alignment ?? 0) };
   }
   if (control === 'take-reflector')
     return state.reflectorFound ? state : { ...state, reflectorFound: true };
   if (control === 'install')
-    return !borrowedLightRelayReady(seed, state) || !state.reflectorFound || state.reflector
-      ? state
-      : solved({ ...state, reflector: true });
+    return !state.reflectorFound || state.reflector ? state : { ...state, reflector: true };
   if (control === 2 && !state.reflector) return state;
   const detents = [...state.detents] as [
     BorrowedLightDetent,
@@ -248,5 +283,5 @@ export function operateBorrowedLight(
     BorrowedLightDetent,
   ];
   detents[control] = next(detents[control]);
-  return solved({ ...state, detents });
+  return { ...state, detents };
 }

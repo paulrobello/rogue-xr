@@ -87,6 +87,8 @@ import {
 } from '../rules/bell-chimes.ts';
 import {
   type BorrowedLightControl,
+  borrowedLightAligned,
+  borrowedLightGlyph,
   operateBorrowedLight,
   readBorrowedLight,
 } from '../rules/borrowed-light.ts';
@@ -151,6 +153,7 @@ import {
   useFloatElevatorKey,
 } from '../rules/float-elevator.ts';
 import {
+  BORROWED_LIGHT_LOGBOOK_CLUE,
   isLogbookClueId,
   isWorldLogbookClueId,
   type LogbookClueId,
@@ -402,7 +405,7 @@ export interface PendulumGalleryEvent {
 }
 export interface BorrowedLightEvent {
   readonly type: 'borrowed-light';
-  readonly result: 'ignored' | 'adjusted' | 'opened';
+  readonly result: 'revealed' | 'adjusted' | 'opened';
 }
 export interface FloatElevatorEvent {
   readonly type: 'float-elevator';
@@ -738,21 +741,55 @@ export class RunFlow {
     this.emit({ type: 'float-elevator', result: 'key-used', state: next });
     return true;
   }
-  operateBorrowedLight(control: BorrowedLightControl): 'ignored' | 'adjusted' | 'opened' {
-    if (
-      !this.runValue ||
-      this.phaseValue !== 'explore' ||
-      this.floorNumberValue !== 3 ||
-      this.contentVersionValue < BORROWED_LIGHT_VERSION
-    )
-      return 'ignored';
+  private canUseBorrowedLight(): boolean {
+    return (
+      this.phaseValue === 'explore' &&
+      this.floorNumberValue === 3 &&
+      this.contentVersionValue >= BORROWED_LIGHT_VERSION
+    );
+  }
+
+  operateBorrowedLight(control: BorrowedLightControl): 'ignored' | 'adjusted' | 'revealed' {
+    if (!this.runValue || !this.canUseBorrowedLight()) return 'ignored';
+    const { seed } = this.runValue;
     const state = this.borrowedLight;
-    const next = operateBorrowedLight(this.runValue.seed, state, control);
+    const next = operateBorrowedLight(seed, state, control);
     if (next === state) return 'ignored';
     this.runValue = { ...this.runValue, borrowedLight: next };
-    const result = next.open && !state.open ? 'opened' : 'adjusted';
+    const result =
+      borrowedLightAligned(seed, next) && !borrowedLightAligned(seed, state)
+        ? 'revealed'
+        : 'adjusted';
     this.emit({ type: 'borrowed-light', result });
     return result;
+  }
+
+  copyBorrowedLightGlyph(): boolean {
+    if (
+      !this.runValue ||
+      !this.canUseBorrowedLight() ||
+      !borrowedLightAligned(this.runValue.seed, this.borrowedLight)
+    )
+      return false;
+    return this.appendLogbookEntry({
+      id: BORROWED_LIGHT_LOGBOOK_CLUE,
+      title: 'Borrowed Light glyph',
+      body: 'Trace this mark in one continuous stroke on the recess door.',
+      origin: 'Conservatory · Borrowed Light floor seal',
+    });
+  }
+
+  submitBorrowedLightTrace(
+    points: readonly { x: number; y: number }[],
+  ): 'ignored' | 'wrong' | 'opened' {
+    if (!this.runValue || !this.canUseBorrowedLight()) return 'ignored';
+    const state = this.borrowedLight;
+    const { seed } = this.runValue;
+    if (state.open || !borrowedLightAligned(seed, state)) return 'ignored';
+    if (!matchesReliquaryGlyph(points, borrowedLightGlyph(seed))) return 'wrong';
+    this.runValue = { ...this.runValue, borrowedLight: { ...state, open: true } };
+    this.emit({ type: 'borrowed-light', result: 'opened' });
+    return 'opened';
   }
   advancePendulumDetent(): boolean {
     if (

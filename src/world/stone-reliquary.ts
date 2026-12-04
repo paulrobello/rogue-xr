@@ -1,16 +1,12 @@
 import * as THREE from 'three';
 import { type ReliquarySeal, reliquaryGlyph } from '../rules/reliquary.ts';
 import type { Point } from '../sigil/types.ts';
-import {
-  MAX_TRACE_POINTS,
-  makePlatePose,
-  rayToPlate,
-  TraceBuilder,
-} from '../sigil-plate/projection.ts';
+import { makePlatePose, rayToPlate } from '../sigil-plate/projection.ts';
 import { ClockInscription } from './clock-inscription.ts';
 import { DOOR_HEIGHT, type FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount } from './puzzle-placement.ts';
+import { PuzzleTraceInk, ribbon, writeSegment } from './puzzle-trace-ink.ts';
 
 type Layout = NonNullable<FloorWorld['plan']['reliquary']>;
 export type ReliquaryPick = { readonly action: 'rubbing' | 'trace'; readonly distance: number };
@@ -22,33 +18,6 @@ const RAY_REACH = 4;
 const LATCH_SECONDS = 0.18;
 const DROP_SECONDS = 1.25;
 
-function writeSegment(
-  attr: THREE.BufferAttribute,
-  at: number,
-  a: Point,
-  b: Point,
-  halfWidth: number,
-): void {
-  const dx = b.x - a.x,
-    dy = b.y - a.y;
-  const scale = halfWidth / Math.hypot(dx, dy);
-  const x = -dy * scale,
-    y = dx * scale;
-  attr.setXYZ(at, a.x + x, a.y + y, 0);
-  attr.setXYZ(at + 1, a.x - x, a.y - y, 0);
-  attr.setXYZ(at + 2, b.x + x, b.y + y, 0);
-  attr.setXYZ(at + 3, b.x + x, b.y + y, 0);
-  attr.setXYZ(at + 4, a.x - x, a.y - y, 0);
-  attr.setXYZ(at + 5, b.x - x, b.y - y, 0);
-}
-
-function ribbon(capacity: number): THREE.BufferGeometry {
-  const mesh = new THREE.BufferGeometry();
-  mesh.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 18), 3));
-  mesh.setDrawRange(0, 0);
-  return mesh;
-}
-
 export class StoneReliquary {
   readonly plate = new THREE.Group();
   readonly rubbing = new THREE.Group();
@@ -56,12 +25,7 @@ export class StoneReliquary {
 
   private readonly leaf = new THREE.Group();
   private readonly latch = new THREE.Group();
-  private readonly capture = new TraceBuilder();
-  private readonly trace = ribbon(MAX_TRACE_POINTS);
-  private readonly traceMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffcf75,
-    toneMapped: false,
-  });
+  private readonly inkTrail = new PuzzleTraceInk();
   private readonly stone = new THREE.MeshStandardMaterial({ color: 0x626864, roughness: 0.9 });
   private readonly dark = new THREE.MeshStandardMaterial({ color: 0x242d2b, roughness: 0.76 });
   private readonly brass = new THREE.MeshStandardMaterial({
@@ -73,8 +37,7 @@ export class StoneReliquary {
   private readonly ink = new THREE.MeshBasicMaterial({ color: 0x432e22 });
   private readonly signs: ClockInscription[] = [];
   private readonly resources: { dispose(): void }[] = [
-    this.trace,
-    this.traceMaterial,
+    this.inkTrail,
     this.stone,
     this.dark,
     this.brass,
@@ -91,8 +54,6 @@ export class StoneReliquary {
   private readonly rubbingFace: THREE.Mesh;
   private readonly panelHint: ClockInscription;
   private readonly instructions: ClockInscription;
-  private traceSegments = 0;
-  private lastPoint: Point | null = null;
   private seal: ReliquarySeal = 'hidden';
   private started = false;
   private motion = 0;
@@ -152,10 +113,8 @@ export class StoneReliquary {
     this.block(this.plate, [0.756, 0.756, 0.05], [0, PLATE_XY.y, 0.024], this.brass);
     this.plateFace = this.block(this.plate, [0.72, 0.72, 0.027], [0, PLATE_XY.y, 0.045], this.dark);
     this.plateFace.name = 'reliquary-trace-face';
-    const trail = new THREE.Mesh(this.trace, this.traceMaterial);
-    trail.position.copy(PLATE_XY);
-    trail.frustumCulled = false;
-    this.plate.add(trail);
+    this.inkTrail.mesh.position.copy(PLATE_XY);
+    this.plate.add(this.inkTrail.mesh);
     this.panelHint = this.sign(
       this.plate,
       0.89,
@@ -309,50 +268,32 @@ export class StoneReliquary {
 
   begin(origin: THREE.Vector3, direction: THREE.Vector3): boolean {
     if (this.seal !== 'known' || this.pick(origin, direction)?.action !== 'trace') return false;
-    this.cancel();
-    this.traceMaterial.color.setHex(0xffcf75);
-    this.capture.beginStroke();
+    this.inkTrail.begin();
     this.sample(origin, direction);
     return true;
   }
 
   sample(origin: THREE.Vector3, direction: THREE.Vector3): void {
-    if (!this.capture.isDrawing || this.world.current !== this.layout.source.room) return;
+    if (!this.inkTrail.drawing || this.world.current !== this.layout.source.room) return;
     const hit = this.hit(origin, direction, this.plateFace, this.plate);
     const pose = makePlatePose(
       this.plate.localToWorld(this.center.copy(PLATE_XY)),
       this.normal,
       PLATE_HALF,
     );
-    const p = hit ? rayToPlate(pose, origin, direction, 0) : null;
-    if (!this.capture.add(p)) {
-      if (!p) this.lastPoint = null;
-      return;
-    }
-    if (p && this.lastPoint) {
-      const attr = this.trace.getAttribute('position') as THREE.BufferAttribute;
-      writeSegment(attr, this.traceSegments * 6, this.lastPoint, p, 0.007);
-      this.traceSegments++;
-      attr.needsUpdate = true;
-      this.trace.setDrawRange(0, this.traceSegments * 6);
-    }
-    this.lastPoint = p;
+    this.inkTrail.sample(hit ? rayToPlate(pose, origin, direction, 0) : null);
   }
 
   finish(): readonly Point[] {
-    this.capture.endStroke();
-    return this.capture.strokes.length === 1 ? this.capture.strokes[0] : [];
+    return this.inkTrail.finish();
   }
 
   cancel(): void {
-    this.capture.clear();
-    this.lastPoint = null;
-    this.traceSegments = 0;
-    this.trace.setDrawRange(0, 0);
+    this.inkTrail.cancel();
   }
 
   reject(): void {
-    this.traceMaterial.color.setHex(0xf17860);
+    this.inkTrail.color(0xf17860);
   }
 
   sync(seal: ReliquarySeal, immediate = false): void {
@@ -364,7 +305,7 @@ export class StoneReliquary {
     if (seal !== 'open') return;
     if (immediate || this.reducedMotion) this.setMotion(DROP_SECONDS);
     else this.started ||= this.motion < DROP_SECONDS;
-    this.traceMaterial.color.setHex(0xb1eea6);
+    this.inkTrail.color(0xb1eea6);
   }
 
   openingPosition(target: THREE.Vector3): THREE.Vector3 {

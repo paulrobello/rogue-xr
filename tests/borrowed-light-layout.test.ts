@@ -30,6 +30,7 @@ describe('borrowed light layout', () => {
         opticsRoom: base.rooms.length,
         recessRoom: base.rooms.length + 1,
         gate: expect.objectContaining({ room: base.rooms.length }),
+        reflectorRoom: expect.any(Number),
       });
       const gate = plan.connections.find((edge) => edge.puzzleGate === 'borrowed-light');
       expect(gate?.[0]).toEqual(plan.borrowedLight?.gate);
@@ -48,17 +49,28 @@ describe('borrowed light layout', () => {
     expect(count).toBeGreaterThan(40);
   });
 
-  it('places the two remote parts in distinct pre-existing reachable rooms', () => {
+  it('places the three parts in distinct reachable rooms outside the optics room', () => {
     for (const seed of ['MAPTEST2', 'SP1RE010']) {
       const plan = playableFloorPlan(floorSeedFor(seed, 3), ENCOUNTER_CONTENT_VERSION, 3);
       const layout = plan.borrowedLight;
-      expect(layout?.relayRoom).toBeDefined();
-      expect(layout?.keyRoom).toBeDefined();
-      expect(layout?.relayRoom).not.toBe(layout?.keyRoom);
-      expect(plan.decorationRooms).not.toContain(layout?.relayRoom);
-      expect(plan.decorationRooms).not.toContain(layout?.keyRoom);
-      expect(plan.rooms[layout?.relayRoom ?? -1]?.decorOnly).toBeUndefined();
-      expect(plan.rooms[layout?.keyRoom ?? -1]?.decorOnly).toBeUndefined();
+      if (!layout) throw Error('Missing optics room');
+      const rooms = [layout.relayRoom, layout.keyRoom, layout.reflectorRoom];
+      expect(new Set([...rooms, layout.opticsRoom]).size).toBe(4);
+      const reached = new Set([0]);
+      for (const current of reached) {
+        for (const edge of plan.connections) {
+          if (edge.puzzleGate || edge.some(({ room }) => room === layout.opticsRoom)) continue;
+          const [a, b] = edge;
+          if (a.room === current) reached.add(b.room);
+          if (b.room === current) reached.add(a.room);
+        }
+      }
+      for (const room of rooms) {
+        expect(room).toBeDefined();
+        expect(room).not.toBe(layout.recessRoom);
+        expect(reached.has(room ?? -1)).toBe(true);
+        expect(plan.rooms[room ?? -1]?.decorOnly).toBeUndefined();
+      }
     }
   });
 });

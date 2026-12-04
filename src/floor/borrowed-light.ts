@@ -17,7 +17,7 @@ function reachable(plan: FloorPlan, excluded?: number): Set<number> {
   return seen;
 }
 
-export function withBorrowedLightParts(plan: FloorPlan): FloorPlan {
+export function withBorrowedLightParts(plan: FloorPlan, staged = true): FloorPlan {
   const optics = plan.borrowedLight;
   if (!optics) return plan;
   const seen = reachable(plan, optics.opticsRoom);
@@ -33,15 +33,30 @@ export function withBorrowedLightParts(plan: FloorPlan): FloorPlan {
   ]);
   const rank = ({ index, encounter }: FloorPlan['rooms'][number]): number =>
     Number(!!encounter) * 2 + Number(index === 0);
-  const [relay, key] = Stream.fromKey(`${plan.seed}:borrowed-light-remote-sites`)
-    .shuffle(
-      plan.rooms.filter(
-        ({ index, decorOnly }) => seen.has(index) && !special.has(index) && !decorOnly,
-      ),
-    )
+  const eligible = plan.rooms.filter(
+    ({ index, decorOnly }) => seen.has(index) && index !== plan.guardianRoom && !decorOnly,
+  );
+  const sites = Stream.fromKey(`${plan.seed}:borrowed-light-remote-sites`)
+    .shuffle(eligible.filter(({ index }) => !special.has(index)))
     .sort((a, b) => rank(a) - rank(b));
-  return relay && key
-    ? { ...plan, borrowedLight: { ...optics, relayRoom: relay.index, keyRoom: key.index } }
+  if (sites.length < 3) sites.push(...eligible.filter(({ index }) => special.has(index)));
+  if (!staged) {
+    const reflector = sites[0];
+    return reflector
+      ? { ...plan, borrowedLight: { ...optics, reflectorRoom: reflector.index } }
+      : plan;
+  }
+  const [relay, key, reflector] = sites;
+  return relay && key && reflector
+    ? {
+        ...plan,
+        borrowedLight: {
+          ...optics,
+          relayRoom: relay.index,
+          keyRoom: key.index,
+          reflectorRoom: reflector.index,
+        },
+      }
     : plan;
 }
 

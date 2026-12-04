@@ -90,7 +90,7 @@ These are design ingredients. The component kits supply physical starting pieces
 | No. | Recipe | Player action and visible result |
 | ---: | --- | --- |
 | 1 | Shadow stencil (playable) | Adjust the lantern pitch and slide a pierced shutter. When its shadow sits inside a carved frame, the projected pattern identifies a floor tile. |
-| 2 | Borrowed light (playable) | Find and mount the third reflector, then send light around the screen with three bounces. A distant receiver opens where the beam lands. |
+| 2 | Borrowed light (playable) | Find and mount the refractor at Mirror III, then send light around the screen with three bounces. A distant receiver opens where the beam lands. |
 | 3 | Cancelled inscription | Rotate a polarizing lens over two superimposed engravings. One layer fades until a legible shelf mark remains. |
 | 4 | Prism signal (playable) | Turn a prism to direct light to three receivers. A notch, a star and a ring distinguish the channels as well as their colors. |
 | 5 | Misrouted post (playable) | Read the return station’s routing slip, select its line, and send a brass capsule. Collect the reply to open the vault. |
@@ -145,9 +145,9 @@ Fill or drain one graduation at a time. Raise the float to the numbered hatch, b
 
 ## Borrowed Light
 
-Borrowed Light starts in a Conservatory optics room. Find the relay lens and the alignment key on shelves in two separate rooms. The key carries a numbered notch. Return to the optics room, select the brass socket to seat both parts, and turn the dial to that notch.
+The skylight casts a beam onto Mirror I as soon as you enter the Conservatory optics room. Find the refractor, relay lens, and alignment key in three separate rooms. When you have the refractor, select or grip **Fit Refractor** on the post below the brass ring on Mirror III.
 
-Once the relay is aligned, take the silver reflector from its stand and fit it into the socket. Aim Mirror I at Mirror II, aim Mirror II at the reflector, and turn the reflector until the floor seal reads **THE WAY IS OPEN**. Follow the beam to see where it stops. The receiver rings and the stone leaf lowers. The doorway stays blocked until the leaf clears.
+With the lens and key collected, select the relay’s brass keyhole. The key flies in, turns, and stays in the lock while the lens seats. Turn the numbered dial until its pointer matches the key’s notch. Aim Mirror I at Mirror II and Mirror II at the refractor. The **Fit Refractor** plate becomes **Turn Refractor** after fitting. Use it to cycle the four positions and aim the beam at the floor seal. The plate shows what still needs adjusting. The first two mirrors respond while the relay is still out of alignment. When the final bounce reaches the floor seal, it reveals a glyph. Select the glyph to copy it to the logbook. Hold the trigger or drag on the recess door’s seal to draw that glyph in one continuous stroke. A matching trace releases the stone door.
 
 The instruction plaque resets the mirror angles and dial. Collected and fitted parts, settings, and the released recess survive Continue. The `MAPTEST2` showcase includes the room on Floor 3.
 

@@ -1,5 +1,7 @@
 import { bellMelody } from '../rules/bell-chimes.ts';
+import { borrowedLightGlyph } from '../rules/borrowed-light.ts';
 import { BEARINGS, calibrationPlan, GEAR_TEETH, PLANET_NAMES } from '../rules/calibration.ts';
+import { BORROWED_LIGHT_LOGBOOK_CLUE } from '../rules/logbook.ts';
 import { isPressureNoteId, type PressureNoteId } from '../rules/pressure.ts';
 import { reliquaryGlyph } from '../rules/reliquary.ts';
 import type { RunFlow } from './flow.ts';
@@ -48,6 +50,19 @@ export function activePuzzlePages(
       glyphPoints: glyph.points,
       sigilId: 'reliquary-rubbing',
       ...(flow.reliquarySeal === 'open' ? { resolved: true } : {}),
+    });
+  }
+
+  const lightClue = run.logbook?.find(({ id }) => id === BORROWED_LIGHT_LOGBOOK_CLUE);
+  if (lightClue) {
+    pages.push({
+      puzzle: 'Borrowed Light',
+      title: lightClue.title,
+      text: lightClue.body,
+      origin: lightClue.origin,
+      glyphPoints: borrowedLightGlyph(run.seed),
+      sigilId: lightClue.id,
+      resolved: flow.borrowedLight.open,
     });
   }
 

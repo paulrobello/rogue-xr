@@ -5,13 +5,18 @@ import { STAIR_OUTWARD } from '../src/floor/stair-footprint.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
-import { dressHallStatues, hallStatueSites } from '../src/world/hall-statues.ts';
+import {
+  dressHallDecor,
+  dressHallStatues,
+  hallEndpointDecorKind,
+  hallEndpointSites,
+} from '../src/world/hall-statues.ts';
 
 it.each([1, 2, 3] as const)('grounds a statue in the floor %i dead-end corridor', (floor) => {
   const world = buildFloorWorld(
     playableFloorPlan(floorSeedFor('SP1RE010', floor), FURNISHED_ROOMS_VERSION, floor),
   );
-  const sites = hallStatueSites(world);
+  const sites = hallEndpointSites(world);
   expect(sites).toHaveLength(1);
   const [{ room, wall }] = sites;
   const existing = world.colliders[room].length;
@@ -40,4 +45,66 @@ it.each([1, 2, 3] as const)('grounds a statue in the floor %i dead-end corridor'
   world.dispose();
   object.geometry.dispose();
   (object.material as THREE.Material).dispose();
+});
+
+it('keeps SP1RE010 on the approved statue while mixing passive endpoint décor by seed', () => {
+  const kinds = ([1, 2, 3] as const).map((floor) => {
+    const world = buildFloorWorld(
+      playableFloorPlan(floorSeedFor('SP1RE010', floor), FURNISHED_ROOMS_VERSION, floor),
+    );
+    const site = hallEndpointSites(world)[0];
+    if (!site) throw Error(`Expected a sealed endpoint on floor ${floor}`);
+    const kind = hallEndpointDecorKind(world, site.room);
+    world.dispose();
+    return kind;
+  });
+  expect(kinds[0]).toBe('statue');
+  expect(new Set(kinds).size).toBeGreaterThan(1);
+});
+
+it('mounts passive endpoint décor facing into the corridor with a fixture collider', () => {
+  const world = buildFloorWorld(
+    playableFloorPlan(floorSeedFor('SP1RE010', 3), FURNISHED_ROOMS_VERSION, 3),
+  );
+  const sites = hallEndpointSites(world);
+  const existing = world.colliders[sites[0]?.room ?? 0].length;
+  const template = new THREE.Group();
+  const object = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.55, 0.56));
+  object.position.y = 0.775;
+  template.add(object);
+  dressHallDecor(world, sites, template);
+  const room = sites[0]?.room;
+  if (room === undefined) throw Error('Expected a sealed endpoint');
+  const mounted = world.roomGroups[room].children.find((child) =>
+    child.name.startsWith('hall-endpoint-'),
+  );
+  expect(mounted).toBeDefined();
+  expect(world.colliders[room].length).toBeGreaterThan(existing);
+  world.dispose();
+  object.geometry.dispose();
+  (object.material as THREE.Material).dispose();
+});
+
+it('mounts textured art without adding a blocker in the Upper Works hallway', () => {
+  const world = buildFloorWorld(
+    playableFloorPlan(floorSeedFor('SP1RE010', 2), FURNISHED_ROOMS_VERSION, 2),
+  );
+  const sites = hallEndpointSites(world);
+  const [{ room }] = sites;
+  const existing = world.colliders[room].length;
+  const texture = new THREE.Texture();
+  dressHallDecor(world, sites, null, texture);
+  const picture = world.roomGroups[room].getObjectByName('hall-endpoint-wall-art');
+  if (!picture) throw Error('Missing terminal corridor painting');
+  expect(
+    picture.children.some(
+      (node) =>
+        node instanceof THREE.Mesh &&
+        node.material instanceof THREE.MeshBasicMaterial &&
+        node.material.map === texture,
+    ),
+  ).toBe(true);
+  expect(world.colliders[room]).toHaveLength(existing);
+  world.dispose();
+  texture.dispose();
 });

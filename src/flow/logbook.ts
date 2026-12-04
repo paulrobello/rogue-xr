@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { configureTextTexture, measuredLines } from '../combat-view/canvas-label.ts';
-import type { LogbookEntry } from '../rules/logbook.ts';
+import { borrowedLightGlyph } from '../rules/borrowed-light.ts';
+import {
+  BORROWED_LIGHT_LOGBOOK_CLUE,
+  type LogbookEntry,
+  RUBBING_LOGBOOK_CLUE,
+} from '../rules/logbook.ts';
 import { reliquaryGlyph } from '../rules/reliquary.ts';
 import {
   FIT_MAP_VIEW,
@@ -171,10 +176,15 @@ function paperTexture(
         context.fillText(line, 77, y);
         y += 49;
       }
-      if (entry.id === 'reliquary-rubbing') {
-        const glyph = reliquaryGlyph(seed);
+      const points =
+        entry.id === RUBBING_LOGBOOK_CLUE
+          ? reliquaryGlyph(seed).points
+          : entry.id === BORROWED_LIGHT_LOGBOOK_CLUE
+            ? borrowedLightGlyph(seed)
+            : null;
+      if (points) {
         context.beginPath();
-        glyph.points.forEach(({ x, y }, i) => {
+        points.forEach(({ x, y }, i) => {
           const px = 352 + x * 305;
           const py = 570 - y * 305;
           if (i === 0) context.moveTo(px, py);

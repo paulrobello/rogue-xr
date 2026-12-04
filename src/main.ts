@@ -147,6 +147,7 @@ import { failLoading, revealGame, showLoading } from './ui/loading-screen.ts';
 import { mountUpdateNotice } from './update/index.ts';
 import { finishCauldron } from './world/alchemy-conservatory.ts';
 import type { BellChimes, BellPick } from './world/bell-chimes.ts';
+import type { BorrowedLight, BorrowedLightAction } from './world/borrowed-light.ts';
 import type { CalibrationAction } from './world/calibration-bench.ts';
 import type { FolioPick } from './world/calibration-cabinet.ts';
 import type { CalibrationGearPick } from './world/calibration-gears.ts';
@@ -162,7 +163,7 @@ import {
 } from './world/floor-view.ts';
 import { buildFloorWorld } from './world/floor-world.ts';
 import { RECORD_TITLES } from './world/formula-clue.ts';
-import { dressHallStatues, hallStatueSites } from './world/hall-statues.ts';
+import { dressHallDecor, hallEndpointDecorKind, hallEndpointSites } from './world/hall-statues.ts';
 import { type HearthPick, hearthSocket } from './world/hearth.ts';
 import { dressHeroRooms, fetchHeroRooms, loadHeroAssets } from './world/hero-rooms.ts';
 import {
@@ -1009,6 +1010,20 @@ function recordMapFixtures(target: FloorView): void {
 
 let pressureArt: Promise<PressureArt> | undefined;
 let clockmakerStatue: Promise<THREE.Group | null> | undefined;
+const paintingTextures = new Map<string, Promise<THREE.Texture>>();
+
+function loadPaintingTexture(url: string): Promise<THREE.Texture> {
+  const existing = paintingTextures.get(url);
+  if (existing) return existing;
+  const pending = new THREE.TextureLoader().loadAsync(url).then((texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  });
+  paintingTextures.set(url, pending);
+  return pending;
+}
+
 let interiors:
   | Promise<[Awaited<ReturnType<typeof loadInteriorFurnishings>>, THREE.Texture[]]>
   | undefined;
@@ -1036,21 +1051,34 @@ const dressFloor = async (target: FloorView): Promise<void> => {
         .catch((error: unknown) => console.warn('Pressure Works dressing unavailable', error)),
     );
   }
-  const statueSites = hallStatueSites(target.world);
-  if (statueSites.length) {
-    clockmakerStatue ??= new GLTFLoader()
-      .loadAsync(`/assets/props/clockmaker-statue/clockmaker-statue.glb?v=${clockmakerRevision}`)
-      .then(({ scene }) => {
-        reflect(scene, 0.48);
-        return scene;
-      })
-      .catch((error: unknown) => {
-        console.warn('Hall statue unavailable', error);
-        return null;
-      });
+  const endpoints = hallEndpointSites(target.world);
+  if (endpoints.length) {
+    const needsStatue = endpoints.some(
+      ({ room }) => hallEndpointDecorKind(target.world, room) === 'statue',
+    );
+    const needsArt = endpoints.some(
+      ({ room }) => hallEndpointDecorKind(target.world, room) === 'wall-art',
+    );
+    if (needsStatue)
+      clockmakerStatue ??= new GLTFLoader()
+        .loadAsync(`/assets/props/clockmaker-statue/clockmaker-statue.glb?v=${clockmakerRevision}`)
+        .then(({ scene }) => {
+          reflect(scene, 0.48);
+          return scene;
+        })
+        .catch((error: unknown) => {
+          console.warn('Hall statue unavailable', error);
+          return null;
+        });
+    const art = needsArt
+      ? loadPaintingTexture(INTERIOR_PAINTINGS[2]).catch((error: unknown) => {
+          console.warn('Hall endpoint artwork unavailable', error);
+          return undefined;
+        })
+      : undefined;
     dressed.push(
-      clockmakerStatue.then((asset) => {
-        if (target === floor && asset) dressHallStatues(target.world, statueSites, asset);
+      Promise.all([needsStatue ? clockmakerStatue : null, art]).then(([asset, texture]) => {
+        if (target === floor) dressHallDecor(target.world, endpoints, asset ?? null, texture);
       }),
     );
   }
@@ -1069,14 +1097,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
           return asset;
         },
       ),
-      Promise.all(
-        INTERIOR_PAINTINGS.map(async (url) => {
-          const tex = await new THREE.TextureLoader().loadAsync(url);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = 4;
-          return tex;
-        }),
-      ),
+      Promise.all(INTERIOR_PAINTINGS.map(loadPaintingTexture)),
     ]);
   }
   const [rooms, door, coffers, decor, furnishings, styles, stairs, chimeArt, stone] =
@@ -3102,15 +3123,56 @@ function operateSpringTension(action: SpringTensionControl): boolean {
   return true;
 }
 
-function operateBorrowedLight(action: BorrowedLightControl): boolean {
+function operateBorrowedLight(action: BorrowedLightAction, origin: THREE.Vector3): boolean {
+  if (action === 'trace') return true;
+  if (action === 'glyph') {
+    if (!flow.copyBorrowedLightGlyph()) return false;
+    floor?.showBookSecret(
+      { text: 'Glyph copied to Logbook', caption: 'Trace it on the recess door.' },
+      camera,
+    );
+    audio?.playSfx('paper-unfold', floor?.borrowedLight?.receiverPosition(chimePosition));
+    return true;
+  }
+  const station = floor?.borrowedLight;
+  if (action !== 'install-relay') return applyBorrowedLight(action);
+  return (
+    station?.insertRelayKey(origin, () => {
+      if (floor?.borrowedLight === station) applyBorrowedLight(action);
+    }) ?? false
+  );
+}
+
+function applyBorrowedLight(action: BorrowedLightControl): boolean {
   const station = floor?.borrowedLight;
   if (!station) return false;
   const result = flow.operateBorrowedLight(action);
-  if (result === 'opened') {
+  if (result === 'ignored') return false;
+  if (action === 'install-relay' || action === 'align') {
+    audio?.playSfx(
+      action === 'install-relay' ? 'spring-catch' : 'drum-index',
+      station.relaySoundPosition(action, chimePosition),
+    );
+  }
+  if (result === 'revealed') {
     audio?.playSfx('borrowed-light-receiver', station.receiverPosition(chimePosition));
-    audio?.playSfx(PUZZLE_GATE_OPEN_SFX['borrowed-light'], station.gatePosition(chimePosition));
-  } else if (result === 'adjusted') audio?.playSfx('ui-tick');
-  return result !== 'ignored';
+  } else {
+    if (action !== 'install-relay' && action !== 'align') audio?.playSfx('ui-tick');
+    if (action === 'take-reflector')
+      floor?.showBookSecret(
+        {
+          text: 'Refractor found',
+          caption: 'Use Fit Refractor on the post below the brass ring.',
+        },
+        camera,
+      );
+    if (action === 'install')
+      floor?.showBookSecret(
+        { text: 'Refractor fitted', caption: 'Use Turn Refractor on the same plate.' },
+        camera,
+      );
+  }
+  return true;
 }
 
 function operateDarkCircuit(socket: CircuitSocket): boolean {
@@ -3368,8 +3430,14 @@ const activatePickup = (
         return flow.saveLogbookEntry(pick.hit);
       case 'pendulum':
         return operatePendulum(pick.hit);
-      case 'borrowed-light':
-        return operateBorrowedLight(pick.hit.action);
+      case 'borrowed-light': {
+        const start =
+          pick.hit.action === 'install-relay' && hand === undefined
+            ? origin.clone().addScaledVector(direction, 0.36)
+            : origin;
+        if (start !== origin) start.y -= 0.18;
+        return operateBorrowedLight(pick.hit.action, start);
+      }
       case 'float-elevator':
         return operateFloatElevator(pick.hit.action);
       case 'shadow-stencil':
@@ -3499,46 +3567,65 @@ const controllerRay = (
     direction: new THREE.Vector3(0, 0, -1).transformDirection(controller.matrixWorld),
   };
 };
-type ReliquaryInput = {
-  station: StoneReliquary;
-  source: { pointer: number } | { controller: THREE.Object3D };
-};
-let reliquaryInput: ReliquaryInput | null = null;
-const reliquarySelects = new WeakSet<THREE.Object3D>();
-function traceAvailable(input: ReliquaryInput): boolean {
-  return (
-    canOpenLoot() &&
-    floor?.reliquary === input.station &&
-    floor.world.current === floor.world.plan.reliquary?.source.room
-  );
+type FieldTraceSource = { pointer: number } | { controller: THREE.Object3D };
+type FieldTraceInput = { source: FieldTraceSource } & (
+  | { kind: 'reliquary'; station: StoneReliquary }
+  | { kind: 'borrowed-light'; station: BorrowedLight }
+);
+let fieldTraceInput: FieldTraceInput | null = null;
+const fieldTraceSelects = new WeakSet<THREE.Object3D>();
+function traceAvailable(input: FieldTraceInput): boolean {
+  if (!canOpenLoot() || !floor) return false;
+  return input.kind === 'borrowed-light'
+    ? floor.borrowedLight === input.station && input.station.canTrace
+    : floor.reliquary === input.station &&
+        floor.world.current === floor.world.plan.reliquary?.source.room;
 }
-function beginReliquaryTrace(
-  source: ReliquaryInput['source'],
+function beginFieldTrace(
+  source: FieldTraceSource,
   origin: THREE.Vector3,
   direction: THREE.Vector3,
 ): boolean {
-  const station = floor?.reliquary;
-  if (!station || reliquaryInput || flow.reliquarySeal !== 'known') return false;
+  if (fieldTraceInput || !floor) return false;
   const pick = fieldHit(origin, direction);
-  if (pick?.kind !== 'reliquary' || !station.begin(origin, direction)) return false;
-  reliquaryInput = { station, source };
-  return recordPuzzleInteraction('reliquary', true);
+  if (pick?.kind === 'reliquary' && pick.hit.action === 'trace') {
+    const station = floor.reliquary;
+    if (!station?.begin(origin, direction)) return false;
+    fieldTraceInput = { kind: 'reliquary', station, source };
+  } else if (pick?.kind === 'borrowed-light' && pick.hit.action === 'trace') {
+    const station = floor.borrowedLight;
+    if (!station?.begin(origin, direction)) return false;
+    fieldTraceInput = { kind: 'borrowed-light', station, source };
+  } else return false;
+  return recordPuzzleInteraction(fieldTraceInput.kind, true);
 }
-function endReliquaryTrace(submit: boolean): void {
-  const input = reliquaryInput;
+function endFieldTrace(submit: boolean): void {
+  const input = fieldTraceInput;
   if (!input) return;
-  reliquaryInput = null;
+  fieldTraceInput = null;
   const { station } = input;
   if (!submit || !traceAvailable(input)) {
     station.cancel();
     return;
   }
-  const result = flow.submitReliquaryTrace(station.finish());
+  const points = station.finish();
+  const result =
+    input.kind === 'borrowed-light'
+      ? flow.submitBorrowedLightTrace(points)
+      : flow.submitReliquaryTrace(points);
   if (result === 'opened') {
-    audio?.playSfx(PUZZLE_GATE_OPEN_SFX.reliquary, station.openingPosition(chimePosition));
+    const at =
+      input.kind === 'borrowed-light'
+        ? input.station.gatePosition(chimePosition)
+        : input.station.openingPosition(chimePosition);
+    audio?.playSfx(PUZZLE_GATE_OPEN_SFX[input.kind], at);
   } else if (result === 'wrong') {
     station.reject();
-    audio?.playSfx('sigil-fizzle', station.plate.getWorldPosition(chimePosition));
+    const at =
+      input.kind === 'borrowed-light'
+        ? input.station.gatePosition(chimePosition)
+        : input.station.plate.getWorldPosition(chimePosition);
+    audio?.playSfx('sigil-fizzle', at);
   } else station.cancel();
 }
 function closeFpsGauge(origin: THREE.Vector3, direction: THREE.Vector3): boolean {
@@ -3560,7 +3647,7 @@ window.addEventListener(
     }
     if (!floor || !canOpenLoot()) return;
     if (
-      beginReliquaryTrace({ pointer: event.pointerId }, origin, direction) ||
+      beginFieldTrace({ pointer: event.pointerId }, origin, direction) ||
       activatePickup(origin, direction)
     )
       event.stopImmediatePropagation();
@@ -3568,11 +3655,11 @@ window.addEventListener(
   { capture: true },
 );
 window.addEventListener('pointermove', (event) => {
-  const input = reliquaryInput;
+  const input = fieldTraceInput;
   if (input && 'pointer' in input.source && input.source.pointer === event.pointerId) {
     const { origin, direction } = mouseRay(event);
     if (traceAvailable(input)) input.station.sample(origin, direction);
-    else endReliquaryTrace(false);
+    else endFieldTrace(false);
     return;
   }
   if (xr.presenting || event.target !== renderer.domElement) return;
@@ -3584,21 +3671,21 @@ window.addEventListener('pointermove', (event) => {
   renderer.domElement.style.cursor = over ? 'pointer' : '';
 });
 window.addEventListener('pointerup', (event) => {
-  const input = reliquaryInput;
+  const input = fieldTraceInput;
   if (!input || !('pointer' in input.source) || input.source.pointer !== event.pointerId) return;
   if (traceAvailable(input)) {
     const { origin, direction } = mouseRay(event);
     input.station.sample(origin, direction);
   }
-  endReliquaryTrace(true);
+  endFieldTrace(true);
 });
 window.addEventListener('pointercancel', (event) => {
-  const input = reliquaryInput;
+  const input = fieldTraceInput;
   if (input && 'pointer' in input.source && input.source.pointer === event.pointerId)
-    endReliquaryTrace(false);
+    endFieldTrace(false);
 });
-window.addEventListener('blur', () => endReliquaryTrace(false));
-renderer.xr.addEventListener('sessionend', () => endReliquaryTrace(false));
+window.addEventListener('blur', () => endFieldTrace(false));
+renderer.xr.addEventListener('sessionend', () => endFieldTrace(false));
 // Keyboard on the boards: type a seed, arrows move focus, Enter activates, Escape backs out.
 let focusIndex = -1;
 window.addEventListener('keydown', (event) => {
@@ -3746,7 +3833,7 @@ for (const index of [0, 1]) {
     });
   };
   controller.addEventListener('selectstart', () => {
-    reliquarySelects.delete(controller);
+    fieldTraceSelects.delete(controller);
     sliderSelects.delete(controller);
     gaugeCloseSelects.delete(controller);
     if (gaugeGrip || !xr.presenting || busy()) return;
@@ -3765,13 +3852,13 @@ for (const index of [0, 1]) {
       }
     }
     if (!canOpenLoot()) return;
-    if (beginReliquaryTrace({ controller }, origin, direction)) reliquarySelects.add(controller);
+    if (beginFieldTrace({ controller }, origin, direction)) fieldTraceSelects.add(controller);
   });
   controller.addEventListener('selectend', () => {
     if (xrMinimapDrag === controller) endXrMinimapDrag(true);
-    const input = reliquaryInput;
+    const input = fieldTraceInput;
     if (input && 'controller' in input.source && input.source.controller === controller)
-      endReliquaryTrace(true);
+      endFieldTrace(true);
   });
   controller.addEventListener('disconnected', () => {
     if (xrMinimapDrag === controller) endXrMinimapDrag(false);
@@ -3779,17 +3866,17 @@ for (const index of [0, 1]) {
     gaugeCloseSelects.delete(controller);
     if (gaugeGrip) perf.releaseGauge(gaugeGrip);
     gaugeGrip = null;
-    reliquarySelects.delete(controller);
-    const input = reliquaryInput;
+    fieldTraceSelects.delete(controller);
+    const input = fieldTraceInput;
     if (input && 'controller' in input.source && input.source.controller === controller)
-      endReliquaryTrace(false);
+      endFieldTrace(false);
   });
   controller.addEventListener('select', (event) => {
     if (
       gaugeGrip ||
       gaugeCloseSelects.has(controller) ||
       sliderSelects.has(controller) ||
-      reliquarySelects.delete(controller) ||
+      fieldTraceSelects.delete(controller) ||
       busy()
     )
       return;
@@ -3837,7 +3924,7 @@ for (const index of [0, 1]) {
     if (!xr.presenting || (side !== 'left' && side !== 'right')) return;
     const hand = xr.grips()[side];
     if (!hand) return;
-    if (!input?.hand && !reliquaryInput && perf.grabGauge(controller, hand)) {
+    if (!input?.hand && !fieldTraceInput && perf.grabGauge(controller, hand)) {
       gaugeGrip = hand;
       return;
     }
@@ -3883,7 +3970,10 @@ for (const index of [0, 1]) {
     const borrowedLight = floor.borrowedLight?.near(position, GRAB_REACH);
     if (
       borrowedLight &&
-      recordPuzzleInteraction('borrowed-light', operateBorrowedLight(borrowedLight.action))
+      recordPuzzleInteraction(
+        'borrowed-light',
+        operateBorrowedLight(borrowedLight.action, position),
+      )
     )
       return;
     const floatElevator = floor.floatElevator?.near(position, GRAB_REACH);
@@ -4561,9 +4651,9 @@ function updateFrame(time: number, frame?: XRFrame): void {
       }
     }
   }
-  if (reliquaryInput) {
-    const { source, station } = reliquaryInput;
-    if (!traceAvailable(reliquaryInput)) endReliquaryTrace(false);
+  if (fieldTraceInput) {
+    const { source, station } = fieldTraceInput;
+    if (!traceAvailable(fieldTraceInput)) endFieldTrace(false);
     else if ('controller' in source) {
       const { origin, direction } = controllerRay(source.controller);
       station.sample(origin, direction);

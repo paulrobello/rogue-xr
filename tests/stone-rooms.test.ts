@@ -94,6 +94,23 @@ describe('the authored stone kit', () => {
       expect(model.getObjectByName('StoneShelf')?.getObjectByName('StoneDishes')).toBeTruthy();
       expect(model.getObjectByName('StoneShelf')?.getObjectByName('StonePlanter')).toBeTruthy();
       expect(view.stoneTorches.get(roomId)?.name).toBe('SocketTorchLight');
+      const torch = model.getObjectByName('StoneTorch');
+      if (!torch) throw Error('Missing stone torch');
+      kit.StoneTorch.updateWorldMatrix(true, true);
+      const kitBounds = new THREE.Box3()
+        .setFromObject(kit.StoneTorch, true)
+        .applyMatrix4(kit.StoneTorch.matrixWorld.clone().invert());
+      const backplate = torch.localToWorld(new THREE.Vector3(0, 0.15, kitBounds.min.z));
+      const inward = new THREE.Vector3(0, 0, 1).transformDirection(torch.matrixWorld);
+      const ray = new THREE.Raycaster(
+        backplate.clone().addScaledVector(inward, 0.2),
+        inward.negate(),
+      );
+      const wall = ray.intersectObjects(
+        model.children.filter(({ userData }) => userData.stoneShell && !userData.stoneSurface),
+      )[0];
+      if (!wall) throw Error('Missing stone behind torch');
+      expect(Math.abs(wall.distance - 0.2)).toBeLessThan(0.012);
       expect(Boolean(model.getObjectByName('StoneSkylightDaylight'))).toBe(floor === 3);
       let triangles = 0;
       model.traverse((node) => {

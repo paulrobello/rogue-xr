@@ -552,7 +552,8 @@ export function playableFloorPlan(
   floorNumber: 1 | 2 | 3 = 1,
 ): FloorPlan {
   const base = basePlayableFloorPlan(seed, contentVersion, floorNumber);
-  if (contentVersion < QUIET_EXPLORATION_VERSION) return base;
+  if (contentVersion < QUIET_EXPLORATION_VERSION)
+    return floorNumber === 3 ? withBorrowedLightParts(base, false) : base;
   const fixedShowcase =
     (floorNumber !== 3 && isShowcaseFloor(seed, floorNumber)) ||
     seed === DUNGEON_SHOWCASE_SEED ||
@@ -573,7 +574,7 @@ export function playableFloorPlan(
         retained.some((bay) => bay.room === old.room && bay.x === old.x && bay.z === old.z),
       );
     };
-    const parts = decorate && floorNumber === 3 ? withBorrowedLightParts(draft) : draft;
+    const parts = floorNumber === 3 ? withBorrowedLightParts(draft, decorate) : draft;
     const expanded = skipPassages ? parts : expand(parts, landing, preserve);
     if (!decorate) return expanded;
     return (

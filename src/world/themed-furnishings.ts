@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
-import type { StoneRoomKit } from './stone-rooms.ts';
+import { STONE_TORCH_WALL_OFFSET, type StoneRoomKit } from './stone-rooms.ts';
 import { createFloorContactShadow } from './table-decor.ts';
 
 type FurnishingProfile = 'walnut' | 'steel' | 'glazed';
@@ -252,7 +252,7 @@ export function furnishThemedRoom(
     light.name = `ThemedWallLight-${profile}`;
     light.position.copy(lightMount.wallSurface).setY(1.54);
     light.rotation.y = lightMount.yaw;
-    light.translateZ(0.042);
+    light.translateZ(STONE_TORCH_WALL_OFFSET);
     const disposeLight = dressMaterials(light, profile);
     attach(light);
     const sockets = room.userData.themedTorchSockets ?? [];

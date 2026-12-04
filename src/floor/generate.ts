@@ -93,6 +93,7 @@ export interface FloorPlan {
     gate: DoorRef;
     relayRoom?: number;
     keyRoom?: number;
+    reflectorRoom?: number;
   };
   drumGallery?: { gallery: number; recess: number; gate: DoorRef };
   springTension?: { workshop: number; recess: number; gate: DoorRef };
