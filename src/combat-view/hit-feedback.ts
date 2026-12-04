@@ -1,3 +1,4 @@
+import { createHaptics, type HapticTarget } from '@par/xr-workspace';
 import * as THREE from 'three';
 import { PALETTE } from '../palette.ts';
 import type { PlayerHit } from './enemy-turn.ts';
@@ -19,37 +20,18 @@ const XR_OVERSIZE = 1.15;
 /** Brighter than the palette ruby, so the thin edge glow reads against the dark rooms. */
 export const HIT_RED = '#c8281e';
 
-export interface HapticActuatorLike {
-  pulse?: (value: number, duration: number) => Promise<boolean> | boolean;
-}
-export interface HapticSourceLike {
-  readonly gamepad?: { readonly hapticActuators?: readonly HapticActuatorLike[] } | null;
-}
+const haptics = createHaptics();
 
 /**
- * Pulses the first haptic actuator of every source that has one; returns how many pulsed. Safe with
- * no sources, sources without a gamepad, gamepads without actuators, and rejected pulses.
+ * Pulses every controller in `sources` that can pulse; returns how many accepted. Safe with no
+ * sources, sources without a gamepad, gamepads without actuators, and refused pulses.
  */
 export function pulseHaptics(
-  sources: Iterable<HapticSourceLike> | null | undefined,
+  sources: Iterable<HapticTarget> | null | undefined,
   intensity: number,
   milliseconds: number,
 ): number {
-  if (!sources) return 0;
-  const value = Math.min(1, Math.max(0, intensity));
-  let pulsed = 0;
-  for (const source of sources) {
-    const actuator = source.gamepad?.hapticActuators?.[0];
-    if (typeof actuator?.pulse !== 'function') continue;
-    try {
-      const result = actuator.pulse(value, milliseconds);
-      if (result instanceof Promise) result.catch(() => {});
-      pulsed++;
-    } catch {
-      // A controller that refuses the pulse just stays still.
-    }
-  }
-  return pulsed;
+  return sources ? haptics.pulseAll(sources, intensity, milliseconds) : 0;
 }
 
 /** Haptic strength and length for a hit: stronger for more hit points lost, faint for a full block. */

@@ -62,7 +62,7 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 
-    "@par/xr-workspace": ["@par/xr-workspace@file:../mux-xr/packages/xr-workspace", { "dependencies": { "troika-three-text": "0.52.5" }, "peerDependencies": { "three": "0.186.1" }, "bin": { "xr-workspace-assets": "./stage-assets.ts" } }],
+    "@par/xr-workspace": ["@par/xr-workspace@file:../mux-xr/packages/xr-workspace", { "dependencies": { "troika-three-text": "0.54.0" }, "peerDependencies": { "three": "0.187.0" }, "bin": { "xr-workspace-assets": "./stage-assets.ts" } }],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.19", "", { "os": "android", "cpu": "arm" }, "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A=="],
 
@@ -280,6 +280,12 @@
 
     "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
 
+    "@par/xr-workspace/troika-three-text": ["troika-three-text@0.54.0", "", { "dependencies": { "bidi-js": "^1.0.2", "troika-three-utils": "^0.54.0", "troika-worker-utils": "^0.54.0", "webgl-sdf-generator": "1.1.1" }, "peerDependencies": { "three": ">=0.125.0" } }, "sha512-QaVQcG3VOflkjIznBmRWEMmksac/6dW3BxWtypS0fkjB0TmeZuI8BJfz4927/5bEjZIvIhESeMRLtt6X4CXMMw=="],
+
     "@types/three/@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
+
+    "@par/xr-workspace/troika-three-text/troika-three-utils": ["troika-three-utils@0.54.0", "", { "peerDependencies": { "three": ">=0.125.0" } }, "sha512-J+QMbn6axRJbTW7UjLD5Xs7YAjsjeda2FKB/dwURSokKT593mu5FjsBGtfAtVDPy4+A9K62RDfkx9QncY2wdGg=="],
+
+    "@par/xr-workspace/troika-three-text/troika-worker-utils": ["troika-worker-utils@0.54.0", "", {}, "sha512-J80blFJpQmM2dH9saOYBzVSnygf7k/R2+wKq496RA7unD6pH8Hnm/3dHuxvalOEoyqXsPvQAqrohNlEdvGn7Ew=="],
   }
 }

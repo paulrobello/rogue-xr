@@ -1,3 +1,4 @@
+import type { HapticTarget } from '@par/xr-workspace';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { CombatController } from '../src/combat-view/controller.ts';
@@ -153,14 +154,16 @@ describe('player hit classification', () => {
 });
 
 describe('haptics', () => {
+  const targets = (list: readonly object[]): HapticTarget[] => list as unknown as HapticTarget[];
+
   it('pulses every controller that has an actuator', () => {
     const left = vi.fn(() => Promise.resolve(true));
     const right = vi.fn(() => true);
     const n = pulseHaptics(
-      [
+      targets([
         { gamepad: { hapticActuators: [{ pulse: left }] } },
         { gamepad: { hapticActuators: [{ pulse: right }] } },
-      ],
+      ]),
       0.7,
       110,
     );
@@ -174,13 +177,13 @@ describe('haptics', () => {
     expect(pulseHaptics(undefined, 1, 100)).toBe(0);
     expect(
       pulseHaptics(
-        [
+        targets([
           {},
           { gamepad: null },
           { gamepad: {} },
           { gamepad: { hapticActuators: [] } },
           { gamepad: { hapticActuators: [{}] } },
-        ],
+        ]),
         1,
         100,
       ),
@@ -193,17 +196,17 @@ describe('haptics', () => {
     const rejecting = { pulse: () => Promise.reject(new Error('busy')) };
     expect(() =>
       pulseHaptics(
-        [
+        targets([
           { gamepad: { hapticActuators: [throwing] } },
           { gamepad: { hapticActuators: [rejecting] } },
-        ],
+        ]),
         2,
         100,
       ),
     ).not.toThrow();
     await Promise.resolve();
     const clamp = vi.fn(() => true);
-    pulseHaptics([{ gamepad: { hapticActuators: [{ pulse: clamp }] } }], 5, 10);
+    pulseHaptics(targets([{ gamepad: { hapticActuators: [{ pulse: clamp }] } }]), 5, 10);
     expect(clamp).toHaveBeenCalledWith(1, 10);
   });
 
