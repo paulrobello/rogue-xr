@@ -210,24 +210,21 @@ describe('stick layout: right turns and teleports, left moves', () => {
 });
 
 describe('comfort vignette wiring', () => {
-  const tan = { x: 1.2, y: 1.1 };
-  const camera = new THREE.PerspectiveCamera();
-
   it('is clear while still and darkens the edge band while moving, then clears again', () => {
     const { rig, loco, drive } = build();
     rig.position.set(2, rig.position.y, 2);
     const vignette = new ComfortVignette();
-    vignette.update(loco.vignetteStrength, camera, tan, true);
+    vignette.update(loco.vignetteStrength);
     expect(vignette.active).toBe(false);
 
     for (let i = 0; i < 20; i++) drive.step({ ...base, left: [0, 1] });
-    vignette.update(loco.vignetteStrength, camera, tan, true);
+    vignette.update(loco.vignetteStrength);
     expect(vignette.active).toBe(true);
     expect(vignette.strength).toBeGreaterThan(0.4);
     expect(vignette.scene.children).toHaveLength(1);
 
     for (let i = 0; i < 90; i++) drive.step(base);
-    vignette.update(loco.vignetteStrength, camera, tan, true);
+    vignette.update(loco.vignetteStrength);
     expect(loco.vignetteStrength).toBe(0);
     expect(vignette.active).toBe(false);
     vignette.dispose();
@@ -244,10 +241,10 @@ describe('comfort vignette wiring', () => {
 
   it('clamps to the full-aperture strength and can be held for a pixel check', () => {
     const vignette = new ComfortVignette();
-    vignette.update(5, camera, tan, true);
+    vignette.update(5);
     expect(vignette.strength).toBe(1);
     vignette.hold = DEFAULT_VIGNETTE.maxStrength / 2;
-    vignette.update(0, camera, tan, true);
+    vignette.update(0);
     expect(vignette.strength).toBeCloseTo(0.5, 9);
     expect(vignette.active).toBe(true);
     vignette.dispose();

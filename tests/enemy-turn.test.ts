@@ -225,7 +225,7 @@ describe('hit edge flash', () => {
   const run = (fx: HitFeedback, seconds: number): number[] => {
     const out: number[] = [];
     for (let t = 0; t < seconds; t += 1 / 60) {
-      fx.update(1 / 60, camera, { x: 1.2, y: 0.7 });
+      fx.update(1 / 60);
       out.push(fx.opacity);
     }
     return out;
@@ -243,7 +243,7 @@ describe('hit edge flash', () => {
     expect(fx.last?.kind).toBe('hit');
   });
 
-  it('shows brass shimmer for a full block and stays locked to the camera', () => {
+  it('shows brass shimmer for a full block and stays screen-fixed for any camera pose', () => {
     const fx = new HitFeedback();
     camera.position.set(1, 2, 3);
     camera.updateMatrixWorld(true);
@@ -251,7 +251,9 @@ describe('hit edge flash', () => {
     run(fx, 0.06);
     expect(fx.kind).toBe('block');
     const at = fx.quad.getWorldPosition(new THREE.Vector3());
-    expect(at.distanceTo(camera.position)).toBeCloseTo(0.1, 3);
+    expect(at.x).toBe(0);
+    expect(at.y).toBe(0);
+    expect(at.z).toBe(0);
     fx.trigger({ kind: 'partial', amount: 9, blocked: 4, hpLost: 5 });
     run(fx, 0.06);
     expect(fx.kind).toBe('damage');

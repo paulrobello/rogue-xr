@@ -42,13 +42,7 @@ import { CanvasLabel } from './combat-view/canvas-label.ts';
 import { CastFx } from './combat-view/cast-fx.ts';
 import { CastReveal } from './combat-view/cast-reveal.ts';
 import { createRivetPlateEffect } from './combat-view/foundry-fx.ts';
-import {
-  HitFeedback,
-  hapticFor,
-  projectionTan,
-  pulseHaptics,
-  viewTan,
-} from './combat-view/hit-feedback.ts';
+import { HitFeedback, hapticFor, pulseHaptics } from './combat-view/hit-feedback.ts';
 import { mountCombatDebugView } from './combat-view/index.ts';
 import { CARDS, STARTER_DECK } from './content/cards.ts';
 import { REWARD_POOL } from './content/rewards.ts';
@@ -4789,21 +4783,13 @@ function updateFrame(time: number, frame?: XRFrame): void {
           locomotion.settings.vignette ? (floor?.turnVignette ?? 0) : 0,
         )
       : 0,
-    camera,
-    xr.presenting ? projectionTan(renderer.xr.getCamera().projectionMatrix) : viewTan(camera),
-    xr.presenting,
   );
   if (comfortVignette.active) {
     renderer.autoClear = false;
     renderer.render(comfortVignette.scene, camera);
     renderer.autoClear = true;
   }
-  hitFx.update(
-    deltaSeconds,
-    camera,
-    xr.presenting ? projectionTan(renderer.xr.getCamera().projectionMatrix) : viewTan(camera),
-    xr.presenting,
-  );
+  hitFx.update(deltaSeconds);
   if (hitFx.active) {
     renderer.autoClear = false;
     renderer.render(hitFx.scene, camera);

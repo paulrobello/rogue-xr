@@ -2631,6 +2631,8 @@ try {
           let edgeN = 0;
           let center = 0;
           let centerN = 0;
+          let strip = 0;
+          let stripN = 0;
           for (let y = 0; y < h; y += 1) {
             for (let x = 0; x < w; x += 1) {
               const i = (y * w + x) * 4;
@@ -2640,13 +2642,20 @@ try {
               if (u < 0.08 || u > 0.92 || v < 0.1 || v > 0.9) {
                 edge += luma;
                 edgeN += 1;
-              } else if (Math.abs(u - 0.5) < 0.12 && Math.abs(v - 0.5) < 0.15) {
-                center += luma;
-                centerN += 1;
+              } else if (Math.abs(u - 0.25) < 0.12 || Math.abs(u - 0.75) < 0.12) {
+                // One box per eye: the view centre the fused perception sees, not the canvas
+                // centre, which is the inner edge of both views in side-by-side stereo.
+                if (Math.abs(v - 0.5) < 0.15) {
+                  center += luma;
+                  centerN += 1;
+                }
+              } else if (Math.abs(u - 0.5) < 0.03) {
+                strip += luma;
+                stripN += 1;
               }
             }
           }
-          return { edge: edge / edgeN, center: center / centerN };
+          return { edge: edge / edgeN, center: center / centerN, strip: strip / stripN };
         };
         return { first: bands(await read(a)), second: bands(await read(b)) };
       },
@@ -2711,13 +2720,19 @@ try {
     const luma = await bandLuma(dark, clear);
     const edgeRatio = luma.first.edge / Math.max(luma.second.edge, 1e-6);
     const centerDelta = Math.abs(luma.first.center - luma.second.center);
-    record('locomotion-vignette-edge-band', edgeRatio < 0.8 && centerDelta < 4, {
-      held: luma.first,
-      clear: luma.second,
-      edgeRatio: Number(edgeRatio.toFixed(3)),
-      centerDelta: Number(centerDelta.toFixed(2)),
-      note: 'outer band mean luma with the vignette held at its cap vs off, same pose; centre box unchanged',
-    });
+    const stripRatio = luma.first.strip / Math.max(luma.second.strip, 1e-6);
+    record(
+      'locomotion-vignette-edge-band',
+      edgeRatio < 0.8 && centerDelta < 4 && stripRatio < 0.9,
+      {
+        held: luma.first,
+        clear: luma.second,
+        edgeRatio: Number(edgeRatio.toFixed(3)),
+        centerDelta: Number(centerDelta.toFixed(2)),
+        stripRatio: Number(stripRatio.toFixed(3)),
+        note: 'outer band mean luma with the vignette held at its cap vs off, same pose; the per-eye centre boxes are unchanged and the inner-edge strip darkens (the per-eye ring signature)',
+      },
+    );
     // The red hit flash stacks on top of the held comfort vignette instead of being replaced by it.
     await ev(() => {
       window.__combat.comfortVignette.hold = 0.7;
@@ -3305,8 +3320,10 @@ try {
             const u = x / w;
             const v = y / h;
             const isEdge = u < 0.08 || u > 0.92 || v < 0.1 || v > 0.9;
-            const isCenter = Math.abs(u - 0.5) < 0.12 && Math.abs(v - 0.5) < 0.15;
-            if (isEdge) {
+            const isCenter =
+              (Math.abs(u - 0.25) < 0.12 || Math.abs(u - 0.75) < 0.12) && Math.abs(v - 0.5) < 0.15;
+            const isStrip = !(isEdge || isCenter) && Math.abs(u - 0.5) < 0.03;
+            if (isEdge || isStrip) {
               edgeArea += 1;
               if (redder) edge += 1;
             } else if (isCenter) {

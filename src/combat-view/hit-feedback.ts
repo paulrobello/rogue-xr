@@ -13,10 +13,6 @@ export const BLOCK_PEAK = 0.5;
 /** Reduced motion: the flash peaks this much lower and rises and fades this much slower. */
 export const REDUCED_PEAK_SCALE = 0.5;
 const REDUCED_TIME_SCALE = 1.6;
-/** The overlay quad sits this far in front of the eye, beyond the 0.05 m near plane. */
-const OVERLAY_DISTANCE = 0.1;
-/** XR draws on the union of both eyes' frusta; oversize so each eye's outer edge is covered. */
-const XR_OVERSIZE = 1.15;
 /** Brighter than the palette ruby, so the thin edge glow reads against the dark rooms. */
 export const HIT_RED = '#c8281e';
 
@@ -41,15 +37,16 @@ export function hapticFor(hit: PlayerHit): { intensity: number; milliseconds: nu
   return { intensity: hit.kind === 'partial' ? intensity * 0.8 : intensity, milliseconds: 110 };
 }
 
+// Same clip-space rule as the comfort vignette: the quad covers the pass's viewport exactly, so
+// in XR each eye's copy of the flash is centred on that eye's axis instead of offset by IPD/2.
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-// The quad spans the view frustum times `span` (oversized in XR), so r = 1 is the edge of the view
-// (elliptical on wide views).
+// r = 1 is the edge of the view (elliptical on wide views).
 // Damage: a red edge glow. Block: a brass ring that shimmers around the rim.
 const FRAGMENT = /* glsl */ `
 varying vec2 vUv;
@@ -57,9 +54,8 @@ uniform vec3 color;
 uniform float opacity;
 uniform float shimmer;
 uniform float time;
-uniform float span;
 void main() {
-  vec2 p = (vUv * 2.0 - 1.0) * span;
+  vec2 p = vUv * 2.0 - 1.0;
   float r = length(p);
   float edge = smoothstep(0.7, 1.25, r);
   float ripple = 0.55 + 0.45 * sin(atan(p.y, p.x) * 14.0 + time * 9.0 - r * 10.0);
@@ -75,7 +71,7 @@ export interface HitFeedbackOptions {
 }
 
 /**
- * The player-hit edge flash: a camera-locked quad in its own scene, drawn after the boards so
+ * The player-hit edge flash: a clip-space quad in its own scene, drawn after the boards so
  * nothing covers it, in the desktop view and in both XR eyes. Red for damage, brass shimmer for
  * a full block. Brief and edge-only by design: the centre of the view never tints.
  */
@@ -87,13 +83,11 @@ export class HitFeedback {
   /** Hits shown, oldest first (capped). */
   readonly log: (PlayerHit & { at: number })[] = [];
   reducedMotion: boolean;
-  private readonly anchor = new THREE.Group();
   private readonly uniforms = {
     color: { value: new THREE.Color(HIT_RED) },
     opacity: { value: 0 },
     shimmer: { value: 0 },
     time: { value: 0 },
-    span: { value: 1 },
   };
   private clock = 0;
   private age = Infinity;
@@ -103,7 +97,6 @@ export class HitFeedback {
   constructor(options: HitFeedbackOptions = {}) {
     this.reducedMotion = options.reducedMotion ?? false;
     this.scene.name = 'hit-feedback';
-    this.anchor.matrixAutoUpdate = false;
     this.quad = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
       new THREE.ShaderMaterial({
@@ -119,10 +112,8 @@ export class HitFeedback {
     this.quad.name = 'hit-vignette';
     this.quad.frustumCulled = false;
     this.quad.renderOrder = 10_000;
-    this.quad.position.z = -OVERLAY_DISTANCE;
     this.quad.visible = false;
-    this.anchor.add(this.quad);
-    this.scene.add(this.anchor);
+    this.scene.add(this.quad);
   }
 
   /** Current edge opacity, 0 when idle. */
@@ -168,11 +159,8 @@ export class HitFeedback {
     this.held = false;
   }
 
-  /**
-   * Steps the flash and locks the quad to `camera`. `tan` is the half-extent of the view at unit
-   * distance (desktop: from the fov and aspect; XR: from the combined eye projection).
-   */
-  update(dt: number, camera: THREE.Camera, tan: { x: number; y: number }, xr = false): void {
+  /** Steps the flash. The quad is clip-space, so no camera or projection input is needed. */
+  update(dt: number): void {
     this.clock += dt;
     if (!this.held) this.age += dt;
     else this.age = this.rise();
@@ -180,14 +168,6 @@ export class HitFeedback {
     this.uniforms.opacity.value = opacity;
     this.uniforms.time.value = this.clock;
     this.quad.visible = opacity > 0.001;
-    if (!this.quad.visible) return;
-    camera.updateMatrixWorld();
-    this.anchor.matrix.copy(camera.matrixWorld);
-    this.anchor.matrixWorldNeedsUpdate = true;
-    const over = xr ? XR_OVERSIZE : 1;
-    this.uniforms.span.value = over;
-    this.quad.scale.set(tan.x * OVERLAY_DISTANCE * over, tan.y * OVERLAY_DISTANCE * over, 1);
-    this.scene.updateMatrixWorld(true);
   }
 
   dispose(): void {
@@ -208,21 +188,4 @@ export class HitFeedback {
     const f = 1 - (this.age - rise) / fade;
     return this.peak * f * f;
   }
-}
-
-/** Half-extents at unit distance of a perspective camera's view. */
-export function viewTan(camera: THREE.PerspectiveCamera): { x: number; y: number } {
-  const y = Math.tan((camera.fov * Math.PI) / 360);
-  return { x: y * camera.aspect, y };
-}
-
-/** Half-extents at unit distance of a projection matrix (the XR camera's combined eyes). */
-export function projectionTan(projection: THREE.Matrix4): { x: number; y: number } {
-  const e = projection.elements;
-  const sx = e[0] ?? 1;
-  const sy = e[5] ?? 1;
-  return {
-    x: (1 + Math.abs(e[8] ?? 0)) / (Math.abs(sx) || 1),
-    y: (1 + Math.abs(e[9] ?? 0)) / (Math.abs(sy) || 1),
-  };
 }

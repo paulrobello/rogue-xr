@@ -70,8 +70,10 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
   stick forward aims the teleport (teleport defaults on since 8cd86ac, H6; F1 swapped the sticks). Smooth move and snap turn come first. The comfort vignette is then read
   three ways: `__combat.locomotion.vignetteStrength` and `__combat.comfortVignette` while the stick is held
   and after it is released, whether the comfort pass appears in `__xrEmu.passes`, and the mean luma of
-  the outer frame band and the centre box at one pose with `comfortVignette.hold = 0.7` against the same
-  view with it off (the hit flash is then held on top, to check the two stack). The teleport check sets
+  the outer frame band, the two per-eye centre boxes and the inner-edge strip at one pose with
+  `comfortVignette.hold = 0.7` against the same view with it off (the per-eye boxes must not change and
+  the strip must darken; the canvas centre is the inner edge of both views in side-by-side stereo, not a
+  view centre) (the hit flash is then held on top, to check the two stack). The teleport check sets
   teleport on through the app's settings path (it is already the default, and the title's Settings toggle is pressed off and on with the ray in
   `settingsComfortCheck`, which also reads the stored profile from IndexedDB), pushes the right stick
   forward and scans controller aims in 8 headings until the app itself reports an invalid landing
