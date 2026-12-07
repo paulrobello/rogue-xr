@@ -17,3 +17,10 @@ condition = "AND"
 regexTarget = "secret"
 regexes = ['''^[a-z0-9]+(?:[-.][a-z0-9]+)*$''']
 paths = ['''^assets-source/cards/provenance\.json$''']
+
+# Gitignored scratch and nested checkouts. `gitleaks dir` walks ignored files too, and
+# the root-anchored paths above miss a checkout nested under these roots. Nothing here
+# can be staged or shipped, and CI's clean checkout never has these directories.
+[[allowlists]]
+description = "gitignored scratch and nested checkouts"
+paths = ['''^\.local/''', '''^\.claude/worktrees/''']
