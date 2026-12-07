@@ -133,7 +133,7 @@ Select or grip a socket to set that beat's pitch. Select a different socket in t
 
 ## Shadow Stencil
 
-An optional Lower Works hall contains a projector and a locked coffer. Find the etched plate in a separate reachable room and fit it into the brass slot. Use the shutter and lamp pitch controls to center the live silhouette in the viewfinder. When the projection resolves into three symbols, enter them from left to right on the raised keys. A wrong symbol clears the sequence. The correct sequence releases the coffer’s lock.
+An optional Lower Works hall contains a projector and a locked coffer. Find the etched plate in a separate reachable room and fit it into the brass slot. The one plate carries all three cut-outs, in code order, and stays visible above the slot once fitted. Use the shutter and lamp pitch controls to center the live silhouette in the viewfinder. When it is centered, the screen shows the three shapes the plate casts. Enter them from left to right on the raised keys. A wrong symbol clears the sequence. The correct sequence releases the coffer’s lock.
 
 Plate, alignment, and entered symbols survive Continue. The `MAPTEST2` showcase has the projector room off Lower Works room 9.
 

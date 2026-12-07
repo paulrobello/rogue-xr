@@ -128,6 +128,36 @@ describe('shadow stencil', () => {
     expect(restored.shadowStencil.opened).toBe(true);
   });
 
+  it('shows the one plate cutting all three code symbols, left to right, once fitted', () => {
+    const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), SEED);
+    try {
+      floor.dressShadowStencil(undefined, SEED, false, null);
+      const station = floor.shadowStencil;
+      if (!station) throw Error('Missing the showcase station');
+      const sides = [3, 4, 28];
+      const openings = (name: string, root: THREE.Object3D) => {
+        const mesh = root.getObjectByName(name) as THREE.Mesh<THREE.ExtrudeGeometry> | undefined;
+        if (!mesh) throw Error(`Missing ${name}`);
+        const shape = [mesh.geometry.parameters.shapes].flat()[0] as THREE.Shape;
+        const meanX = (points: THREE.Vector2[]) =>
+          points.reduce((sum, { x }) => sum + x, 0) / points.length;
+        return shape.holes
+          .map((hole) => hole.getPoints())
+          .sort((a, b) => meanX(a) - meanX(b))
+          .map((points) => points.length);
+      };
+      const code = station.target.code.map((tile) => sides[tile]);
+      expect(openings('stencil-loose-plate', floor.world.group)).toEqual(code);
+      expect(openings('stencil-fitted-plate', station.object)).toEqual(code);
+      const fitted = station.object.getObjectByName('stencil-fitted-plate');
+      expect(fitted?.visible).toBe(false);
+      station.sync({ detent: 0, plate: 'installed', opened: false });
+      expect(fitted?.visible).toBe(true);
+    } finally {
+      floor.dispose();
+    }
+  });
+
   it('slides the projection, then releases the coffer padlock before allowing loot', () => {
     const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), SEED);
     try {

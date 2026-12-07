@@ -91,6 +91,7 @@ export class ShadowStencil {
   readonly plateRoom: number;
   private readonly loosePlate: THREE.Mesh;
   private readonly loosePlateHit: THREE.Mesh;
+  private readonly fittedPlate: THREE.Mesh;
   private readonly screen?: CanvasLabel;
   private screenState = '';
   private readonly cast = new THREE.Group();
@@ -181,6 +182,22 @@ export class ShadowStencil {
     this.plateRoom = pickup.room;
     this.loosePlate = pickup.object;
     this.loosePlateHit = pickup.hit;
+    this.fittedPlate = this.mesh(
+      'stencil-fitted-plate',
+      this.object,
+      this.etchedPlate(),
+      this.brass,
+      [0, 1.48, 0.47],
+    );
+    this.fittedPlate.scale.setScalar(1.4);
+    // The lantern's posts sit behind the plate, so a lit backing keeps every cut-out a whole shape.
+    this.mesh(
+      'stencil-fitted-plate-glow',
+      this.fittedPlate,
+      new THREE.PlaneGeometry(0.19, 0.13),
+      this.bright,
+      [0, 0, -0.004],
+    );
     this.screen = this.makeScreen();
     const bounds = new THREE.Box3(
       new THREE.Vector3(-0.58, 0, 0.025),
@@ -257,6 +274,19 @@ export class ShadowStencil {
     return this.mesh(name, parent, new THREE.BoxGeometry(...size), material, position);
   }
 
+  // The cut-outs follow the code order, so the plate the player carries reads as the source of the
+  // three symbols the screen asks for.
+  private etchedPlate(): THREE.ExtrudeGeometry {
+    const sheet = plate(0.21, 0.155);
+    for (const [index, tile] of this.target.code.entries()) {
+      const opening = crest(tile, 0.021).map((point) =>
+        point.add(new THREE.Vector2((index - 1) * 0.055, 0)),
+      );
+      sheet.holes.push(new THREE.Path(opening));
+    }
+    return new THREE.ExtrudeGeometry(sheet, { depth: 0.014, bevelEnabled: false });
+  }
+
   private mountLoosePlate(furnishings: readonly InteriorPlacement[]) {
     const plan = this.world.plan;
     const reached = new Set([this.world.stairEntry?.room ?? 0]);
@@ -283,17 +313,10 @@ export class ShadowStencil {
     rack.rotation.y = site.yaw;
     this.world.roomGroups[site.room].add(rack);
     this.block('stencil-plate-rest', rack, [0.28, 0.038, 0.22], [0, -0.1, 0.108], this.wood);
-    const sheet = plate(0.21, 0.155);
-    for (const tile of TILES) {
-      const opening = crest(tile, 0.021).map((point) =>
-        point.add(new THREE.Vector2((tile - 1) * 0.055, 0)),
-      );
-      sheet.holes.push(new THREE.Path(opening));
-    }
     const object = this.mesh(
       'stencil-loose-plate',
       rack,
-      new THREE.ExtrudeGeometry(sheet, { depth: 0.014, bevelEnabled: false }),
+      this.etchedPlate(),
       this.brass,
       [0, -0.003, 0.135],
     );
@@ -348,7 +371,7 @@ export class ShadowStencil {
           : plate === 'held'
             ? 'Fit the plate in the slot'
             : this.aligned
-              ? 'Enter the symbols left to right'
+              ? 'One plate casts three shapes'
               : 'Center the projection';
       ctx.fillText(heading, w / 2, 59, w - 52);
       const symbol = (
@@ -389,7 +412,7 @@ export class ShadowStencil {
         }
         ctx.font = '41px system-ui, sans-serif';
         ctx.fillStyle = '#fff0c4';
-        ctx.fillText(`${entry.length} of 3 entered`, w / 2, 258, w - 50);
+        ctx.fillText(`Enter them left to right: ${entry.length} of 3`, w / 2, 258, w - 50);
         return;
       }
       ctx.strokeStyle = '#ddba79';
@@ -671,6 +694,7 @@ export class ShadowStencil {
     this.slider.rotation.z = ((this.state.pitch ?? 0) - this.target.pitch) * 0.035;
     this.cast.visible = this.state.plate === 'installed';
     this.slider.visible = this.cast.visible;
+    this.fittedPlate.visible = this.cast.visible;
     this.loosePlate.visible = !this.state.opened && (this.state.plate ?? 'missing') === 'missing';
     this.cast.position.x = offset * PROJECT_SCALE;
     this.crestShadow.visible = this.aligned;
