@@ -94,3 +94,51 @@ it('mounts the original instruments and allows picking the reply only after disp
   expect(pick('dispatch-reply-station', 'dispatch-capsule')).toBeNull();
   floor.dispose();
 });
+
+it('seats each tube socket in front of the wainscot rails that cross its bore', async () => {
+  // Mounts read the wall plane at 1.48 m; rails and panels at tube height stand proud of it.
+  let relief = 0;
+  for (const template of ['corridor', 'gear-shaft', 'hall', 'study']) {
+    const bytes = Uint8Array.from(
+      await readFile(`public/assets/rooms/${template}/${template}.glb`),
+    );
+    const { scene: room } = await nodeGeometryLoader().parseAsync(bytes.buffer, '');
+    room.updateMatrixWorld(true);
+    const centre = new THREE.Box3().setFromObject(room).getCenter(new THREE.Vector3());
+    const ray = new THREE.Raycaster();
+    const depth = (facing: THREE.Vector3, y: number) => {
+      ray.set(new THREE.Vector3(centre.x, y, centre.z), facing);
+      return ray.intersectObject(room, true)[0]?.distance;
+    };
+    for (const facing of [
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 0, -1),
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(-1, 0, 0),
+    ]) {
+      const wall = depth(facing, 1.48);
+      if (wall === undefined) continue;
+      for (let y = 1.05 - 0.12; y <= 1.05 + 0.12; y += 0.005) {
+        const hit = depth(facing, y);
+        // Larger steps are doorways and alcoves, which mounts avoid.
+        if (hit !== undefined && wall - hit < 0.2) relief = Math.max(relief, wall - hit);
+      }
+    }
+  }
+  expect(relief).toBeGreaterThan(0.03);
+  const bytes = Uint8Array.from(
+    await readFile('public/assets/props/puzzle-instruments/puzzle-instruments.glb'),
+  );
+  const { scene } = await nodeGeometryLoader().parseAsync(bytes.buffer, '');
+  const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), floorSeed, { floorNumber: 2 });
+  floor.dressDispatch(scene, seed, false);
+  for (const tube of ['dispatch-intake', 'dispatch-delivery']) {
+    const socket = floor.world.group.getObjectByName(`${tube}-wall-recess`);
+    if (!(socket instanceof THREE.Mesh)) throw Error(`Missing ${tube} socket`);
+    socket.geometry.computeBoundingBox();
+    const face = socket.position.z + socket.geometry.boundingBox.max.z;
+    // Station-local z = -0.32 is the wall plane its mount measured.
+    expect(face + 0.32, tube).toBeGreaterThan(relief + 0.005);
+  }
+  floor.dispose();
+});

@@ -24,6 +24,8 @@ const SENDER_BULKHEAD = -0.52;
 const RECEIVER_BULKHEAD = -0.42;
 const RECEIVER_REST = 0.018;
 const STATION_STANDOFF = 0.32;
+// Mounts read the wall at 1.48 m, but wainscot rails at tube height stand up to 40 mm proud of it.
+const SOCKET_DEPTH = 0.068;
 const TROUGH_HEIGHT = 1.05;
 const TROUGH_RADIUS = 0.12;
 const CAPSULE_SCALE = 0.72;
@@ -248,11 +250,13 @@ export class DispatchRoom {
 
     // The carrier route continues into a dark wall socket instead of ending flush in the counter.
     const socket = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius, radius, 0.018, 24).rotateX(Math.PI / 2),
+      new THREE.CylinderGeometry(radius * 0.985, radius * 0.985, SOCKET_DEPTH, 24).rotateX(
+        Math.PI / 2,
+      ),
       this.recess,
     );
     socket.name = `${name}-wall-recess`;
-    socket.position.set(x, y, back - 0.008);
+    socket.position.set(x, y, back - 0.017 + SOCKET_DEPTH / 2);
     parent.add(socket);
     this.resources.push(socket.geometry);
     const flange = new THREE.Mesh(
