@@ -369,6 +369,23 @@ it('records a clicked world inscription exactly once and round-trips its text on
   ui.dispose();
 });
 
+it('reports whether a clicked world inscription was newly saved, already present, or refused', () => {
+  const { flow, ui } = setup();
+  const clue = {
+    id: 'plaque-drum-gallery',
+    title: 'Drum Gallery Service Score',
+    body: 'MID · LOW · HIGH · LOW\nPlace the four notes in this order.',
+    origin: 'Drum Gallery Service Score',
+  } as const;
+  expect(flow.saveWorldClue(clue)).toBeNull();
+  flow.newRun('MAPTEST2');
+  expect(flow.saveWorldClue(clue)).toBe('added');
+  expect(flow.saveWorldClue(clue)).toBe('present');
+  expect(flow.saveWorldClue({ ...clue, id: 'B' })).toBeNull();
+  expect(flow.logbookEntries).toEqual([clue]);
+  ui.dispose();
+});
+
 it('retains each map view across floors and keeps the run menu available', () => {
   const largeRoom = { id: 0, bounds: { min: [-40, -40], max: [40, 40] } } as const;
   const maps: LogbookMap[] = [

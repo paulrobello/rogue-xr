@@ -3420,8 +3420,24 @@ const activatePickup = (
   if (!pick) return false;
   const activated = (() => {
     switch (pick.kind) {
-      case 'logbook-plaque':
-        return flow.saveLogbookEntry(pick.hit);
+      case 'logbook-plaque': {
+        const saved = flow.saveWorldClue(pick.hit);
+        if (!saved) return false;
+        floor?.showBookSecret(
+          {
+            text: saved === 'added' ? 'Added to your Logbook' : 'Already in your Logbook',
+            caption: pick.hit.title,
+          },
+          camera,
+        );
+        if (saved === 'added') {
+          audio?.playSfx(
+            'paper-unfold',
+            origin.clone().addScaledVector(direction, pick.hit.distance),
+          );
+        }
+        return true;
+      }
       case 'pendulum':
         return operatePendulum(pick.hit);
       case 'borrowed-light': {

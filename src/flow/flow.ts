@@ -534,11 +534,15 @@ export class RunFlow {
   }
 
   saveLogbookEntry(entry: LogbookEntry): boolean {
-    return (
-      this.phaseValue === 'explore' &&
-      isWorldLogbookClueId(entry.id) &&
-      this.appendLogbookEntry(entry)
-    );
+    return this.saveWorldClue(entry) !== null;
+  }
+
+  /** Saves a clicked world inscription and says whether it was new, so the caller can confirm it. */
+  saveWorldClue(entry: LogbookEntry): 'added' | 'present' | null {
+    if (this.phaseValue !== 'explore' || !isWorldLogbookClueId(entry.id)) return null;
+    const present = this.logbookEntries.some((item) => item.id === entry.id);
+    if (!this.appendLogbookEntry(entry)) return null;
+    return present ? 'present' : 'added';
   }
 
   private appendLogbookEntry(entry: LogbookEntry): boolean {
