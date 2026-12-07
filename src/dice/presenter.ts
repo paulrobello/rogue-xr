@@ -335,7 +335,11 @@ const whitePixel = (): THREE.Texture => {
   return texture;
 };
 
-/** A small floating number above a settled die, so the result reads from the seat. */
+/**
+ * A small floating number above a settled die, so the result reads from the seat. It depth-tests
+ * so a held card or the tray rim in front of it hides it, and `alphaTest` keeps the disc's
+ * transparent corners from writing depth.
+ */
 function resultSprite(value: number): THREE.Sprite | null {
   const ctx = canvas2d(128);
   if (!ctx) return null;
@@ -351,7 +355,7 @@ function resultSprite(value: number): THREE.Sprite | null {
   const texture = new THREE.CanvasTexture(ctx.canvas);
   configureTextTexture(texture);
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, depthTest: false, toneMapped: false }),
+    new THREE.SpriteMaterial({ map: texture, alphaTest: 0.5, toneMapped: false }),
   );
   sprite.scale.setScalar(0.06);
   sprite.renderOrder = 10;
