@@ -452,7 +452,8 @@ export class BorrowedLight {
           : 'Fits the optical relay',
       'Select to take',
     );
-    sign.position.set(0, 0.28, 0.015);
+    // Timber hall rails stand 51 mm proud of the wall at this height and would cover a plate on it.
+    sign.position.set(0, 0.28, 0.05);
     group.add(sign);
     const support = this.box(
       `borrowed-light-${id}-shelf`,
