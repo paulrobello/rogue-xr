@@ -134,7 +134,8 @@ export class FormulaEvidence {
         glyphRest.add(socket);
         const dial = kitPart(kit, 'ClockClueDial').clone(true);
         dial.scale.setScalar(0.46);
-        dial.position.set(-0.354, -0.008, 0.035);
+        // Wall-seated record: boiler bay rails stand 50 mm proud across the dial's height.
+        dial.position.set(-0.354, -0.008, 0.055);
         kitPart(dial, 'ClockClueHand').rotation.z = (-plan.quietHour * Math.PI) / 6;
         evidence.object.add(dial);
         evidence.inscription = new ClockInscription(

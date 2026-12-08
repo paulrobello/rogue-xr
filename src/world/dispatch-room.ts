@@ -264,7 +264,8 @@ export class DispatchRoom {
       this.copper,
     );
     flange.name = `${name}-wall-flange`;
-    flange.position.set(x, y, back + 0.018);
+    // Corridor rails cross the flange's lower rim 40 mm proud of the measured wall plane.
+    flange.position.set(x, y, back + 0.04);
     parent.add(flange);
     this.resources.push(flange.geometry);
 

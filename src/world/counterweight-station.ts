@@ -97,6 +97,8 @@ export class CounterweightStation {
     const station = new CounterweightStation(world, mount.room, art);
     station.object.position.copy(mount.wallSurface);
     station.object.rotation.y = mount.yaw;
+    // The case's top board sits 10 mm off its back; boiler bay cap rails stand up to 108 mm proud.
+    station.object.translateZ(0.11);
     world.roomGroups[mount.room].add(station.object);
     station.object.updateWorldMatrix(true, true);
     const b = new THREE.Box3().setFromObject(station.object);

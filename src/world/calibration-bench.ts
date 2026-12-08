@@ -81,8 +81,9 @@ export class CalibrationBench {
       reducedMotion,
     );
     bench.object.position.copy(site.wallSurface);
-    bench.object.position.x += Math.sin(site.yaw) * 0.052;
-    bench.object.position.z += Math.cos(site.yaw) * 0.052;
+    // The frame's top board must clear boiler service-bay trim, up to 108 mm proud at 1.85 m.
+    bench.object.position.x += Math.sin(site.yaw) * 0.087;
+    bench.object.position.z += Math.cos(site.yaw) * 0.087;
     bench.object.rotation.y = site.yaw;
     world.roomGroups[site.room].add(bench.object);
     bench.object.updateWorldMatrix(true, true);

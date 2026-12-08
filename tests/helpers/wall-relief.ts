@@ -27,9 +27,19 @@ export interface RecordedMount {
   halfWidth: number;
   depth: number;
   fullHeight: number | undefined;
+  /** Placed without a wall probe: measure from the wall a ray finds behind `wallSurface` at its height. */
+  anchorToWall?: boolean;
 }
 
-export const recorded: { step: string; mounts: RecordedMount[] } = { step: '', mounts: [] };
+/** `refuse` holds placement keys the test's `findPuzzleMount` wrapper answers with null. */
+export const recorded: { step: string; mounts: RecordedMount[]; refuse: Set<string> } = {
+  step: '',
+  mounts: [],
+  refuse: new Set(),
+};
+
+/** The dark-circuit switchboard's own wall plan when `findPuzzleMount` finds no bay. */
+export const SWITCHBOARD_FALLBACK = 'dark-circuit-fallback';
 
 export function recordMount(
   args: readonly unknown[],
@@ -185,14 +195,30 @@ export function dressAuditFloor(
     return out;
   };
   const steps = new Map<string, Set<THREE.Object3D>>();
+  // A station mounted in one step can receive its art in a later one (the counterweight's assay
+  // case arrives with the calibration kit), so a mesh belongs to the step that mounted its station.
+  const stationStep = new Map<THREE.Object3D, string>();
+  const stationOf = (n: THREE.Object3D): THREE.Object3D | undefined => {
+    for (let p: THREE.Object3D | null = n; p?.parent; p = p.parent)
+      if (view.world.roomGroups.includes(p.parent as THREE.Group)) return p;
+    return undefined;
+  };
   let before = new Set<THREE.Object3D>();
   const step = (name: string, run: () => void) => {
     recorded.step = name;
     before = meshes();
+    const stations = new Set(view.world.roomGroups.flatMap((g) => g.children));
     run();
-    const added = new Set<THREE.Object3D>();
-    for (const n of meshes()) if (!before.has(n)) added.add(n);
-    steps.set(name, added);
+    for (const g of view.world.roomGroups)
+      for (const child of g.children) if (!stations.has(child)) stationStep.set(child, name);
+    for (const n of meshes()) {
+      if (before.has(n)) continue;
+      const station = stationOf(n);
+      const owner = (station && stationStep.get(station)) ?? name;
+      const added = steps.get(owner) ?? new Set<THREE.Object3D>();
+      steps.set(owner, added);
+      added.add(n);
+    }
   };
   const needsStyles = plan.rooms.some((_, i) => roomStyleFor(plan, i, floorNumber));
   const chime =
@@ -277,7 +303,34 @@ export function dressAuditFloor(
     step('shadow-stencil', () => view.dressShadowStencil(chime, runSeed, false, null));
   if (plan.springTension)
     step('spring-tension', () => view.dressSpringTension(chime, runSeed, false, null));
-  if (plan.darkCircuit) step('dark-circuit', () => view.dressDarkCircuit(runSeed, false, null));
+  if (plan.darkCircuit)
+    step('dark-circuit', () => {
+      const mounts = recorded.mounts.length;
+      view.dressDarkCircuit(runSeed, false, null);
+      const board = view.darkCircuit?.object.getObjectByName('dark-circuit-board');
+      if (recorded.mounts.length > mounts || !view.darkCircuit || !board) return;
+      // dark-circuit.ts seats the board 75 mm in front of the wall plane it chose.
+      const wallSurface = board.position
+        .clone()
+        .add(
+          new THREE.Vector3(0, 0, -0.075).applyAxisAngle(
+            new THREE.Vector3(0, 1, 0),
+            board.rotation.y,
+          ),
+        );
+      recorded.mounts.push({
+        step: 'dark-circuit',
+        key: SWITCHBOARD_FALLBACK,
+        room: view.darkCircuit.room,
+        center: wallSurface.clone(),
+        wallSurface,
+        yaw: board.rotation.y,
+        halfWidth: 0.79,
+        depth: 1.05,
+        fullHeight: 2.08,
+        anchorToWall: true,
+      });
+    });
   if (plan.drumGallery)
     step('drum-gallery', () =>
       view.dressDrumGallery(
@@ -412,6 +465,10 @@ export interface ReliefRow {
   buriedY: [number, number] | null;
   /** Fixture mesh names that were the first surface at buried samples. */
   buriedBy: string[];
+  /** Room mesh names whose trim stood in front of the fixture at buried samples. */
+  trimBy: string[];
+  /** Fixture triangles inside the measurement box; zero means nothing was placed at this mount. */
+  fixtureTris: number;
 }
 
 /** Wall relief steps larger than this are doorways and alcoves, which mounts avoid. */
@@ -457,6 +514,13 @@ export function measureFloor(
     const inwardLocal = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
     const origin = group.localToWorld(m.wallSurface.clone());
     const n = inwardLocal.clone().transformDirection(group.matrixWorld);
+    if (m.anchorToWall) {
+      const from = origin.clone().addScaledVector(n, 0.5);
+      const all = Array.from({ length: room.side.length }, (_, i) => i);
+      const wall = firstHit(room, all, [from.x, from.y, from.z], [-n.x, -n.y, -n.z]);
+      if (wall === undefined) throw Error(`no wall behind ${m.key} in room ${m.room}`);
+      origin.copy(from).addScaledVector(n, -wall);
+    }
     const lateral = new THREE.Vector3(0, 1, 0).cross(n).normalize();
     const reach = Math.max(m.depth, 0.6) + 0.3;
     const box = new THREE.Box3();
@@ -506,6 +570,7 @@ export function measureFloor(
       buriedMin = Infinity,
       buriedMax = -Infinity;
     const culprits = new Set<string>();
+    const trim = new Set<string>();
     if (fixtureIds.length) {
       for (let x = -m.halfWidth; x <= m.halfWidth + 1e-9; x += STEP) {
         for (let y = 0.05; y <= 2.5; y += STEP) {
@@ -519,10 +584,13 @@ export function measureFloor(
           const f = firstHit(fixture, fixtureIds, o, dir, hit);
           if (f === undefined) continue;
           const zf = reach - f;
-          const r = firstHit(room, roomIds, o, dir);
+          const roomHit = { tri: -1 };
+          const r = firstHit(room, roomIds, o, dir, roomHit);
           const zr = r === undefined ? -Infinity : reach - r;
-          if (zr < -0.005 || zr >= RELIEF_CUTOFF) {
-            // No wall surface in range here: not a relief sample.
+          if (r === undefined || zr >= RELIEF_CUTOFF) {
+            // No room surface behind the fixture, or one far in front of the wall plane (a hearth or
+            // coffer the ray starts inside): not a relief sample. A hall wall can stand 50-75 mm
+            // behind the mount's plane, so a surface behind it still measures clearance.
             continue;
           }
           samples++;
@@ -532,6 +600,7 @@ export function measureFloor(
           if (zf - zr < -BURIED_EPS) {
             buried++;
             culprits.add(fixture.name[hit.tri]);
+            trim.add(room.name[roomHit.tri]);
             buriedMin = Math.min(buriedMin, y);
             buriedMax = Math.max(buriedMax, y);
           }
@@ -558,6 +627,8 @@ export function measureFloor(
       buried,
       buriedY: buried ? [buriedMin, buriedMax] : null,
       buriedBy: [...culprits],
+      trimBy: [...trim],
+      fixtureTris: fixtureIds.length,
     });
   }
   view.dispose();
