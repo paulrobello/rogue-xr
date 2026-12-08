@@ -1,0 +1,51 @@
+{
+ "errors": [],
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+ "room": 2,
+ "intents": [
+  {
+   "id": "cog-sentry",
+   "intent": {
+    "id": "brace",
+    "intent": "defend",
+    "weight": 2,
+    "effects": [
+     {
+      "type": "block",
+      "amount": 7
+     },
+     {
+      "type": "damage",
+      "amount": 3,
+      "target": "target"
+     }
+    ]
+   }
+  },
+  {
+   "id": "spring-hound",
+   "intent": {
+    "id": "snap",
+    "intent": "attack",
+    "weight": 3,
+    "effects": [
+     {
+      "type": "damage",
+      "amount": 2,
+      "hits": 2,
+      "target": "target"
+     }
+    ]
+   }
+  }
+ ],
+ "stage": {
+  "weak": 2,
+  "vulnerable": 2,
+  "overheat": 1,
+  "wound-up": 1,
+  "plating": 3,
+  "rust": 2,
+  "charge": 2
+ }
+}

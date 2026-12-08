@@ -91,8 +91,9 @@ The shipped files had changed after the scores above, so an independent reviewer
 
 - Hall: independent 80 on the shipped GLB `da48daf828a2` (bar 80). The bench rails join the legs cleanly. Still costing points: a pale firebox lining (L* 47), dark benches (L* 11) and weak floor falloff from the hearth.
 - Corridor: independent 77 on the shipped GLB `f9ac14a4385d56bb`, below the bar. Removing the floor inlay on November 19 took away the passage's only floor feature. The shadow repair itself is clean, with no patch or seam in lightmap-only or textured views. Two older problems remain: pale grey floor stone (L* 35 against the hall's 17 to 21) and hard hourglass lantern cones.
-- Not scored: `hall-closed/hall.glb` (`a114d6ff1e4c2635`), which every hall without a window bay on floor 1 renders, including the entry hall. It has no score and shows pale hairlines along its wainscot panel joins.
-- `scripts/shots/p5-int.mjs` no longer captures: its plan check expects seven rooms on SPIRE002 and the generator now places 29.
+- Closed hall, scored the same evening: independent 74 on the shipped GLB `a114d6ff1e4c2635`, below the bar. It renders in halls without a window bay on floor 1 (on SPIRE002 rooms 0, 8, 9, 20, 23, 24, 26 and 28), including the entry hall. Five of the six points it loses against the open hall's 80 come from walling over the lancet: the north wall has no focal point and no jewel accent (cool pixels 0.00% against 0.54% in the open hall) and its wallpaper is crushed (44% below L* 5 against 14%). The fill itself is clean, with no seam or ghost window light. The pale firebox lining carries over.
+- Wainscot hairlines, confirmed in both hall variants: pale neutral-grey one-pixel lines on the walnut panel joins, peaking at L* 34 in room 0 (closed) and room 22 (open) against L* 7 to 11 in other halls, and visible at the seated eye height. Setting the walnut's environment-map intensity to zero at runtime drops room 0's peak to L* 1.3, so the cause is environment reflection on the shared walnut material, which reports a metalness of 1.0, not the closed bake.
+- `scripts/shots/p5-int.mjs` was repaired the same evening (`e340742`): it compares only the leading seven rooms and holds the room's fight off, and it captures all eight stills again.
 
 ## 5. Gear-shaft and guardian-vault rooms
 
@@ -142,6 +143,7 @@ Files: `assets-source/ui/`, `public/assets/ui/`, `scripts/assets/build_ui_atlas.
 - Creative: fail. The first independent review scored the set 70 of 100 against a bar of 80: icons 62, dice faces 87, glyphs 65, key art 80. The main findings are three script-drawn icons that break the painted family (plating, rust and the cyan charge icon), look-alike blades and shields at chip size, a debuff intent icon in emerald, and a sigil plate guide too faint to show the glyph where it is played. The score block, with 26 hashed captures under `assets-source/ui/staging/`, is in `assets-source/ui/provenance.json`.
 - Owner: pending.
 - Documents corrected against the files and PRD D5: the README and the builder header gave the wrong size for `glyphs.png` (it is 1024x1280), and the art bible still required single-stroke sigils although D5 draws one stroke per trigger press and 12 of the 17 templates take several.
+- Evening re-score after the icon rework (`f92427d`): independent 78 of 100, still below the bar. Icons 80, up from 62. Resolved: charge is candle amber, the debuff intent is ruby, and the vulnerable shield is clearly split from block and defend. Improved: plating and rust carry the family disc and rim but keep flat symbols and duller rims, and the weak dagger can be told from the attack blades at 24 px by its angle and colour while its snap is a small cue. Still open: the unused glyph page with the faint plate guide and the gear glyph (Paul's decisions), weak's small snap, rust's unreadable subject, and the drawn-versus-painted seam.
 
 ## 9. Dice models (brass d6, glass d8)
 
@@ -159,14 +161,15 @@ Files: `assets-source/dice/{brass-d6,glass-d8}/`, `public/assets/dice/...`. Gene
 | 1 Study | pass | pass | pending (re-score in progress, unscored) | pending |
 | 2 Combat table | pass | pass | independent 80 on `cde4d7c` | pending |
 | 3 Cog Sentry | pass | pass | pass (80) | pending |
-| 4a Hall | pass | pass | independent 80 on the shipped `da48daf828a2` (2026-12-07); `hall-closed` unscored | updated hall and fire pending Quest review |
+| 4a Hall | pass | pass | independent 80 on the shipped `da48daf828a2` (2026-12-07) | updated hall and fire pending Quest review |
 | 4b Corridor | pass | pass | fail (independent 77 on the shipped `f9ac14a4385d56bb`, 2026-12-07) | pending |
+| 4c Closed hall | pass | pass | fail (independent 74 on the shipped `a114d6ff1e4c2635`, 2026-12-07) | pending |
 | 5a Gear-shaft | pass | pass | independent 81 on `8428cd8`, unchanged since | pending |
 | 5b Guardian-vault | pass | pass | independent 82 on the shipped `97d979de11c2c0e8` (2026-12-07) | pending |
 | 6a Spring Hound | pass | pass | pass (82) | pending |
 | 6b Bellows Golem | pass | pass | pass (82) | pending |
 | 7a Orrery Warden | pass | pass | pass (82) | pending |
 | 7b Grand Escapement | fail (F4) | pass | pass (80) | pending |
-| 8 UI, dice faces, glyphs, key art | pass (rechecked 2026-12-07) | pass | fail (independent 70 on 2026-12-07) | pending |
+| 8 UI, dice faces, glyphs, key art | pass (rechecked 2026-12-07) | pass | fail (independent 78 on 2026-12-07 after the icon rework, was 70) | pending |
 | 9a Brass d6 | pass | pass | pass (83) | pending |
 | 9b Glass d8 | pass | pass | pass (87) | pending |

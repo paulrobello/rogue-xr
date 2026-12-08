@@ -72,5 +72,298 @@
     }
   },
   "geometry": "North lancet cutout and frame omitted; frieze continuous across former lancet; fireplace breast opening and chimney gap retained.",
-  "lighting": "Hall sun and window sky removed before baking; fireplace and other hall lights retained."
+  "lighting": "Hall sun and window sky removed before baking; fireplace and other hall lights retained.",
+  "license": "Original work generated in Blender from a checked-in script; concept references from Paul's paid Higgsfield plan (Terms of Use 4.4)",
+  "approvals": [
+    {
+      "who": "Paul",
+      "when": "2026-11-16",
+      "gate": "concept",
+      "status": "approved",
+      "evidence": "Paul, 2026-11-16, in the rogue-xr session: \"yes to all Quick picks\" (D10: accept the rooms as built in the study-kit language, no new room concept sheets)"
+    },
+    {
+      "gate": "technical",
+      "status": "approved",
+      "who": "orchestrating Claude session running validate-generated-assets",
+      "when": "2026-12-07",
+      "evidence": "asset-check covers the closed variant as a hall; all 10 recorded hashes (generator, six dependencies, three runtime files) match the files on disk."
+    },
+    {
+      "gate": "rights",
+      "status": "approved",
+      "who": "orchestrating Claude session running validate-generated-assets",
+      "when": "2026-12-07",
+      "evidence": "Original Blender work from a checked-in script; the concept references come from Paul's paid Higgsfield plan under its Terms of Use section 4.4, the same evidence as the open hall."
+    },
+    {
+      "gate": "creative",
+      "status": "failed",
+      "notes": "independent 74/100 on 2026-12-07 against a bar of 80; see independentScore for the fixes"
+    },
+    {
+      "gate": "owner",
+      "status": "pending",
+      "notes": "in-engine look approval (docs/blender-kit-project.md ruling 3)"
+    }
+  ],
+  "independentScore": {
+    "score": 74,
+    "date": "2026-12-07",
+    "scale": "0-100 visual fidelity to the art bible and study-kit language",
+    "scorer": "independent reviewer (Claude Opus; did not build the asset)",
+    "acceptanceBar": 80,
+    "clearsBar": false,
+    "build": "a114d6ff1e4c2635",
+    "previousScore": null,
+    "rubric": [
+      {
+        "criterion": "form, layout and proportions",
+        "points": 24,
+        "max": 30,
+        "note": "Carried from the open hall: a 10 x 10 m box, a small fireplace, and 0.9 m benches that read as stools at room scale. New in this variant: the walled bay is built cleanly. The frieze and picture rail run straight across the former lancet, there is no seam or patch at the old opening (hc9-bay-front 2x crop), and the chimney gap is kept. The north wall east of the door is now a blank 4 m run of damask between the door frame and the corner torchere (hc0-bay-front, hc8-hero-seated). With the lancet gone the hearth is the only vertical accent on that wall, so the composition sits lopsided toward the west. -1 against the open hall."
+      },
+      {
+        "criterion": "signature features: gathering space",
+        "points": 18,
+        "max": 25,
+        "note": "Present and legible from the seated pose (hc0-hero-seated): fire, floor compass, gear chandelier, four torcheres and both benches. Missing: the stained-glass lancet and its coloured floor patch are gone, with 0.00% cool jewel pixels in the room-0 hero against 0.54% in room 7. The point the eye went to across the room is gone. Carried over: nothing groups seating toward the hearth. -2 against the open hall."
+      },
+      {
+        "criterion": "surface detail and material read",
+        "points": 13,
+        "max": 20,
+        "note": "Walnut grain, damask and stone read as they do in the open hall. The prior fix is still open: the firebox lining is pale (inner lining L* 73.9, p90 97.9; surround L* 45.3, against walnut at L* 17), so the flames do not silhouette (hc0-firebox-close). New finding for this file: pale neutral-grey one-pixel hairlines along the wainscot panel joins in the entry hall (room 0), up to L* 34 on a field of L* 2 to 3. They are visible at seated height. The cause is environment reflection on the walnut, not this bake: the same hairline appears in open hall room 22 (see findings). It still ships in the first room a player sees with this file. -1 against the open hall, which was not charged for it only because its review shot room 7."
+      },
+      {
+        "criterion": "colour, value and lighting mood",
+        "points": 10,
+        "max": 15,
+        "note": "Warm and low (room-0 hero L* 15.0, mean saturation 0.785, 24.9% below L* 5). The torchere pools and the hearth read. Losing the lancet removes every jewel accent the bible relies on (\"stained glass throws coloured patches on the floor\"). Without the sky fill the north wallpaper drops into crushed, over-saturated dark: wallpaper-only box 43.6% below L* 5 at saturation 0.89, against 13.9% at 0.72 in room 7 (L* mean 10.2 and 10.3). Carried over: weak room-scale falloff on the floor (near and mid bands L* 18.5 and 19.3). -2 against the open hall."
+      },
+      {
+        "criterion": "readability and comfort at seated VR distance",
+        "points": 9,
+        "max": 10,
+        "note": "Doorways, compass, fire and chandelier read at 1.2 m. Same as the open hall: the benches recede into the wainscot (room-0 bench box L* 11.4, 40% below L* 5)."
+      }
+    ],
+    "topFixes": [
+      "Give the closed north wall a replacement focal piece and a jewel accent where the lancet was, so the room keeps a point of interest and a cool counter-note: for example a brass-framed jewel roundel or a lit niche with a gem inlay, baked into the lightmap so it also throws a small coloured patch.",
+      "Lift the north wallpaper out of crushed dark. It is now 44% below L* 5 against 14% in the open hall. Use a warm fill bounce or a wall sconce on the former bay to replace the removed sky light.",
+      "Darken the firebox lining (inner lining L* 74 now) to a soot-warm dark so the flames silhouette. This is carried over from the open hall.",
+      "Remove the neutral-grey hairlines on the wainscot panel joins. They come from environment reflection on hall_walnut, which reports a metalness factor of 1.0 with envMapIntensity 0.12. Check the walnut ORM metal channel and roughness at the joins in both hall GLBs, since open hall room 22 shows it too."
+    ],
+    "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000, deviceScaleFactor 1. The served GLB and lightmap from :4261 hash identical to public/assets/rooms/hall-closed/. First ran the repo script scripts/shots/p5-int.mjs --only hall,hall-sealed: exit 0, both poses reached in room 0. Then /tmp/rxr-review-hallclosed/scripts/shoot-local.mjs placed the rig in room-local metres (converted through roomGroups[i].localToWorld), turned it through the desktop drag path, held the room fight with encounter.cooldown, and hid the HUD and VR button. Identical local poses were shot across closed and open halls. Which halls render this file was read at runtime from each roomGroup material set (hall_wallpaper present, hall_stained-glass absent). SPIRE002 closed-hall rooms: 0, 8, 9, 20, 23, 24, 26, 28. Halls 15 and 16 are stone-kit rooms and do not use it. Measurements were done in Pillow/numpy (sRGB to CIE L*, HSV), with crops at 2-3x nearest-neighbour and per-join row profiles. One diagnostic altered a material: hall_walnut envMapIntensity was set to 0 in room 0 at runtime. A normal-map diagnostic was discarded as invalid because the shared material was not restored. Runtime dressing (table decor, notice boards, gates, automatons, HUD) is excluded from scoring. Host load average ran from 44 to 133 during capture. That does not affect stills, and no timing was measured. Desktop only. No repo edits.",
+    "findings": [
+      {
+        "where": "wainscot panel joins, entry hall (room 0) east wall; also open hall room 22",
+        "severity": "low-medium (visible at seated height in the first room)",
+        "costsPoints": true,
+        "detail": "Confirmed. Pale neutral-grey one-pixel hairlines on the panel joins. At the earlier reviewer pose (room-local eye 2.9, 0.45, -3.9) the join at x 997-1003 peaks at L* 34.2 / 30.1 / 24.4 at rows 250 / 320 / 400, RGB about 82,80,79, against a walnut field of L* 2.0-2.8. The same local pose reads 15.5 / 14.1 / 1.5 in closed room 8, 6.7 / 6.1 / 4.6 in closed room 9, 10.9 / 8.9 / 9.9 in open rooms 7 and 13, and 34.1 / 29.7 / 24.2 in open room 22. Room 22 uses hall.glb with the same turns as room 0, so the hairline does not come from the closed bake or lightmap. Rooms 0 and 9 share one hall_walnut material instance (same lightmap, envMap PMREM, envMapIntensity 0.12, metalness 1.0). Setting envMapIntensity to 0 drops the room-0 join peak to L* 1.3. The cause is environment reflection on the walnut joins. The exact view and placement trigger is not settled: room 8 has the same turns as rooms 0 and 22 but shows a weaker line, and none at row 400. The earlier hall-80 note \"no pale hairlines in room 7\" holds for room 7 only."
+      },
+      {
+        "where": "north wall, former lancet bay",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "No stained glass and no coloured floor patch: cool jewel pixels 0.00% in the room-0 and room-8 heroes against 0.54% in open room 7. The north wall has no focal point east of the door, and the wallpaper there is crushed dark (43.6% below L* 5 against 13.9% in room 7)."
+      },
+      {
+        "where": "north wall, former lancet bay (build quality)",
+        "severity": "none (positive)",
+        "costsPoints": false,
+        "detail": "The fill is clean. Frieze and picture rail are continuous, there is no ghost window light on wall or floor, no visible seam at the old opening, and the chimney gap is kept (hc0-bay-front, hc9-bay-front 2x)."
+      },
+      {
+        "where": "hearth",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Firebox lining pale (inner lining L* 73.9, p90 97.9; surround L* 45.3), so the flames do not silhouette. Carried over from the open hall."
+      },
+      {
+        "where": "benches",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "Dark against the wainscot from the seated pose (room-0 bench box L* 11.4, 40.3% below L* 5). Carried over."
+      },
+      {
+        "where": "floor",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "Little room-scale falloff (near band L* 18.5, mid band 19.3). Carried over."
+      }
+    ],
+    "evidence": [
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-p5-int-hall.jpg",
+        "sha256": "be581aee32a36a12caf8540f9bfcf8bacb3c02b57ef2a8908014d5fead6b8b05"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-p5-int-hall-sealed.jpg",
+        "sha256": "2a391f835172a37e57521dd433801b87a333cd813eaa126fbfbd3cf71fd38126"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-hero-seated.jpg",
+        "sha256": "089a2873b4288f31c6afb05ace0bdec7f06c925337c050973b102bd11b7df6c4",
+        "note": "captured as hc0-hero-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall7-hero-seated.jpg",
+        "sha256": "464db9fb6b60c3572c480dbeff3d4a5c87aa30d93f2ab2455f6d4c3b69326aad",
+        "note": "captured as hall7-hero-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc8-hero-seated.jpg",
+        "sha256": "b64131c540334edf5ec2d0433334e031d6fb759913753aac8f9c1d836e0adc94",
+        "note": "captured as hc8-hero-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc9-hero-seated.jpg",
+        "sha256": "721d17ad2bd33f13ae005f06625681625608b0d6a6e0bba68fbe84ab00d897e6",
+        "note": "captured as hc9-hero-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-bay-front.jpg",
+        "sha256": "b18cf4e391ea84eac944eb583bf0ab982dc3dbafc5214400c64bb3acb5b4334a",
+        "note": "captured as hc0-bay-front.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-bay-oblique-w.jpg",
+        "sha256": "d2a540faab6c1e3bbcc3e1c4876a6029790cd2e91c1854de435244c22f7be932",
+        "note": "captured as hc0-bay-oblique-w.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-bay-oblique-e.jpg",
+        "sha256": "d7dff334a0d66718afb9f26b9d6136e0d89f43487acf597f589b6d66a760c94e",
+        "note": "captured as hc0-bay-oblique-e.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc9-bay-front.jpg",
+        "sha256": "48140288a82e6d79475c9be220142e27480c5d2bdb828824746844502ca84dc9",
+        "note": "captured as hc9-bay-front.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc9-bay-front-filled-bay-2x.jpg",
+        "sha256": "f7851af2fc8d9c4e3ef6998033af0118860b1723ede24cf0161f51924debd41d",
+        "note": "captured as hc9-bay-front-filled-bay-2x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-firebox-close.jpg",
+        "sha256": "f42a19f0c1aa2b4b45b5a1b80b7b9f4e7f011a5a1cd07fdce7828bc72e221e64",
+        "note": "captured as hc0-firebox-close.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-firebox-2x.jpg",
+        "sha256": "7af539496bc2456a10d7e57415746fd954f23ba877fb0c8934fa7850a7d13003",
+        "note": "captured as hc0-firebox-2x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wide-sw.jpg",
+        "sha256": "67220793a1886ce9eeed9e418a2d5d4c01c07d768708ae332fbed2d74966884f",
+        "note": "captured as hc0-wide-sw.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wide-se.jpg",
+        "sha256": "39796d35375dec9fd8c7ef59bc79118a90492d80661efcb28a5c4c4a7c026b3f",
+        "note": "captured as hc0-wide-se.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wainscot-w-front.jpg",
+        "sha256": "e889fd3932ce29b2d1a2fce7ba59eccc4ce3b381aaae24d9739080abb88e7ebd",
+        "note": "captured as hc0-wainscot-w-front.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall7-wainscot-w-front.jpg",
+        "sha256": "aa35bab17313c30e5e4e714360ca3ebaefecdd2e739f8b1169e2fab047e157bf",
+        "note": "captured as hall7-wainscot-w-front.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wainscot-w-graze.jpg",
+        "sha256": "4b40c452fda129718f13e512f880a3d4cd0a9e6674650148da359a5cf502b4ad",
+        "note": "captured as hc0-wainscot-w-graze.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wainscot-e-low-seampose.jpg",
+        "sha256": "a4a05f6727ad915d0e4d685669345c694bac54fc262e95a4bea46bc9a5a9e9f3",
+        "note": "captured as hc0-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc8-wainscot-e-low-seampose.jpg",
+        "sha256": "0be4192678a3586b8f16ab1db4cf9fdb1ba27ca71267fa7a3a6cd4cdd398b806",
+        "note": "captured as hc8-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc9-wainscot-e-low-seampose.jpg",
+        "sha256": "49ccd2c685599c00b439976265bc481b97c127fd2bb1e7f45cb051389864ae33",
+        "note": "captured as hc9-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall7-wainscot-e-low-seampose.jpg",
+        "sha256": "11706ed3e02d85e7571d6407d335724cc2e1244d2e315a40b546925cf525af8a",
+        "note": "captured as hall7-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall13-wainscot-e-low-seampose.jpg",
+        "sha256": "78c71a4bf1ca80fdfc6fa49483c32ca056cc68deaa8ee44ea9c710033d9ca2a3",
+        "note": "captured as hall13-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall22-wainscot-e-low-seampose.jpg",
+        "sha256": "5b3fa294070a50a56e6278d5be7b546ea4b305a296c0fdcd9c8aa271c6ee34ad",
+        "note": "captured as hall22-wainscot-e-low-seampose.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wainscot-e-low-seampose-joins-3x.jpg",
+        "sha256": "f6f55c5de34d9543e6cf821bd19834b5ff28169507a396a6802f6cbaa70e6165",
+        "note": "captured as hc0-wainscot-e-low-seampose-joins-3x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc9-wainscot-e-low-seampose-joins-3x.jpg",
+        "sha256": "dd690f6faed191dffc83944b3b71bda4898b700648cb6a0a4fe80874ab8994be",
+        "note": "captured as hc9-wainscot-e-low-seampose-joins-3x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall22-wainscot-e-low-seampose-joins-3x.jpg",
+        "sha256": "93b967798d83a96d91fb43de6a768d4fab4a87d549dd5ee6e1d8d78ea30ff9fb",
+        "note": "captured as hall22-wainscot-e-low-seampose-joins-3x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hc0-wainscot-e-seated.jpg",
+        "sha256": "48766e5881d63abcf4c54a219e09eff65a672990f46c2524fd887b682db17652",
+        "note": "captured as hc0-wainscot-e-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall22-wainscot-e-seated.jpg",
+        "sha256": "fc34f9690493d6000c1873f9479381be85e5c2eb83023fbef85a9330d1b04cd2",
+        "note": "captured as hall22-wainscot-e-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-hall7-wainscot-e-seated.jpg",
+        "sha256": "eaf046347cea4a525b17da73d8b401db2e5967d17e31414a1f49e63e534d4303",
+        "note": "captured as hall7-wainscot-e-seated.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-diag-hc0-seampose-baseline.jpg",
+        "sha256": "a4a05f6727ad915d0e4d685669345c694bac54fc262e95a4bea46bc9a5a9e9f3",
+        "note": "captured as diag-hc0-seampose-baseline.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-07-diag-hc0-seampose-walnut-noenv.jpg",
+        "sha256": "9555c2ff81a7433e667d7fe6a2726abcb4ea7dd3178dad93fc725519827d6a7e",
+        "note": "captured as diag-hc0-seampose-walnut-noenv.png, kept as JPEG"
+      },
+      {
+        "path": "public/assets/rooms/hall-closed/hall.glb",
+        "sha256": "a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4"
+      },
+      {
+        "path": "public/assets/rooms/hall-closed/hall.lightmap.ktx2",
+        "sha256": "42e0d39f1712566ad5668a1686aeaa475e07540111c808efb39c9f60ed71721a"
+      },
+      {
+        "path": "docs/art-bible.md",
+        "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
+      }
+    ]
+  }
 }
