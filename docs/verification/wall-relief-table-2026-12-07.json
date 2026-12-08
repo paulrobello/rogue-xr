@@ -1,912 +1,615 @@
 [
- {
-  "fixture": "chimes:chimes",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/baked",
-   "hall/boiler",
-   "study/baked"
-  ],
-  "mounts": 32,
-  "heightRange": [
-   1.21,
-   1.89
-  ],
-  "minGap": 0.063,
-  "worstRelief": 0.108,
-  "minClearance": 0.001,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "commission:commission-ledger",
-  "roomKits": [
-   "hall/baked"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.17,
-   1.77
-  ],
-  "minGap": 0.14,
-  "worstRelief": 0.055,
-  "minClearance": 0.096,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "calibration:calibration-chart",
-  "roomKits": [
-   "hall/baked"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.17,
-   1.81
-  ],
-  "minGap": 0.12,
-  "worstRelief": 0.035,
-  "minClearance": 0.12,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "valvehouse:valvehouse-joint",
-  "roomKits": [
-   "hall/baked"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.61,
-   1.81
-  ],
-  "minGap": 0.029,
-  "worstRelief": 0.055,
-  "minClearance": 0.026,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "valvehouse:valvehouse-supply",
-  "roomKits": [
-   "corridor/baked",
-   "hall/baked"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.85,
-   1.65
-  ],
-  "minGap": 0.167,
-  "worstRelief": 0.04,
-  "minClearance": 0.127,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "valvehouse:valvehouse-delivery",
-  "roomKits": [
-   "study/timber",
-   "study/valvehouse"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.09,
-   1.69
-  ],
-  "minGap": 0.136,
-  "worstRelief": 0.062,
-  "minClearance": 0.074,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "float-elevator:reservoir",
-  "roomKits": [
-   "hall/reservoir"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.81
-  ],
-  "minGap": 0.512,
-  "worstRelief": 0.033,
-  "minClearance": 0.512,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "float-elevator:reservoir-clue",
-  "roomKits": [
-   "corridor/baked",
-   "hall/baked",
-   "hall/stencil",
-   "study/baked",
-   "study/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.37,
-   1.61
-  ],
-  "minGap": 0.061,
-  "worstRelief": 0.04,
-  "minClearance": 0.021,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "shadow-stencil:shadow-stencil",
-  "roomKits": [
-   "hall/stencil"
-  ],
-  "mounts": 13,
-  "heightRange": [
-   0.05,
-   1.65
-  ],
-  "minGap": 0.218,
-  "worstRelief": 0.062,
-  "minClearance": 0.189,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "shadow-stencil:shadow-stencil-plate",
-  "roomKits": [
-   "corridor/baked",
-   "hall/baked",
-   "hall/reservoir"
-  ],
-  "mounts": 15,
-  "heightRange": [
-   1.37,
-   1.53
-  ],
-  "minGap": 0.151,
-  "worstRelief": 0.015,
-  "minClearance": 0.151,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "stone-furnishings:stone-shelf",
-  "roomKits": [
-   "hall/boiler",
-   "hall/reservoir",
-   "hall/stencil",
-   "hall/timber",
-   "study/boiler",
-   "study/cloister",
-   "study/dungeon",
-   "study/timber",
-   "study/valvehouse"
-  ],
-  "mounts": 210,
-  "heightRange": [
-   0.05,
-   2.13
-  ],
-  "minGap": 0.352,
-  "worstRelief": 0.062,
-  "minClearance": 0.352,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "stone-furnishings:stone-torch-left",
-  "roomKits": [
-   "hall/boiler",
-   "hall/reservoir",
-   "hall/stencil",
-   "hall/timber",
-   "study/boiler",
-   "study/dungeon",
-   "study/timber"
-  ],
-  "mounts": 175,
-  "heightRange": [
-   1.57,
-   2.13
-  ],
-  "minGap": 0.054,
-  "worstRelief": 0.03,
-  "minClearance": 0.025,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "stone-furnishings:stone-torch-right",
-  "roomKits": [
-   "hall/boiler",
-   "hall/reservoir",
-   "hall/stencil",
-   "study/boiler",
-   "study/dungeon",
-   "study/timber"
-  ],
-  "mounts": 129,
-  "heightRange": [
-   1.57,
-   2.13
-  ],
-  "minGap": 0.054,
-  "worstRelief": 0.03,
-  "minClearance": 0.025,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "themed-furnishings:themed-shelf",
-  "roomKits": [
-   "hall/baked",
-   "hall/boiler",
-   "hall/timber",
-   "study/baked",
-   "study/boiler"
-  ],
-  "mounts": 458,
-  "heightRange": [
-   0.05,
-   2.09
-  ],
-  "minGap": 0.226,
-  "worstRelief": 0.095,
-  "minClearance": 0.226,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "themed-furnishings:themed-light",
-  "roomKits": [
-   "hall/boiler",
-   "hall/timber",
-   "study/boiler"
-  ],
-  "mounts": 198,
-  "heightRange": [
-   1.57,
-   2.13
-  ],
-  "minGap": 0.054,
-  "worstRelief": 0.05,
-  "minClearance": 0.007,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "commission:return-spring",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/baked"
-  ],
-  "mounts": 9,
-  "heightRange": [
-   1.17,
-   1.33
-  ],
-  "minGap": 0.258,
-  "worstRelief": 0.04,
-  "minClearance": 0.238,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:-",
-  "roomKits": [
-   "gear-shaft/baked",
-   "hall/timber"
-  ],
-  "mounts": 32,
-  "heightRange": [
-   0.05,
-   2.33
-  ],
-  "minGap": 0.217,
-  "worstRelief": 0.096,
-  "minClearance": 0.122,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:archive-record",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.77,
-   1.37
-  ],
-  "minGap": 0.044,
-  "worstRelief": 0.05,
-  "minClearance": -0.004,
-  "buriedSamples": 3,
-  "buriedHeights": [
-   1.05,
-   1.21
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "calibration:counterweight-pickup",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.49,
-   1.61
-  ],
-  "minGap": 0.212,
-  "worstRelief": 0.037,
-  "minClearance": 0.175,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "calibration:calibration-bench",
-  "roomKits": [
-   "corridor/baked",
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.05,
-   1.89
-  ],
-  "minGap": 0.085,
-  "worstRelief": 0.108,
-  "minClearance": -0.016,
-  "buriedSamples": 32,
-  "buriedHeights": [
-   1.85,
-   1.85
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "calibration:orrery-key",
-  "roomKits": [
-   "gear-shaft/baked"
-  ],
-  "mounts": 8,
-  "heightRange": [
-   1.25,
-   1.73
-  ],
-  "minGap": 0.05,
-  "worstRelief": 0.0,
-  "minClearance": 0.05,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "dispatch:dispatch-send",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.61
-  ],
-  "minGap": 0.044,
-  "worstRelief": 0.05,
-  "minClearance": 0.004,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "dispatch:dispatch-return",
-  "roomKits": [
-   "corridor/baked",
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.45
-  ],
-  "minGap": 0.033,
-  "worstRelief": 0.08,
-  "minClearance": -0.007,
-  "buriedSamples": 13,
-  "buriedHeights": [
-   1.17,
-   1.17
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "dispatch:dispatch-storage",
-  "roomKits": [
-   "hall/boiler"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.53
-  ],
-  "minGap": 0.142,
-  "worstRelief": 0.062,
-  "minClearance": 0.112,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "speaking-pipes:speaking-pipes-sender",
-  "roomKits": [
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 14,
-  "heightRange": [
-   0.05,
-   1.57
-  ],
-  "minGap": 0.297,
-  "worstRelief": 0.062,
-  "minClearance": 0.249,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "speaking-pipes:speaking-pipes-receiver",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked"
-  ],
-  "mounts": 12,
-  "heightRange": [
-   0.05,
-   1.65
-  ],
-  "minGap": 0.263,
-  "worstRelief": 0.04,
-  "minClearance": 0.222,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "speaking-pipes:speaking-pipes-cistern",
-  "roomKits": [
-   "hall/boiler"
-  ],
-  "mounts": 14,
-  "heightRange": [
-   0.05,
-   1.61
-  ],
-  "minGap": 0.011,
-  "worstRelief": 0.033,
-  "minClearance": 0.011,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "reliquary:reliquary-plate",
-  "roomKits": [
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 14,
-  "heightRange": [
-   0.81,
-   1.85
-  ],
-  "minGap": 0.128,
-  "worstRelief": 0.108,
-  "minClearance": 0.034,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "reliquary:reliquary-rubbing",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/boiler"
-  ],
-  "mounts": 14,
-  "heightRange": [
-   0.85,
-   1.85
-  ],
-  "minGap": 0.124,
-  "worstRelief": 0.108,
-  "minClearance": 0.034,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "spring-tension:spring-tension",
-  "roomKits": [
-   "hall/boiler",
-   "study/boiler"
-  ],
-  "mounts": 9,
-  "heightRange": [
-   0.05,
-   2.09
-  ],
-  "minGap": 0.225,
-  "worstRelief": 0.062,
-  "minClearance": 0.195,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "calibration:calibration-gear",
-  "roomKits": [
-   "corridor/baked",
-   "gear-shaft/baked",
-   "hall/boiler",
-   "study/boiler"
-  ],
-  "mounts": 24,
-  "heightRange": [
-   1.29,
-   1.69
-  ],
-  "minGap": 0.109,
-  "worstRelief": 0.032,
-  "minClearance": 0.077,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "dark-circuit:dark-circuit-switchboard",
-  "roomKits": [
-   "hall/boiler",
-   "study/boiler"
-  ],
-  "mounts": 5,
-  "heightRange": [
-   0.93,
-   2.01
-  ],
-  "minGap": 0.125,
-  "worstRelief": 0.0,
-  "minClearance": 0.125,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:brew-bench",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.45
-  ],
-  "minGap": 0.422,
-  "worstRelief": 0.095,
-  "minClearance": 0.391,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:recipe-tablet",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.21,
-   1.65
-  ],
-  "minGap": 0.131,
-  "worstRelief": 0.066,
-  "minClearance": 0.115,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:specimen",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 32,
-  "heightRange": [
-   0.05,
-   1.17
-  ],
-  "minGap": 0.377,
-  "worstRelief": 0.095,
-  "minClearance": 0.348,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:conservatory-specimen-stand",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.13
-  ],
-  "minGap": 0.366,
-  "worstRelief": 0.084,
-  "minClearance": 0.358,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:striking-clock",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   2.25
-  ],
-  "minGap": 0.2,
-  "worstRelief": 0.095,
-  "minClearance": 0.168,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:striking-clock-clue",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.89
-  ],
-  "minGap": 0.023,
-  "worstRelief": 0.084,
-  "minClearance": 0.012,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "conservatory:wizard-portrait",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 32,
-  "heightRange": [
-   0.05,
-   2.13
-  ],
-  "minGap": 0.063,
-  "worstRelief": 0.095,
-  "minClearance": 0.031,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "conservatory:caretaker",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 32,
-  "heightRange": [
-   0.05,
-   1.89
-  ],
-  "minGap": 0.023,
-  "worstRelief": 0.084,
-  "minClearance": 0.018,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "prism:prism-station",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.69
-  ],
-  "minGap": 0.191,
-  "worstRelief": 0.095,
-  "minClearance": 0.154,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "prism:prism-clue",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.33,
-   1.61
-  ],
-  "minGap": 0.067,
-  "worstRelief": 0.051,
-  "minClearance": 0.016,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "tight"
- },
- {
-  "fixture": "prism:prism-study-display",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.05,
-   1.33
-  ],
-  "minGap": 0.42,
-  "worstRelief": 0.062,
-  "minClearance": 0.42,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "pendulum:pendulum-gallery-station",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   0.21,
-   2.05
-  ],
-  "minGap": 0.196,
-  "worstRelief": 0.095,
-  "minClearance": 0.101,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "borrowed-light:borrowed-light-reflector",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.33,
-   1.81
-  ],
-  "minGap": 0.027,
-  "worstRelief": 0.051,
-  "minClearance": -0.024,
-  "buriedSamples": 80,
-  "buriedHeights": [
-   1.69,
-   1.81
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "borrowed-light:borrowed-light-relay",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.33,
-   1.81
-  ],
-  "minGap": 0.027,
-  "worstRelief": 0.051,
-  "minClearance": -0.024,
-  "buriedSamples": 160,
-  "buriedHeights": [
-   1.69,
-   1.81
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "borrowed-light:borrowed-light-key",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 16,
-  "heightRange": [
-   1.33,
-   1.81
-  ],
-  "minGap": 0.027,
-  "worstRelief": 0.051,
-  "minClearance": -0.024,
-  "buriedSamples": 120,
-  "buriedHeights": [
-   1.69,
-   1.81
-  ],
-  "verdict": "buried"
- },
- {
-  "fixture": "drum-gallery:drum-gallery",
-  "roomKits": [
-   "hall/timber"
-  ],
-  "mounts": 5,
-  "heightRange": [
-   0.89,
-   2.09
-  ],
-  "minGap": 0.192,
-  "worstRelief": 0.03,
-  "minClearance": 0.162,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- },
- {
-  "fixture": "drum-gallery:drum-gallery-clue",
-  "roomKits": [
-   "corridor/baked",
-   "hall/timber"
-  ],
-  "mounts": 5,
-  "heightRange": [
-   1.41,
-   1.57
-  ],
-  "minGap": 0.132,
-  "worstRelief": 0.016,
-  "minClearance": 0.116,
-  "buriedSamples": 0,
-  "buriedHeights": null,
-  "verdict": "clear"
- }
+  {
+    "fixture": "chimes:chimes",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/baked", "hall/boiler", "study/baked"],
+    "mounts": 32,
+    "heightRange": [1.21, 1.89],
+    "minGap": 0.063,
+    "worstRelief": 0.108,
+    "minClearance": 0.001,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "commission:commission-ledger",
+    "roomKits": ["hall/baked"],
+    "mounts": 16,
+    "heightRange": [1.17, 1.77],
+    "minGap": 0.14,
+    "worstRelief": 0.055,
+    "minClearance": 0.096,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "calibration:calibration-chart",
+    "roomKits": ["hall/baked"],
+    "mounts": 16,
+    "heightRange": [1.17, 1.81],
+    "minGap": 0.12,
+    "worstRelief": 0.035,
+    "minClearance": 0.12,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "valvehouse:valvehouse-joint",
+    "roomKits": ["hall/baked"],
+    "mounts": 16,
+    "heightRange": [0.61, 1.81],
+    "minGap": 0.029,
+    "worstRelief": 0.055,
+    "minClearance": 0.026,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "valvehouse:valvehouse-supply",
+    "roomKits": ["corridor/baked", "hall/baked"],
+    "mounts": 16,
+    "heightRange": [0.85, 1.65],
+    "minGap": 0.167,
+    "worstRelief": 0.04,
+    "minClearance": 0.127,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "valvehouse:valvehouse-delivery",
+    "roomKits": ["study/timber", "study/valvehouse"],
+    "mounts": 16,
+    "heightRange": [0.09, 1.69],
+    "minGap": 0.136,
+    "worstRelief": 0.062,
+    "minClearance": 0.074,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "float-elevator:reservoir",
+    "roomKits": ["hall/reservoir"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.81],
+    "minGap": 0.512,
+    "worstRelief": 0.033,
+    "minClearance": 0.512,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "float-elevator:reservoir-clue",
+    "roomKits": ["corridor/baked", "hall/baked", "hall/stencil", "study/baked", "study/boiler"],
+    "mounts": 16,
+    "heightRange": [1.37, 1.61],
+    "minGap": 0.061,
+    "worstRelief": 0.04,
+    "minClearance": 0.021,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "shadow-stencil:shadow-stencil",
+    "roomKits": ["hall/stencil"],
+    "mounts": 13,
+    "heightRange": [0.05, 1.65],
+    "minGap": 0.218,
+    "worstRelief": 0.062,
+    "minClearance": 0.189,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "shadow-stencil:shadow-stencil-plate",
+    "roomKits": ["corridor/baked", "hall/baked", "hall/reservoir"],
+    "mounts": 15,
+    "heightRange": [1.37, 1.53],
+    "minGap": 0.151,
+    "worstRelief": 0.015,
+    "minClearance": 0.151,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "stone-furnishings:stone-shelf",
+    "roomKits": [
+      "hall/boiler",
+      "hall/reservoir",
+      "hall/stencil",
+      "hall/timber",
+      "study/boiler",
+      "study/cloister",
+      "study/dungeon",
+      "study/timber",
+      "study/valvehouse"
+    ],
+    "mounts": 210,
+    "heightRange": [0.05, 2.13],
+    "minGap": 0.352,
+    "worstRelief": 0.062,
+    "minClearance": 0.352,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "stone-furnishings:stone-torch-left",
+    "roomKits": [
+      "hall/boiler",
+      "hall/reservoir",
+      "hall/stencil",
+      "hall/timber",
+      "study/boiler",
+      "study/dungeon",
+      "study/timber"
+    ],
+    "mounts": 175,
+    "heightRange": [1.57, 2.13],
+    "minGap": 0.054,
+    "worstRelief": 0.03,
+    "minClearance": 0.025,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "stone-furnishings:stone-torch-right",
+    "roomKits": [
+      "hall/boiler",
+      "hall/reservoir",
+      "hall/stencil",
+      "study/boiler",
+      "study/dungeon",
+      "study/timber"
+    ],
+    "mounts": 129,
+    "heightRange": [1.57, 2.13],
+    "minGap": 0.054,
+    "worstRelief": 0.03,
+    "minClearance": 0.025,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "themed-furnishings:themed-shelf",
+    "roomKits": ["hall/baked", "hall/boiler", "hall/timber", "study/baked", "study/boiler"],
+    "mounts": 458,
+    "heightRange": [0.05, 2.09],
+    "minGap": 0.226,
+    "worstRelief": 0.095,
+    "minClearance": 0.226,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "themed-furnishings:themed-light",
+    "roomKits": ["hall/boiler", "hall/timber", "study/boiler"],
+    "mounts": 198,
+    "heightRange": [1.57, 2.13],
+    "minGap": 0.054,
+    "worstRelief": 0.05,
+    "minClearance": 0.007,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "commission:return-spring",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/baked"],
+    "mounts": 9,
+    "heightRange": [1.17, 1.33],
+    "minGap": 0.258,
+    "worstRelief": 0.04,
+    "minClearance": 0.238,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:-",
+    "roomKits": ["gear-shaft/baked", "hall/timber"],
+    "mounts": 32,
+    "heightRange": [0.05, 2.33],
+    "minGap": 0.217,
+    "worstRelief": 0.096,
+    "minClearance": 0.122,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:archive-record",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler"],
+    "mounts": 16,
+    "heightRange": [0.77, 1.37],
+    "minGap": 0.044,
+    "worstRelief": 0.05,
+    "minClearance": -0.004,
+    "buriedSamples": 3,
+    "buriedHeights": [1.05, 1.21],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "calibration:counterweight-pickup",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler"],
+    "mounts": 16,
+    "heightRange": [1.49, 1.61],
+    "minGap": 0.212,
+    "worstRelief": 0.037,
+    "minClearance": 0.175,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "calibration:calibration-bench",
+    "roomKits": ["corridor/baked", "hall/boiler"],
+    "mounts": 16,
+    "heightRange": [1.05, 1.89],
+    "minGap": 0.085,
+    "worstRelief": 0.108,
+    "minClearance": -0.016,
+    "buriedSamples": 32,
+    "buriedHeights": [1.85, 1.85],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "calibration:orrery-key",
+    "roomKits": ["gear-shaft/baked"],
+    "mounts": 8,
+    "heightRange": [1.25, 1.73],
+    "minGap": 0.05,
+    "worstRelief": 0.0,
+    "minClearance": 0.05,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "dispatch:dispatch-send",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.61],
+    "minGap": 0.044,
+    "worstRelief": 0.05,
+    "minClearance": 0.004,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "dispatch:dispatch-return",
+    "roomKits": ["corridor/baked", "hall/boiler"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.45],
+    "minGap": 0.033,
+    "worstRelief": 0.08,
+    "minClearance": -0.007,
+    "buriedSamples": 13,
+    "buriedHeights": [1.17, 1.17],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "dispatch:dispatch-storage",
+    "roomKits": ["hall/boiler"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.53],
+    "minGap": 0.142,
+    "worstRelief": 0.062,
+    "minClearance": 0.112,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "speaking-pipes:speaking-pipes-sender",
+    "roomKits": ["gear-shaft/baked", "hall/boiler"],
+    "mounts": 14,
+    "heightRange": [0.05, 1.57],
+    "minGap": 0.297,
+    "worstRelief": 0.062,
+    "minClearance": 0.249,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "speaking-pipes:speaking-pipes-receiver",
+    "roomKits": ["corridor/baked", "gear-shaft/baked"],
+    "mounts": 12,
+    "heightRange": [0.05, 1.65],
+    "minGap": 0.263,
+    "worstRelief": 0.04,
+    "minClearance": 0.222,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "speaking-pipes:speaking-pipes-cistern",
+    "roomKits": ["hall/boiler"],
+    "mounts": 14,
+    "heightRange": [0.05, 1.61],
+    "minGap": 0.011,
+    "worstRelief": 0.033,
+    "minClearance": 0.011,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "reliquary:reliquary-plate",
+    "roomKits": ["gear-shaft/baked", "hall/boiler"],
+    "mounts": 14,
+    "heightRange": [0.81, 1.85],
+    "minGap": 0.128,
+    "worstRelief": 0.108,
+    "minClearance": 0.034,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "reliquary:reliquary-rubbing",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler"],
+    "mounts": 14,
+    "heightRange": [0.85, 1.85],
+    "minGap": 0.124,
+    "worstRelief": 0.108,
+    "minClearance": 0.034,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "spring-tension:spring-tension",
+    "roomKits": ["hall/boiler", "study/boiler"],
+    "mounts": 9,
+    "heightRange": [0.05, 2.09],
+    "minGap": 0.225,
+    "worstRelief": 0.062,
+    "minClearance": 0.195,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "calibration:calibration-gear",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler", "study/boiler"],
+    "mounts": 24,
+    "heightRange": [1.29, 1.69],
+    "minGap": 0.109,
+    "worstRelief": 0.032,
+    "minClearance": 0.077,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "dark-circuit:dark-circuit-switchboard",
+    "roomKits": ["hall/boiler", "study/boiler"],
+    "mounts": 5,
+    "heightRange": [0.93, 2.01],
+    "minGap": 0.125,
+    "worstRelief": 0.0,
+    "minClearance": 0.125,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:brew-bench",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.45],
+    "minGap": 0.422,
+    "worstRelief": 0.095,
+    "minClearance": 0.391,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:recipe-tablet",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [1.21, 1.65],
+    "minGap": 0.131,
+    "worstRelief": 0.066,
+    "minClearance": 0.115,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:specimen",
+    "roomKits": ["hall/timber"],
+    "mounts": 32,
+    "heightRange": [0.05, 1.17],
+    "minGap": 0.377,
+    "worstRelief": 0.095,
+    "minClearance": 0.348,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:conservatory-specimen-stand",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.13],
+    "minGap": 0.366,
+    "worstRelief": 0.084,
+    "minClearance": 0.358,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:striking-clock",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 2.25],
+    "minGap": 0.2,
+    "worstRelief": 0.095,
+    "minClearance": 0.168,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:striking-clock-clue",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.89],
+    "minGap": 0.023,
+    "worstRelief": 0.084,
+    "minClearance": 0.012,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "conservatory:wizard-portrait",
+    "roomKits": ["hall/timber"],
+    "mounts": 32,
+    "heightRange": [0.05, 2.13],
+    "minGap": 0.063,
+    "worstRelief": 0.095,
+    "minClearance": 0.031,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "conservatory:caretaker",
+    "roomKits": ["hall/timber"],
+    "mounts": 32,
+    "heightRange": [0.05, 1.89],
+    "minGap": 0.023,
+    "worstRelief": 0.084,
+    "minClearance": 0.018,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "prism:prism-station",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.69],
+    "minGap": 0.191,
+    "worstRelief": 0.095,
+    "minClearance": 0.154,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "prism:prism-clue",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [1.33, 1.61],
+    "minGap": 0.067,
+    "worstRelief": 0.051,
+    "minClearance": 0.016,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "tight"
+  },
+  {
+    "fixture": "prism:prism-study-display",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.05, 1.33],
+    "minGap": 0.42,
+    "worstRelief": 0.062,
+    "minClearance": 0.42,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "pendulum:pendulum-gallery-station",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [0.21, 2.05],
+    "minGap": 0.196,
+    "worstRelief": 0.095,
+    "minClearance": 0.101,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "borrowed-light:borrowed-light-reflector",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [1.33, 1.81],
+    "minGap": 0.027,
+    "worstRelief": 0.051,
+    "minClearance": -0.024,
+    "buriedSamples": 80,
+    "buriedHeights": [1.69, 1.81],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "borrowed-light:borrowed-light-relay",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [1.33, 1.81],
+    "minGap": 0.027,
+    "worstRelief": 0.051,
+    "minClearance": -0.024,
+    "buriedSamples": 160,
+    "buriedHeights": [1.69, 1.81],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "borrowed-light:borrowed-light-key",
+    "roomKits": ["hall/timber"],
+    "mounts": 16,
+    "heightRange": [1.33, 1.81],
+    "minGap": 0.027,
+    "worstRelief": 0.051,
+    "minClearance": -0.024,
+    "buriedSamples": 120,
+    "buriedHeights": [1.69, 1.81],
+    "verdict": "buried"
+  },
+  {
+    "fixture": "drum-gallery:drum-gallery",
+    "roomKits": ["hall/timber"],
+    "mounts": 5,
+    "heightRange": [0.89, 2.09],
+    "minGap": 0.192,
+    "worstRelief": 0.03,
+    "minClearance": 0.162,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "drum-gallery:drum-gallery-clue",
+    "roomKits": ["corridor/baked", "hall/timber"],
+    "mounts": 5,
+    "heightRange": [1.41, 1.57],
+    "minGap": 0.132,
+    "worstRelief": 0.016,
+    "minClearance": 0.116,
+    "buriedSamples": 0,
+    "buriedHeights": null,
+    "verdict": "clear"
+  }
 ]

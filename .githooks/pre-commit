@@ -1,7 +1,8 @@
 #!/bin/sh
-# Run the fast gate unless the commit only touches documentation.
+# Run the fast gate unless the commit only touches documentation. Biome formats JSON under docs/
+# too, so only prose and images count as documentation.
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 [ -z "$staged" ] && exit 0
-code=$(printf '%s\n' "$staged" | grep -vE '\.(md|txt)$|^docs/|^plans/' || true)
+code=$(printf '%s\n' "$staged" | grep -vE '\.(md|txt|jpg|jpeg|png|gif|webp)$|^plans/' || true)
 [ -z "$code" ] && exit 0
 exec make checkall
