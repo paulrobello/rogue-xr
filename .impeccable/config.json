@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": ["index.html"],
+        "createdAt": "2026-12-08T20:41:25.787Z",
+        "reason": "claude-rogue-xr session, 2026-12-08: false positive, not user confirmed. index.html .loading-track::after is an indeterminate loading bar (a 40% brass bar easing along a track for 1.8 s, alternate) shown only until the textured room is ready (commit 4c05b32). It scrolls no content and is disabled under prefers-reduced-motion."
+      }
+    ]
+  }
+}
