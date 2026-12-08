@@ -16,19 +16,23 @@
     "note": "The first runner lost its downloads (missing output dir); the three completed jobs were recovered by id from `higgsfield generate list`, not regenerated."
   },
   "approvals": {
-    "technical": "pass, recorded 2026-12-07: 24 of 24 source and derivative hashes match; a rebuild in a clean worktree reproduced all 19 runtime files under public/assets/ui byte for byte, and a second run matched the first; tests/ui-atlas.test.ts, tests/icon-sheet-fallback.test.ts and tests/key-art-fallback.test.ts pass (10 tests) at 8d37d4c. The two review sheets under docs/verification are not byte-reproducible across Pillow versions. Open finding F4: glyphs.png is shipped but nothing draws it at runtime.",
+    "technical": "pass, recorded 2026-12-08: 23 of 23 source and derivative hashes match the files; two full builds in the worktree reproduced all 19 runtime files under public/assets/ui byte for byte, and only icons.png and icons.ktx2 differ from the previous build; the build's own icon_checks pass on the page and fail in 8 places on the previous one; asset-check and the three UI test files pass. The two review sheets under docs/verification are not byte-reproducible across Pillow versions. Open finding F4: glyphs.png is shipped but nothing draws it at runtime.",
     "rights": "pass, recorded 2026-12-07: Higgsfield paid plan under its Terms of Use section 4.4, project-owned references, and an OFL 1.1 font, as recorded under rights.",
-    "creative": "fail: independent 78/100 on 2026-12-07 after the icon rework in f92427d, up from 70, against a bar of 80; see independentScore. Icons 80, dice faces 87, glyphs 65, key art 80.",
+    "creative": "pass: independent 82/100 on 2026-12-08 after the second icon polish (icons.png sha256 01f373ee3d2d), up from 78, against a bar of 80; see independentScore. Icons 88, diceFaces 87, glyphs 65, keyArt 80. Glyphs still wait on Paul's decisions about the plate guide and the gear glyph.",
     "owner": "pending Paul"
   },
   "procedural": {
     "sigilGlyphs": "Rendered by scripts/assets/build_ui_atlas.py from assets-source/ui/sigil-strokes.json, dumped from src/sigil/templates.ts with bun; no generation.",
     "dicePipsAndNumerals": "Rendered by the build script onto the generated blank face plates.",
-    "chargeIcon": "Medallion drawn by scripts/assets/build_ui_atlas.py: the painted family's empty disc and brass rim (per-radius medians of the 16 painted tiles, DRAWN_ICONS) with a bevelled lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
-    "platingIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass riveted plate.",
-    "rustIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass droplet pitted through, with a rust-red bloom round each pit.",
-    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's pixels change.",
-    "lookAlikeSplit": "status-weak (dagger) and status-vulnerable (shield) are cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a broken blade or shield separates them from intent-attack, intent-attack-debuff, block and intent-defend at chip size. No new art."
+    "chargeIcon": "A lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
+    "platingIcon": "A riveted armour plate in brass.",
+    "rustIcon": "A drop of rust-orange oxide, eaten through by pits and bitten at the edge: Rust Spray's corrosion.",
+    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons, and the faint green of their glow, are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's green-tinted pixels change.",
+    "lookAlikeSplit": "status-vulnerable (shield) is cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a split shield does not read as Block or intent-defend at chip size. status-weak is drawn broken (weakIcon).",
+    "medallionBase": "Empty medallion taken from the 16 painted tiles: inside the symbol radius the per-radius median of each tile's ring 20th percentile, and in the rim the per-pixel median over the tiles, which keeps the rim's upper-left highlight and lower-left shadow (a ring median flattens it).",
+    "drawnIcons": "Weak, Plating, Rust and Charge are medallions drawn by scripts/assets/build_ui_atlas.py on that base, shaded as rounded reliefs lit from the upper left like the painted symbols, with a fixed-seed grain so they do not read as flat vector art.",
+    "weakIcon": "A thick dagger snapped near the middle with its tip fallen away to the right, in brass. It replaces the sheet's thin painted dagger (the generated art had already drawn it broken), which at 24 px read as a thin diagonal stick like the intent blades.",
+    "drawContrast": "draw's painted card is pushed away from the disc colour in linear light (lift_symbol, DRAW_GAIN) because it measured 3.9:1 at 24 px, the lowest of the set."
   },
   "sources": [
     {
@@ -225,12 +229,7 @@
       },
       {
         "id": "status-weak",
-        "sourceRect": {
-          "x": 1049,
-          "y": 1048,
-          "w": 451,
-          "h": 451
-        }
+        "sourceRect": null
       },
       {
         "id": "status-vulnerable",
@@ -397,13 +396,13 @@
       },
       {
         "file": "public/assets/ui/icons.ktx2",
-        "bytes": 227406,
-        "sha256": "125db39e1dfb0c53f7a1a60ade52565fa03afaf73f8b95adc650331a17c68d10"
+        "bytes": 223132,
+        "sha256": "006c9c661605d5fe9f7a127fcbd2c2617e0e78f0b9b608a3c276b7635bf0ee24"
       },
       {
         "file": "public/assets/ui/icons.png",
-        "bytes": 479211,
-        "sha256": "ccc8320a40525bed46588715d09b2d1f3e8dc10cde775f4b54861a77d2ea43f6"
+        "bytes": 486375,
+        "sha256": "01f373ee3d2db8fd92a2a574f1ae68b044df8cab478018580944f7ef6a62c1f7"
       },
       {
         "file": "public/assets/ui/title-1024.jpg",
@@ -421,123 +420,81 @@
         "sha256": "29ba2b91676a0d517f1fd7ea6874308c1ac296e8d76e0658a90e2ee1a99d0a46"
       }
     ],
-    "scriptSha256": "8703a920209c33e00fc348af92283260c0215aec36d5fe710524bfc73aa45825"
+    "scriptSha256": "ef34520f92b0f0d12918728c8c59ae4fefaa180a32dd0680d2b2042325969c5b"
   },
   "independentScore": {
-    "score": 78,
-    "date": "2026-12-07",
+    "score": 82,
+    "date": "2026-12-08",
     "scale": "0-100 visual fidelity to the art bible and the set's contract",
     "scorer": "independent reviewer (Claude Opus; did not build the asset)",
     "acceptanceBar": 80,
-    "clearsBar": false,
-    "previousScore": 70,
-    "build": "main f92427d",
+    "clearsBar": true,
+    "previousScore": 78,
+    "build": "worktree icons-polish-2 on main dfd2f6c, uncommitted. Reviewed page: icons.png sha256 01f373ee3d2db8fd92a2a574f1ae68b044df8cab478018580944f7ef6a62c1f7, icons.ktx2 sha256 006c9c661605d5fe9f7a127fcbd2c2617e0e78f0b9b608a3c276b7635bf0ee24",
     "parts": {
       "icons": {
-        "score": 80,
-        "why": "Now one family with no off-palette colour and the shield look-alike is fixed, but weak's snap is a 2 px gap at chip size, rust has no readable meaning, and the three drawn medallions still show a flatter, duller-rimmed seam beside the painted ones."
+        "score": 88,
+        "why": "The drawn medallions now carry the painted rim (peak 0.394, UL/LR 1.42, against 0.358 to 0.406 and 1.34 to 1.48 painted) and grain. Weak is a thick brass broken dagger at 6.6:1, rust is rust-orange and unlike plating, draw is 6.0:1, and the debuff disc lost its olive cast. Left: weak's fallen tip is a 6 px sliver at 24 px and nearly vanishes on the 19 px player chip, and rust now sits in overheat's orange teardrop family."
       },
       "diceFaces": {
         "score": 87,
-        "why": "Byte-identical to the first review, so its score stands: correct numbering, clear amber pips and numerals in the tray, dull colour-only pips."
+        "why": "Byte-identical to the build the 78 was given (dice-d6.png aa99d465..., dice-d8.png a4a308e2..., both glow pages and KTX2 identical), so its score stands."
       },
       "glyphs": {
         "score": 65,
-        "why": "Byte-identical and still unused at runtime (glyphUv has no caller), so the first review's score stands."
+        "why": "Byte-identical (glyphs.png 138f8313...) and still unused at runtime: glyphUv at src/ui/icon-atlas.ts:136 has no caller. The score stands."
       },
       "keyArt": {
         "score": 80,
-        "why": "Byte-identical to the first review, so its score stands: on-palette and painterly with a narrow title-safe wall."
+        "why": "Byte-identical (title-2048.jpg 346be7b9..., title-1024.jpg b6993926...), so its score stands."
       }
     },
     "rubric": [
       {
         "criterion": "legibility at gameplay size",
-        "points": 20,
+        "points": 22,
         "max": 25,
-        "note": "Up from 17. Like-for-like 24 and 32 px sheets at 3x and 6x on warm black (cmp-*). status-vulnerable is now plainly different: a brass shield split by a dark vertical gap about 3 to 4 px wide at 24 px, against the sapphire kite of block and the blue round buckler of intent-defend. status-weak can be told from intent-attack (vertical, red-edged) and intent-attack-debuff (a red X with an arrow) at 24 px, but by orientation, single-stroke and colour, not by the snap: at 24 px the break is a 2 to 3 px dim gap in a thin diagonal that covers only 13% of the inner disc, the lowest coverage in the blade group (attack 15%, attack-debuff 29%), with 4.7:1 contrast. On the player status panel in the fight (ctx-02, icon about 22 device px at DSF 2) the break survives as a gap about 2 device px wide with luminance 37 to 55 between blade segments at 120 to 175 (disc 26): measurable and visible on close inspection, but at a glance weak reads as a thin diagonal stick rather than a snapped dagger. status-rust is now a readable shape (a brass drop with three pits, 5.1:1, was 3.6:1) but its meaning is not readable: nothing says rust, and it is the same brass as plating beside it. charge is the clearest status at 9.2:1. draw is still the weakest symbol at 3.9:1. Each chip carries a count, which carries the remaining ambiguity. Only block and attack intents came up in this fight, so intent-debuff and intent-attack-debuff were judged from the page and the 24/32 px sheets, not on the HUD."
+        "note": "Up from 20. Like-for-like 24 and 32 px sheets (Lanczos down, nearest up) on #231D1A, before and after rows. Symbol-to-disc contrast at 24 px, same method for both pages (linear luminance, disc = median of the darker 60% inside 0.42 of the chip, symbol = median of the top 10%): weak 3.38 to 6.63:1, plating 5.57 to 6.53, rust 4.96 to 5.68, charge 8.33 to 9.20, draw 3.69 to 5.95, vulnerable 5.76, overheat 5.99 and wound-up 4.60 unchanged. Weak at 24 px: two 8-connected pieces of 18 and 6 px, 2.83 px apart. The main piece is 3.8 px wide (2.04 px area per unit length), against 3.1 px before and 3.2 px for intent-attack. Mask IoU with intent-attack is 0.087 and with intent-attack-debuff 0.093, and the colour is brass (hue 37) against red-edged silver. So weak no longer reads as a thin stick and separates from both blades by silhouette, weight and colour. At 32 px and on the enemy chips (about 40 device px) it reads as a dagger with its tip snapped off. At 24 px the tip is a thin wedge, and on the player panel chip (about 19 device px across the rim at DSF 2) the tip mostly merges into the rim, leaving a brass blade stub. Rust is rust-orange (hue median 22.1, mean 214,110,47) against plating's brass (35.4), RGB distance 46 at 24 px (was 13), so it no longer reads as a second brass blob. The recolour made it more saturated than overheat (0.777 against 0.677 at 24 px, was 0.631), so the existing shape overlap with overheat (mask IoU 0.43 before and after) is now more visible. In context, all seven statuses were staged on the player and on both enemies (ctx3, chips about 19 device px on every row), with a debuff intent on the Cog Sentry and an attack-debuff intent with a weak chip on the Spring Hound (ctx2, enemy chips about 40 device px). Every status, the ruby debuff chevrons and the attack-debuff crossed blades read at HUD size. Rust and overheat share an orange teardrop read at a glance (F17), which costs a point. intent-attack's own symbol is still only 3.29:1 at 24 px (painted, unchanged, carried by its red edge and count)."
       },
       {
         "criterion": "style consistency with the art bible",
-        "points": 20,
+        "points": 22,
         "max": 25,
-        "note": "Up from 15. plating, rust and charge now sit in the family: warm-black disc (annulus r36 to 44 mean 30,22,19 against 35 to 40,25,20 for painted tiles) and a brass rim. Charge is candle amber (symbol hue 36.1 degrees against #F3BE65 at 37.6), so no teal remains anywhere in the set. intent-debuff chevrons are ruby (hue median 6 degrees, was 46.6 with an emerald tail to 135.6). Remaining seam: the three drawn icons are clean vector bevels next to textured painted objects, and their rims are thinner and duller (luminance above 0.12 at radius 50 to 53 with peak 0.285, against 49 to 54 and 0.36 to 0.38 for block and overheat), visible side by side at 3x (crop-drawn-statuses-beside-painted-3x). The debuff disc keeps a faint olive cast from the old emerald glow (dark halo 34.5,27.8,21.0, red minus green 6.7, against 12.7 for intent-buff). The bible's 'brass line art with jewel accents' is still read loosely as full-colour painted objects, unchanged from the first review."
+        "note": "Up from 20. The drawn rims now match the painted ones. Peak ring luminance is 0.394 at radius 50 with 5 rings over 0.12 (49 to 53), against 0.285 over 50 to 53 before and 0.358 to 0.406 over 49 to 54 for block, overheat, wound-up, attack and draw. The upper-left to lower-right brightness ratio is 1.42, against 1.00 before (a flat ring) and 1.34 to 1.48 painted. The drawn symbols are shaded reliefs with grain: high-pass luminance std over mean inside the eroded symbol is 0.061 to 0.086, against 0.025 to 0.047 before and 0.048 to 0.077 for painted intent-buff and overheat, and at 128 px plating and rust read as painted metal. intent-debuff's dark ground is now ruby glow: R-G 41.3 against 10.3 before and 18.9 for intent-buff. In the r38 to 45 annulus it is 31.2,23.8,19.0 (R-G 7.4) against 32.7,23.3,19.4 (9.4) for intent-buff, so the olive cast is gone. Page hue census over opaque pixels with saturation above 0.3: 801 green pixels, all in steam (emerald is allowed for steam), and 25 at hue 160 to 200, all at block's and intent-defend's sapphire edges. Both counts are identical to the 78 build, so no teal, cool fill or new green. The new rust orange is not a palette swatch but is warm (hue 22) and sits inside overheat's existing range. Remaining: weak's relief reads lumpy at 128 px, charge keeps a clean vector edge, and the bible's 'brass line art' is still read as full-colour painted objects, as both earlier reviews noted."
       },
       {
         "criterion": "glyph fidelity",
         "points": 13,
         "max": 20,
-        "note": "Carried from the first review. glyphs.png is byte-identical (sha256 138f8313...). glyphUv in src/ui/icon-atlas.ts:136 is still only defined, with no caller under src/, so the page still has no runtime consumer, and the gear glyph and plate guide are unchanged. Not re-captured in context. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        "note": "Carried. glyphs.png sha256 138f8313bd9c... and glyphs.ktx2 82ec09e3... are byte-identical in both checkouts. glyphUv (src/ui/icon-atlas.ts:136) still has no caller under src/. git diff main -- src in the candidate is empty, so no render code changed."
       },
       {
         "criterion": "dice face clarity",
         "points": 13,
         "max": 15,
-        "note": "Carried from the first review. dice-d6.png, dice-d8.png and both glow pages are byte-identical (last touched before f92427d) and the first review's tray captures stand. Not re-captured. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        "note": "Carried. dice-d6.png aa99d465..., dice-d8.png a4a308e2..., dice-d4.png b0021f21..., the glow pages and all dice KTX2 files are byte-identical in both checkouts. git diff main -- src in the candidate is empty."
       },
       {
         "criterion": "key art",
         "points": 12,
         "max": 15,
-        "note": "Carried from the first review. title-1024.jpg and title-2048.jpg are byte-identical (unchanged by f92427d). Not re-measured. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        "note": "Carried. title-2048.jpg 346be7b9... and title-1024.jpg b6993926... are byte-identical in both checkouts. ui-atlas.json (29ba2b91...) is identical too, so no slot moved."
       }
     ],
     "topFixes": [
-      "Make the sigil glyph visible where it is played, or delete the unused page: glyphs.png still has no runtime consumer and the plate guide is the 1.3:1 hairline from the first review. Together with the gear's crosshair read (F5), this accounts for the glyph criterion's 7 lost points, the largest loss on any criterion.",
-      "Give status-weak a silhouette that survives 24 px: a thicker blade with a bent or drooping tip, or a wider break with an offset between the halves. The current break is a 2 to 3 px dim gap in a thin diagonal that covers 13% of the disc and disappears on the player panel.",
-      "Give status-rust a meaning: a rust-orange or oxidised-iron tint on the pitted drop, or a corroded gear, so it does not read as a second brass blob next to plating.",
-      "Close the drawn-versus-painted seam: match the rim width and highlight of the painted medallions (peak rim luminance 0.36 to 0.38, the drawn ones 0.285) and add surface texture to the three drawn symbols.",
-      "Clean the residual olive cast from the intent-debuff disc so it matches the other warm-black discs, and raise draw's symbol contrast above 3.9:1."
+      "Make the sigil glyph visible where it is played, or delete the unused page. glyphs.png still has no runtime consumer, and with the gear's crosshair read (F5) this costs the glyph criterion 7 points, the largest loss left.",
+      "Separate rust from overheat: give rust a silhouette that is not a teardrop (a corroded gear, a flaking plate or a pitted bolt) or pull its orange toward oxidised brown. The shape overlap (mask IoU 0.43 at 24 px) was already there, and the saturated orange (0.777 against overheat's 0.677) now makes it read.",
+      "Make weak's snap survive the 19 px player chip: a wider gap between the pieces and a heavier fallen tip (it is a 6 px sliver at 24 px), or drop the tip and bend the blade.",
+      "Bring the drawn symbols' surface closer to the painted ones: weak's relief is lumpy at 128 px and charge's bolt keeps a clean vector edge.",
+      "Optionally lift intent-attack's blade (3.29:1 at 24 px, the lowest symbol contrast left on the page)."
     ],
     "findings": [
-      {
-        "id": "F10",
-        "item": "status-weak",
-        "severity": "minor",
-        "costsPoints": true,
-        "detail": "The snap is small at chip size. At 24 px the break is a 2 to 3 px dim gap in a thin diagonal (13% inner-disc coverage, 4.7:1). On the in-game player panel (ctx-02) the gap measures about 2 device px (luminance 37 to 55 between segments at 120 to 175), visible on inspection but not at a glance. Weak is separable from the attack blades by orientation and colour, not by its own meaning."
-      },
       {
         "id": "F4",
         "item": "glyphs.png",
         "severity": "major",
         "costsPoints": true,
-        "detail": "Carried from the first review: still no runtime consumer (glyphUv is defined at src/ui/icon-atlas.ts:136 with no caller), and the plate guide is unchanged."
-      },
-      {
-        "id": "F12",
-        "item": "status-rust",
-        "severity": "minor",
-        "costsPoints": true,
-        "detail": "Now a brass drop with three pits at 5.1:1, readable as a shape but not as rust, and the same brass as plating beside it on every status row."
-      },
-      {
-        "id": "F13",
-        "item": "status-plating, status-rust, status-charge",
-        "severity": "minor",
-        "costsPoints": true,
-        "detail": "Drawn vector bevels beside textured painted objects, with thinner and duller rims (peak rim luminance 0.285 at radius 50 to 53, against 0.36 to 0.38 at 49 to 54 for painted tiles). In the family now, but the seam is visible side by side."
-      },
-      {
-        "id": "F14",
-        "item": "intent-debuff disc",
-        "severity": "minor",
-        "costsPoints": true,
-        "detail": "Faint olive cast left from the old emerald glow in the dark halo around the chevrons (34.5,27.8,21.0, red minus green 6.7 against 12.7 for intent-buff)."
-      },
-      {
-        "id": "F15",
-        "item": "draw",
-        "severity": "minor",
-        "costsPoints": true,
-        "detail": "Still the lowest-contrast symbol at 3.9:1 at 24 px (was 3.6:1 in the first review's measure)."
-      },
-      {
-        "id": "F16",
-        "item": "intent-debuff colour semantics",
-        "severity": "minor",
-        "costsPoints": false,
-        "detail": "Ruby is the bible's attack family jewel, so the debuff now shares attack's colour. The down chevrons keep it distinct from the blade, and it is far closer to the bible than emerald, so no points are taken."
+        "detail": "Carried. Byte-identical (138f8313...) and still no runtime consumer: glyphUv at src/ui/icon-atlas.ts:136 has no caller. The plate guide is unchanged."
       },
       {
         "id": "F5",
@@ -551,98 +508,205 @@
         "item": "d6 colour page",
         "severity": "minor",
         "costsPoints": false,
-        "detail": "Carried unchanged."
+        "detail": "Carried unchanged (byte-identical)."
+      },
+      {
+        "id": "F10",
+        "item": "status-weak",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "Much improved but not closed. At 24 px it is two pieces (18 and 6 px) 2.83 px apart at 6.63:1, the main blade 3.8 px wide. The fallen tip is a 6 px sliver, and on the player panel chip (about 19 device px across the rim) it mostly merges with the rim, leaving a brass stub. The stub is distinct from the attack blades but does not say 'broken' at a glance."
+      },
+      {
+        "id": "F12",
+        "item": "status-rust",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "Now rust-orange (hue 22.1, mean 214,110,47) with dark pits and bitten edges, and clearly not plating (RGB distance 46 at 24 px, was 13). To me it reads as a pitted drop of molten or oxidised metal, closer to 'rust' than before, but the drop shape does not say corrosion on its own."
+      },
+      {
+        "id": "F13",
+        "item": "status-weak, status-plating, status-rust, status-charge",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "The rim seam is closed (peak 0.394, 5 rings, UL/LR 1.42, all inside the painted range) and grain is added. A small surface seam remains: weak's relief is lumpy and charge has a clean vector edge beside the painted objects."
+      },
+      {
+        "id": "F16",
+        "item": "intent-debuff colour semantics",
+        "severity": "minor",
+        "costsPoints": false,
+        "detail": "Unchanged: ruby is the attack family's jewel. The down chevrons keep it distinct from the blades on the HUD (ctx2 Cog Sentry)."
+      },
+      {
+        "id": "F17",
+        "item": "status-rust beside status-overheat",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "Made more visible by this candidate. The shape overlap already existed: at 24 px the mask IoU with overheat was 0.426 before and 0.431 after, and the RGB distance was 31 and 29. What changed is chroma. Rust's 24 px symbol went from a tan of mean saturation 0.631 (hue 33.7) to a saturated orange of 0.777 (hue 22.3), more saturated than overheat's 0.677 (hue 32.0). So both are now orange teardrop-like forms at a glance. On every HUD row with all seven statuses (player and both enemies, chips about 19 device px) they sit three chips apart, and they stay separable by overheat's gear base and multi-colour flame against rust's flat drop with dark pits. One point is taken under legibility for the shared read."
+      },
+      {
+        "id": "F18",
+        "item": "status-weak beside status-charge",
+        "severity": "minor",
+        "costsPoints": false,
+        "detail": "New, observed only. Weak is now brighter brass (hue 37.3) close to charge's amber (39.1), RGB distance 36, mask IoU 0.146. The silhouettes (snapped blade against zig-zag bolt) keep them apart at 24 px, so no points are taken."
       }
     ],
     "priorFindings": [
       {
-        "id": "F1",
-        "status": "resolved",
-        "evidence": "status-charge is an amber bolt on a warm-black disc with a brass rim. Symbol hue median 36.1 degrees against candle amber #F3BE65 at 37.6 (was 195 to 204). 9.2:1 at 24 px. No cyan or teal pixel remains on the page (crop-drawn-statuses-beside-painted-3x, cmp-confusable-groups)."
+        "id": "F4",
+        "status": "open",
+        "evidence": "glyphs.png 138f8313bd9c... and glyphs.ktx2 82ec09e3... are identical in both checkouts. glyphUv has no caller under src/."
       },
       {
-        "id": "F2",
+        "id": "F5",
+        "status": "open",
+        "evidence": "The glyph page is byte-identical, so the gear glyph is unchanged."
+      },
+      {
+        "id": "F7",
+        "status": "open",
+        "evidence": "dice-d6.png aa99d465... is byte-identical, unchanged, and costs no points."
+      },
+      {
+        "id": "F10",
         "status": "improved",
-        "evidence": "plating and rust now have the family disc (annulus 30,22,19) and a brass rim, and read as medallions on the HUD rows (crop-ctx-*-statuses). Not fully resolved: their symbols are flat vector bevels with duller, thinner rims than the painted tiles (F13), and rust still has no readable subject (F12)."
+        "evidence": "Weak at 24 px: contrast 3.38 to 6.63:1, main blade width 3.1 to 3.8 px (thicker than intent-attack's 3.2), two pieces 2.83 px apart, IoU 0.087 with intent-attack and 0.093 with intent-attack-debuff. It reads as a snapped dagger at 32 px and on the enemy chips. On the 19 device px player chip the tip mostly merges into the rim (ctx2 and ctx3 player crops)."
       },
       {
-        "id": "F3",
+        "id": "F12",
         "status": "improved",
-        "evidence": "Shield half resolved: status-vulnerable is a brass shield split by a dark gap about 3 to 4 px wide at 24 px, plainly unlike block and intent-defend at both sizes. Blade half partly open: status-weak can be told from intent-attack and intent-attack-debuff at 24 px by orientation and colour, but its snap is a small 2 to 3 px gap at 24 px and about 2 device px on the in-game player panel, so it is the cue that helps least (F10). Before and after rows in cmp-lookalikes-blades-shields-24-32px-6x-before-vs-after and cmp-confusable-groups-24-32px-3x-before-vs-after, beside the first review's sheet."
+        "evidence": "Rust hue median 33.2 to 22.1 (plating 35.0), mean RGB 156,111,56 to 198,101,44. At 24 px the RGB distance to plating went from 13 to 46. It is distinct from plating on every HUD row, but it now neighbours overheat (F17)."
       },
       {
-        "id": "F6",
+        "id": "F13",
+        "status": "improved",
+        "evidence": "Drawn rim peak 0.285 to 0.394, rings over 0.12 went from 4 to 5 (49 to 53), and UL/LR went from 1.00 to 1.42, all inside the painted range (0.358 to 0.406, 49 to 54, 1.34 to 1.48). Symbol grain is 0.061 to 0.086 (was 0.025 to 0.047). A small surface difference remains on weak and charge."
+      },
+      {
+        "id": "F14",
         "status": "resolved",
-        "evidence": "intent-debuff chevrons are ruby, hue median 6 degrees (p10 to p90 3 to 40.5), mean 202,59,48; before, the median was 46.6 with an emerald tail to 135.6. A faint olive cast remains in the disc (F14), too small to reopen F6."
+        "evidence": "Dark ground R-G went from 10.3 to 41.3 (now a ruby glow, intent-buff 18.9). The r38 to 45 annulus is 31.2,23.8,19.0 against intent-buff's 32.7,23.3,19.4. No olive cast is left."
+      },
+      {
+        "id": "F15",
+        "status": "resolved",
+        "evidence": "draw at 24 px went from 3.69 to 5.95:1 (32 px: 3.67 to 5.99), with hue unchanged (28.7) and no pixel above hue 60."
+      },
+      {
+        "id": "F16",
+        "status": "open",
+        "evidence": "intent-debuff chevrons hue median 8.3 (ruby), unchanged in intent and costing no points. Seen on the HUD in ctx2 and distinct from the attack blades."
       }
     ],
-    "method": "Read the first review (assets-source/ui/provenance.json independentScore), the art bible palette and icon rules, commit f92427d and the fixer's measurements. Extracted the pre-fix icons.png from f92427d^ and the current page from main, confirmed the preview serves the same bytes, and composited both on warm black #231D1A. Built the first review's like-for-like sheet (every icon at 24 and 32 px, Lanczos downscale, 3x nearest upscale, confusable groups) with before and after rows, a 6x sheet of the blade and shield groups, and 3x crops of plating, rust, charge and the debuff intent beside painted neighbours. Measured in linear light: symbol contrast and coverage at 24 and 32 px, debuff and charge hue, disc annulus colour and rim radial luminance, and dumped the 24 px luminance grids of weak and vulnerable to measure the gaps. The fixer's sheets in /tmp/rxr-ui-fix were not used as evidence. In context: headless Chromium (channel chromium, --use-angle=metal, --enable-gpu, --ignore-gpu-blocklist), renderer ANGLE Metal on Apple M4 Max, 1600x1000 at DSF 2, http://localhost:4261/?seed=SPIRE002&title&debug, title-new-run clicked through window.__flow.screenOfControl, teleportToEncounter to room 2 (Cog Sentry with block 7 and attack 4, Spring Hound with attack 3x2), then all seven statuses staged on the player and both enemies through debug state as the first reviewer did, and the status rows and the Cog Sentry intents cropped at 3x and 4x, with the luminance of the player-panel weak chip dumped to measure the in-game break. Only block and attack intents appeared in this fight, so intent-debuff and intent-attack-debuff were not seen on the HUD. No page errors. Host 1-minute load was 89.7 at capture time, which does not affect still captures (no timing was measured). Dice pages, the glyph page and the key art are byte-identical to the first review and their criteria are carried with that reason, not re-captured. Build scored: main f92427d (icons.png sha256 ccc8320a40525bed46588715d09b2d1f3e8dc10cde775f4b54861a77d2ea43f6, matches the page served at localhost:4261). Evidence: 16 captures, retained under assets-source/ui/staging/ with the prefix review2-2026-12-07 except the committed sheet from the first review. Not retained: icons-after.png, icons-before.png, the raw pages before and after, which the composites already show.",
+    "method": "Hashed every file under public/assets/ui in both checkouts. Only icons.png (ccc8320a... to 01f373ee...) and icons.ktx2 (125db39e... to 006c9c66...) differ, and curl of /assets/ui/icons.png and icons.ktx2 from localhost:4264 and 4261 returned the same bytes as each checkout's file. The candidate's git diff main -- src is empty. Read the second review, the art bible palette and the UI section, the README contract and the build-script diff. Built like-for-like sheets on #231D1A (every icon at 24 and 32 px, Lanczos down, nearest up, before and after rows), a 6x blades and shields sheet, a 4x status-row sheet, a 3x drawn-beside-painted sheet and 128 px crops at 2x. Measured in linear light with the same code on both pages: the rim's radial profile (peak, rings over 0.12, UL/LR ratio), symbol-to-disc contrast and coverage at 24 and 32 px, weak's 8-connected pieces, gap and width at 24 px, mask IoU and colour distance for confusable pairs, symbol hue statistics, debuff halo and annulus colour, a high-pass grain measure and a page-wide hue census by slot. In context: headless Chromium (channel chromium, --use-angle=metal, --enable-gpu, --ignore-gpu-blocklist), renderer 'ANGLE Metal Renderer: Apple M4 Max', 1600x1000 at DSF 2, ?seed=SPIRE002&title&debug, clicked title-new-run, teleportToEncounter(2). Staged all seven statuses on the player and mixed sets on both enemies, a debuff intent on the Cog Sentry and an attack-debuff intent (5 damage plus 2 weak) on the Spring Hound, then called controller.changed(). Captured both builds (ctx2). Then I reran with all seven statuses on the player and on both enemies (ctx3.mjs, the same staging with every enemy carrying the full set) for both builds, and cropped the player row, each enemy's statuses and their intents before against after. Rust, overheat and plating saturation at 24 px are in sat.out. The first run of the reviewer-supplied ctx.mjs captured the candidate, but its before run timed out at the explore wait with 1-minute load 117. My ctx2.mjs, with longer timeouts, captured both. Host 1-minute load was 31 to 117 during captures, which does not affect stills, and no timing was measured. My contrast and coverage numbers come from a slightly different disc radius (0.42 of the chip times 112/128) than the second review's, so compare before against after in this review rather than against its figures. Not checked: headset (Quest) rendering, and dice, glyph and key-art pages beyond their hashes. Most of the page numbers (contrast at 24 px, rim peak and width, weak's two pieces and gap, the debuff halo red minus green) follow the limits the candidate's own build gate (icon_checks in build_ui_atlas.py) enforces, so they confirm those gates hold but are not independent evidence. The score rests on the side-by-side 24 and 32 px sheets, the 128 px crops and the in-context HUD crops, judged by eye, with the numbers as support. Evidence: 20 captures and measurement files, retained under assets-source/ui/staging/ with the prefix review3-2026-12-08; the four full-size HUD captures are kept at 1600x1000 JPEG.",
     "evidence": [
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-cmp-confusable-groups-24-32px-3x-before-vs-after.png",
-        "sha256": "06eaca42bd8f60864a539d9207fa0eedff50a417bb2725b811939a58c431f463"
+        "path": "assets-source/ui/staging/review3-2026-12-08-cmp-lookalikes-blades-shields-24-32px-6x-before-vs-after.png",
+        "sha256": "ac95ad784574cc102ea2bb7e362e342c619294e04552b621ccddd915fca4acb5",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-cmp-lookalikes-blades-shields-24-32px-6x-before-vs-after.png",
-        "sha256": "1db082eaf22e25b9de61ca8b76f75b43e126e4425293a89f403bb948da8c1fdf"
+        "path": "assets-source/ui/staging/review3-2026-12-08-cmp-status-row-24-32px-4x-before-vs-after.png",
+        "sha256": "2a2a33ffe3aa7592f8f50a60105c9e2f50820b0c46a9ffa5c0847ed3e34481a8",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-cogsentry-intents-3x.png",
-        "sha256": "3d642281f01d5209f9f1ec5ab5b966e7eb1e310e4795ffb275baf6d0d74527f0"
+        "path": "assets-source/ui/staging/review3-2026-12-08-cmp-all-icons-1-24-32px-3x-before-vs-after.png",
+        "sha256": "6b1c7e66a78482ec2c1b4e139b90f23eff54c22a0d3bcbc2c5ce89caf8f851c3"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-enemy-cogsentry-statuses-3x.png",
-        "sha256": "fedb5d2ada8f8c8267db609eebbf7710080d99da6a2b262ecf118315a7f49946"
+        "path": "assets-source/ui/staging/review3-2026-12-08-cmp-all-icons-2-24-32px-3x-before-vs-after.png",
+        "sha256": "80e083da405e51da471721ffe958ea03dbbab6fce5cbc38897e3226275863bde",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-enemy-hound-statuses-3x.png",
-        "sha256": "0f6d64cbb253aa2a1ff6580fcf3735b5d1a00520a48f16a60be07aefad49c8b6"
+        "path": "assets-source/ui/staging/review3-2026-12-08-cmp-drawn-beside-painted-24-32px-3x-before-vs-after.png",
+        "sha256": "fab6068e2655cad4935e5ff791b4b21cc17615e7517410e1b67591f377591af2",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-player-statuses-3x.png",
-        "sha256": "4c609227526cdcb29e3a494e931b85ebdeae0d9971794a5ee980feb81a0b9f68"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-drawn-beside-painted-128-after-2x.png",
+        "sha256": "3da44797fc6914a0033b19e282079631c29fb32e8c3f9135dea68848b1707645",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-debuff-beside-painted-3x.png",
-        "sha256": "c64c59c77848678b74d1635c95da46a08f8a5d0bf0b780f590acb737a6e2cdc9"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-drawn-beside-painted-128-before-2x.png",
+        "sha256": "bb7e584f44c0330b84540cbf6e6fec7d53c2e2187cbd3dadd5c5748b0452e4dd"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-drawn-statuses-beside-painted-3x.png",
-        "sha256": "f1d9cfe23f8ed8ea78c46a45f7797a5d65582957ac24f5975101d9d1f9ee0a84"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-ctx-player-statuses-before-vs-after.png",
+        "sha256": "25acf7a0b501741ba2a644eb5f15acb2d3c5eb4e1859e101fcbcd03b38f160d1",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-lookalikes-128-after-3x.png",
-        "sha256": "0c7a48c7e64257de9906722d2af9e3f6be7035beefdd77a04b7e8162b0e730ec"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-ctx-cogsentry-statuses-debuff-intent-before-vs-after.png",
+        "sha256": "be3e88d44a5a76ed860cacb72018b1b206a0a6fbe6604fc189faca18216be305"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-crop-lookalikes-128-before-3x.png",
-        "sha256": "b53dbb99a4ba0e9ae77f1915195fed8e26765dcf317f5238426d50d6ba956c3e"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-ctx-hound-statuses-attackdebuff-intent-before-vs-after.png",
+        "sha256": "82e498c617ee84b7bd75fb4ca3b10f8037575a1d225e1fe84d6dc8c97bc6b362",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-ctx-01-fight-hud.jpg",
-        "sha256": "5a3675e84ca6d0498bfad9fede3ee5eab990d9fc935c64b42806a0caaec7e8db",
-        "note": "captured as ctx-01-fight-hud.png at 3200x2000, kept at 1600x1000 JPEG"
+        "path": "assets-source/ui/staging/review3-2026-12-08-ctx2-after-ctx-statuses-and-debuff-intents.jpg",
+        "sha256": "706247f3727c7b683d39f3ad9625612f8723cc8a9e608f15ce357e266b2f0b10",
+        "note": "essential; captured at 3200x2000, kept at 1600x1000 JPEG"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-ctx-02-fight-hud-all-statuses.jpg",
-        "sha256": "02c24b5a9a51410128467ea9bc46917cf5db133f4b9757e12ba3c3df10c72839",
-        "note": "captured as ctx-02-fight-hud-all-statuses.png at 3200x2000, kept at 1600x1000 JPEG"
+        "path": "assets-source/ui/staging/review3-2026-12-08-ctx2-before-ctx-statuses-and-debuff-intents.jpg",
+        "sha256": "919313bce3fe0ab503b00cdec7ec5a0522a4a1a59bc1170e84906b5afa1c18fe",
+        "note": "captured at 3200x2000, kept at 1600x1000 JPEG"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-page-icons-after-on-warmblack-1x.png",
-        "sha256": "4fd5790196e781fd7bd871889d517e350b2e75e035b6d2c60c2dc8bcb8d87f56"
+        "path": "assets-source/ui/staging/review3-2026-12-08-measurements.json",
+        "sha256": "29e5d09383c5cb89c3f55530c480212620392ceb2f024aa4d47f1352b848e488",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-page-icons-after-on-warmblack-2x.png",
-        "sha256": "8a4465325fa05ddf4052178bfbf498672891b24d0fb725518f4e53e392d22c21"
+        "path": "assets-source/ui/staging/review3-2026-12-08-measure2.out",
+        "sha256": "d9154b44bd7c9cd22c7eb0096854cf7a7251b705b58abc1838564a7f6b100881",
+        "note": "essential"
       },
       {
-        "path": "assets-source/ui/staging/review2-2026-12-07-shot-log.json",
-        "sha256": "a13f869803bd9c614a8cc6bdc697c98b02db3d01456a15e70912474caf47b686"
+        "path": "assets-source/ui/staging/review3-2026-12-08-page-icons-after-on-warmblack-1x.png",
+        "sha256": "62e9a5260113c46ccdcf837b19850679a5149ffa2ac259e30facc800acdb6787"
       },
       {
-        "path": "assets-source/ui/staging/review-2026-12-07-icons-confusable-groups-24-32px-3x.png",
-        "sha256": "b783b53f199a5775bfb984df6b7673b0778865085d2726cebd1e2af1532d591f"
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-ctx3-cogsentry-all7-before-vs-after.png",
+        "sha256": "ff8baf16bb560d90e1a7c871aa21d7fee7b6445caacb77a41f2f2c92efa8f58c",
+        "note": "essential; all seven statuses on the Cog Sentry, before and after"
+      },
+      {
+        "path": "assets-source/ui/staging/review3-2026-12-08-crop-ctx3-hound-all7-before-vs-after.png",
+        "sha256": "40c72106f2efa585b66a12c97707090a05aa54c56d4101bd7e9b3079ce3c9109",
+        "note": "all seven statuses on the Spring Hound, before and after"
+      },
+      {
+        "path": "assets-source/ui/staging/review3-2026-12-08-ctx3-after-ctx-statuses-and-debuff-intents.jpg",
+        "sha256": "268f96eff59b6fc8dc2420297a87dd297ba07aca1d338f0b9ea026c82d1bcc3a",
+        "note": "candidate HUD, all seven statuses on the player and both enemies, debuff and attack-debuff intents, 3200x2000; captured at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review3-2026-12-08-ctx3-before-ctx-statuses-and-debuff-intents.jpg",
+        "sha256": "bbfea129a9f2b70e25643620dc4d5b89cde84c4897cd13ef49ea78024a1732dc",
+        "note": "the 78 build, same staging; captured at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review3-2026-12-08-sat.out",
+        "sha256": "ac214acc9ca3bf2759ea20b7dec2a20e9ae53497a1043b831b4c98fbc15b4fe9",
+        "note": "rust, overheat and plating saturation at 24 px (tail of the file)"
+      }
+    ],
+    "reviewedPage": [
+      {
+        "file": "public/assets/ui/icons.png",
+        "sha256": "01f373ee3d2db8fd92a2a574f1ae68b044df8cab478018580944f7ef6a62c1f7"
+      },
+      {
+        "file": "public/assets/ui/icons.ktx2",
+        "sha256": "006c9c661605d5fe9f7a127fcbd2c2617e0e78f0b9b608a3c276b7635bf0ee24"
       }
     ]
   },
@@ -916,6 +980,229 @@
         {
           "path": "assets-source/ui/staging/review-2026-12-07-page-icons-on-warmblack.png",
           "sha256": "5435ea57ef588933611d30df70875e164358f3c27339273bdc25f579a74d2637"
+        }
+      ]
+    },
+    {
+      "score": 78,
+      "date": "2026-12-07",
+      "scale": "0-100 visual fidelity to the art bible and the set's contract",
+      "scorer": "independent reviewer (Claude Opus; did not build the asset)",
+      "acceptanceBar": 80,
+      "clearsBar": false,
+      "previousScore": 70,
+      "build": "main f92427d",
+      "parts": {
+        "icons": {
+          "score": 80,
+          "why": "Now one family with no off-palette colour and the shield look-alike is fixed, but weak's snap is a 2 px gap at chip size, rust has no readable meaning, and the three drawn medallions still show a flatter, duller-rimmed seam beside the painted ones."
+        },
+        "diceFaces": {
+          "score": 87,
+          "why": "Byte-identical to the first review, so its score stands: correct numbering, clear amber pips and numerals in the tray, dull colour-only pips."
+        },
+        "glyphs": {
+          "score": 65,
+          "why": "Byte-identical and still unused at runtime (glyphUv has no caller), so the first review's score stands."
+        },
+        "keyArt": {
+          "score": 80,
+          "why": "Byte-identical to the first review, so its score stands: on-palette and painterly with a narrow title-safe wall."
+        }
+      },
+      "rubric": [
+        {
+          "criterion": "legibility at gameplay size",
+          "points": 20,
+          "max": 25,
+          "note": "Up from 17. Like-for-like 24 and 32 px sheets at 3x and 6x on warm black (cmp-*). status-vulnerable is now plainly different: a brass shield split by a dark vertical gap about 3 to 4 px wide at 24 px, against the sapphire kite of block and the blue round buckler of intent-defend. status-weak can be told from intent-attack (vertical, red-edged) and intent-attack-debuff (a red X with an arrow) at 24 px, but by orientation, single-stroke and colour, not by the snap: at 24 px the break is a 2 to 3 px dim gap in a thin diagonal that covers only 13% of the inner disc, the lowest coverage in the blade group (attack 15%, attack-debuff 29%), with 4.7:1 contrast. On the player status panel in the fight (ctx-02, icon about 22 device px at DSF 2) the break survives as a gap about 2 device px wide with luminance 37 to 55 between blade segments at 120 to 175 (disc 26): measurable and visible on close inspection, but at a glance weak reads as a thin diagonal stick rather than a snapped dagger. status-rust is now a readable shape (a brass drop with three pits, 5.1:1, was 3.6:1) but its meaning is not readable: nothing says rust, and it is the same brass as plating beside it. charge is the clearest status at 9.2:1. draw is still the weakest symbol at 3.9:1. Each chip carries a count, which carries the remaining ambiguity. Only block and attack intents came up in this fight, so intent-debuff and intent-attack-debuff were judged from the page and the 24/32 px sheets, not on the HUD."
+        },
+        {
+          "criterion": "style consistency with the art bible",
+          "points": 20,
+          "max": 25,
+          "note": "Up from 15. plating, rust and charge now sit in the family: warm-black disc (annulus r36 to 44 mean 30,22,19 against 35 to 40,25,20 for painted tiles) and a brass rim. Charge is candle amber (symbol hue 36.1 degrees against #F3BE65 at 37.6), so no teal remains anywhere in the set. intent-debuff chevrons are ruby (hue median 6 degrees, was 46.6 with an emerald tail to 135.6). Remaining seam: the three drawn icons are clean vector bevels next to textured painted objects, and their rims are thinner and duller (luminance above 0.12 at radius 50 to 53 with peak 0.285, against 49 to 54 and 0.36 to 0.38 for block and overheat), visible side by side at 3x (crop-drawn-statuses-beside-painted-3x). The debuff disc keeps a faint olive cast from the old emerald glow (dark halo 34.5,27.8,21.0, red minus green 6.7, against 12.7 for intent-buff). The bible's 'brass line art with jewel accents' is still read loosely as full-colour painted objects, unchanged from the first review."
+        },
+        {
+          "criterion": "glyph fidelity",
+          "points": 13,
+          "max": 20,
+          "note": "Carried from the first review. glyphs.png is byte-identical (sha256 138f8313...). glyphUv in src/ui/icon-atlas.ts:136 is still only defined, with no caller under src/, so the page still has no runtime consumer, and the gear glyph and plate guide are unchanged. Not re-captured in context. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        },
+        {
+          "criterion": "dice face clarity",
+          "points": 13,
+          "max": 15,
+          "note": "Carried from the first review. dice-d6.png, dice-d8.png and both glow pages are byte-identical (last touched before f92427d) and the first review's tray captures stand. Not re-captured. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        },
+        {
+          "criterion": "key art",
+          "points": 12,
+          "max": 15,
+          "note": "Carried from the first review. title-1024.jpg and title-2048.jpg are byte-identical (unchanged by f92427d). Not re-measured. Checked against the first review's build: git diff 8d37d4c..HEAD under src and public/assets/ui touches only icons.png, icons.ktx2 and src/world/borrowed-light.ts (room lighting labels), so no dice, plate, sigil or title render code changed either."
+        }
+      ],
+      "topFixes": [
+        "Make the sigil glyph visible where it is played, or delete the unused page: glyphs.png still has no runtime consumer and the plate guide is the 1.3:1 hairline from the first review. Together with the gear's crosshair read (F5), this accounts for the glyph criterion's 7 lost points, the largest loss on any criterion.",
+        "Give status-weak a silhouette that survives 24 px: a thicker blade with a bent or drooping tip, or a wider break with an offset between the halves. The current break is a 2 to 3 px dim gap in a thin diagonal that covers 13% of the disc and disappears on the player panel.",
+        "Give status-rust a meaning: a rust-orange or oxidised-iron tint on the pitted drop, or a corroded gear, so it does not read as a second brass blob next to plating.",
+        "Close the drawn-versus-painted seam: match the rim width and highlight of the painted medallions (peak rim luminance 0.36 to 0.38, the drawn ones 0.285) and add surface texture to the three drawn symbols.",
+        "Clean the residual olive cast from the intent-debuff disc so it matches the other warm-black discs, and raise draw's symbol contrast above 3.9:1."
+      ],
+      "findings": [
+        {
+          "id": "F10",
+          "item": "status-weak",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "The snap is small at chip size. At 24 px the break is a 2 to 3 px dim gap in a thin diagonal (13% inner-disc coverage, 4.7:1). On the in-game player panel (ctx-02) the gap measures about 2 device px (luminance 37 to 55 between segments at 120 to 175), visible on inspection but not at a glance. Weak is separable from the attack blades by orientation and colour, not by its own meaning."
+        },
+        {
+          "id": "F4",
+          "item": "glyphs.png",
+          "severity": "major",
+          "costsPoints": true,
+          "detail": "Carried from the first review: still no runtime consumer (glyphUv is defined at src/ui/icon-atlas.ts:136 with no caller), and the plate guide is unchanged."
+        },
+        {
+          "id": "F12",
+          "item": "status-rust",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "Now a brass drop with three pits at 5.1:1, readable as a shape but not as rust, and the same brass as plating beside it on every status row."
+        },
+        {
+          "id": "F13",
+          "item": "status-plating, status-rust, status-charge",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "Drawn vector bevels beside textured painted objects, with thinner and duller rims (peak rim luminance 0.285 at radius 50 to 53, against 0.36 to 0.38 at 49 to 54 for painted tiles). In the family now, but the seam is visible side by side."
+        },
+        {
+          "id": "F14",
+          "item": "intent-debuff disc",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "Faint olive cast left from the old emerald glow in the dark halo around the chevrons (34.5,27.8,21.0, red minus green 6.7 against 12.7 for intent-buff)."
+        },
+        {
+          "id": "F15",
+          "item": "draw",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "Still the lowest-contrast symbol at 3.9:1 at 24 px (was 3.6:1 in the first review's measure)."
+        },
+        {
+          "id": "F16",
+          "item": "intent-debuff colour semantics",
+          "severity": "minor",
+          "costsPoints": false,
+          "detail": "Ruby is the bible's attack family jewel, so the debuff now shares attack's colour. The down chevrons keep it distinct from the blade, and it is far closer to the bible than emerald, so no points are taken."
+        },
+        {
+          "id": "F5",
+          "item": "gear glyph",
+          "severity": "minor",
+          "costsPoints": true,
+          "detail": "Carried unchanged: reads as a crosshair."
+        },
+        {
+          "id": "F7",
+          "item": "d6 colour page",
+          "severity": "minor",
+          "costsPoints": false,
+          "detail": "Carried unchanged."
+        }
+      ],
+      "priorFindings": [
+        {
+          "id": "F1",
+          "status": "resolved",
+          "evidence": "status-charge is an amber bolt on a warm-black disc with a brass rim. Symbol hue median 36.1 degrees against candle amber #F3BE65 at 37.6 (was 195 to 204). 9.2:1 at 24 px. No cyan or teal pixel remains on the page (crop-drawn-statuses-beside-painted-3x, cmp-confusable-groups)."
+        },
+        {
+          "id": "F2",
+          "status": "improved",
+          "evidence": "plating and rust now have the family disc (annulus 30,22,19) and a brass rim, and read as medallions on the HUD rows (crop-ctx-*-statuses). Not fully resolved: their symbols are flat vector bevels with duller, thinner rims than the painted tiles (F13), and rust still has no readable subject (F12)."
+        },
+        {
+          "id": "F3",
+          "status": "improved",
+          "evidence": "Shield half resolved: status-vulnerable is a brass shield split by a dark gap about 3 to 4 px wide at 24 px, plainly unlike block and intent-defend at both sizes. Blade half partly open: status-weak can be told from intent-attack and intent-attack-debuff at 24 px by orientation and colour, but its snap is a small 2 to 3 px gap at 24 px and about 2 device px on the in-game player panel, so it is the cue that helps least (F10). Before and after rows in cmp-lookalikes-blades-shields-24-32px-6x-before-vs-after and cmp-confusable-groups-24-32px-3x-before-vs-after, beside the first review's sheet."
+        },
+        {
+          "id": "F6",
+          "status": "resolved",
+          "evidence": "intent-debuff chevrons are ruby, hue median 6 degrees (p10 to p90 3 to 40.5), mean 202,59,48; before, the median was 46.6 with an emerald tail to 135.6. A faint olive cast remains in the disc (F14), too small to reopen F6."
+        }
+      ],
+      "method": "Read the first review (assets-source/ui/provenance.json independentScore), the art bible palette and icon rules, commit f92427d and the fixer's measurements. Extracted the pre-fix icons.png from f92427d^ and the current page from main, confirmed the preview serves the same bytes, and composited both on warm black #231D1A. Built the first review's like-for-like sheet (every icon at 24 and 32 px, Lanczos downscale, 3x nearest upscale, confusable groups) with before and after rows, a 6x sheet of the blade and shield groups, and 3x crops of plating, rust, charge and the debuff intent beside painted neighbours. Measured in linear light: symbol contrast and coverage at 24 and 32 px, debuff and charge hue, disc annulus colour and rim radial luminance, and dumped the 24 px luminance grids of weak and vulnerable to measure the gaps. The fixer's sheets in /tmp/rxr-ui-fix were not used as evidence. In context: headless Chromium (channel chromium, --use-angle=metal, --enable-gpu, --ignore-gpu-blocklist), renderer ANGLE Metal on Apple M4 Max, 1600x1000 at DSF 2, http://localhost:4261/?seed=SPIRE002&title&debug, title-new-run clicked through window.__flow.screenOfControl, teleportToEncounter to room 2 (Cog Sentry with block 7 and attack 4, Spring Hound with attack 3x2), then all seven statuses staged on the player and both enemies through debug state as the first reviewer did, and the status rows and the Cog Sentry intents cropped at 3x and 4x, with the luminance of the player-panel weak chip dumped to measure the in-game break. Only block and attack intents appeared in this fight, so intent-debuff and intent-attack-debuff were not seen on the HUD. No page errors. Host 1-minute load was 89.7 at capture time, which does not affect still captures (no timing was measured). Dice pages, the glyph page and the key art are byte-identical to the first review and their criteria are carried with that reason, not re-captured. Build scored: main f92427d (icons.png sha256 ccc8320a40525bed46588715d09b2d1f3e8dc10cde775f4b54861a77d2ea43f6, matches the page served at localhost:4261). Evidence: 16 captures, retained under assets-source/ui/staging/ with the prefix review2-2026-12-07 except the committed sheet from the first review. Not retained: icons-after.png, icons-before.png, the raw pages before and after, which the composites already show.",
+      "evidence": [
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-cmp-confusable-groups-24-32px-3x-before-vs-after.png",
+          "sha256": "06eaca42bd8f60864a539d9207fa0eedff50a417bb2725b811939a58c431f463"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-cmp-lookalikes-blades-shields-24-32px-6x-before-vs-after.png",
+          "sha256": "1db082eaf22e25b9de61ca8b76f75b43e126e4425293a89f403bb948da8c1fdf"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-cogsentry-intents-3x.png",
+          "sha256": "3d642281f01d5209f9f1ec5ab5b966e7eb1e310e4795ffb275baf6d0d74527f0"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-enemy-cogsentry-statuses-3x.png",
+          "sha256": "fedb5d2ada8f8c8267db609eebbf7710080d99da6a2b262ecf118315a7f49946"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-enemy-hound-statuses-3x.png",
+          "sha256": "0f6d64cbb253aa2a1ff6580fcf3735b5d1a00520a48f16a60be07aefad49c8b6"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-ctx-player-statuses-3x.png",
+          "sha256": "4c609227526cdcb29e3a494e931b85ebdeae0d9971794a5ee980feb81a0b9f68"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-debuff-beside-painted-3x.png",
+          "sha256": "c64c59c77848678b74d1635c95da46a08f8a5d0bf0b780f590acb737a6e2cdc9"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-drawn-statuses-beside-painted-3x.png",
+          "sha256": "f1d9cfe23f8ed8ea78c46a45f7797a5d65582957ac24f5975101d9d1f9ee0a84"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-lookalikes-128-after-3x.png",
+          "sha256": "0c7a48c7e64257de9906722d2af9e3f6be7035beefdd77a04b7e8162b0e730ec"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-crop-lookalikes-128-before-3x.png",
+          "sha256": "b53dbb99a4ba0e9ae77f1915195fed8e26765dcf317f5238426d50d6ba956c3e"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-ctx-01-fight-hud.jpg",
+          "sha256": "5a3675e84ca6d0498bfad9fede3ee5eab990d9fc935c64b42806a0caaec7e8db",
+          "note": "captured as ctx-01-fight-hud.png at 3200x2000, kept at 1600x1000 JPEG"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-ctx-02-fight-hud-all-statuses.jpg",
+          "sha256": "02c24b5a9a51410128467ea9bc46917cf5db133f4b9757e12ba3c3df10c72839",
+          "note": "captured as ctx-02-fight-hud-all-statuses.png at 3200x2000, kept at 1600x1000 JPEG"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-page-icons-after-on-warmblack-1x.png",
+          "sha256": "4fd5790196e781fd7bd871889d517e350b2e75e035b6d2c60c2dc8bcb8d87f56"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-page-icons-after-on-warmblack-2x.png",
+          "sha256": "8a4465325fa05ddf4052178bfbf498672891b24d0fb725518f4e53e392d22c21"
+        },
+        {
+          "path": "assets-source/ui/staging/review2-2026-12-07-shot-log.json",
+          "sha256": "a13f869803bd9c614a8cc6bdc697c98b02db3d01456a15e70912474caf47b686"
+        },
+        {
+          "path": "assets-source/ui/staging/review-2026-12-07-icons-confusable-groups-24-32px-3x.png",
+          "sha256": "b783b53f199a5775bfb984df6b7673b0778865085d2726cebd1e2af1532d591f"
         }
       ]
     }

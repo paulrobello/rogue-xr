@@ -144,6 +144,7 @@ Files: `assets-source/ui/`, `public/assets/ui/`, `scripts/assets/build_ui_atlas.
 - Owner: pending.
 - Documents corrected against the files and PRD D5: the README and the builder header gave the wrong size for `glyphs.png` (it is 1024x1280), and the art bible still required single-stroke sigils although D5 draws one stroke per trigger press and 12 of the 17 templates take several.
 - Evening re-score after the icon rework (`f92427d`): independent 78 of 100, still below the bar. Icons 80, up from 62. Resolved: charge is candle amber, the debuff intent is ruby, and the vulnerable shield is clearly split from block and defend. Improved: plating and rust carry the family disc and rim but keep flat symbols and duller rims, and the weak dagger can be told from the attack blades at 24 px by its angle and colour while its snap is a small cue. Still open: the unused glyph page with the faint plate guide and the gear glyph (Paul's decisions), weak's small snap, rust's unreadable subject, and the drawn-versus-painted seam.
+- Re-score after the second icon polish, December 8, 2026: independent 82 of 100, clearing the bar. Icons 88, up from 80. Legibility and style consistency both rose from 20 to 22 of 25; the dice, glyph and key-art scores carry because those pages are byte-identical. Resolved: the debuff disc's olive cast, and draw's contrast (3.7 to 5.9:1 at 24 px). Improved: the drawn medallions carry the painted rim (peak 0.394, was 0.285) and a grain, weak is a thick broken dagger (6.6:1, was 3.4) and rust is rust-orange and unlike plating. Still open: the unused glyph page and the gear glyph (Paul's decisions, 7 of the 20 glyph points), rust now sits in overheat's orange family at chip size, and weak's fallen tip nearly vanishes on the 19 px player chip. The score is bound to the shipped page in provenance (`independentScore.reviewedPage`), with 20 hashed captures under `assets-source/ui/staging/review3-2026-12-08-*`.
 
 ## 9. Dice models (brass d6, glass d8)
 
@@ -170,6 +171,6 @@ Files: `assets-source/dice/{brass-d6,glass-d8}/`, `public/assets/dice/...`. Gene
 | 6b Bellows Golem | pass | pass | pass (82) | pending |
 | 7a Orrery Warden | pass | pass | pass (82) | pending |
 | 7b Grand Escapement | fail (F4) | pass | pass (80) | pending |
-| 8 UI, dice faces, glyphs, key art | pass (rechecked 2026-12-07) | pass | fail (independent 78 on 2026-12-07 after the icon rework, was 70) | pending |
+| 8 UI, dice faces, glyphs, key art | pass (rechecked 2026-12-08) | pass | pass (independent 82 on the shipped icons page `01f373ee3d2d`, 2026-12-08; was 78) | pending |
 | 9a Brass d6 | pass | pass | pass (83) | pending |
 | 9b Glass d8 | pass | pass | pass (87) | pending |

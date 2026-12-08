@@ -7,8 +7,12 @@ make install    # links @par/xr-workspace; the build reads node_modules/@par/xr-
 python3 -I scripts/assets/build_ui_atlas.py    # writes public/assets/ui/ and docs/verification/p5-ui-*.png
 ```
 
+The build needs Pillow and numpy, so run it with an interpreter that has both. It refuses to write an
+icon page that fails the limits in `icon_checks`: the rim of each drawn medallion, the contrast of the
+status symbols, weak's two pieces and the debuff disc.
+
 The build is deterministic on one machine: two runs produce byte-identical runtime files under
-`public/assets/ui/`, and the committed ones were reproduced that way on 2026-12-07. The two review
+`public/assets/ui/`, and the committed ones were reproduced that way on 2026-12-08. The two review
 sheets it writes under `docs/verification/` depend on the font metrics of the installed Pillow, so
 they can differ between machines. Provenance, rights, spend, output hashes, approval state and the
 independent review are in [provenance.json](provenance.json); that review's captures are in
@@ -33,10 +37,12 @@ independent review are in [provenance.json](provenance.json); that review's capt
 - **Icons** `icons.png` / `icons.ktx2`, 512x640 RGBA. 19 icons in slots of 128 px: a 112 px medallion with 8 px
   of transparent padding on each side (16 px between neighbours). Alpha is the remover matte times a
   fitted disc; the outer rim band is green-despilled; RGB is dilated into transparent pixels so
-  filtering and mips show no dark fringe. Plating, rust and charge are drawn by the script on an empty
-  medallion taken from the painted tiles' radial profile. `intent-debuff` is recoloured from emerald
-  to ruby, and `status-weak` and `status-vulnerable` have their blade and shield split so they do not
-  read as the intent and Block icons at chip size. Ids: resources `steam block hp cogs draw dice`, intents
+  filtering and mips show no dark fringe. Weak, Plating, Rust and Charge are drawn by the script on an
+  empty medallion taken from the painted tiles: its disc from their radial profile and its rim from
+  their per-pixel median, which keeps the rim's upper-left highlight. Weak replaces the sheet's thin
+  painted dagger with a thick broken one. `intent-debuff` is recoloured from emerald to ruby, `draw`
+  has its contrast lifted, and `status-vulnerable` has its shield split so it does not read as Block
+  or intent-defend at chip size. Ids: resources `steam block hp cogs draw dice`, intents
   `intent-<IntentKind>` (all six, including `attack-debuff` and `unknown`), statuses
   `status-<StatusId>` (`weak vulnerable overheat wound-up plating rust charge`). `INTENT_ICON` and `STATUS_ICON` are
   typed `Record`s, so a new intent or status fails the type check until it has an icon.

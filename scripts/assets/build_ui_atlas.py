@@ -1,6 +1,7 @@
 """Builds the P5-T6 UI runtime assets from the immutable sources in assets-source/ui/.
 
 Usage: python3 -I scripts/assets/build_ui_atlas.py [--ktx <path to ktx>] [--no-ktx] [--icons-only]
+       (needs Pillow and numpy)
 
 Deterministic: the same sources produce byte-identical PNG/JPG outputs. Writes
   public/assets/ui/icons.png          19 icons, 128 px slots (112 px medallion + 8 px padding), 512x640
@@ -197,26 +198,66 @@ ICON_INNER = ICON_SLOT - 2 * ICON_PAD
 SYMBOL_R = 43.0
 # Brass ramp sampled from the painted cogs and wound-up key: shadow, mid, highlight (sRGB).
 SYMBOL_BRASS = ((112, 70, 30), (176, 128, 62), (238, 206, 128))
+# Thin strokes take a brighter brass to hold the same contrast at chip size as a solid plate.
+SYMBOL_BRASS_THIN = ((124, 80, 36), (198, 150, 76), (246, 220, 148))
 # Charge is a stored power for the next sigil, so it takes the sigils' candle amber, not a cool fill.
 SYMBOL_AMBER = ((150, 78, 18), (243, 170, 60), (255, 236, 176))
-RUST_PIT = (110, 42, 22)
-
+# Rust is iron oxide, so it is rust-orange and never the brass of Plating beside it on the status rows.
+SYMBOL_OXIDE = ((104, 42, 18), (232, 116, 48), (255, 176, 104))
+RUST_PIT = (74, 30, 14)
+# Draw's painted card is the set's lowest-contrast symbol; its pixels are pushed this far from the disc.
+DRAW_GAIN = 2.0
 
 ICON_NOTES = {
-    "chargeIcon": "Medallion drawn by scripts/assets/build_ui_atlas.py: the painted family's empty disc and brass rim (per-radius medians of the 16 painted tiles, DRAWN_ICONS) with a bevelled lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
-    "platingIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass riveted plate.",
-    "rustIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass droplet pitted through, with a rust-red bloom round each pit.",
-    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's pixels change.",
-    "lookAlikeSplit": "status-weak (dagger) and status-vulnerable (shield) are cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a broken blade or shield separates them from intent-attack, intent-attack-debuff, block and intent-defend at chip size. No new art.",
+    "medallionBase": "Empty medallion taken from the 16 painted tiles: inside the symbol radius the per-radius median of each tile's ring 20th percentile, and in the rim the per-pixel median over the tiles, which keeps the rim's upper-left highlight and lower-left shadow (a ring median flattens it).",
+    "drawnIcons": "Weak, Plating, Rust and Charge are medallions drawn by scripts/assets/build_ui_atlas.py on that base, shaded as rounded reliefs lit from the upper left like the painted symbols, with a fixed-seed grain so they do not read as flat vector art.",
+    "weakIcon": "A thick dagger snapped near the middle with its tip fallen away to the right, in brass. It replaces the sheet's thin painted dagger (the generated art had already drawn it broken), which at 24 px read as a thin diagonal stick like the intent blades.",
+    "chargeIcon": "A lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
+    "platingIcon": "A riveted armour plate in brass.",
+    "rustIcon": "A drop of rust-orange oxide, eaten through by pits and bitten at the edge: Rust Spray's corrosion.",
+    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons, and the faint green of their glow, are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's green-tinted pixels change.",
+    "lookAlikeSplit": "status-vulnerable (shield) is cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a split shield does not read as Block or intent-defend at chip size. status-weak is drawn broken (weakIcon).",
+    "drawContrast": "draw's painted card is pushed away from the disc colour in linear light (lift_symbol, DRAW_GAIN) because it measured 3.9:1 at 24 px, the lowest of the set.",
 }
 
 
-def _polygon(points: list[tuple[float, float]]):
-    return lambda d, s: d.polygon([(x * s, y * s) for x, y in points], fill=255)
+def _polygon(points: list[tuple[float, float]], fill: int = 255):
+    return lambda d, s: d.polygon([(x * s, y * s) for x, y in points], fill=fill)
+
+
+def _stroke(p0: tuple[float, float], p1: tuple[float, float], w0: float, w1: float, cap: bool = True):
+    """Tapered stroke from p0 (width w0) to p1 (width w1), in tile units."""
+    (x0, y0), (x1, y1) = p0, p1
+    length = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / length, (x1 - x0) / length
+    k0, k1 = w0 / 2, w1 / 2
+
+    def draw(d: ImageDraw.ImageDraw, s: int) -> None:
+        d.polygon(
+            [((x0 + nx * k0) * s, (y0 + ny * k0) * s), ((x1 + nx * k1) * s, (y1 + ny * k1) * s),
+             ((x1 - nx * k1) * s, (y1 - ny * k1) * s), ((x0 - nx * k0) * s, (y0 - ny * k0) * s)],
+            fill=255,
+        )
+        if cap:
+            d.ellipse(((x0 - k0) * s, (y0 - k0) * s, (x0 + k0) * s, (y0 + k0) * s), fill=255)
+
+    return draw
+
+
+def _disc(p: tuple[float, float], r: float, fill: int = 255):
+    return lambda d, s: d.ellipse(((p[0] - r) * s, (p[1] - r) * s, (p[0] + r) * s, (p[1] + r) * s), fill=fill)
+
+
+def _compose(*parts):
+    def draw(d: ImageDraw.ImageDraw, s: int) -> None:
+        for part in parts:
+            part(d, s)
+
+    return draw
 
 
 def _plating_symbol(d: ImageDraw.ImageDraw, s: int) -> None:
-    """Riveted armour plate: a bevelled square slab with a rivet in each corner."""
+    """Riveted armour plate: a square slab with a rivet in each corner."""
     d.rounded_rectangle((30 * s, 30 * s, 82 * s, 82 * s), radius=6 * s, fill=255)
     for x, y in ((39, 39), (73, 39), (39, 73), (73, 73)):
         d.ellipse(((x - 4) * s, (y - 4) * s, (x + 4) * s, (y + 4) * s), fill=0)
@@ -224,28 +265,48 @@ def _plating_symbol(d: ImageDraw.ImageDraw, s: int) -> None:
 
 
 def _rust_symbol(d: ImageDraw.ImageDraw, s: int) -> None:
-    """Corroded droplet: a brass drop eaten through by pits."""
+    """A drop of rust: eaten through by pits and bitten at the edge."""
     d.ellipse((34 * s, 44 * s, 78 * s, 88 * s), fill=255)
     d.polygon([(56 * s, 20 * s), (35 * s, 60 * s), (77 * s, 60 * s)], fill=255)
-    for x, y, r in ((50, 62, 5), (63, 72, 6), (60, 52, 3.5), (47, 77, 3.5)):
+    # Pits inside the drop, then bites out of its left, lower and right edge.
+    for x, y, r in (
+        (50, 62, 5),
+        (63, 72, 6),
+        (60, 52, 3.5),
+        (47, 77, 3.5),
+        (35, 57, 4),
+        (53, 89, 4.5),
+        (78, 67, 3.5),
+    ):
         d.ellipse(((x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s), fill=0)
 
 
+# A thick dagger rising from the lower left, snapped near the middle; the tip piece lies apart,
+# pointing right. The gap and the angle between the pieces are each over 2 px at 24 px.
+WEAK_SYMBOL = _compose(
+    _stroke((30, 86), (41, 75), 8, 7),  # grip
+    _disc((30, 86), 5),  # pommel
+    _stroke((34, 64), (50, 80), 6, 6),  # guard
+    _stroke((41, 75), (59, 57), 16, 13),  # blade
+    _polygon([(56.5, 54.5), (61.5, 59.5), (55.5, 60.5)], fill=0),  # break in the blade
+    _stroke((66, 50), (94, 52), 12, 0, cap=False),  # fallen tip
+    _polygon([(65.5, 47.5), (65.5, 52.5), (70, 50)], fill=0),  # break in the tip
+)
+
 DRAWN_ICONS: dict[str, dict] = {
+    "status-weak": {"draw": WEAK_SYMBOL, "ramp": SYMBOL_BRASS_THIN, "place": (1.08, -5)},
     "status-plating": {"draw": _plating_symbol, "ramp": SYMBOL_BRASS},
-    "status-rust": {"draw": _rust_symbol, "ramp": SYMBOL_BRASS, "pits": RUST_PIT},
+    "status-rust": {"draw": _rust_symbol, "ramp": SYMBOL_OXIDE, "pits": RUST_PIT},
     "status-charge": {
         "draw": _polygon([(62, 18), (34, 62), (52, 62), (44, 94), (78, 46), (60, 46), (70, 18)]),
         "ramp": SYMBOL_AMBER,
     },
 }
 
-# Look-alike separation: the status icons are broken. Weak's dagger snaps across the blade and
-# Vulnerable's shield splits along its crack, each with a gap (112 px tile units) that stays about
-# 4 device px wide at 24 px, so neither reads as the whole blade or shield of an intent or of Block.
-# Values: cut normal (x, y), cut offset from the tile centre along it, gap width.
+# Look-alike separation: Vulnerable's shield splits along its crack with a gap (112 px tile units)
+# that stays about 4 device px wide at 24 px, so it does not read as the whole shield of Block or of
+# intent-defend. Values: cut normal (x, y), cut offset from the tile centre along it, gap width.
 SPLIT_ICONS: dict[str, tuple[tuple[float, float], float, float]] = {
-    "status-weak": ((-0.69, 0.72), 4.0, 22.0),
     "status-vulnerable": ((1.0, 0.0), 1.0, 17.0),
 }
 
@@ -257,8 +318,12 @@ def _radial(size: int) -> np.ndarray:
 
 
 def medallion_base(painted: list[np.ndarray]) -> np.ndarray:
-    """Empty medallion from the painted family: per radius, the median over the 16 painted tiles of
-    each tile's ring median (its 20th percentile inside SYMBOL_R, so the symbols do not tint the disc).
+    """Empty medallion from the painted family.
+
+    Inside SYMBOL_R, per radius, the median over the 16 painted tiles of each tile's ring 20th
+    percentile, because symbols crowd every pixel there. In the rim, the per-pixel median over the
+    tiles: every painted rim is lit from the upper left and shadowed at the lower left, and a ring's
+    median over angles flattens that to a dull uniform band.
     """
     stack = np.stack(painted).astype(np.float64)
     r = _radial(ICON_INNER)
@@ -268,13 +333,25 @@ def medallion_base(painted: list[np.ndarray]) -> np.ndarray:
     for b in radii:
         per_tile = np.percentile(stack[:, bins == b], 20 if b < SYMBOL_R else 50, axis=1)
         prof[b] = np.median(per_tile, axis=0)
-    base = np.stack([np.interp(r, radii + 0.5, prof[:, ch]) for ch in range(4)], axis=-1)
-    return base
+    disc = np.stack([np.interp(r, radii + 0.5, prof[:, ch]) for ch in range(4)], axis=-1)
+    lit = np.median(stack, axis=0)
+    rim = np.clip((r - SYMBOL_R + 1) / 2, 0, 1)[..., None]
+    return disc * (1 - rim) + lit * rim
 
 
-def _supersampled(draw_fn, scale: int = 4) -> np.ndarray:
+def _supersampled(draw_fn, scale: int = 4, place: tuple[float, float] | None = None) -> np.ndarray:
     mask = Image.new("L", (ICON_INNER * scale, ICON_INNER * scale), 0)
     draw_fn(ImageDraw.Draw(mask), scale)
+    if place:
+        # Scaled about the tile centre by place[0] and moved place[1] tile units down.
+        k, dy = place
+        c = (ICON_INNER * scale - 1) / 2
+        mask = mask.transform(
+            mask.size,
+            Image.Transform.AFFINE,
+            (1 / k, 0, c * (1 - 1 / k), 0, 1 / k, c * (1 - 1 / k) - dy * scale),
+            Image.Resampling.BICUBIC,
+        )
     return np.asarray(mask.resize((ICON_INNER, ICON_INNER), Image.Resampling.LANCZOS), dtype=np.float64) / 255
 
 
@@ -285,17 +362,45 @@ def _shifted(a: np.ndarray, dx: int, dy: int) -> np.ndarray:
     return out
 
 
+def _gauss(a: np.ndarray, sigma: float) -> np.ndarray:
+    """Gaussian blur along both axes of a float array, clamped at the tile edge."""
+    taps = int(4 * sigma + 0.5)
+    offsets = np.arange(-taps, taps + 1, dtype=np.float64)
+    weights = np.exp(-(offsets**2) / (2 * sigma**2))
+    weights /= weights.sum()
+    for axis in (0, 1):
+        pad = [(0, 0), (0, 0)]
+        pad[axis] = (taps, taps)
+        padded = np.pad(a, pad, mode="edge")
+        out = np.zeros_like(a, dtype=np.float64)
+        for i, weight in enumerate(weights):
+            index = [slice(None), slice(None)]
+            index[axis] = slice(i, i + a.shape[axis])
+            out += weight * padded[tuple(index)]
+        a = out
+    return a
+
+
+def _noise(sigma: float, seed: int) -> np.ndarray:
+    """Smooth signed noise over the tile with unit standard deviation."""
+    white = np.random.default_rng(seed).standard_normal((ICON_INNER, ICON_INNER))
+    soft = _gauss(white, sigma)
+    return soft / soft.std()
+
+
 def drawn_medallion(base: np.ndarray, spec: dict) -> np.ndarray:
-    """A painted-family medallion with a bevelled brass symbol, shaded with the painted brass ramp."""
-    mask = np.clip(_supersampled(spec["draw"]), 0, 1)
+    """A painted-family medallion with a brass symbol drawn as a rounded relief: lit from the upper
+    left like the painted symbols, and grained, so it does not read as flat vector art."""
+    mask = np.clip(_supersampled(spec["draw"], place=spec.get("place")), 0, 1)
     lo, mid, hi = (np.array(c, np.float64) for c in spec["ramp"])
-    # Bevel: light from the top left, as on the painted rims and objects.
-    edge_light = np.clip(mask - _shifted(mask, 2, 2), 0, 1)
-    edge_dark = np.clip(mask - _shifted(mask, -2, -2), 0, 1)
-    yy = np.mgrid[0:ICON_INNER, 0:ICON_INNER][0] / ICON_INNER
-    body = mid[None, None, :] * (1.15 - 0.35 * yy[..., None])
-    body = body + (hi - body) * (0.85 * edge_light[..., None])
-    body = body + (lo - body) * (0.8 * edge_dark[..., None])
+    # The blurred mask is the relief's height; a slope that rises toward the lower right faces the light.
+    relief = _gauss(mask, 2.5) + 0.8 * _gauss(mask, 9)
+    facing = 0.6 * (_shifted(relief, 1, 0) - _shifted(relief, -1, 0)) + 0.8 * (_shifted(relief, 0, 1) - _shifted(relief, 0, -1))
+    facing = np.clip(4 * facing, -1, 1)
+    grain = 0.06 * _noise(2.4, 701) + 0.04 * _noise(0.8, 702)
+    body = mid[None, None, :] * (1 + 0.36 * facing + grain)[..., None]
+    body = body + (hi - body) * (0.7 * np.clip(facing - 0.25, 0, 1))[..., None]
+    body = body + (lo - body) * (0.7 * np.clip(-facing - 0.35, 0, 1))[..., None]
     if "pits" in spec:
         # Corrosion bloom round each pit: the pits are holes in the mask, so blur the holes into the metal.
         holes = np.asarray(Image.fromarray(np.uint8((1 - mask) * 255)).filter(ImageFilter.GaussianBlur(3)), np.float64) / 255
@@ -313,10 +418,13 @@ def drawn_medallion(base: np.ndarray, spec: dict) -> np.ndarray:
 def ruby_remap(tile: np.ndarray) -> np.ndarray:
     """Recolours the emerald chevrons to ruby: red and green swap in linear light, then a gain restores luminance.
 
-    Weighted by how far green exceeds red and blue, so the soft green glow moves too and brass is untouched.
+    Weighted by how far green exceeds red and blue, on a soft ramp that starts before green leads, so the
+    faint green of the glow's dark falloff moves too and leaves no olive cast. Brass, the warm-black disc,
+    where green trails red, and the rim are untouched.
     """
     rgb = tile[..., :3].astype(np.float64)
-    w = np.clip((rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / 24, 0, 1)
+    w = np.clip((rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]) + 3) / 8, 0, 1)
+    w *= np.clip(SYMBOL_R + 3 - _radial(ICON_INNER), 0, 1)
     lin = srgb_to_linear(rgb)
     # Ruby as on the hp heart: red carries the emerald's green, green drops to half the old red, blue trails red.
     red = lin[..., 1] * RUBY_GAIN
@@ -364,13 +472,115 @@ def split_symbol(tile: np.ndarray, base: np.ndarray, normal: tuple[float, float]
     return out
 
 
+def lift_symbol(tile: np.ndarray, base: np.ndarray, gain: float) -> np.ndarray:
+    """Pushes a painted symbol's pixels away from the disc colour in linear light, raising its contrast.
+
+    Symbol pixels are those far from the family's empty disc `base` inside SYMBOL_R.
+    """
+    r = _radial(ICON_INNER)
+    rgb = tile[..., :3].astype(np.float64)
+    disc = base[..., :3]
+    sym = np.clip((np.linalg.norm(rgb - disc, axis=-1) - 6) / 14, 0, 1) * np.clip(SYMBOL_R - r + 0.5, 0, 1)
+    lifted = linear_to_srgb(srgb_to_linear(disc) + (srgb_to_linear(rgb) - srgb_to_linear(disc)) * gain)
+    out = tile.copy()
+    out[..., :3] = np.clip(np.rint(rgb + (lifted - rgb) * sym[..., None]), 0, 255).astype(np.uint8)
+    return out
+
+
+# What the independent reviews measured on the icon page, as limits the build refuses to break.
+CHIP = 24
+LUMA = np.array([0.2126, 0.7152, 0.0722])
+
+
+def _tile(page: np.ndarray, i: int) -> np.ndarray:
+    px, py = (i % 4) * ICON_SLOT + ICON_PAD, (i // 4) * ICON_SLOT + ICON_PAD
+    return page[py : py + ICON_INNER, px : px + ICON_INNER]
+
+
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    return srgb_to_linear(np.asarray(rgb, np.float64)) @ LUMA
+
+
+def _rim(tile: np.ndarray) -> tuple[float, float]:
+    """The rim's peak mean linear luminance over its 1 px rings, and how many rings exceed 0.12."""
+    L = _luma(tile[..., :3]) * tile[..., 3] / 255
+    r = _radial(ICON_INNER)
+    rings = np.array([L[(r >= b) & (r < b + 1)].mean() for b in range(44, 56)])
+    return float(rings.max()), float((rings > 0.12).sum())
+
+
+def _chip_symbol(tile: np.ndarray) -> tuple[np.ndarray, float, float]:
+    """At chip size: the mask of symbol pixels inside the rim, the disc's and the symbol's linear luminance."""
+    chip = np.asarray(Image.fromarray(tile, "RGBA").resize((CHIP, CHIP), Image.Resampling.LANCZOS), np.float64)
+    L = _luma(chip[..., :3])
+    inner = _radial(CHIP) < 0.42 * CHIP
+    v = L[inner]
+    disc = float(np.median(v[v <= np.percentile(v, 60)]))
+    sym = float(np.median(v[v >= np.percentile(v, 90)]))
+    return inner & (L > disc + 0.5 * (sym - disc)), disc, sym
+
+
+def _runs(mask: np.ndarray) -> list[np.ndarray]:
+    """8-connected runs of mask pixels as (y, x) arrays, largest first."""
+    seen = np.zeros(mask.shape, dtype=bool)
+    runs = []
+    for y, x in zip(*np.nonzero(mask)):
+        if seen[y, x]:
+            continue
+        seen[y, x] = True
+        stack, run = [(int(y), int(x))], []
+        while stack:
+            yy, xx = stack.pop()
+            run.append((yy, xx))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    y1, x1 = yy + dy, xx + dx
+                    if 0 <= y1 < mask.shape[0] and 0 <= x1 < mask.shape[1] and mask[y1, x1] and not seen[y1, x1]:
+                        seen[y1, x1] = True
+                        stack.append((y1, x1))
+        runs.append(np.array(run))
+    return sorted(runs, key=len, reverse=True)
+
+
+def _halo(tile: np.ndarray) -> float:
+    """Red minus green of the darker half of the inner disc: the ground around a symbol."""
+    L = _luma(tile[..., :3])
+    r = _radial(ICON_INNER)
+    v = L[r < 36]
+    rgb = tile[(r < 36) & (L < np.median(v))][:, :3].mean(axis=0)
+    return float(rgb[0] - rgb[1])
+
+
+def icon_checks(page: np.ndarray, ids: list[str]) -> list[str]:
+    tiles = {icon_id: _tile(page, i) for i, icon_id in enumerate(ids)}
+    failures = []
+    for icon_id in DRAWN_ICONS:
+        peak, width = _rim(tiles[icon_id])
+        if peak < 0.34 or width < 4:
+            failures.append(f"{icon_id}: rim peaks at {peak:.3f} over {width} px; the painted rims peak at 0.36 to 0.41 over 4 to 5 px")
+    for icon_id in ("status-weak", "status-vulnerable", "status-plating", "status-rust", "status-charge", "draw"):
+        _, disc, sym = _chip_symbol(tiles[icon_id])
+        if (sym + 0.05) / (disc + 0.05) < 5:
+            failures.append(f"{icon_id}: symbol contrast {(sym + 0.05) / (disc + 0.05):.1f}:1 at {CHIP} px, under 5:1")
+    runs = _runs(_chip_symbol(tiles["status-weak"])[0])
+    if len(runs) < 2 or min(len(runs[0]), len(runs[1])) < 6 or len(runs[0]) < 14:
+        failures.append("status-weak: fewer than two substantial pieces at 24 px")
+    else:
+        gap = float(np.min(np.linalg.norm(runs[0][:, None, :] - runs[1][None, :, :], axis=-1)))
+        if gap < 1.5:
+            failures.append(f"status-weak: its pieces are {gap:.1f} px apart at {CHIP} px, under 1.5")
+    if _halo(tiles["intent-debuff"]) < _halo(tiles["intent-buff"]) - 3:
+        failures.append("intent-debuff: the dark ground around its chevrons is less red than intent-buff's by more than 3")
+    return failures
+
+
 def build_icons() -> tuple[Image.Image, dict, list[dict]]:
     spec = json.loads((SRC / "icon-map.json").read_text())
     sheet = np.asarray(Image.open(SRC / spec["source"]).convert("RGB"))
     cutout = np.asarray(Image.open(SRC / spec["cutout"]).convert("RGBA"))
     cols, rows = spec["grid"]["cols"], spec["grid"]["rows"]
     cw, ch = sheet.shape[1] // cols, sheet.shape[0] // rows
-    ids: list[str] = [*spec["cells"], *DRAWN_ICONS]
+    ids: list[str] = [*spec["cells"], *(icon_id for icon_id in DRAWN_ICONS if icon_id not in spec["cells"])]
     page_cols = 4
     page_w = page_cols * ICON_SLOT
     page_h = math.ceil(len(ids) / page_cols) * ICON_SLOT
@@ -378,17 +588,11 @@ def build_icons() -> tuple[Image.Image, dict, list[dict]]:
     icons: dict = {}
     crops: list[dict] = []
     inner = ICON_SLOT - 2 * ICON_PAD
+    # Every cell of the painted sheet, cropped and reduced to the tile. The medallion base is taken
+    # from all sixteen, including the cells the script then replaces.
     painted: list[np.ndarray] = []
-    for i, icon_id in enumerate(ids):
-        px, py = (i % page_cols) * ICON_SLOT, (i // page_cols) * ICON_SLOT
-        if i >= len(spec["cells"]):
-            # Statuses added after the generated sheet: a medallion built from the painted family's
-            # radial profile, with a brass (or amber) symbol drawn by DRAWN_ICONS.
-            tile = drawn_medallion(medallion_base(painted), DRAWN_ICONS[icon_id])
-            page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = tile
-            icons[icon_id] = entry("icons", px, py, ICON_SLOT, ICON_SLOT, page_w, page_h)
-            crops.append({"id": icon_id, "sourceRect": None})
-            continue
+    rects: list[dict] = []
+    for i in range(len(spec["cells"])):
         cx, cy = (i % cols) * cw, (i // cols) * ch
         alpha = cutout[cy : cy + ch, cx : cx + cw, 3]
         x0, y0, x1, y1 = content_bbox(alpha > 128)
@@ -406,21 +610,34 @@ def build_icons() -> tuple[Image.Image, dict, list[dict]]:
         rgb[..., 1] = np.where(band, np.minimum(g, np.maximum(rgb[..., 0], rgb[..., 2])), g)
         tile = np.dstack([rgb, a * 255])
         tile = np.clip(np.rint(tile), 0, 255).astype(np.uint8)
-        small = Image.fromarray(tile, "RGBA").resize((inner, inner), Image.Resampling.LANCZOS)
-        arr = np.asarray(small).copy()
+        arr = np.asarray(Image.fromarray(tile, "RGBA").resize((inner, inner), Image.Resampling.LANCZOS)).copy()
         arr[arr[..., 3] < 4] = 0
-        painted.append(arr.copy())
-        if icon_id == "intent-debuff":
-            arr = ruby_remap(arr)
-        page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = arr
-        icons[icon_id] = entry("icons", px, py, ICON_SLOT, ICON_SLOT, page_w, page_h)
-        crops.append({"id": icon_id, "sourceRect": {"x": int(sx0), "y": int(sy0), "w": side, "h": side}})
+        painted.append(arr)
+        rects.append({"x": int(sx0), "y": int(sy0), "w": side, "h": side})
     base = medallion_base(painted)
+    for i, icon_id in enumerate(ids):
+        px, py = (i % page_cols) * ICON_SLOT, (i // page_cols) * ICON_SLOT
+        if icon_id in DRAWN_ICONS:
+            tile = drawn_medallion(base, DRAWN_ICONS[icon_id])
+            crops.append({"id": icon_id, "sourceRect": None})
+        else:
+            tile = painted[i]
+            if icon_id == "intent-debuff":
+                tile = ruby_remap(tile)
+            if icon_id == "draw":
+                tile = lift_symbol(tile, base, DRAW_GAIN)
+            crops.append({"id": icon_id, "sourceRect": rects[i]})
+        page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = tile
+        icons[icon_id] = entry("icons", px, py, ICON_SLOT, ICON_SLOT, page_w, page_h)
     for icon_id, cut in SPLIT_ICONS.items():
         q = icons[icon_id]["px"]
         window = page[q["y"] + ICON_PAD : q["y"] + ICON_PAD + inner, q["x"] + ICON_PAD : q["x"] + ICON_PAD + inner]
         window[:] = split_symbol(window, base, *cut)
-    return Image.fromarray(dilate_rgb(page), "RGBA"), icons, crops
+    page = dilate_rgb(page)
+    failures = icon_checks(page, ids)
+    if failures:
+        raise ValueError("icon page failed its legibility checks:\n" + "\n".join(failures))
+    return Image.fromarray(page, "RGBA"), icons, crops
 
 
 # ----------------------------------------------------------------------------------------------- dice
