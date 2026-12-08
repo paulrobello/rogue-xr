@@ -30,12 +30,15 @@ independent review are in [provenance.json](provenance.json); that review's capt
   origin top-left) and `uv` in three.js texture space (origin bottom-left, v up). PNG pages load with
   the default `flipY = true`; KTX2 pages are encoded with `--convert-texcoord-origin bottom-left`, so
   the same rect fits both.
-- **Icons** `icons.png` / `icons.ktx2`, 512x640 RGBA. 18 icons in slots of 128 px: a 112 px medallion with 8 px
+- **Icons** `icons.png` / `icons.ktx2`, 512x640 RGBA. 19 icons in slots of 128 px: a 112 px medallion with 8 px
   of transparent padding on each side (16 px between neighbours). Alpha is the remover matte times a
   fitted disc; the outer rim band is green-despilled; RGB is dilated into transparent pixels so
-  filtering and mips show no dark fringe. Ids: resources `steam block hp cogs draw dice`, intents
+  filtering and mips show no dark fringe. Plating, rust and charge are drawn by the script on an empty
+  medallion taken from the painted tiles' radial profile. `intent-debuff` is recoloured from emerald
+  to ruby, and `status-weak` and `status-vulnerable` have their blade and shield split so they do not
+  read as the intent and Block icons at chip size. Ids: resources `steam block hp cogs draw dice`, intents
   `intent-<IntentKind>` (all six, including `attack-debuff` and `unknown`), statuses
-  `status-<StatusId>` (`weak vulnerable overheat wound-up plating rust`). `INTENT_ICON` and `STATUS_ICON` are
+  `status-<StatusId>` (`weak vulnerable overheat wound-up plating rust charge`). `INTENT_ICON` and `STATUS_ICON` are
   typed `Record`s, so a new intent or status fails the type check until it has an icon.
 - **Dice** `dice-d6.png` and `dice-d8.png` (+ KTX2), 1024x512, 256 px slots, slot `i` = model face `i`
   in the `src/dice/faces.ts` order, value `faces[i]` (index + 1), opposite faces sum to N + 1. Pips and

@@ -24,7 +24,11 @@
   "procedural": {
     "sigilGlyphs": "Rendered by scripts/assets/build_ui_atlas.py from assets-source/ui/sigil-strokes.json, dumped from src/sigil/templates.ts with bun; no generation.",
     "dicePipsAndNumerals": "Rendered by the build script onto the generated blank face plates.",
-    "chargeIcon": "Original lightning medallion drawn by scripts/assets/build_ui_atlas.py."
+    "chargeIcon": "Medallion drawn by scripts/assets/build_ui_atlas.py: the painted family's empty disc and brass rim (per-radius medians of the 16 painted tiles, DRAWN_ICONS) with a bevelled lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
+    "platingIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass riveted plate.",
+    "rustIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass droplet pitted through, with a rust-red bloom round each pit.",
+    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's pixels change.",
+    "lookAlikeSplit": "status-weak (dagger) and status-vulnerable (shield) are cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a broken blade or shield separates them from intent-attack, intent-attack-debuff, block and intent-defend at chip size. No new art."
   },
   "sources": [
     {
@@ -393,13 +397,13 @@
       },
       {
         "file": "public/assets/ui/icons.ktx2",
-        "bytes": 226144,
-        "sha256": "962a2b74d7499e447d0ce1ab944bfc0a41aeeedcc5574b8f6c11179122d2453b"
+        "bytes": 227406,
+        "sha256": "125db39e1dfb0c53f7a1a60ade52565fa03afaf73f8b95adc650331a17c68d10"
       },
       {
         "file": "public/assets/ui/icons.png",
-        "bytes": 463664,
-        "sha256": "c0b98de5ee1e3e8510c077297f710e6d0d575380fdbfa94d0eacb8f51570d2d0"
+        "bytes": 479211,
+        "sha256": "ccc8320a40525bed46588715d09b2d1f3e8dc10cde775f4b54861a77d2ea43f6"
       },
       {
         "file": "public/assets/ui/title-1024.jpg",
@@ -417,7 +421,7 @@
         "sha256": "29ba2b91676a0d517f1fd7ea6874308c1ac296e8d76e0658a90e2ee1a99d0a46"
       }
     ],
-    "scriptSha256": "b365d1cebb5e9c0a50db90c0a3425ba67596cc84e09beed2b466715f8b7c0e81"
+    "scriptSha256": "8703a920209c33e00fc348af92283260c0215aec36d5fe710524bfc73aa45825"
   },
   "independentScore": {
     "score": 70,

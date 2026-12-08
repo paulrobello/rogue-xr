@@ -3,7 +3,7 @@
 Usage: python3 -I scripts/assets/build_ui_atlas.py [--ktx <path to ktx>] [--no-ktx] [--icons-only]
 
 Deterministic: the same sources produce byte-identical PNG/JPG outputs. Writes
-  public/assets/ui/icons.png          16 icons, 128 px slots (112 px medallion + 8 px padding), 512x512
+  public/assets/ui/icons.png          19 icons, 128 px slots (112 px medallion + 8 px padding), 512x640
   public/assets/ui/dice-d6.png        brass d6 faces, 256 px slots, 1024x512 (faces 0-5)
   public/assets/ui/dice-d8.png        glass d8 faces, 256 px slots, 1024x512 (faces 0-7)
   public/assets/ui/dice-d6-glow.png   emissive masks for the d6 page: amber pips on black, same slots
@@ -192,6 +192,177 @@ def disc_mask(size: int, inset: float) -> np.ndarray:
 
 # ---------------------------------------------------------------------------------------------- icons
 
+ICON_INNER = ICON_SLOT - 2 * ICON_PAD
+# Painted symbols sit inside this radius (112 px tile); the brass rim peaks at r 50 and the alpha edge is r 54.
+SYMBOL_R = 43.0
+# Brass ramp sampled from the painted cogs and wound-up key: shadow, mid, highlight (sRGB).
+SYMBOL_BRASS = ((112, 70, 30), (176, 128, 62), (238, 206, 128))
+# Charge is a stored power for the next sigil, so it takes the sigils' candle amber, not a cool fill.
+SYMBOL_AMBER = ((150, 78, 18), (243, 170, 60), (255, 236, 176))
+RUST_PIT = (110, 42, 22)
+
+
+ICON_NOTES = {
+    "chargeIcon": "Medallion drawn by scripts/assets/build_ui_atlas.py: the painted family's empty disc and brass rim (per-radius medians of the 16 painted tiles, DRAWN_ICONS) with a bevelled lightning bolt in candle amber, the sigils' colour, since Charge powers the next sigil.",
+    "platingIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass riveted plate.",
+    "rustIcon": "Medallion drawn by the build script on the same painted-family base: a bevelled brass droplet pitted through, with a rust-red bloom round each pit.",
+    "debuffIntentRecolour": "intent-debuff's generated emerald chevrons are remapped to a warm ruby in linear light (ruby_remap, highlights bleach to the hp heart's warm white): the art bible keeps emerald for healing and steam. Only that slot's pixels change.",
+    "lookAlikeSplit": "status-weak (dagger) and status-vulnerable (shield) are cut along a line through the symbol and the halves pushed apart over the empty disc (split_symbol, SPLIT_ICONS), so a broken blade or shield separates them from intent-attack, intent-attack-debuff, block and intent-defend at chip size. No new art.",
+}
+
+
+def _polygon(points: list[tuple[float, float]]):
+    return lambda d, s: d.polygon([(x * s, y * s) for x, y in points], fill=255)
+
+
+def _plating_symbol(d: ImageDraw.ImageDraw, s: int) -> None:
+    """Riveted armour plate: a bevelled square slab with a rivet in each corner."""
+    d.rounded_rectangle((30 * s, 30 * s, 82 * s, 82 * s), radius=6 * s, fill=255)
+    for x, y in ((39, 39), (73, 39), (39, 73), (73, 73)):
+        d.ellipse(((x - 4) * s, (y - 4) * s, (x + 4) * s, (y + 4) * s), fill=0)
+    d.rectangle((36 * s, 54 * s, 76 * s, 58 * s), fill=0)
+
+
+def _rust_symbol(d: ImageDraw.ImageDraw, s: int) -> None:
+    """Corroded droplet: a brass drop eaten through by pits."""
+    d.ellipse((34 * s, 44 * s, 78 * s, 88 * s), fill=255)
+    d.polygon([(56 * s, 20 * s), (35 * s, 60 * s), (77 * s, 60 * s)], fill=255)
+    for x, y, r in ((50, 62, 5), (63, 72, 6), (60, 52, 3.5), (47, 77, 3.5)):
+        d.ellipse(((x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s), fill=0)
+
+
+DRAWN_ICONS: dict[str, dict] = {
+    "status-plating": {"draw": _plating_symbol, "ramp": SYMBOL_BRASS},
+    "status-rust": {"draw": _rust_symbol, "ramp": SYMBOL_BRASS, "pits": RUST_PIT},
+    "status-charge": {
+        "draw": _polygon([(62, 18), (34, 62), (52, 62), (44, 94), (78, 46), (60, 46), (70, 18)]),
+        "ramp": SYMBOL_AMBER,
+    },
+}
+
+# Look-alike separation: the status icons are broken. Weak's dagger snaps across the blade and
+# Vulnerable's shield splits along its crack, each with a gap (112 px tile units) that stays about
+# 4 device px wide at 24 px, so neither reads as the whole blade or shield of an intent or of Block.
+# Values: cut normal (x, y), cut offset from the tile centre along it, gap width.
+SPLIT_ICONS: dict[str, tuple[tuple[float, float], float, float]] = {
+    "status-weak": ((-0.69, 0.72), 4.0, 22.0),
+    "status-vulnerable": ((1.0, 0.0), 1.0, 17.0),
+}
+
+
+def _radial(size: int) -> np.ndarray:
+    c = (size - 1) / 2
+    yy, xx = np.mgrid[0:size, 0:size]
+    return np.hypot(xx - c, yy - c)
+
+
+def medallion_base(painted: list[np.ndarray]) -> np.ndarray:
+    """Empty medallion from the painted family: per radius, the median over the 16 painted tiles of
+    each tile's ring median (its 20th percentile inside SYMBOL_R, so the symbols do not tint the disc).
+    """
+    stack = np.stack(painted).astype(np.float64)
+    r = _radial(ICON_INNER)
+    bins = np.floor(r).astype(int)
+    radii = np.arange(bins.max() + 1)
+    prof = np.zeros((len(radii), 4))
+    for b in radii:
+        per_tile = np.percentile(stack[:, bins == b], 20 if b < SYMBOL_R else 50, axis=1)
+        prof[b] = np.median(per_tile, axis=0)
+    base = np.stack([np.interp(r, radii + 0.5, prof[:, ch]) for ch in range(4)], axis=-1)
+    return base
+
+
+def _supersampled(draw_fn, scale: int = 4) -> np.ndarray:
+    mask = Image.new("L", (ICON_INNER * scale, ICON_INNER * scale), 0)
+    draw_fn(ImageDraw.Draw(mask), scale)
+    return np.asarray(mask.resize((ICON_INNER, ICON_INNER), Image.Resampling.LANCZOS), dtype=np.float64) / 255
+
+
+def _shifted(a: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(dy, 0) : h + min(dy, 0), max(dx, 0) : w + min(dx, 0)] = a[max(-dy, 0) : h + min(-dy, 0), max(-dx, 0) : w + min(-dx, 0)]
+    return out
+
+
+def drawn_medallion(base: np.ndarray, spec: dict) -> np.ndarray:
+    """A painted-family medallion with a bevelled brass symbol, shaded with the painted brass ramp."""
+    mask = np.clip(_supersampled(spec["draw"]), 0, 1)
+    lo, mid, hi = (np.array(c, np.float64) for c in spec["ramp"])
+    # Bevel: light from the top left, as on the painted rims and objects.
+    edge_light = np.clip(mask - _shifted(mask, 2, 2), 0, 1)
+    edge_dark = np.clip(mask - _shifted(mask, -2, -2), 0, 1)
+    yy = np.mgrid[0:ICON_INNER, 0:ICON_INNER][0] / ICON_INNER
+    body = mid[None, None, :] * (1.15 - 0.35 * yy[..., None])
+    body = body + (hi - body) * (0.85 * edge_light[..., None])
+    body = body + (lo - body) * (0.8 * edge_dark[..., None])
+    if "pits" in spec:
+        # Corrosion bloom round each pit: the pits are holes in the mask, so blur the holes into the metal.
+        holes = np.asarray(Image.fromarray(np.uint8((1 - mask) * 255)).filter(ImageFilter.GaussianBlur(3)), np.float64) / 255
+        bloom = np.clip(holes * 1.6, 0, 1) * mask
+        body = body + (np.array(spec["pits"], np.float64) - body) * (0.45 * bloom[..., None])
+    shadow = np.asarray(Image.fromarray(np.uint8(mask * 255)).filter(ImageFilter.GaussianBlur(2.5)), np.float64) / 255
+    rgb = base[..., :3] * (1 - 0.6 * _shifted(shadow, 1, 2)[..., None])
+    rgb = rgb * (1 - mask[..., None]) + np.clip(body, 0, 255) * mask[..., None]
+    out = np.dstack([rgb, base[..., 3]])
+    out = np.clip(np.rint(out), 0, 255).astype(np.uint8)
+    out[out[..., 3] < 4] = 0
+    return out
+
+
+def ruby_remap(tile: np.ndarray) -> np.ndarray:
+    """Recolours the emerald chevrons to ruby: red and green swap in linear light, then a gain restores luminance.
+
+    Weighted by how far green exceeds red and blue, so the soft green glow moves too and brass is untouched.
+    """
+    rgb = tile[..., :3].astype(np.float64)
+    w = np.clip((rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / 24, 0, 1)
+    lin = srgb_to_linear(rgb)
+    # Ruby as on the hp heart: red carries the emerald's green, green drops to half the old red, blue trails red.
+    red = lin[..., 1] * RUBY_GAIN
+    swapped = np.stack([red, lin[..., 0] * 0.5 + red * 0.02, red * 0.03], axis=-1)
+    # Past 1.0 the hue is kept and the excess bleaches toward the warm hot white of the hp heart's highlights.
+    over = np.maximum(swapped.max(axis=-1, keepdims=True), 1)
+    swapped = swapped / over + (1 - 1 / over) * srgb_to_linear(np.array(RUBY_HOT, np.float64))
+    remapped = linear_to_srgb(swapped)
+    out = tile.copy()
+    out[..., :3] = np.clip(np.rint(rgb + (remapped - rgb) * w[..., None]), 0, 255).astype(np.uint8)
+    return out
+
+
+RUBY_GAIN = 3.4
+RUBY_HOT = (255, 196, 170)
+
+
+def split_symbol(tile: np.ndarray, base: np.ndarray, normal: tuple[float, float], offset: float, gap: float) -> np.ndarray:
+    """Breaks the symbol inside SYMBOL_R along a line and pushes the halves apart.
+
+    Symbol pixels are those far from the family's empty disc `base`; where the symbol was, `base` shows
+    through, and the tile's own disc is kept everywhere else.
+    """
+    n = np.array(normal, np.float64)
+    n /= np.hypot(*n)
+    c = (ICON_INNER - 1) / 2
+    yy, xx = np.mgrid[0:ICON_INNER, 0:ICON_INNER]
+    s = (xx - c) * n[0] + (yy - c) * n[1] - offset
+    r = _radial(ICON_INNER)
+    src = tile[..., :3].astype(np.float64)
+    disc = base[..., :3]
+    inside = np.clip(SYMBOL_R - r + 0.5, 0, 1)
+    sym = np.clip((np.linalg.norm(src - disc, axis=-1) - 8) / 16, 0, 1) * inside
+    sym = np.asarray(Image.fromarray(np.uint8(sym * 255)).filter(ImageFilter.MaxFilter(3)), np.float64) / 255
+    cleaned = src * (1 - sym[..., None]) + disc * sym[..., None]
+    half = gap / 2
+    dx, dy = int(round(n[0] * half)), int(round(n[1] * half))
+    # Moved halves stop 3 px inside the rim's inner edge, so a long blade is trimmed rather than laid over the brass.
+    land = np.clip(SYMBOL_R + 2 - r + 0.5, 0, 1)
+    wa = _shifted(sym, -dx, -dy) * np.clip(-s - half + 0.5, 0, 1) * land
+    wb = _shifted(sym, dx, dy) * np.clip(s - half + 0.5, 0, 1) * land
+    rgb = cleaned * (1 - wa - wb)[..., None] + _shifted(src, -dx, -dy) * wa[..., None] + _shifted(src, dx, dy) * wb[..., None]
+    out = tile.copy()
+    out[..., :3] = np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
+    return out
+
 
 def build_icons() -> tuple[Image.Image, dict, list[dict]]:
     spec = json.loads((SRC / "icon-map.json").read_text())
@@ -199,7 +370,7 @@ def build_icons() -> tuple[Image.Image, dict, list[dict]]:
     cutout = np.asarray(Image.open(SRC / spec["cutout"]).convert("RGBA"))
     cols, rows = spec["grid"]["cols"], spec["grid"]["rows"]
     cw, ch = sheet.shape[1] // cols, sheet.shape[0] // rows
-    ids: list[str] = [*spec["cells"], "status-plating", "status-rust"]
+    ids: list[str] = [*spec["cells"], *DRAWN_ICONS]
     page_cols = 4
     page_w = page_cols * ICON_SLOT
     page_h = math.ceil(len(ids) / page_cols) * ICON_SLOT
@@ -207,21 +378,14 @@ def build_icons() -> tuple[Image.Image, dict, list[dict]]:
     icons: dict = {}
     crops: list[dict] = []
     inner = ICON_SLOT - 2 * ICON_PAD
+    painted: list[np.ndarray] = []
     for i, icon_id in enumerate(ids):
         px, py = (i % page_cols) * ICON_SLOT, (i // page_cols) * ICON_SLOT
         if i >= len(spec["cells"]):
-            # Later status marks are drawn into the atlas without changing the source sheet.
-            tile = Image.new("RGBA", (inner, inner), (0, 0, 0, 0))
-            d = ImageDraw.Draw(tile)
-            c = inner // 2
-            if icon_id == "status-plating":
-                for inset, color in ((30, (238, 207, 126, 255)), (20, (184, 145, 67, 255)), (10, (255, 229, 157, 255))):
-                    d.rounded_rectangle((inset, inset, inner - inset, inner - inset), radius=8, outline=color, width=7)
-            else:
-                d.ellipse((18, 18, inner - 18, inner - 18), fill=(174, 64, 32, 220), outline=(255, 151, 49, 255), width=5)
-                for dx, dy in ((-20, -8), (4, -24), (18, 12), (-6, 22)):
-                    d.polygon([(c + dx, c + dy), (c + dx + 8, c + dy - 16), (c + dx + 16, c + dy + 5)], fill=(255, 190, 68, 255))
-            page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = np.asarray(tile)
+            # Statuses added after the generated sheet: a medallion built from the painted family's
+            # radial profile, with a brass (or amber) symbol drawn by DRAWN_ICONS.
+            tile = drawn_medallion(medallion_base(painted), DRAWN_ICONS[icon_id])
+            page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = tile
             icons[icon_id] = entry("icons", px, py, ICON_SLOT, ICON_SLOT, page_w, page_h)
             crops.append({"id": icon_id, "sourceRect": None})
             continue
@@ -245,28 +409,18 @@ def build_icons() -> tuple[Image.Image, dict, list[dict]]:
         small = Image.fromarray(tile, "RGBA").resize((inner, inner), Image.Resampling.LANCZOS)
         arr = np.asarray(small).copy()
         arr[arr[..., 3] < 4] = 0
+        painted.append(arr.copy())
+        if icon_id == "intent-debuff":
+            arr = ruby_remap(arr)
         page[py + ICON_PAD : py + ICON_PAD + inner, px + ICON_PAD : px + ICON_PAD + inner] = arr
         icons[icon_id] = entry("icons", px, py, ICON_SLOT, ICON_SLOT, page_w, page_h)
         crops.append({"id": icon_id, "sourceRect": {"x": int(sx0), "y": int(sy0), "w": side, "h": side}})
-    atlas = Image.fromarray(dilate_rgb(page), "RGBA")
-    # Dilate the new badge in its own cell to retain all historical padding pixels.
-    slot = len(ids)
-    if slot >= page_cols * (page_h // ICON_SLOT):
-        raise ValueError("No existing slot for the Charge badge")
-    x, y = (slot % page_cols) * ICON_SLOT, (slot // page_cols) * ICON_SLOT
-    tile = Image.new("RGBA", (ICON_SLOT * 3, ICON_SLOT * 3), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(tile)
-    def px(value: int) -> int:
-        return (ICON_PAD + value) * 3
-    draw.ellipse(tuple(px(v) for v in (15, 15, inner - 15, inner - 15)), fill=(29, 76, 107, 250),
-                 outline=(95, 211, 248, 255), width=15)
-    draw.polygon([(px(x), px(y)) for x, y in [(58, 23), (35, 61), (53, 61), (47, 88),
-                 (78, 48), (58, 48), (66, 23)]], fill=(207, 246, 255, 255))
-    tile = tile.resize((ICON_SLOT, ICON_SLOT), Image.Resampling.LANCZOS)
-    atlas.paste(Image.fromarray(dilate_rgb(np.asarray(tile)), "RGBA"), (x, y))
-    icons["status-charge"] = entry("icons", x, y, ICON_SLOT, ICON_SLOT, page_w, page_h)
-    crops.append({"id": "status-charge", "sourceRect": None})
-    return atlas, icons, crops
+    base = medallion_base(painted)
+    for icon_id, cut in SPLIT_ICONS.items():
+        q = icons[icon_id]["px"]
+        window = page[q["y"] + ICON_PAD : q["y"] + ICON_PAD + inner, q["x"] + ICON_PAD : q["x"] + ICON_PAD + inner]
+        window[:] = split_symbol(window, base, *cut)
+    return Image.fromarray(dilate_rgb(page), "RGBA"), icons, crops
 
 
 # ----------------------------------------------------------------------------------------------- dice
@@ -714,8 +868,9 @@ def write_icons_only(ktx: Path, no_ktx: bool, page: Image.Image, icons: dict, cr
 
     prov_path = SRC / "provenance.json"
     prov = json.loads(prov_path.read_text())
-    prov["procedural"]["chargeIcon"] = "Original lightning medallion drawn by scripts/assets/build_ui_atlas.py."
+    prov["procedural"].update(ICON_NOTES)
     prov["derivatives"]["iconCrops"] = crops
+    prov["derivatives"]["scriptSha256"] = sha256(Path(__file__))
     changed = {path for path in (png, packed, manifest_path) if path}
     prov["derivatives"]["files"] = [
         {"file": rel(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
@@ -817,7 +972,7 @@ def main() -> None:
     outputs = sorted(p for p in OUT.iterdir() if p.is_file())
     prov_path = SRC / "provenance.json"
     prov = json.loads(prov_path.read_text())
-    prov["procedural"]["chargeIcon"] = "Original lightning medallion drawn by scripts/assets/build_ui_atlas.py."
+    prov["procedural"].update(ICON_NOTES)
     prov["derivatives"] = {
         "script": "scripts/assets/build_ui_atlas.py",
         "ktx": str(args.ktx.name) + " 4.4.2" if ktx_available else None,
@@ -845,6 +1000,7 @@ def main() -> None:
             *scaled_srgb(DICE_MARK_TARGET, D6_PIP_ALBEDO), D6_PIP_CORE, D6_PIP_BEZEL, list(D6_WELL_BAND_PX),
         ),
         "files": [{"file": rel(p), "bytes": p.stat().st_size, "sha256": sha256(p)} for p in outputs],
+        "scriptSha256": sha256(Path(__file__)),
     }
     prov_path.write_text(json.dumps(prov, indent=2) + "\n")
     for p in outputs:
