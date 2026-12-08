@@ -14,7 +14,7 @@ Per-goal evidence for G1 to G6 in the [PRD](../PRD.md#goals). Every goal below h
 
 | Class | What it is | What it can close |
 | --- | --- | --- |
-| Browser | Vitest, the desktop full-run harness (`scripts/full-run/run.mjs`, `make full-run`), the desktop bug bash in [playtesting.md](playtesting.md), screenshots from headless Chromium on an Apple GPU, `make asset-check`. | Logic, rules, determinism, desktop playability, asset file budgets by count. |
+| Browser | Vitest, the desktop full-run harness (`scripts/full-run/run.mjs`, `make full-run`), the desktop bug bash in [playtesting.md](playtesting.md), screenshots from headless Chromium on an Apple GPU, `make asset-check`. Room stills: `make preview`, then `node scripts/shots/p5-int.mjs --base http://localhost:4261 --out /tmp/p5-int`. | Logic, rules, determinism, desktop playability, asset file budgets by count. |
 | Emulator | The IWER walk (`scripts/xr-emu/walk.mjs`, `make xr-emu`) emulating a Quest 3 in headless Chromium. IWER applies neither foveation nor the framebuffer scale, so it records what the app requests. | Whether XR code paths run: session, input routing, boards, panels in view. Per the project rule it never closes a comfort, budget, frame-rate, readability or tracking criterion. |
 | Physical | A person on a Quest 3 in Quest Browser, with measured numbers where a budget is involved. | Everything the two classes above cannot. |
 

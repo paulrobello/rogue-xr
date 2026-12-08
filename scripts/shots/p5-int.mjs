@@ -12,9 +12,10 @@
 // --greybox blocks every room asset request so each room falls back to its greybox, and writes
 // p5-int-greybox-<name>.jpg instead.
 //
-// Needs a running dev server (`make dev-start`, port 4260) and a GPU: Chromium runs headless with
-// ANGLE on Metal (PW_GPU=swiftshader opts into software GL). The run fails (exit 1) when the floor
-// plan no longer matches PLAN, a pose cannot be reached, a frame is black, or the page logs an error.
+// Needs a running server (`make dev-start`, port 4260, or `make preview` with `--base
+// http://localhost:4261`) and a GPU: Chromium runs headless with ANGLE on Metal (PW_GPU=swiftshader
+// opts into software GL). The run fails (exit 1) when the leading rooms of the floor plan no longer
+// match PLAN, a pose cannot be reached, a frame is black, or the page logs an error.
 // Each shot prints its measured pose, room, draw calls and the screenshot's mean colour; the GPU
 // string closes the run.
 import { mkdirSync } from 'node:fs';
@@ -42,7 +43,10 @@ const EYE_Y = 1.2;
 /** src/desktop/controls.ts: degrees of turn per dragged pixel and pitch radians per pixel. */
 const LOOK_DEGREES_PER_PIXEL = 0.23;
 const PITCH_RADIANS_PER_PIXEL = 0.004;
-/** The SPIRE002 rooms these poses are written against (index: template, role). */
+/**
+ * The leading SPIRE002 rooms these poses are written against (index: template, role). Only these
+ * are compared: the generator adds encounter-free rooms after them.
+ */
 const PLAN = [
   ['hall', 'entry'],
   ['corridor', 'corridor'],
@@ -105,11 +109,19 @@ try {
     const plan = await page.evaluate(() =>
       window.__combat.floor.world.plan.rooms.map((r) => [r.templateId, r.role]),
     );
-    if (JSON.stringify(plan) !== JSON.stringify(PLAN)) {
-      fail(`${shot.name}: SPIRE002 plan changed: ${JSON.stringify(plan)}`);
+    const prefix = plan.slice(0, PLAN.length);
+    if (JSON.stringify(prefix) !== JSON.stringify(PLAN)) {
+      fail(
+        `${shot.name}: SPIRE002's first ${PLAN.length} rooms changed: ${JSON.stringify(prefix)}`,
+      );
       await context.close();
       continue;
     }
+    // Hold off the room's fight: it opens as soon as the rig lands beside an automaton and frames
+    // the view to its table, which moves the pose these stills are written against.
+    await page.evaluate(() => {
+      window.__combat.floor.encounter.cooldown = 3600;
+    });
     // Stand the rig at the eye point with the camera at EYE_Y.
     await page.evaluate(
       ({ eye, eyeY }) => {
