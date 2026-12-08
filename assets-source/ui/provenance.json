@@ -16,8 +16,9 @@
     "note": "The first runner lost its downloads (missing output dir); the three completed jobs were recovered by id from `higgsfield generate list`, not regenerated."
   },
   "approvals": {
-    "technical": "pending validate-generated-assets review by the orchestrating session",
-    "creative": "pending Paul",
+    "technical": "pass, recorded 2026-12-07: 24 of 24 source and derivative hashes match; a rebuild in a clean worktree reproduced all 19 runtime files under public/assets/ui byte for byte, and a second run matched the first; tests/ui-atlas.test.ts, tests/icon-sheet-fallback.test.ts and tests/key-art-fallback.test.ts pass (10 tests) at 8d37d4c. The two review sheets under docs/verification are not byte-reproducible across Pillow versions. Open finding F4: glyphs.png is shipped but nothing draws it at runtime.",
+    "rights": "pass, recorded 2026-12-07: Higgsfield paid plan under its Terms of Use section 4.4, project-owned references, and an OFL 1.1 font, as recorded under rights.",
+    "creative": "fail: independent 70/100 on 2026-12-07 against a bar of 80, scored by a reviewer who did not build the set; see independentScore. Icons 62, dice faces 87, glyphs 65, key art 80.",
     "owner": "pending Paul"
   },
   "procedural": {
@@ -414,6 +415,279 @@
         "file": "public/assets/ui/ui-atlas.json",
         "bytes": 17442,
         "sha256": "29ba2b91676a0d517f1fd7ea6874308c1ac296e8d76e0658a90e2ee1a99d0a46"
+      }
+    ],
+    "scriptSha256": "b365d1cebb5e9c0a50db90c0a3425ba67596cc84e09beed2b466715f8b7c0e81"
+  },
+  "independentScore": {
+    "score": 70,
+    "date": "2026-12-07",
+    "scale": "0-100 visual fidelity to the art bible and the set's contract",
+    "scorer": "independent reviewer (Claude Opus; did not build the asset)",
+    "acceptanceBar": 80,
+    "clearsBar": false,
+    "previousScore": null,
+    "build": "main 8d37d4c",
+    "parts": {
+      "icons": {
+        "score": 62,
+        "why": "A coherent, legible family of 16 painted medallions, pulled down by sword and shield look-alikes at chip size and by three flat script-drawn statuses (plating, rust, cyan charge) that break the art language."
+      },
+      "diceFaces": {
+        "score": 87,
+        "why": "Numbering is provably correct and pips and numerals read clearly in the tray, minor deductions for the dull colour-only pips and the off-palette d4 steel."
+      },
+      "glyphs": {
+        "score": 65,
+        "why": "The page matches the templates exactly, but nothing at runtime draws it, the plate guide that players see is a faint 1.3:1 hairline, and the gear reads as a crosshair."
+      },
+      "keyArt": {
+        "score": 80,
+        "why": "On-palette, painterly and well composed, with a usable but narrow title-safe left wall because the requested empty centre holds the brightest focal point."
+      }
+    },
+    "rubric": [
+      {
+        "criterion": "legibility at gameplay size",
+        "points": 17,
+        "max": 25,
+        "note": "Measured brass-rim bounding boxes in ctx-03 (DSF 2): the enemy intent icon is about 75 to 87 device px and reads cleanly, the HP icon is 36x34, and the status-chip icons are 25x22 on the player panel (drawn at 0.6 scale on the desktop) and 31x34 on the enemy readout. At 24 and 32 px three pairs collapse: intent-attack, intent-attack-debuff and status-weak are all diagonal or vertical blades, and block, intent-defend and status-vulnerable are all shields, where vulnerable differs only by a hairline crack. status-rust is an orange disc with four triangle flecks and no readable subject. draw (two card backs) and rust have the lowest symbol-to-disc contrast at 3.6:1, against 8 to 8.7:1 for swords and steam. Each status chip carries a number, which partly rescues the confusion."
+      },
+      {
+        "criterion": "style consistency with the art bible",
+        "points": 15,
+        "max": 25,
+        "note": "The 16 Higgsfield medallions are one coherent painted family: warm-black disc, brass rim, painterly brass objects. The bible asks for brass line art with jewel accents, and these are full-colour objects (ruby heart, sapphire shields, grey steam), an acceptable but loose reading. Three script-drawn icons break the family and ship on the HUD. status-plating is flat yellow nested squares with no disc and no rim. status-rust is a flat orange vector disc with a 220 alpha fill. status-charge is a cyan disc with hue 195 and 204 degrees (outline 95,211,248, fill 29,76,107), against sapphire's 223 degrees, and the bible bans teal. intent-debuff is emerald, the jewel the bible reserves for healing and steam. Outside the icons the set is on-palette: the amber glyph line, the brass and walnut d6 with amber pips, the glass d8 with amber numerals, and the key art. The deduction comes from the icons."
+      },
+      {
+        "criterion": "glyph fidelity",
+        "points": 13,
+        "max": 20,
+        "note": "glyphs.png is rasterised from the template strokes, so every slot matches the recognizer geometry exactly. That page has no runtime consumer: glyphUv() has no caller, the sigil plate draws its guide as vector LineSegments, and the sigil card face shows painted art, not the glyph. On the plate, the shipped guide (Warding Glyph, ward) is a hairline about 1.3:1 above the plate (gamma-encoded luma 95 against 69 to 72, about 1.4:1 in linear light), hard to see over the automatons behind the plate. The gear glyph, a circle crossed by two overshooting spokes, reads as a gunsight crosshair, not a gear. 12 of 17 templates are multi-stroke (gear, quench, eye, pendulum-ward and all eight -plus glyphs). Only flame, ward, bolt, spiral and anchor are single-stroke, against the bible's single-stroke rule. The page is never requested at runtime (network log, net.out)."
+      },
+      {
+        "criterion": "dice face clarity",
+        "points": 13,
+        "max": 15,
+        "note": "Numbering is correct by construction: d6 normals pair faces 0/5, 1/4 and 2/3 (values sum to 7), and d8 face 7-i is the bit complement of face i (sum 9). Settled dice in the tray showed d6 5, 6 and 3 and d8 6, each matching its value badge. Pips render as bright amber on walnut (mean of the bright pixels 210,176,110, max 249,213,166), and d8 numerals are clear, with 6 underlined against 9. The colour page alone has dull mustard pips (131,97,41) and a hard warm-black well band, so a die without the glow page would read flat. The d4 page's iron grey (96,106,116) is off-palette, outside the brief."
+      },
+      {
+        "criterion": "key art",
+        "points": 12,
+        "max": 15,
+        "note": "The art is painterly, in the Gilded Lamplight palette: brass gear column, walnut stairs, candles, ruby, sapphire and emerald glass. The automaton is correct (slender, amber core) on the right-third landing, with no fog or shafts. The empty-centre request was ignored. The upper-centre band (x 0.35 to 0.65, y 0 to 0.35) is the brightest and busiest region, with mean luminance 74 and edge density 4.76, against 47 and 3.56 for the whole frame. The titleSafe left wall is genuinely quiet (luminance 24, std 7.3, edge 0.98), and the runtime wordmark reads well there on the title board. That area is only 27% of the width, the menu panel covers the art's lower left, and the right window is a large saturated jewel area."
+      }
+    ],
+    "topFixes": [
+      "Redraw status-plating, status-rust and status-charge as medallions in the shared language (warm-black disc, brass rim, painted brass symbol), and move charge from cyan (hue 195 to 204 degrees) to amber or sapphire.",
+      "Separate the blade and shield look-alikes at 24 to 32 px: give status-weak a bent or drooping blade with a distinct silhouette, give status-vulnerable a shield with a broken-out notch or ruby crack, and change intent-attack-debuff so it does not read as crossed swords.",
+      "Make the sigil glyph visible where it is played. Either render glyphs.png (or an equally bright line) as the plate guide, since the shipped guide is a 1.3:1 hairline, or print the glyph on the sigil card. Otherwise delete the unused page and the glyphUv path.",
+      "Redesign the gear glyph so it reads as a gear (teeth or notches on the ring), not a crosshair, and keep it separable from spiral for the recognizer.",
+      "Recolour intent-debuff from emerald (healing and steam) to ruby or a desaturated brass.",
+      "Correct the docs: art-bible line 84 (single stroke) conflicts with PRD D5 and with 9 multi-stroke templates, the README gives glyphs.png as 1024x512 against 1024x1280 shipped, and the builder header says 1024x1024."
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "item": "status-charge icon",
+        "severity": "major",
+        "costsPoints": true,
+        "detail": "Script-drawn cyan disc (hue 195 to 204 degrees). The bible bans teal and cool fills, and the icon matches no other medallion."
+      },
+      {
+        "id": "F2",
+        "item": "status-plating and status-rust icons",
+        "severity": "major",
+        "costsPoints": true,
+        "detail": "Flat vector marks with no disc or rim, in a different rendering language from the 16 painted medallions. Rust has no readable subject at 24 px and 3.6:1 contrast."
+      },
+      {
+        "id": "F3",
+        "item": "intent-attack, intent-attack-debuff, status-weak and block, intent-defend, status-vulnerable",
+        "severity": "major",
+        "costsPoints": true,
+        "detail": "Two families of near-identical silhouettes at chip size (22 to 34 device px on the desktop HUD, measured in ctx-03)."
+      },
+      {
+        "id": "F4",
+        "item": "glyphs.png",
+        "severity": "major",
+        "costsPoints": true,
+        "detail": "No runtime consumer (glyphUv has no caller, and the page is never requested over the network). Players see a vector guide on the plate at about 1.3:1 luminance over the scene, so the asset the glyph rubric is about is invisible in play."
+      },
+      {
+        "id": "F5",
+        "item": "gear glyph",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "Reads as a crosshair or gunsight, not a gear."
+      },
+      {
+        "id": "F6",
+        "item": "intent-debuff icon",
+        "severity": "minor",
+        "costsPoints": true,
+        "detail": "Emerald chevrons, but emerald means healing and steam in the bible palette."
+      },
+      {
+        "id": "F7",
+        "item": "d6 colour page",
+        "severity": "minor",
+        "costsPoints": false,
+        "detail": "Colour-only pips are dull mustard (131,97,41) and depend on the glow page. They read correctly in the tray."
+      },
+      {
+        "id": "F8",
+        "item": "iron d4 page",
+        "severity": "minor",
+        "costsPoints": false,
+        "detail": "Grey steel (96,106,116) is off the bible palette. It is outside the brief's two dice pages, so not scored."
+      },
+      {
+        "id": "F9",
+        "item": "docs",
+        "severity": "minor",
+        "costsPoints": false,
+        "detail": "The README says glyphs.png is 1024x512 but it is 1024x1280, and the builder header says 1024x1024. The README icon count (18) omits charge (19 shipped). The 17 glyphs exceed the PRD's 5."
+      },
+      {
+        "id": "D-keyart",
+        "item": "key art, recorded deviation (centre not empty, title-safe on the left wall)",
+        "severity": "minor",
+        "costsPoints": true,
+        "verdict": "Confirmed. The upper centre is the brightest and busiest region (luminance 74, edge density 4.76, against 47 and 3.56 for the frame), and the left wall is genuinely quiet (luminance 24, edge 0.98), so the workaround is valid but narrow, at 27% of the width."
+      },
+      {
+        "id": "D-gear",
+        "item": "gear glyph three strokes, recorded deviation",
+        "severity": "minor",
+        "costsPoints": false,
+        "verdict": "Confirmed but understated, and dismissed as a defect of the glyph. 12 of 17 templates are multi-stroke (quench 4, gear 3, eye 2, pendulum-ward 3, all eight -plus 2 to 3). PRD D5 (playtest of 2026-11-17, after the bible) makes multi-stroke play the contract. The stale rule is art-bible line 84 and docs/puzzle-recipe-book.md. The points lost on gear are for its crosshair read (F5), not its stroke count."
+      },
+      {
+        "id": "D-steam",
+        "item": "steam icon puff near the no-smoke rule, recorded deviation",
+        "severity": "none",
+        "costsPoints": false,
+        "verdict": "Dismissed. The bible bans smoke, fog and shafts as part of the look (scene atmosphere). A pictogram of the steam resource is the resource itself, contrast is 8.7:1, and the emerald tint matches the bible's steam colour."
+      }
+    ],
+    "method": "Read CLAUDE.md, docs/art-bible.md, PRD P5 rows, assets-source/ui README, provenance, icon-map, prompts, sigil-strokes.json, src/sigil/templates.ts, src/dice/faces.ts and scripts/assets/build_ui_atlas.py. Viewed every runtime page composited on warm black #231D1A and the raw sheets. Downscaled each icon to 24 and 32 px in confusable groups, and computed symbol-to-disc contrast in linear light. Sampled d6 page pixels and computed the HSV hue of the procedural icons against sapphire. Measured key-art region luminance and edge density on title-2048.jpg. In context: headless Chromium (channel chromium) on ANGLE Metal, Apple M4 Max, 1600x1000 at DSF 2, against the production preview at localhost:4261. Captured the title board (seed SPIRE002), a fight in room 2 (Cog Sentry and Spring Hound) before and after staging all seven statuses on the player and both enemies through debug state, d6+d8 and d6+d6 throws via session.dice.throwMany, the Warding Glyph plate reached by click-to-pick and click-on-table with the guide-line luminance measured, and ?view=card-proof for cogstorm and furnace-brand. Host 1-minute load was 11.7 before the runs (not a timing measurement). A network log of a boot to an active fight (net.out) shows the runtime loads icons.png (PNG, not KTX2), dice-*.ktx2, and the title JPGs, and never requests glyphs.png or glyphs.ktx2. Evidence: 26 of the reviewer's 29 captures are retained under assets-source/ui/staging/. Not retained: raw-dice-plates-preview.png, raw-icons-sheet-preview.png, raw-key-art-preview.png, which are views of the raw sources under assets-source/ui/raw/.",
+    "evidence": [
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-crop-dice-tray-d6-5-d8-6-5x.png",
+        "sha256": "e512b263d841adbd3799047ec94b0dc7751a1b4a9290ca2b7ac7c47bf7c3a5be"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-crop-dice-tray-d6-6-and-3-4x.png",
+        "sha256": "1cb740851c78543e371c6c55d4915d9180dbda04736d480b1752a0b01d2ac6d2"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-crop-hud-enemy-cogsentry-statuses-3x.png",
+        "sha256": "01162ce4bdfa2add004b6c11d25b300bd5b904710402493af2ae41f59d338ff3"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-crop-hud-enemy-hound-statuses-3x.png",
+        "sha256": "cc21cb99d2289b955090212034b3e5bae4554baff72c3c339d2208d35673d452"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-crop-hud-player-statuses-3x.png",
+        "sha256": "eed0339dcaf514028e29bda4e0ff4471464f33627fca0d22625ed135d070b5d8"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-01-title-board.jpg",
+        "sha256": "8200a3d24e0f11fea4440ee80edfa19b4d2450c157241d856454e9c2e7048c63",
+        "note": "captured as ctx-01-title-board.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-02-fight-hud.jpg",
+        "sha256": "e514a961d28752453a73bd75c1cc8ab488bcad2f040ad57694512d5e3529efac",
+        "note": "captured as ctx-02-fight-hud.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-03-fight-hud-all-statuses.jpg",
+        "sha256": "b8e33458ab9c56d71a07cea63ae1d45a83ebee780cac176057eb9ca419cd5187",
+        "note": "captured as ctx-03-fight-hud-all-statuses.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-04-dice-tray-d6-5-d8-6.jpg",
+        "sha256": "19e6e96304da7e6e90c9b198e332ae007b63e8a2d4354f91125b3db1bfdd83c7",
+        "note": "captured as ctx-04-dice-tray-d6-5-d8-6.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-05-dice-tray-crop.jpg",
+        "sha256": "1d58af662f977e7b7d7d423243d0bd4cb96634ee48e27526429a753164f4f597",
+        "note": "captured as ctx-05-dice-tray-crop.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-06-dice-tray-d6-6-and-3-crop.jpg",
+        "sha256": "0de6ab493c64bc871755cdb4f130ba1895570a5a053af3e91505ad3790830f05",
+        "note": "captured as ctx-06-dice-tray-d6-6-and-3-crop.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-06b-dice-tray-full.jpg",
+        "sha256": "d46dffc8dc93da42bdd63a9e9c24e79db5d20e533a774ed8f88a6015cdade8a5",
+        "note": "captured as ctx-06b-dice-tray-full.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-07-sigil-card-hover.jpg",
+        "sha256": "803868d9cefbf645b9d8f9268412c48f92d46ff477ac5b1981e573fbb3032372",
+        "note": "captured as ctx-07-sigil-card-hover.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-08-sigil-plate-guide-ward.jpg",
+        "sha256": "fa2bda58ce75a48dd2a5033e8ea09adb2eb81fd38599e89a65c94090921c3f9e",
+        "note": "captured as ctx-08-sigil-plate-guide-ward.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-08a-sigil-card-dragged-plate-hidden.jpg",
+        "sha256": "70757acae8b73c65c545a2e37a7f1a6a804a559ea0dae5a8b085d3f59d818e43",
+        "note": "captured as ctx-08a-sigil-card-dragged-plate-hidden.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-09-sigil-plate-crop-ward.png",
+        "sha256": "fdb88dc205dab6c8b9e11e8f4cc708eeff4702bebe328f7180758beddaea728c"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-09a-plate-region-plate-hidden.jpg",
+        "sha256": "7b80de457595354af1e114d2590542aeca5b64f53f8e1c07522e80da997c2174",
+        "note": "captured as ctx-09a-plate-region-plate-hidden.png at 3200x2000, kept at 1600x1000 JPEG"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-10-card-proof-cogstorm.png",
+        "sha256": "ed223f3702d6d8d15e8cf5c7b16d487d893d0e3f71e6bc5e28483a83e3aa922d"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-ctx-10-card-proof-furnace-brand.png",
+        "sha256": "624fbdf730094685e98694bc7feeb36d4c43e54174a2f891fb8589c5afac5450"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-icons-confusable-groups-24-32px-3x.png",
+        "sha256": "b783b53f199a5775bfb984df6b7673b0778865085d2726cebd1e2af1532d591f"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-dice-d4-on-warmblack.png",
+        "sha256": "a894de3ad157d9d97c82e2ad4b62dbd70f70d40d29c6fcc60009493c8f541dac"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-dice-d6-glow-on-warmblack.png",
+        "sha256": "941381dc2c64754d31dca5ccfc6cc110aaadbfa07170ee95552cb64eb599ebbb"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-dice-d6-on-warmblack.png",
+        "sha256": "ea23cfffc9e3c07246c62ef4d79e8eb6fbe72bbe1ec19eb86ec88eef0f696218"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-dice-d8-on-warmblack.png",
+        "sha256": "fe5dc2a572087b5b182bd3e0eea39aa8dc50c71fbd2ab63e21c9852411255ba6"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-glyphs-on-warmblack.png",
+        "sha256": "0ba1c6a320b067ca83c929fe84c45db959659a40718ed5b2c433830edc8a4e48"
+      },
+      {
+        "path": "assets-source/ui/staging/review-2026-12-07-page-icons-on-warmblack.png",
+        "sha256": "5435ea57ef588933611d30df70875e164358f3c27339273bdc25f579a74d2637"
       }
     ]
   }

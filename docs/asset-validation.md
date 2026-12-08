@@ -85,6 +85,15 @@ Files: `assets-source/rooms/{hall,corridor}/`, `public/assets/rooms/{hall,corrid
 - Creative: pending, re-score in progress. Current blocks: hall 68 of 100, 2026-11-16, below bar (no evidence list). Corridor 80 of 100, 2026-11-17, build 60cff33, clears bar, but 16 evidence hashes are stale, including `corridor.glb` (listed 3d9de824, disk 442b67f4, file modified 17:10 on 2026-11-17).
 - Owner: hall recorded approval with an exception. Provenance creative and owner rows: "Paul, 2026-11-16, in the rogue-xr session: \"the rest room is approved except the contents of the hearth look very flat add more detail\"" (the rest room is the hall template). The hearth rework (`e4f18cb`) still waits on Paul's look. Corridor: pending. D10 (2026-11-16, "yes to all Quick picks") covers the concept gate only.
 
+### Recheck, December 7, 2026
+
+The shipped files had changed after the scores above, so an independent reviewer scored what ships now, from fresh captures.
+
+- Hall: independent 80 on the shipped GLB `da48daf828a2` (bar 80). The bench rails join the legs cleanly. Still costing points: a pale firebox lining (L* 47), dark benches (L* 11) and weak floor falloff from the hearth.
+- Corridor: independent 77 on the shipped GLB `f9ac14a4385d56bb`, below the bar. Removing the floor inlay on November 19 took away the passage's only floor feature. The shadow repair itself is clean, with no patch or seam in lightmap-only or textured views. Two older problems remain: pale grey floor stone (L* 35 against the hall's 17 to 21) and hard hourglass lantern cones.
+- Not scored: `hall-closed/hall.glb` (`a114d6ff1e4c2635`), which every hall without a window bay on floor 1 renders, including the entry hall. It has no score and shows pale hairlines along its wainscot panel joins.
+- `scripts/shots/p5-int.mjs` no longer captures: its plan check expects seven rooms on SPIRE002 and the generator now places 29.
+
 ## 5. Gear-shaft and guardian-vault rooms
 
 Files: `assets-source/rooms/{gear-shaft,guardian-vault}/`, `public/assets/rooms/...`.
@@ -93,6 +102,11 @@ Files: `assets-source/rooms/{gear-shaft,guardian-vault}/`, `public/assets/rooms/
 - Rights: pass for both, same evidence as section 4.
 - Creative: pending, re-score in progress. Current blocks: gear-shaft 75 of 100 (2026-11-17, build 60cff33, below bar), guardian-vault 79 of 100 (2026-11-17, build 60cff33, below bar). Evidence hash drift: 17 entries (gear-shaft), 21 (guardian-vault), listing reports, renders and hero shots.
 - Owner: pending for both. Concept approval row (Paul, 2026-11-16, D10 "yes to all Quick picks") is the only recorded item.
+
+### Recheck, December 7, 2026
+
+- Gear shaft: unchanged since its independent 81 on `8428cd8`, so that score still describes the shipped file.
+- Guardian vault: independent 82 on the shipped GLB `97d979de11c2c0e8` (bar 80). The floor repair where the approach strips were removed is clean. The oculus gear now reads as brass (saturation 0.75 against 0.72 for the wall gears). Still costing points: a flat guardian ring with no dais.
 
 ## 6. Spring Hound and Bellows Golem
 
@@ -121,6 +135,14 @@ Files: `assets-source/ui/`, `public/assets/ui/`, `scripts/assets/build_ui_atlas.
 - Creative: pending. No `independentScore`. `approvals.creative`: "pending Paul".
 - Owner: pending. `approvals.owner`: "pending Paul". `approvals.technical` still reads "pending validate-generated-assets review by the orchestrating session".
 
+### Recheck, December 7, 2026
+
+- Technical: pass. 24 of 24 source and derivative hashes match. A rebuild from the committed script and sources in a clean worktree reproduced all 19 runtime files under `public/assets/ui/` byte for byte, and a second run matched the first. `tests/ui-atlas.test.ts`, `tests/icon-sheet-fallback.test.ts` and `tests/key-art-fallback.test.ts` pass (10 tests). `derivatives.scriptSha256` is recorded again; it had been dropped from the provenance in `32262f7`. One open technical finding: `glyphs.png` is built and shipped, but nothing draws it at runtime.
+- Rights: pass, unchanged.
+- Creative: fail. The first independent review scored the set 70 of 100 against a bar of 80: icons 62, dice faces 87, glyphs 65, key art 80. The main findings are three script-drawn icons that break the painted family (plating, rust and the cyan charge icon), look-alike blades and shields at chip size, a debuff intent icon in emerald, and a sigil plate guide too faint to show the glyph where it is played. The score block, with 26 hashed captures under `assets-source/ui/staging/`, is in `assets-source/ui/provenance.json`.
+- Owner: pending.
+- Documents corrected against the files and PRD D5: the README and the builder header gave the wrong size for `glyphs.png` (it is 1024x1280), and the art bible still required single-stroke sigils although D5 draws one stroke per trigger press and 12 of the 17 templates take several.
+
 ## 9. Dice models (brass d6, glass d8)
 
 Files: `assets-source/dice/{brass-d6,glass-d8}/`, `public/assets/dice/...`. Generator `scripts/assets/build-dice.py` (282bb125) with dep `build-cog-sentry.py`.
@@ -137,14 +159,14 @@ Files: `assets-source/dice/{brass-d6,glass-d8}/`, `public/assets/dice/...`. Gene
 | 1 Study | pass | pass | pending (re-score in progress, unscored) | pending |
 | 2 Combat table | pass | pass | independent 80 on `cde4d7c` | pending |
 | 3 Cog Sentry | pass | pass | pass (80) | pending |
-| 4a Hall | pass | pass | independent 80 on `91d9e3e` | updated hall and fire pending Quest review |
-| 4b Corridor | pass | pass | pending (re-score in progress, 80, evidence stale F5) | pending |
-| 5a Gear-shaft | pass | pass | pending (re-score in progress, 75 below bar) | pending |
-| 5b Guardian-vault | pass | pass | pending (re-score in progress, 79 below bar) | pending |
+| 4a Hall | pass | pass | independent 80 on the shipped `da48daf828a2` (2026-12-07); `hall-closed` unscored | updated hall and fire pending Quest review |
+| 4b Corridor | pass | pass | fail (independent 77 on the shipped `f9ac14a4385d56bb`, 2026-12-07) | pending |
+| 5a Gear-shaft | pass | pass | independent 81 on `8428cd8`, unchanged since | pending |
+| 5b Guardian-vault | pass | pass | independent 82 on the shipped `97d979de11c2c0e8` (2026-12-07) | pending |
 | 6a Spring Hound | pass | pass | pass (82) | pending |
 | 6b Bellows Golem | pass | pass | pass (82) | pending |
 | 7a Orrery Warden | pass | pass | pass (82) | pending |
 | 7b Grand Escapement | fail (F4) | pass | pass (80) | pending |
-| 8 UI, dice faces, glyphs, key art | fail (F3, F7) | pass | pending | pending |
+| 8 UI, dice faces, glyphs, key art | pass (rechecked 2026-12-07) | pass | fail (independent 70 on 2026-12-07) | pending |
 | 9a Brass d6 | pass | pass | pass (83) | pending |
 | 9b Glass d8 | pass | pass | pass (87) | pending |

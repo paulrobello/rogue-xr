@@ -7,8 +7,12 @@ make install    # links @par/xr-workspace; the build reads node_modules/@par/xr-
 python3 -I scripts/assets/build_ui_atlas.py    # writes public/assets/ui/ and docs/verification/p5-ui-*.png
 ```
 
-The build is deterministic (two runs produce byte-identical PNG, JPG and KTX2 files). Provenance,
-rights, spend, output hashes and approval state are in [provenance.json](provenance.json).
+The build is deterministic on one machine: two runs produce byte-identical runtime files under
+`public/assets/ui/`, and the committed ones were reproduced that way on 2026-12-07. The two review
+sheets it writes under `docs/verification/` depend on the font metrics of the installed Pillow, so
+they can differ between machines. Provenance, rights, spend, output hashes, approval state and the
+independent review are in [provenance.json](provenance.json); that review's captures are in
+`staging/`.
 
 | File | Origin |
 | --- | --- |
@@ -46,7 +50,8 @@ rights, spend, output hashes and approval state are in [provenance.json](provena
   pip or numeral's amber fill times its core plus 0.35 of its soft glow, black elsewhere, alpha 255.
   `src/dice` binds the colour page as `map` and the glow page as `emissiveMap`
   (`DICE_GLOW_INTENSITY`), so only the marks emit; without a glow page the faces do not emit.
-- **Glyphs** `glyphs.png` (+ KTX2), 1024x512 RGBA, 256 px slots in `SIGIL_IDS` order, drawn from the
+- **Glyphs** `glyphs.png` (+ KTX2), 1024 px wide RGBA, 256 px slots in `SIGIL_IDS` order, four per
+  row (1024x1280 for the current 17), drawn from the
   template strokes (+y up flipped to image space) as an amber line with a soft glow on transparent.
 - **Title key art** `title-2048.jpg` (2048x1152) and `title-1024.jpg` (1024x576), quality 88, centre
   crop of the 2752x1536 source to 16:9. `keyArt.titleSafe` (0..1, origin top-left) marks the dark

@@ -842,6 +842,87 @@
           "sha256": "22f1f7aa6e3c6e001abc7ad6597ecf8ad846f736ba559ac8be55da5009120aa3"
         }
       ]
+    },
+    {
+      "score": 82,
+      "date": "2026-11-18",
+      "scale": "0-100 visual fidelity to the art bible and study-kit language",
+      "scorer": "Independent visual reviewer, separate from room authorship",
+      "acceptanceBar": 80,
+      "clearsBar": true,
+      "previousScore": 82,
+      "rubric": [
+        {
+          "criterion": "form, layout and proportions",
+          "points": 25,
+          "max": 30,
+          "note": "The dark center bar ends in the point formed by the timber arch, between two visible stone piers. The aisle, closed-door inlay and flat arena deck retain their historical assessment."
+        },
+        {
+          "criterion": "signature features: boss arena",
+          "points": 19,
+          "max": 25,
+          "note": "Stone piers and the ornamental gear identify the shrine architecture. The guardian ring, altar and approach cannot be evaluated from the new upward-facing view."
+        },
+        {
+          "criterion": "surface detail and material read",
+          "points": 16,
+          "max": 20,
+          "note": "The dark wood center bar belongs to the arch and remains visually distinct from the diamond leads. Stone joints and brass bands read clearly. The altar flame cores and face-on oculus are outside the new capture."
+        },
+        {
+          "criterion": "colour, value and lighting mood",
+          "points": 14,
+          "max": 15,
+          "note": "Cool panes stand out against the warm stone, timber and wallpaper. The wider sanctuary balance and altar glare retain their prior assessment."
+        },
+        {
+          "criterion": "readability and comfort at seated VR distance",
+          "points": 8,
+          "max": 10,
+          "note": "The window point remains legible between the piers. This view cannot establish the guardian silhouette, altar glare or sightlines during play."
+        }
+      ],
+      "topFixes": [
+        "The prior review identified a flat guardian platform, muted brass on the oculus and hard bands in the altar flames. Recheck those from the encounter and reward cameras."
+      ],
+      "method": "Independent change review against the previous five-criterion rubric. Examined the supplied 1280x720 capture at full resolution and the window apex in a 3x nearest-neighbour crop. The hero JPG listed in evidence is the previous build and was checked for historical context only. The wider room criteria retain the previous assessment wherever the fresh images cannot establish a change. The staged GLB hash matches its reimport, UV and bake reports, the compressed lightmap hash matches the bake report, and reimport passed all listed checks. UV report records zero overlapping pixels. No new room-wide capture, animated sequence, physical Quest measurement or owner sign-off is part of this review.",
+      "evidence": [
+        {
+          "path": "docs/verification/p5-rooms-guardian-vault-quest-window.jpg",
+          "sha256": "bf6fe407dd77998806a55203415d89c06d4e430aabcccdecc284045c8bdb6def"
+        },
+        {
+          "path": "assets-source/rooms/guardian-vault/staging/reimport.json",
+          "sha256": "a838efff35e75207c79c9a6f624ee49f7c26311927f8d46e836f9b73a480eeda"
+        },
+        {
+          "path": "assets-source/rooms/guardian-vault/staging/uv1-report.json",
+          "sha256": "db6a83dae3544a845a61d51af74dabab96142c61d729d463315176f962b25964"
+        },
+        {
+          "path": "assets-source/rooms/guardian-vault/staging/report.json",
+          "sha256": "7a85989f5f924b405ebd0b617eed55e50ced4293a7856bb859686cd82a9eddd7"
+        },
+        {
+          "path": "assets-source/rooms/guardian-vault/staging/guardian-vault.glb",
+          "sha256": "f2923a8018d7c34955dad1854883dbfdd42dc8426d3b49cc7af9b0acd95363ce"
+        },
+        {
+          "path": "assets-source/rooms/guardian-vault/staging/guardian-vault.lightmap.ktx2",
+          "sha256": "0bab7d726ed717c8898e5347ca2c9c217ead07e0535d7a47527b353312ff2ea8"
+        },
+        {
+          "path": "docs/verification/p5-rooms-guardian-vault-hero.jpg",
+          "sha256": "297458a86275775d275fe14d5d1d4d1bec908c207f214c3ecc2280b3b07bf1bb"
+        },
+        {
+          "path": "docs/art-bible.md",
+          "sha256": "11da71b45f24eeb258ef77d328ef1aa009297a9231608cb80bb429aa3ff2ad6a"
+        }
+      ],
+      "build": "GLB f2923a8018d7",
+      "runtimeGlbSha256": "f2923a8018d7c34955dad1854883dbfdd42dc8426d3b49cc7af9b0acd95363ce"
     }
   ],
   "revision": {
@@ -853,84 +934,131 @@
   },
   "independentScore": {
     "score": 82,
-    "date": "2026-11-18",
+    "date": "2026-12-07",
     "scale": "0-100 visual fidelity to the art bible and study-kit language",
-    "scorer": "Independent visual reviewer, separate from room authorship",
+    "scorer": "independent reviewer (Claude Opus; did not build the asset)",
     "acceptanceBar": 80,
     "clearsBar": true,
+    "build": "97d979de11c2c0e8",
     "previousScore": 82,
     "rubric": [
       {
         "criterion": "form, layout and proportions",
-        "points": 25,
+        "points": 24,
         "max": 30,
-        "note": "The dark center bar ends in the point formed by the timber arch, between two visible stone piers. The aisle, closed-door inlay and flat arena deck retain their historical assessment."
+        "note": "Down 1. The approach strips and crossbar the 79-to-82 review credited are gone, so the aisle from the door to the ring is plain floor (vault-entry-seated, vault-floor-standing). Piers, arches and the apse still frame the axis. No leftover geometry: the only brass left at floor height in the GLB is the guardian ring (x +-2.02, z -5.02 to -0.98) and the door threshold. Still open: flat plank deck behind the arches and no dais."
       },
       {
         "criterion": "signature features: boss arena",
         "points": 19,
         "max": 25,
-        "note": "Stone piers and the ornamental gear identify the shrine architecture. The guardian ring, altar and approach cannot be evaluated from the new upward-facing view."
+        "note": "Unchanged: the guardian ring is flat floor (ring box L* 31.8, sat 0.49), so it reads as a lit chapel more than an arena. The apse, three lancets, oculus gear, flanking altars and piers all read from the door."
       },
       {
         "criterion": "surface detail and material read",
-        "points": 16,
+        "points": 17,
         "max": 20,
-        "note": "The dark wood center bar belongs to the arch and remains visually distinct from the diamond leads. Stone joints and brass bands read clearly. The altar flame cores and face-on oculus are outside the new capture."
+        "note": "Up 1. The oculus gear now reads as brass: box around it hue 32.2, sat 0.75 (box includes wallpaper behind the spokes), against the side wall gear at hue 27.1, sat 0.72, visibly the same metal in vault-entry-seated, where the previous review measured sat 0.30. Floor repair clean: lightmap-only top-down high-pass column means stay within 0.72 L* and row means within 2.3 (edge row), with no band at the former strip rows or the crossbar. Stone piers, damask and brass bands read. Flame-core slits at reward-eye range were not re-checked."
       },
       {
         "criterion": "colour, value and lighting mood",
         "points": 14,
         "max": 15,
-        "note": "Cool panes stand out against the warm stone, timber and wallpaper. The wider sanctuary balance and altar glare retain their prior assessment."
+        "note": "Frame L* 24.9, sat 0.68, 2.7% below L* 5, 0.1% below L* 2. Altar flames hue 33.0, sat 0.51 against #F3BE65 hue 37.6, sat 0.58. Jewel lancets and their coloured floor patches on warm stone are on-bible."
       },
       {
         "criterion": "readability and comfort at seated VR distance",
         "points": 8,
         "max": 10,
-        "note": "The window point remains legible between the piers. This view cannot establish the guardian silhouette, altar glare or sightlines during play."
+        "note": "Clear axis and open floor. The guardian silhouette reads against the apse lancets. The altar flames are the brightest shapes at eye height (L* p90 85)."
       }
     ],
     "topFixes": [
-      "The prior review identified a flat guardian platform, muted brass on the oculus and hard bands in the altar flames. Recheck those from the encounter and reward cameras."
+      "Raise a stepped dais under the guardian ring so the shrine reads as an arena, and vault the ceiling over the apse instead of the flat plank deck.",
+      "Mark the approach again with something that does not run into the door plug (a runner or two floor medallions), since the strips are gone.",
+      "Re-check the nested flame shells at reward-eye range for the vertical slits and the hard core band."
     ],
-    "method": "Independent change review against the previous five-criterion rubric. Examined the supplied 1280x720 capture at full resolution and the window apex in a 3x nearest-neighbour crop. The hero JPG listed in evidence is the previous build and was checked for historical context only. The wider room criteria retain the previous assessment wherever the fresh images cannot establish a change. The staged GLB hash matches its reimport, UV and bake reports, the compressed lightmap hash matches the bake report, and reimport passed all listed checks. UV report records zero overlapping pixels. No new room-wide capture, animated sequence, physical Quest measurement or owner sign-off is part of this review.",
+    "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000. The repo script scripts/shots/p5-int.mjs failed every shot on its plan check (SPIRE002 now places 29 rooms; the first seven still match its PLAN), so /tmp/rxr-review-rooms/scripts/shoot.mjs reproduces its boot, rig placement and desktop drag-turn path, checks only the first seven rooms, and adds eye height, fov, HUD hiding and a lightmap-only floor mode (stone-floor map, normalMap and roughnessMap nulled, colour white). Served bytes were confirmed: curl of every room GLB and lightmap from :4261 hashes identical to public/. Measurements in Pillow/numpy (sRGB to CIE L*, HSV of box means); crops at 2-3x nearest-neighbour. Runtime dressing (table decor, puzzle gates, shelves, notes, the guardian, HUD and the 'VR not available' button) is excluded from scoring. Read art-bible.md, each provenance's last independent block and the derivation blocks; no repo edits. Views: the p5-int guardian-vault pose, seated in the doorway facing the apse, standing looking down at the approach, top-down over the room and over the approach (textured and lightmap-only), lightmap-only standing, and a grazing view at 0.4 m from the door. Seam test as for the corridor across the former strip rows (z about 8.35 and 9.65) and the crossbar. Geometry test: triangle centroids in guardian-vault.glb at floor height.",
+    "findings": [
+      {
+        "where": "approach aisle",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "The approach inlay is gone; the aisle has no processional mark. Costs 1 point on form."
+      },
+      {
+        "where": "approach floor, former strips and crossbar",
+        "severity": "none",
+        "costsPoints": false,
+        "detail": "No patch, seam or blotch in lightmap-only or textured frames; no leftover geometry."
+      },
+      {
+        "where": "guardian ring",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Still flat, no dais; carried."
+      },
+      {
+        "where": "oculus gear",
+        "severity": "resolved",
+        "costsPoints": false,
+        "detail": "Now reads as brass, matching the wall gears; previous top fix cleared."
+      }
+    ],
     "evidence": [
       {
-        "path": "docs/verification/p5-rooms-guardian-vault-quest-window.jpg",
-        "sha256": "bf6fe407dd77998806a55203415d89c06d4e430aabcccdecc284045c8bdb6def"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-guardian-vault-p5int.jpg",
+        "sha256": "293aaa6527b0a9ae4451ad12a7473da9586f4a43214d59b2f8e5985de302828a",
+        "note": "captured as guardian-vault-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/guardian-vault/staging/reimport.json",
-        "sha256": "a838efff35e75207c79c9a6f624ee49f7c26311927f8d46e836f9b73a480eeda"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-entry-seated.jpg",
+        "sha256": "1b0bd7d5b957226be16ef4b453941100a8bb10358f59f7d6e714f4f945d85d70",
+        "note": "captured as vault-entry-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/guardian-vault/staging/uv1-report.json",
-        "sha256": "db6a83dae3544a845a61d51af74dabab96142c61d729d463315176f962b25964"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-floor-standing.jpg",
+        "sha256": "a0fe31c37a91eeb836e757e4b257e617be0ef26ca07ab9b8cb7a65b217a8841f",
+        "note": "captured as vault-floor-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/guardian-vault/staging/report.json",
-        "sha256": "7a85989f5f924b405ebd0b617eed55e50ced4293a7856bb859686cd82a9eddd7"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-topdown.jpg",
+        "sha256": "16e6959e39ee7a0ecae74af23342b69b5e46c2ddfb2e1e7dc6cd02b6ac4f231c",
+        "note": "captured as vault-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/guardian-vault/staging/guardian-vault.glb",
-        "sha256": "f2923a8018d7c34955dad1854883dbfdd42dc8426d3b49cc7af9b0acd95363ce"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-top-approach.jpg",
+        "sha256": "7795f9b0c6b799439eea7a9aa0105d689b98e7cb6f9dea7c191ac6dc2020ea14",
+        "note": "captured as vault-top-approach.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/guardian-vault/staging/guardian-vault.lightmap.ktx2",
-        "sha256": "0bab7d726ed717c8898e5347ca2c9c217ead07e0535d7a47527b353312ff2ea8"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-lmonly-top-approach.jpg",
+        "sha256": "c669a6571870313d316f76d249c07a5a02d475520c4d786986f51738a459c598",
+        "note": "captured as vault-lmonly-top-approach.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "docs/verification/p5-rooms-guardian-vault-hero.jpg",
-        "sha256": "297458a86275775d275fe14d5d1d4d1bec908c207f214c3ecc2280b3b07bf1bb"
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-lmonly-floor-standing.jpg",
+        "sha256": "4d2b09d58aa5b024f20ef3d36007741bdf0a6a06b7bd56d77940d980f92ab3b2",
+        "note": "captured as vault-lmonly-floor-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/guardian-vault/staging/review-2026-12-07-vault-graze-door.jpg",
+        "sha256": "f1ba16fddb3c80069d088319efb6aaa2ff7ffcbccab6bd7ac296a5a616087492",
+        "note": "captured as vault-graze-door.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "public/assets/rooms/guardian-vault/guardian-vault.glb",
+        "sha256": "97d979de11c2c0e8eb501976a5421544561a73490eec40b3b5a7471cde3d36e0"
+      },
+      {
+        "path": "public/assets/rooms/guardian-vault/guardian-vault.lightmap.ktx2",
+        "sha256": "77d42a2c376d6fb6819715741dcea4f0a9d33b687687e9e3c660dc830a69190d"
       },
       {
         "path": "docs/art-bible.md",
-        "sha256": "11da71b45f24eeb258ef77d328ef1aa009297a9231608cb80bb429aa3ff2ad6a"
+        "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
       }
-    ],
-    "build": "GLB f2923a8018d7",
-    "runtimeGlbSha256": "f2923a8018d7c34955dad1854883dbfdd42dc8426d3b49cc7af9b0acd95363ce"
+    ]
   },
   "derivation": {
     "method": "Removed the two approach strips and crossbar after atlas packing and interpolated their floor shadows on the existing lightmap. Original bake and density measurements describe the baseline.",

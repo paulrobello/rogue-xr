@@ -9,7 +9,8 @@ Deterministic: the same sources produce byte-identical PNG/JPG outputs. Writes
   public/assets/ui/dice-d6-glow.png   emissive masks for the d6 page: amber pips on black, same slots
   public/assets/ui/dice-d8-glow.png   emissive masks for the d8 page: amber numerals on black, same slots
   (the dice pages are displayed through toneMapped false: their colours are the displayed colours)
-  public/assets/ui/glyphs.png         Sigils drawn from src/sigil/templates.ts, 256 px slots, 1024x1024
+  public/assets/ui/glyphs.png         Sigils drawn from src/sigil/templates.ts, 256 px slots, four per
+                                      row: 1024 wide and 256 tall per row of glyphs
   public/assets/ui/title-2048.jpg     title key art backdrop 2048x1152, and title-1024.jpg 1024x576
   public/assets/ui/*.ktx2             UASTC + Zstandard, mipmapped, bottom-left origin (when ktx exists)
   public/assets/ui/ui-atlas.json      manifest read by src/ui/icon-atlas.ts

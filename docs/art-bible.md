@@ -80,8 +80,9 @@ card families, never as large wall or floor areas. No teal and no cool ambient f
 ## Dice, sigils and UI
 
 - Dice: brass bodies with walnut or enamel faces and amber pips or numerals (`L-board-1.png`, panel 4).
-- Sigils: one continuous hand-drawn amber line with a soft glow, built from circles, triangles and
-  spirals (`L-board-1.png`, panel 5). They must be traceable in a single stroke in the air.
+- Sigils: hand-drawn amber lines with a soft glow, built from circles, triangles and spirals
+  (`L-board-1.png`, panel 5). Each stroke is traced in the air with one trigger press (PRD D5), and
+  most sigils take two or more strokes.
 - UI icons: brass line art on warm black, with amber for active states and the family jewel tone
   for card-related states.
 

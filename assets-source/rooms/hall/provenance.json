@@ -813,5 +813,149 @@
     "changes": [
       "Restored the exposed stretcher sides on both hall benches and joined each stretcher to the legs with two walnut cross rails. Rebaked and reimported the hall."
     ]
+  },
+  "independentScore": {
+    "score": 80,
+    "date": "2026-12-07",
+    "scale": "0-100 visual fidelity to the art bible and study-kit language",
+    "scorer": "independent reviewer (Claude Opus; did not build the asset)",
+    "acceptanceBar": 80,
+    "clearsBar": true,
+    "build": "da48daf828a2dda8",
+    "previousScore": 80,
+    "rubric": [
+      {
+        "criterion": "form, layout and proportions",
+        "points": 25,
+        "max": 30,
+        "note": "Bench rails (089cb39) are clean: at bench height (hall7-bench-w-low, 2x crop) the two end rails and the centre stretcher meet the inner leg faces with no gap, overlap or z-fight, the H frame reads as joinery, and each brass foot cap carries a dark contact shadow on the stone. GLB has 118 tris per bench at (+-4, -+2). Still open from before: a 10 x 10 m box with a small fireplace (opening about 125 x 95 px at 3 m in hall7-firebox-close) and benches of 0.9 m that read as single stools at room scale."
+      },
+      {
+        "criterion": "signature features: gathering space",
+        "points": 20,
+        "max": 25,
+        "note": "Fire, floor compass, gear chandelier, lancet with its coloured floor patch, four torcheres and both benches are all legible from the seated hero (hall7-hero-seated). The benches still sit against separate walls and nothing groups seating toward the hearth, so it reads as an entry hall more than a gathering space."
+      },
+      {
+        "criterion": "surface detail and material read",
+        "points": 14,
+        "max": 20,
+        "note": "Walnut grain, wainscot joins (no pale hairlines in room 7; hall7-bench-w-low crop), damask and stone read. Prior top fix still open: the firebox lining is pale stone, surround box L* 47.3, p90 79.8, sat 0.51 (hall7-firebox-close 800-1005 x 445-600) against walnut at L* 11-17, so the flames do not silhouette against a dark back. Fuel is still straight-cut."
+      },
+      {
+        "criterion": "colour, value and lighting mood",
+        "points": 12,
+        "max": 15,
+        "note": "Warm and low: hero frame L* 15.8, mean sat 0.759, 21.2% below L* 5, 2.5% below L* 2; torchere pools on the wallpaper and the jewel patch on the floor are on-bible. Prior finding holds: the floor has little room-scale falloff (near band L* 17.3, mid band 20.8, sat 0.64-0.71); the hearth pool does not reach the centre."
+      },
+      {
+        "criterion": "readability and comfort at seated VR distance",
+        "points": 9,
+        "max": 10,
+        "note": "Doorways, compass and fire read clearly at 1.2 m. The benches recede: bench box L* 11.0 with 41.9% below L* 5 in the hero, so they are hard to pick out against the walnut wainscot."
+      }
+    ],
+    "topFixes": [
+      "Darken the firebox lining (surround L* 47 now) to a soot-warm dark so the flames silhouette, and give the fuel an irregular profile.",
+      "Pull more hearth light across the floor toward the compass so the floor has room-scale falloff (near and mid bands are L* 17-21 now).",
+      "Lift the benches out of the dark (L* 11, 42% under L* 5): a warmer top face in the bake or a brass edge that catches the torchere light."
+    ],
+    "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000. The repo script scripts/shots/p5-int.mjs failed every shot on its plan check (SPIRE002 now places 29 rooms; the first seven still match its PLAN), so /tmp/rxr-review-rooms/scripts/shoot.mjs reproduces its boot, rig placement and desktop drag-turn path, checks only the first seven rooms, and adds eye height, fov, HUD hiding and a lightmap-only floor mode (stone-floor map, normalMap and roughnessMap nulled, colour white). Served bytes were confirmed: curl of every room GLB and lightmap from :4261 hashes identical to public/. Measurements in Pillow/numpy (sRGB to CIE L*, HSV of box means); crops at 2-3x nearest-neighbour. Runtime dressing (table decor, puzzle gates, shelves, notes, the guardian, HUD and the 'VR not available' button) is excluded from scoring. Read art-bible.md, each provenance's last independent block and the derivation blocks; no repo edits. The shipped hall/hall.glb (lancet variant) was judged in SPIRE002 room 7 at world (0, 18), which loads it (stained-glass primitive present). Room 0, the entry hall that p5-int shoots, loads hall-closed/hall.glb (a114d6ff1e4c2635) instead; those captures are kept under hall-closed-room0-* names for reference and were not used for any rubric line. Views: seated hero, two wide diagonals, top-down, the window, the firebox close-up, and both benches at 0.55 m eye height with 2x crops of rail joins and wainscot.",
+    "findings": [
+      {
+        "where": "whole floor 1 (src/world/floor-view.ts useRoomAsset, closedHall)",
+        "severity": "high for review coverage, none for this file",
+        "costsPoints": false,
+        "detail": "On floor 1 every hall without an exposed window bay, including the entry hall (room 0) players see first, renders hall-closed/hall.glb (a114d6ff1e4c2635), a separate bake with no independent score in this review. Only rooms 7, 10, 13, 18, 19, 21, 22 and 27 of SPIRE002 render hall.glb. The closed variant needs its own score."
+      },
+      {
+        "where": "hall-closed (room 0) wainscot",
+        "severity": "low",
+        "costsPoints": false,
+        "detail": "Pale 1 px hairlines along wainscot panel joins in room 0 (crops/hall-wainscot-seams-2x.png). Not present in room 7 with hall.glb; belongs to the closed variant."
+      },
+      {
+        "where": "hearth, north-west wall",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Firebox lining pale (L* 47.3, p90 79.8); flames do not silhouette. Carried from the previous review."
+      },
+      {
+        "where": "benches",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "Rails and stretcher join cleanly; the benches are small (0.9 m) and dark (L* 11), and runtime table decor on them makes them read as side tables (dressing, not the GLB)."
+      },
+      {
+        "where": "floor",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "Weak room-scale falloff from the hearth (near band L* 17.3, mid band 20.8)."
+      }
+    ],
+    "evidence": [
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-hero-seated.jpg",
+        "sha256": "9f4b974bcc6b2cd0cb0947cf9e3b36b096a68f6afc1b70473f6618277c5bc9b2",
+        "note": "captured as hall7-hero-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-wide-sw.jpg",
+        "sha256": "14e277ce42680f1e4ad4ea448ec5499404d922a1e7e5ac817916856ad9fb8281",
+        "note": "captured as hall7-wide-sw.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-wide-ne.jpg",
+        "sha256": "1f0a5986be17ece6812f232cea0539624652659623769e403187438f69c3e8d3",
+        "note": "captured as hall7-wide-ne.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-topdown.jpg",
+        "sha256": "7fade956e30a691a78f007c212672713719be161b4bdae433e5cf7b0d4c57318",
+        "note": "captured as hall7-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-window.jpg",
+        "sha256": "24cb2ec40fd1cf72388f130506f810ae6550a4ab065dfdc63d9a0c882b1b5098",
+        "note": "captured as hall7-window.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-firebox-close.jpg",
+        "sha256": "5f7a280e2bc586cd0dcb774d016435c80a43636be1cc27e65fc308f3c434ef74",
+        "note": "captured as hall7-firebox-close.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-bench-w-low.jpg",
+        "sha256": "cbaa9f5a7d66aae17ea11f6bd9c235a69cc9bbe7ccfa653d3578eb511c8ae9c5",
+        "note": "captured as hall7-bench-w-low.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-bench-e-low.jpg",
+        "sha256": "bdb3e7f7b28d3ba49b7b7225146deb7751f87d2b6dc3ebbced08f3cb6a493ade",
+        "note": "captured as hall7-bench-e-low.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-bench-e-seated.jpg",
+        "sha256": "11237f9c48b745030b3174b27be541beec82b022e08966bc88821656222c4069",
+        "note": "captured as hall7-bench-e-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/hall/staging/review-2026-12-07-hall7-bench-w-rails-and-wainscot-2x.jpg",
+        "sha256": "a15fce3bb3702b1a587f233c9bd4acb049df44d8f7ebdda8e3f526157438a7ed",
+        "note": "captured as review-2026-12-07-hall7-bench-w-rails-and-wainscot-2x.png, kept as JPEG"
+      },
+      {
+        "path": "public/assets/rooms/hall/hall.glb",
+        "sha256": "da48daf828a2dda869d9a253dc9af21aca72b8a527dcadf58ad82a9e8b2c1e6a"
+      },
+      {
+        "path": "public/assets/rooms/hall/hall.lightmap.ktx2",
+        "sha256": "c34e9988d482cd075d87598cc8f5e77e79287035186d59b3d068e29f6a9ffb34"
+      },
+      {
+        "path": "docs/art-bible.md",
+        "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
+      }
+    ]
   }
 }

@@ -369,120 +369,161 @@
     }
   ],
   "independentScore": {
-    "score": 80,
+    "score": 77,
+    "date": "2026-12-07",
     "scale": "0-100 visual fidelity to the art bible and study-kit language",
-    "scorer": "independent reviewer agent (separate from the authoring agent; did not build the asset)",
-    "date": "2026-11-17",
+    "scorer": "independent reviewer (Claude Opus; did not build the asset)",
     "acceptanceBar": 80,
-    "clearsBar": true,
-    "build": "b1df5d3",
+    "clearsBar": false,
+    "build": "f9ac14a4385d56bb",
     "previousScore": 80,
     "rubric": [
       {
         "criterion": "form, layout and proportions",
         "points": 24,
         "max": 30,
-        "note": "Unchanged in form: chamfered walnut vault, ribs, moulded panels between pilasters, still a straight 2x8 m tube with no niche or jog. New end-wall plug reads as plain wall with wainscot and dado rail continuous into the side walls (2x crop corr-plugin-2x.jpg). Plug check (scripts/plug.py, bbox from |in-out|>25): gilt pixels in 10 px bands on left, right and top of the former door box are 0.00-0.01%; column-mean L* across the edges stays within the panel-to-corner step on the left (L* 12 to 26 at x 461-471, the side panel moulding, also present in plug-n-out) and 3 L* elsewhere; Laplacian variance on the edges (224-340 against 198-274 on the open wall) sits inside the range of the open wall beside it, so no seam, leak, z-fight or leftover architrave. Small: the plug dado rail has a visible joint block at its right end (right-edge crop), and the plug carries no moulded panel frame, so it reads plainer than the side bays."
+        "note": "Unchanged form: chamfered walnut vault, two ribs, moulded panels, a straight 2 x 8 m tube with no niche or jog. Inlay removal left no geometry: only door-threshold triangles remain below y 0.02 m in the GLB, and no face sits at the old inlay height."
       },
       {
         "criterion": "signature features: passage",
-        "points": 21,
+        "points": 18,
         "max": 25,
-        "note": "Lantern glass is warmer (colour scored below), but the lanterns still show no flame or warm core at 4x, so the sources still read as panels rather than candles. In-game, sealed doors show as a framed walnut leaf (p5-int-corridor-sealed.jpg box 690-910 x 300-580 at 1600x1000: RGB 61,30,15, L* 14.8), and the hall seam shot opens onto the hall. Floor inlay runs still lead to the far door."
+        "note": "Down 3. The previous 21 credited the brass floor inlay as the feature that leads the eye to the far door; it is gone, so the 8 m floor is plain stone again (corridor-floor-standing, corridor-topdown). The far door still opens on the hall compass and chandelier, and the red gear banner gives one wall event. Lanterns now glow warm (near glass hue 39.3, sat 0.52, L* 68.9) but still show no flame or core."
       },
       {
         "criterion": "surface detail and material read",
         "points": 15,
         "max": 20,
-        "note": "Grain, panel mouldings and damask hold; lightmap 117.6 px/m mean. Still open: the floor stone is far paler and greyer than the rest of the kit: hero floor box 520-760 x 560-700 is RGB 117,96,78, L* 42.2, sat 0.34, against the hall floor at L* 17.6, sat 0.74 and the study floor at 16.3, 0.74. Seen from the hall and gear shaft through their doors (hall seam-north, gear-shaft seam-north) it reads as a bright grey slab beside warm walnut. Grout lines stay heavy."
+        "note": "The shadow repair is clean. In lightmap-only frames (stone albedo and normal off) high-pass column and row means show no step at the former run columns or band rows. The only peaks (up to 8.9 L*) sit at the brass threshold and the crop edge. The textured standing and grazing views show no patch, seam or blotch. Still open: the floor stone is pale and grey against the kit, in-game box L* 34.8, sat 0.35 (seated 37.8, 0.33), against the hall floor at L* 17-21, sat 0.64-0.71, and the grout reads heavy."
       },
       {
         "criterion": "colour, value and lighting mood",
         "points": 12,
         "max": 15,
-        "note": "Fixed in part: the lantern light moved from near-white cream (hue 58, sat 0.23) toward candle amber: glass flame mask in hero x 738-756, y 236-276 is RGB 238,208,126, hue 44.0, sat 0.47, and in game (box 400-490 x 0-120 at 1600x1000) hue 40.6, sat 0.50, against #F3BE65 at hue 37.4, sat 0.58. Frame hue 18.9, sat 0.646, L* 17.7, 14.4% under L* 5 (study engine hero 18.8, 0.713, 11.7, 39.5%); in-game L* 20.2, 10.0% under L* 5. Still open: the hard hourglass cones under every lantern remain in hero, lamp, plug-n-in and p5-int-corridor-sealed (left wall box 0-600 x 0-460: L* p10 7.8 to p90 67.7). Floor saturation 0.34 is off the warm kit."
+        "note": "Lantern colour on target (hue 38-39, sat 0.49-0.52 against #F3BE65 hue 37.6, sat 0.58). In-game frame L* 21.0, sat 0.622, 8.2% below L* 5. The hard hourglass cones remain under every lantern: left wall box 0-600 x 0-460 L* p10 8.2, p90 68.3 (previous 7.8 / 67.7)."
       },
       {
         "criterion": "readability and comfort at seated VR distance",
         "points": 8,
         "max": 10,
-        "note": "Low black crush and a calm motif scale. Near-left wainscot box 0-100 x 520-700 is L* 8.7 with 59% under L* 5, and the hard cone edges remain the highest-contrast edges on the walls at eye height."
+        "note": "Low black crush (1.9% below L* 2), calm motif scale. The cone edges stay the highest-contrast edges on the walls at eye height."
       }
     ],
     "topFixes": [
-      "Warm and darken the corridor floor stone to the kit's floor (now L* 42.2, sat 0.34 against the hall's 17.6, 0.74 and the study's 16.3, 0.74), so it stops reading as a grey slab through every adjoining door.",
-      "Soften the lantern wall cones: raise spot blend or lower the spot origin below the cap so the hourglass edge spreads over 20 px or more at hero distance; it is still visible in hero, lamp, plug and the in-game sealed shot.",
-      "Give the end-wall plug a moulded panel frame like the side bays and hide the dado-rail joint block at its right end; add a visible flame or warm core inside the lantern glass."
+      "Give the passage a floor or wall event again to replace the removed inlay (a runner, a centre medallion, or a lit niche at mid length), so the 8 m run leads somewhere.",
+      "Warm and darken the floor stone to the kit floor (L* 35, sat 0.35 now against the hall's 17-21, 0.64-0.71).",
+      "Soften the hourglass lantern cones (L* p10 8 to p90 68 on the left wall) and put a visible flame in the lantern glass."
     ],
-    "method": "Read the brief, art bible and the previous block (80), re-checking each finding. Weighted the engine shots: p5-rooms-corridor-hero, hero.diffuse, lamp, plug-n-in, plug-n-out, seam-from-corridor, floor-sealed-north and p5-int-corridor-sealed.jpg, plus the corridor as seen through the hall, gear-shaft and vault seam shots. Measured with Pillow and numpy: frame and box RGB, hue, saturation, CIE L* stats and crush shares, a flame-colour mask on the lantern glass, the plug diff bbox with gilt edge bands, edge L* profiles and Laplacian variance, and 2-4x crops of the plug, lantern and floor. Compared with the study and hall measured at this build. Read report.json and engine-compare.json (frame ratio 0.873) for attribution only. Scripts in /tmp/fb17/rescore/scripts/. No repo edits.",
+    "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000. The repo script scripts/shots/p5-int.mjs failed every shot on its plan check (SPIRE002 now places 29 rooms; the first seven still match its PLAN), so /tmp/rxr-review-rooms/scripts/shoot.mjs reproduces its boot, rig placement and desktop drag-turn path, checks only the first seven rooms, and adds eye height, fov, HUD hiding and a lightmap-only floor mode (stone-floor map, normalMap and roughnessMap nulled, colour white). Served bytes were confirmed: curl of every room GLB and lightmap from :4261 hashes identical to public/. Measurements in Pillow/numpy (sRGB to CIE L*, HSV of box means); crops at 2-3x nearest-neighbour. Runtime dressing (table decor, puzzle gates, shelves, notes, the guardian, HUD and the 'VR not available' button) is excluded from scoring. Read art-bible.md, each provenance's last independent block and the derivation blocks; no repo edits. Views: the p5-int corridor-sealed pose, seated at 5.6 m, standing looking down, top-down at three stations (z 6.6, 9.0, 11.4), the same three plus standing repeated lightmap-only, and grazing at 0.35 m. Seam test: high-pass (Gaussian 6 px minus 40 px) of the lightmap-only L* across the floor, column and row means compared at the former run lines (x -1.5 and -0.5) and band rows (z 7, 9, 11). Geometry test: triangle centroids in corridor.glb at floor height.",
+    "findings": [
+      {
+        "where": "floor, full length",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Removing the inlay removed the passage's floor feature the previous score credited; the corridor is a featureless tube underfoot. Below the bar at 77."
+      },
+      {
+        "where": "floor, former inlay lines",
+        "severity": "none",
+        "costsPoints": false,
+        "detail": "Interpolated lightmap shows no blotch, patch or seam in lightmap-only or textured frames; no leftover geometry in the GLB."
+      },
+      {
+        "where": "floor stone",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Pale grey stone (L* 35, sat 0.35) off the warm kit; carried from the previous review."
+      },
+      {
+        "where": "walls under each lantern",
+        "severity": "medium",
+        "costsPoints": true,
+        "detail": "Hard hourglass light cones; carried."
+      },
+      {
+        "where": "lanterns",
+        "severity": "low",
+        "costsPoints": true,
+        "detail": "Warm glass but no visible flame."
+      }
+    ],
     "evidence": [
       {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-sealed-p5int.jpg",
+        "sha256": "c1eef00f0ca3ba483db24f785075e6920e0ffab476e79ef7db6d1c1a0a736358",
+        "note": "captured as corridor-sealed-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-seated-1.2.jpg",
+        "sha256": "4752356f687ac9fe62fe309d78fa0d6d57c33b8d6bb3dfa0ee1dfdf70209e143",
+        "note": "captured as corridor-seated-1.2.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-floor-standing.jpg",
+        "sha256": "ef56324260ca0defcaa75b83ddd868acd715c91fc0526f05874330295d61c65b",
+        "note": "captured as corridor-floor-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-topdown.jpg",
+        "sha256": "d6ef2c60625aa9e2dc8d71a1efcfb915cee6e4dbb1039d210a2e046af6286e97",
+        "note": "captured as corridor-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-north.jpg",
+        "sha256": "cba0a6937017fe26131896e53fef7fd5fc94918bec69e88f2c272ee398c9baa4",
+        "note": "captured as corridor-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-mid.jpg",
+        "sha256": "78ba1aabc83fec5b3c2d09d70903d8e41af47aed125885085f5de88588ceb69c",
+        "note": "captured as corridor-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-south.jpg",
+        "sha256": "08a05d089eb6ed9fd2e118bdb695fa0ebe738c5a9b083a90f36e09a85c5c62ee",
+        "note": "captured as corridor-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-north.jpg",
+        "sha256": "9fd90f859a3513699050ca062c7842bdffa5431a2e133b6b0068ba9c88492bc3",
+        "note": "captured as corridor-lmonly-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-mid.jpg",
+        "sha256": "d04c7e9e7543aa964574f0861ca1c60f6f48d145816c749007be4146abed0fab",
+        "note": "captured as corridor-lmonly-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-south.jpg",
+        "sha256": "48652b0fb679b220f23e1a004d4be1dcde102cd0d1395066297f4c31af671188",
+        "note": "captured as corridor-lmonly-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-standing.jpg",
+        "sha256": "353d62dd357fb69d80f001a62a9d65227f26a667c560f61cf6625898b03cf64d",
+        "note": "captured as corridor-lmonly-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-north-row159-2x.jpg",
+        "sha256": "5cb9f84d6e7f5c2d57b1f7b16b1c9b24f6fa8e157195ba70d742acc22bc01b99",
+        "note": "captured as review-2026-12-07-corridor-lmonly-north-row159-2x.png, kept as JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-textured-north-row159-2x.jpg",
+        "sha256": "de7bba878f5133613f5752fb58b9c5cf23a492e845971ee00aeb432216153aef",
+        "note": "captured as review-2026-12-07-corridor-textured-north-row159-2x.png, kept as JPEG"
+      },
+      {
+        "path": "public/assets/rooms/corridor/corridor.glb",
+        "sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4"
+      },
+      {
+        "path": "public/assets/rooms/corridor/corridor.lightmap.ktx2",
+        "sha256": "45f926c5d3fffeecf8548a01a3656e956811b1b6a5afc9fc32f94de5bc2348a2"
+      },
+      {
         "path": "docs/art-bible.md",
-        "sha256": "11da71b45f24eeb258ef77d328ef1aa009297a9231608cb80bb429aa3ff2ad6a"
-      },
-      {
-        "path": "docs/verification/p5-int-study.jpg",
-        "sha256": "2a54130faf77c6c6c434c677b39b4337fe3a2d57de7c097331b06c9cfb4aeaaa"
-      },
-      {
-        "path": "docs/verification/p5-rooms-study-hero.jpg",
-        "sha256": "4a957664f7295ac42ed681fc118a9ff25fb29dc9cd46d2d8fe363edff9913936"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-hero.jpg",
-        "sha256": "ab514188f1995ed77bfad68f54493125e20f3a192a2f0a925450d88697beb27b"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-hero.diffuse.jpg",
-        "sha256": "8bd172277b1165aae366765bdf18364ccdd124e63f6b013e2c84983ffcaafe48"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-lamp.jpg",
-        "sha256": "c6406457722c19bb3854a78d8e465dca4ed1ecb0c2a3b56d027c8ad04dc3a5b7"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-plug-n-in.jpg",
-        "sha256": "eb6dce36c86975f0fff0f4783cc5f6706ce19bb0e39f3dd7c8dcdad13d1dba5d"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-plug-n-out.jpg",
-        "sha256": "445f07b31774d2948a7a4586652731fcb73960be6057ae9cce003a393dca47a1"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-seam-from-corridor.jpg",
-        "sha256": "a92229a58cbac113335b90648f511eac081858c7738ad91854ee38c9e5664b84"
-      },
-      {
-        "path": "docs/verification/p5-rooms-corridor-floor-sealed-north.jpg",
-        "sha256": "4e3408f2d176bf5a7288ec8dac41ec92cb76973fed764dc8b64564c488e956f1"
-      },
-      {
-        "path": "docs/verification/p5-int-corridor-sealed.jpg",
-        "sha256": "80a06051141e5cd4425965f5d2c27a9b8cae21d00bb924009801bb54fff11106"
-      },
-      {
-        "path": "docs/verification/p5-int-hall.jpg",
-        "sha256": "35f163e51566db6c1fad8b4e2825ca4c1ee531fbd8b76d3f3f23382bd4d871a4"
-      },
-      {
-        "path": "docs/verification/p5-rooms-hall-seam-north.jpg",
-        "sha256": "c518c22aabc31eebca52be3f24e64b57c17f4ac935f9fbd2e966b31ecd19c0b5"
-      },
-      {
-        "path": "docs/verification/p5-rooms-gear-shaft-seam-north.jpg",
-        "sha256": "95d1ef03f401161dc2a4234cec92edd3ff21bb4c6c64943d599f2aba830598b0"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/report.json",
-        "sha256": "029b7d33622bd6e5acaea666bdaed4ad474e21066620432292d7ea127c4a448f"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/engine-compare.json",
-        "sha256": "f9962786914b96b35d94c4cd4c89a5a85557eb5f88a1e6c95c27908e60b7e1f3"
-      },
-      {
-        "path": "assets-source/rooms/corridor/provenance.json",
-        "sha256": "25d952dd802633c5881a469a4349bc92d6ca8c86e105a0f709965a44fc7863a2"
+        "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
       }
     ]
   },
@@ -621,6 +662,124 @@
       ],
       "previousScore": 74,
       "build": "60cff33"
+    },
+    {
+      "score": 80,
+      "scale": "0-100 visual fidelity to the art bible and study-kit language",
+      "scorer": "independent reviewer agent (separate from the authoring agent; did not build the asset)",
+      "date": "2026-11-17",
+      "acceptanceBar": 80,
+      "clearsBar": true,
+      "build": "b1df5d3",
+      "previousScore": 80,
+      "rubric": [
+        {
+          "criterion": "form, layout and proportions",
+          "points": 24,
+          "max": 30,
+          "note": "Unchanged in form: chamfered walnut vault, ribs, moulded panels between pilasters, still a straight 2x8 m tube with no niche or jog. New end-wall plug reads as plain wall with wainscot and dado rail continuous into the side walls (2x crop corr-plugin-2x.jpg). Plug check (scripts/plug.py, bbox from |in-out|>25): gilt pixels in 10 px bands on left, right and top of the former door box are 0.00-0.01%; column-mean L* across the edges stays within the panel-to-corner step on the left (L* 12 to 26 at x 461-471, the side panel moulding, also present in plug-n-out) and 3 L* elsewhere; Laplacian variance on the edges (224-340 against 198-274 on the open wall) sits inside the range of the open wall beside it, so no seam, leak, z-fight or leftover architrave. Small: the plug dado rail has a visible joint block at its right end (right-edge crop), and the plug carries no moulded panel frame, so it reads plainer than the side bays."
+        },
+        {
+          "criterion": "signature features: passage",
+          "points": 21,
+          "max": 25,
+          "note": "Lantern glass is warmer (colour scored below), but the lanterns still show no flame or warm core at 4x, so the sources still read as panels rather than candles. In-game, sealed doors show as a framed walnut leaf (p5-int-corridor-sealed.jpg box 690-910 x 300-580 at 1600x1000: RGB 61,30,15, L* 14.8), and the hall seam shot opens onto the hall. Floor inlay runs still lead to the far door."
+        },
+        {
+          "criterion": "surface detail and material read",
+          "points": 15,
+          "max": 20,
+          "note": "Grain, panel mouldings and damask hold; lightmap 117.6 px/m mean. Still open: the floor stone is far paler and greyer than the rest of the kit: hero floor box 520-760 x 560-700 is RGB 117,96,78, L* 42.2, sat 0.34, against the hall floor at L* 17.6, sat 0.74 and the study floor at 16.3, 0.74. Seen from the hall and gear shaft through their doors (hall seam-north, gear-shaft seam-north) it reads as a bright grey slab beside warm walnut. Grout lines stay heavy."
+        },
+        {
+          "criterion": "colour, value and lighting mood",
+          "points": 12,
+          "max": 15,
+          "note": "Fixed in part: the lantern light moved from near-white cream (hue 58, sat 0.23) toward candle amber: glass flame mask in hero x 738-756, y 236-276 is RGB 238,208,126, hue 44.0, sat 0.47, and in game (box 400-490 x 0-120 at 1600x1000) hue 40.6, sat 0.50, against #F3BE65 at hue 37.4, sat 0.58. Frame hue 18.9, sat 0.646, L* 17.7, 14.4% under L* 5 (study engine hero 18.8, 0.713, 11.7, 39.5%); in-game L* 20.2, 10.0% under L* 5. Still open: the hard hourglass cones under every lantern remain in hero, lamp, plug-n-in and p5-int-corridor-sealed (left wall box 0-600 x 0-460: L* p10 7.8 to p90 67.7). Floor saturation 0.34 is off the warm kit."
+        },
+        {
+          "criterion": "readability and comfort at seated VR distance",
+          "points": 8,
+          "max": 10,
+          "note": "Low black crush and a calm motif scale. Near-left wainscot box 0-100 x 520-700 is L* 8.7 with 59% under L* 5, and the hard cone edges remain the highest-contrast edges on the walls at eye height."
+        }
+      ],
+      "topFixes": [
+        "Warm and darken the corridor floor stone to the kit's floor (now L* 42.2, sat 0.34 against the hall's 17.6, 0.74 and the study's 16.3, 0.74), so it stops reading as a grey slab through every adjoining door.",
+        "Soften the lantern wall cones: raise spot blend or lower the spot origin below the cap so the hourglass edge spreads over 20 px or more at hero distance; it is still visible in hero, lamp, plug and the in-game sealed shot.",
+        "Give the end-wall plug a moulded panel frame like the side bays and hide the dado-rail joint block at its right end; add a visible flame or warm core inside the lantern glass."
+      ],
+      "method": "Read the brief, art bible and the previous block (80), re-checking each finding. Weighted the engine shots: p5-rooms-corridor-hero, hero.diffuse, lamp, plug-n-in, plug-n-out, seam-from-corridor, floor-sealed-north and p5-int-corridor-sealed.jpg, plus the corridor as seen through the hall, gear-shaft and vault seam shots. Measured with Pillow and numpy: frame and box RGB, hue, saturation, CIE L* stats and crush shares, a flame-colour mask on the lantern glass, the plug diff bbox with gilt edge bands, edge L* profiles and Laplacian variance, and 2-4x crops of the plug, lantern and floor. Compared with the study and hall measured at this build. Read report.json and engine-compare.json (frame ratio 0.873) for attribution only. Scripts in /tmp/fb17/rescore/scripts/. No repo edits.",
+      "evidence": [
+        {
+          "path": "docs/art-bible.md",
+          "sha256": "11da71b45f24eeb258ef77d328ef1aa009297a9231608cb80bb429aa3ff2ad6a"
+        },
+        {
+          "path": "docs/verification/p5-int-study.jpg",
+          "sha256": "2a54130faf77c6c6c434c677b39b4337fe3a2d57de7c097331b06c9cfb4aeaaa"
+        },
+        {
+          "path": "docs/verification/p5-rooms-study-hero.jpg",
+          "sha256": "4a957664f7295ac42ed681fc118a9ff25fb29dc9cd46d2d8fe363edff9913936"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-hero.jpg",
+          "sha256": "ab514188f1995ed77bfad68f54493125e20f3a192a2f0a925450d88697beb27b"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-hero.diffuse.jpg",
+          "sha256": "8bd172277b1165aae366765bdf18364ccdd124e63f6b013e2c84983ffcaafe48"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-lamp.jpg",
+          "sha256": "c6406457722c19bb3854a78d8e465dca4ed1ecb0c2a3b56d027c8ad04dc3a5b7"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-plug-n-in.jpg",
+          "sha256": "eb6dce36c86975f0fff0f4783cc5f6706ce19bb0e39f3dd7c8dcdad13d1dba5d"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-plug-n-out.jpg",
+          "sha256": "445f07b31774d2948a7a4586652731fcb73960be6057ae9cce003a393dca47a1"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-seam-from-corridor.jpg",
+          "sha256": "a92229a58cbac113335b90648f511eac081858c7738ad91854ee38c9e5664b84"
+        },
+        {
+          "path": "docs/verification/p5-rooms-corridor-floor-sealed-north.jpg",
+          "sha256": "4e3408f2d176bf5a7288ec8dac41ec92cb76973fed764dc8b64564c488e956f1"
+        },
+        {
+          "path": "docs/verification/p5-int-corridor-sealed.jpg",
+          "sha256": "80a06051141e5cd4425965f5d2c27a9b8cae21d00bb924009801bb54fff11106"
+        },
+        {
+          "path": "docs/verification/p5-int-hall.jpg",
+          "sha256": "35f163e51566db6c1fad8b4e2825ca4c1ee531fbd8b76d3f3f23382bd4d871a4"
+        },
+        {
+          "path": "docs/verification/p5-rooms-hall-seam-north.jpg",
+          "sha256": "c518c22aabc31eebca52be3f24e64b57c17f4ac935f9fbd2e966b31ecd19c0b5"
+        },
+        {
+          "path": "docs/verification/p5-rooms-gear-shaft-seam-north.jpg",
+          "sha256": "95d1ef03f401161dc2a4234cec92edd3ff21bb4c6c64943d599f2aba830598b0"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/report.json",
+          "sha256": "029b7d33622bd6e5acaea666bdaed4ad474e21066620432292d7ea127c4a448f"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/engine-compare.json",
+          "sha256": "f9962786914b96b35d94c4cd4c89a5a85557eb5f88a1e6c95c27908e60b7e1f3"
+        },
+        {
+          "path": "assets-source/rooms/corridor/provenance.json",
+          "sha256": "25d952dd802633c5881a469a4349bc92d6ca8c86e105a0f709965a44fc7863a2"
+        }
+      ]
     }
   ],
   "derivation": {
