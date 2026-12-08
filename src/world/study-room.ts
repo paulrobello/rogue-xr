@@ -215,6 +215,15 @@ export function emitterSlot(material: THREE.MeshStandardMaterial): {
 }
 
 /**
+ * Whether a slot mirrors the placeholder probe. Wood does not: the wainscot's raised frames have
+ * thin side faces (2 to 4 cm) that the bake leaves dark, and mirroring the lit studio they read as
+ * pale one-pixel hairlines around every panel. Wood keeps only the point and spot highlights.
+ */
+export function reflectsProbe(name: string, material: THREE.MeshStandardMaterial): boolean {
+  return emitterSlot(material).reflectsProbe && !/walnut|\bwood\b/i.test(name);
+}
+
+/**
  * An untone-mapped emitter's output clips per channel at 1.0, which shifts its hue toward yellow
  * and white once a second channel passes 1.0 (fire (0.25, 0.125, 0.035) x 5.6 clips to lemon).
  * Capping the intensity so the strongest channel lands at 1.0 keeps the authored hue at the same
@@ -430,7 +439,7 @@ export async function loadStudyAsset(options: {
     material.toneMapped = slot.toneMapped;
     if (!slot.toneMapped) material.emissiveIntensity = untonedEmitterIntensity(material);
     if (options.envMap) material.envMap = options.envMap;
-    material.envMapIntensity = slot.reflectsProbe ? STUDY_ENV_INTENSITY : 0;
+    material.envMapIntensity = reflectsProbe(name, material) ? STUDY_ENV_INTENSITY : 0;
   }
   const frameMaterials = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
   for (const door of study.template.doors) {

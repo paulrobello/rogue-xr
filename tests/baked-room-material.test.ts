@@ -5,6 +5,7 @@ import {
   bakedRoomMaterial,
   emitterSlot,
   flameSlot,
+  reflectsProbe,
   roomLightsFragmentBegin,
   untonedEmitterIntensity,
 } from '../src/world/study-room.ts';
@@ -136,5 +137,35 @@ describe('emitterSlot (baked colour of emitting slots)', () => {
     expect(emitterSlot(unlit)).toEqual({ toneMapped: true, reflectsProbe: true });
     const black = new THREE.MeshStandardMaterial({ emissive: 0x000000, emissiveIntensity: 3 });
     expect(emitterSlot(black)).toEqual({ toneMapped: true, reflectsProbe: true });
+  });
+});
+
+describe('reflectsProbe (which slots mirror the placeholder probe)', () => {
+  it('keeps every wood slot out of the probe, in every room', () => {
+    const walnut = new THREE.MeshStandardMaterial({ color: '#5a3a22' });
+    for (const name of [
+      'hall_walnut',
+      'study_walnut',
+      'corridor_walnut',
+      'gear-shaft_walnut',
+      'guardian-vault_walnut',
+    ])
+      expect(reflectsProbe(name, walnut), name).toBe(false);
+  });
+
+  it('leaves the other slots reflecting the probe', () => {
+    const material = new THREE.MeshStandardMaterial({ color: '#bf9759' });
+    for (const name of ['hall_brass-aged', 'hall_wallpaper', 'hall_stone-floor'])
+      expect(reflectsProbe(name, material), name).toBe(true);
+  });
+
+  it('keeps emissive-mapped glass out of the probe whatever its name', () => {
+    const glass = new THREE.MeshStandardMaterial({
+      emissive: 0xffffff,
+      emissiveIntensity: 0.8,
+      emissiveMap: new THREE.Texture(),
+    });
+    expect(reflectsProbe('corridor_lamp-glass', glass)).toBe(false);
+    expect(reflectsProbe('hall_walnut', glass)).toBe(false);
   });
 });

@@ -1,0 +1,1593 @@
+{
+  "measure": "Bright thin pixels whose own ray hits a walnut side face of at most 6 cm, found in the build before the fix at each pose and counted again in the build after it (walnut probe reflection 0.12 before, 0 after).",
+  "rows": [
+    {
+      "pose": {
+        "room": 0,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 792,
+      "meanBeforeL": 7.9,
+      "maxBeforeL": 29.7,
+      "meanAfterL": 11,
+      "afterStillQualifying": 73,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 0,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2777,
+      "meanBeforeL": 11.3,
+      "maxBeforeL": 34.2,
+      "meanAfterL": 13.4,
+      "afterStillQualifying": 439,
+      "walnutBeforeL": 2.3,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 0,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 913,
+      "meanBeforeL": 7.7,
+      "maxBeforeL": 21.1,
+      "meanAfterL": 9.2,
+      "afterStillQualifying": 97,
+      "walnutBeforeL": 2.6,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 0,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 528,
+      "meanBeforeL": 13.2,
+      "maxBeforeL": 46,
+      "meanAfterL": 18.2,
+      "afterStillQualifying": 440,
+      "walnutBeforeL": 2.8,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 0,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 4257,
+      "meanBeforeL": 16.7,
+      "maxBeforeL": 43.4,
+      "meanAfterL": 18.3,
+      "afterStillQualifying": 126,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 1,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 161,
+      "meanBeforeL": 16,
+      "maxBeforeL": 25,
+      "meanAfterL": 16.9,
+      "afterStillQualifying": 231,
+      "walnutBeforeL": 3.1,
+      "walnutAfterL": 2.4
+    },
+    {
+      "pose": {
+        "room": 1,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 1,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 1,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 2,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 2,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 2,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 2,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 3
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 28,
+      "meanBeforeL": 22.8,
+      "maxBeforeL": 31.6,
+      "meanAfterL": 19.3,
+      "afterStillQualifying": 48,
+      "walnutBeforeL": 3,
+      "walnutAfterL": 1.9
+    },
+    {
+      "pose": {
+        "room": 3,
+        "templateId": "gear-shaft",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 3,
+      "meanBeforeL": 7.4,
+      "maxBeforeL": 8.9,
+      "meanAfterL": 0,
+      "afterStillQualifying": 0,
+      "walnutBeforeL": 2.1,
+      "walnutAfterL": 1.6
+    },
+    {
+      "pose": {
+        "room": 3,
+        "templateId": "gear-shaft",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 3,
+        "templateId": "gear-shaft",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 3,
+        "templateId": "gear-shaft",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 4,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 4,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 4,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 4,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 466
+    },
+    {
+      "pose": {
+        "room": 5,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 5,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 5,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 2
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 19,
+      "meanBeforeL": 12.2,
+      "maxBeforeL": 18.8,
+      "meanAfterL": 10.1,
+      "afterStillQualifying": 19,
+      "walnutBeforeL": 3,
+      "walnutAfterL": 2
+    },
+    {
+      "pose": {
+        "room": 5,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 6,
+        "templateId": "guardian-vault",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1550
+    },
+    {
+      "pose": {
+        "room": 6,
+        "templateId": "guardian-vault",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1550
+    },
+    {
+      "pose": {
+        "room": 6,
+        "templateId": "guardian-vault",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1550
+    },
+    {
+      "pose": {
+        "room": 6,
+        "templateId": "guardian-vault",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1550
+    },
+    {
+      "pose": {
+        "room": 7,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2,
+      "meanBeforeL": 15,
+      "maxBeforeL": 15.8,
+      "meanAfterL": 19.2,
+      "afterStillQualifying": 32,
+      "walnutBeforeL": 2.9,
+      "walnutAfterL": 1.6
+    },
+    {
+      "pose": {
+        "room": 7,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 7,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 7,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 7,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2747,
+      "meanBeforeL": 12.1,
+      "maxBeforeL": 32.7,
+      "meanAfterL": 12.9,
+      "afterStillQualifying": 226,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 8,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 34,
+      "meanBeforeL": 11.6,
+      "maxBeforeL": 27.4,
+      "meanAfterL": 11.7,
+      "afterStillQualifying": 41,
+      "walnutBeforeL": 2.5,
+      "walnutAfterL": 1.9
+    },
+    {
+      "pose": {
+        "room": 8,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 8,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 8,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 8,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 3948,
+      "meanBeforeL": 15.5,
+      "maxBeforeL": 44.5,
+      "meanAfterL": 15.1,
+      "afterStillQualifying": 424,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 9,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 127,
+      "meanBeforeL": 15.3,
+      "maxBeforeL": 28,
+      "meanAfterL": 16.6,
+      "afterStillQualifying": 119,
+      "walnutBeforeL": 2.3,
+      "walnutAfterL": 1.7
+    },
+    {
+      "pose": {
+        "room": 9,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 9,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 9,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 9,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 3045,
+      "meanBeforeL": 11.2,
+      "maxBeforeL": 30.7,
+      "meanAfterL": 17.8,
+      "afterStillQualifying": 145,
+      "walnutBeforeL": 2.5,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 10,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 281,
+      "meanBeforeL": 20.3,
+      "maxBeforeL": 35.1,
+      "meanAfterL": 18.5,
+      "afterStillQualifying": 323,
+      "walnutBeforeL": 2.6,
+      "walnutAfterL": 2.5
+    },
+    {
+      "pose": {
+        "room": 10,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 15,
+      "meanBeforeL": 23.3,
+      "maxBeforeL": 37,
+      "meanAfterL": 20.2,
+      "afterStillQualifying": 20,
+      "walnutBeforeL": 2.9,
+      "walnutAfterL": 2.8
+    },
+    {
+      "pose": {
+        "room": 10,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 10,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 10,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 1655,
+      "meanBeforeL": 10.1,
+      "maxBeforeL": 23.2,
+      "meanAfterL": 12.9,
+      "afterStillQualifying": 205,
+      "walnutBeforeL": 2.6,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 11,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 11,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 11,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 11,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 12,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 0
+    },
+    {
+      "pose": {
+        "room": 12,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 0
+    },
+    {
+      "pose": {
+        "room": 12,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 0
+    },
+    {
+      "pose": {
+        "room": 12,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 0
+    },
+    {
+      "pose": {
+        "room": 13,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 80,
+      "meanBeforeL": 14.4,
+      "maxBeforeL": 23.4,
+      "meanAfterL": 16.7,
+      "afterStillQualifying": 45,
+      "walnutBeforeL": 2.5,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 13,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 13,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 13,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 13,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2731,
+      "meanBeforeL": 12.1,
+      "maxBeforeL": 33.2,
+      "meanAfterL": 12.9,
+      "afterStillQualifying": 230,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 14,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 14,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 14,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 14,
+        "templateId": "study",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 98
+    },
+    {
+      "pose": {
+        "room": 15,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 15,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 15,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 15,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 15,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 211,
+      "meanBeforeL": 8.3,
+      "maxBeforeL": 16.2,
+      "meanAfterL": 17.8,
+      "afterStillQualifying": 7,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 16,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 16,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 16,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 16,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 136
+    },
+    {
+      "pose": {
+        "room": 16,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 202,
+      "meanBeforeL": 9.4,
+      "maxBeforeL": 20.6,
+      "meanAfterL": 15.6,
+      "afterStillQualifying": 4,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.6
+    },
+    {
+      "pose": {
+        "room": 17,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 5,
+      "meanBeforeL": 9.6,
+      "maxBeforeL": 12.5,
+      "meanAfterL": 12.6,
+      "afterStillQualifying": 15,
+      "walnutBeforeL": 2.8,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 17,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 17,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 17,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 18,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 1,
+      "meanBeforeL": 8.5,
+      "maxBeforeL": 8.5,
+      "meanAfterL": 19.8,
+      "afterStillQualifying": 7,
+      "walnutBeforeL": 3,
+      "walnutAfterL": 1.7
+    },
+    {
+      "pose": {
+        "room": 18,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 18,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 18,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 18,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2736,
+      "meanBeforeL": 12.1,
+      "maxBeforeL": 31.1,
+      "meanAfterL": 13.1,
+      "afterStillQualifying": 235,
+      "walnutBeforeL": 2.5,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 19,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 19,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 19,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 19,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 19,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2679,
+      "meanBeforeL": 14.1,
+      "maxBeforeL": 43.4,
+      "meanAfterL": 22.2,
+      "afterStillQualifying": 527,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.4
+    },
+    {
+      "pose": {
+        "room": 20,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 14,
+      "meanBeforeL": 10.3,
+      "maxBeforeL": 17.4,
+      "meanAfterL": 12.6,
+      "afterStillQualifying": 16,
+      "walnutBeforeL": 2.7,
+      "walnutAfterL": 1.9
+    },
+    {
+      "pose": {
+        "room": 20,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 20,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 20,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 20,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 4318,
+      "meanBeforeL": 16.6,
+      "maxBeforeL": 43.8,
+      "meanAfterL": 17.1,
+      "afterStillQualifying": 153,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 21,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 21,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 21,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 21,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 21,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2779,
+      "meanBeforeL": 12.1,
+      "maxBeforeL": 31.1,
+      "meanAfterL": 12.9,
+      "afterStillQualifying": 230,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 22,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 16,
+      "meanBeforeL": 8.5,
+      "maxBeforeL": 23.9,
+      "meanAfterL": 11.4,
+      "afterStillQualifying": 29,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.8
+    },
+    {
+      "pose": {
+        "room": 22,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 22,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 22,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 22,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 4288,
+      "meanBeforeL": 16.6,
+      "maxBeforeL": 43.3,
+      "meanAfterL": 14.3,
+      "afterStillQualifying": 223,
+      "walnutBeforeL": 2.3,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 23,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 23,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 23,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 23,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 23,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 2787,
+      "meanBeforeL": 12.3,
+      "maxBeforeL": 32.1,
+      "meanAfterL": 15.6,
+      "afterStillQualifying": 170,
+      "walnutBeforeL": 2.4,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 24,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 54,
+      "meanBeforeL": 11.3,
+      "maxBeforeL": 28.1,
+      "meanAfterL": 19.9,
+      "afterStillQualifying": 1,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 24,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 24,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 24,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 24,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 4292,
+      "meanBeforeL": 16.7,
+      "maxBeforeL": 44.5,
+      "meanAfterL": 17.1,
+      "afterStillQualifying": 153,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 25,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 25,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 25,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 25,
+        "templateId": "corridor",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 594
+    },
+    {
+      "pose": {
+        "room": 26,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 6,
+      "meanBeforeL": 24.8,
+      "maxBeforeL": 47.6,
+      "meanAfterL": 29.5,
+      "afterStillQualifying": 4,
+      "walnutBeforeL": 2.6,
+      "walnutAfterL": 1.5
+    },
+    {
+      "pose": {
+        "room": 26,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 26,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 26,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 26,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 1727,
+      "meanBeforeL": 10.1,
+      "maxBeforeL": 26.2,
+      "meanAfterL": 14.2,
+      "afterStillQualifying": 161,
+      "walnutBeforeL": 2.7,
+      "walnutAfterL": 1.2
+    },
+    {
+      "pose": {
+        "room": 27,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 27,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 27,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 27,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 1000
+    },
+    {
+      "pose": {
+        "room": 27,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 1655,
+      "meanBeforeL": 10.1,
+      "maxBeforeL": 24.5,
+      "meanAfterL": 12.5,
+      "afterStillQualifying": 225,
+      "walnutBeforeL": 2.6,
+      "walnutAfterL": 1.3
+    },
+    {
+      "pose": {
+        "room": 28,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 0
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 28,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 1
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 28,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 2
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 28,
+        "templateId": "hall",
+        "kind": "centre",
+        "wall": 3
+      },
+      "hairBefore": 0,
+      "walnutTriangles": 950
+    },
+    {
+      "pose": {
+        "room": 28,
+        "templateId": "hall",
+        "kind": "seam"
+      },
+      "envBefore": 0.12,
+      "envAfter": 0,
+      "hairBefore": 4355,
+      "meanBeforeL": 16.5,
+      "maxBeforeL": 43.6,
+      "meanAfterL": 17.1,
+      "afterStillQualifying": 153,
+      "walnutBeforeL": 2.2,
+      "walnutAfterL": 1.2
+    }
+  ]
+}
