@@ -20,7 +20,7 @@
   {
     "fixture": "themed-furnishings:themed-light",
     "roomKits": ["hall/boiler", "hall/timber", "study/boiler", "study/timber"],
-    "mounts": 513,
+    "mounts": 512,
     "heightRange": [1.57, 2.13],
     "minGap": 0.054,
     "worstRelief": 0.05,
@@ -257,6 +257,17 @@
     "minGap": 0.124,
     "worstRelief": 0.108,
     "minClearance": 0.034,
+    "buriedSamples": 0,
+    "verdict": "clear"
+  },
+  {
+    "fixture": "brass-key:brass-key",
+    "roomKits": ["corridor/baked", "gear-shaft/baked", "hall/boiler"],
+    "mounts": 40,
+    "heightRange": [1.33, 1.61],
+    "minGap": 0.079,
+    "worstRelief": 0.038,
+    "minClearance": 0.041,
     "buriedSamples": 0,
     "verdict": "clear"
   },
