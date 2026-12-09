@@ -276,7 +276,8 @@ export function dressAuditFloor(
         false,
       ),
     );
-  if (version >= BRASS_CACHE_VERSION && plan.brassCache)
+  // The game mounts the stand on floor 2 whenever the floor below holds a brass cache.
+  if (version >= BRASS_CACHE_VERSION && (plan.brassCache || floorNumber === 2))
     step('brass-key', () => view.dressBrassKey(a.brassKey));
   if (plan.hiddenPassage) step('panels', () => view.dressPanels(a.panels, false));
   if (chime && plan.dispatchRoom) step('dispatch', () => view.dressDispatch(chime, runSeed, false));

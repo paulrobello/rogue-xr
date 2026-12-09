@@ -32,10 +32,11 @@ type FloorSeed = readonly [string, 1 | 2 | 3];
 
 /**
  * Floors that seated a fixture inside its trim before it was moved clear: the dispatch-return
- * flange and the counterweight assay case (SWEEP000), the calibration bench's frame (SWEEP00Q)
- * and the Stillwind record's dial (SWEEP007), all on hall/boiler or corridor walls of floor 2.
- * SWEEP002 floor 1 seats themed shelves in front of hall walls 50 to 75 mm behind the mount's
- * plane; a sweep that ignored walls behind the plane measured none of them.
+ * flange, the counterweight assay case and the brass key rack (SWEEP000), the calibration
+ * bench's frame (SWEEP00Q), the Stillwind record's dial and the brass key rack (SWEEP007), all
+ * on hall/boiler or corridor walls of floor 2. SWEEP002 floor 1 seats themed shelves in front
+ * of hall walls 50 to 75 mm behind the mount's plane; a sweep that ignored walls behind the
+ * plane measured none of them.
  */
 const REGRESSIONS: readonly FloorSeed[] = [
   ['SWEEP000', 2],

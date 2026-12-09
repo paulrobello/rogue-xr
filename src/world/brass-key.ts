@@ -48,6 +48,8 @@ export class BrassKeyStand {
     kitPart(this.object, 'BrassKeySocket').add(this.key);
     this.object.position.copy(site.wallSurface);
     this.object.rotation.y = site.yaw;
+    // Hall boiler bay rails stand up to 38 mm proud across the rack's height.
+    this.object.translateZ(0.06);
     world.roomGroups[this.room].add(this.object);
     this.object.updateWorldMatrix(true, true);
     this.target.setFromObject(this.key).expandByScalar(0.012);
