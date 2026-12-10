@@ -12,7 +12,7 @@ import {
 } from '../rules/dark-circuit.ts';
 import { DOOR_HEIGHT, type FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
-import { findPuzzleMount } from './puzzle-placement.ts';
+import { findPuzzleMount, wallSeat } from './puzzle-placement.ts';
 
 const FACING_IN: Record<'N' | 'E' | 'S' | 'W', number> = {
   N: 0,
@@ -95,14 +95,7 @@ export class DarkCircuit {
       )
         ? 'N'
         : 'S';
-      const edge =
-        wall === 'S' ? template.footprint.max[1] - 0.18 : template.footprint.min[1] + 0.18;
-      site = {
-        room: this.roomIndex,
-        center: new THREE.Vector3(),
-        wallSurface: new THREE.Vector3(0, 1.48, edge),
-        yaw: FACING_IN[wall],
-      };
+      site = wallSeat(this.world, this.roomIndex, wall);
     }
     this.board.position.copy(site.wallSurface);
     this.board.rotation.y = site.yaw;

@@ -35,12 +35,7 @@ function mountingPoint(
   const furnishingBounds = props
     .filter((p) => p.room === room)
     .map((p) => new THREE.Box3().setFromObject(p.object).applyMatrix4(inverse));
-  // Authored sconces and shelf trim can project through a plaque without a physics collider.
-  const surfaces: THREE.Object3D[] = [];
-  for (const child of parent.children)
-    child.traverseVisible((node) => {
-      if (node instanceof THREE.Mesh && !node.material?.transparent) surfaces.push(node);
-    });
+  const surfaces = roomSurfaces(parent);
   const probe = new THREE.Raycaster();
   const rayPoint = new THREE.Vector3();
   const walls = ['S', 'E', 'W', 'N'] as const;
@@ -164,6 +159,45 @@ export function findPuzzleMount(
     if (mount) return mount;
   }
   return null;
+}
+
+/** Authored sconces and shelf trim can project through a plaque without a physics collider. */
+function roomSurfaces(parent: THREE.Object3D): THREE.Object3D[] {
+  const surfaces: THREE.Object3D[] = [];
+  for (const child of parent.children)
+    child.traverseVisible((node) => {
+      if (node instanceof THREE.Mesh && !node.material?.transparent) surfaces.push(node);
+    });
+  return surfaces;
+}
+
+/**
+ * A seat on the centre of a room's north or south wall for a fixture whose mount search found
+ * none. The footprint plane is not the finished wall, which can stand well behind it, so the seat
+ * is the first surface a ray from the room centre meets, or the footprint plane when the ray meets
+ * nothing.
+ */
+export function wallSeat(world: FloorWorld, room: number, wall: 'N' | 'S'): PuzzleMount {
+  const template = templateById(world.plan.rooms[room].templateId);
+  const edge = wall === 'S' ? template.footprint.max[1] : template.footprint.min[1];
+  const yaw = wall === 'S' ? Math.PI : 0;
+  const inward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  const center = new THREE.Vector3(0, 1.48, edge).addScaledVector(inward, 0.13);
+  const parent = world.roomGroups[room];
+  parent.updateWorldMatrix(true, true);
+  const probe = new THREE.Raycaster();
+  probe.far = Math.abs(edge) + 0.6;
+  probe.set(
+    new THREE.Vector3(0, 1.48, 0).applyMatrix4(parent.matrixWorld),
+    inward.clone().negate().transformDirection(parent.matrixWorld),
+  );
+  const hit = probe.intersectObjects(roomSurfaces(parent), false)[0];
+  return {
+    room,
+    center,
+    wallSurface: hit ? hit.point.applyMatrix4(parent.matrixWorld.clone().invert()) : center.clone(),
+    yaw,
+  };
 }
 
 export function kitPart(model: THREE.Object3D, name: string): THREE.Object3D {

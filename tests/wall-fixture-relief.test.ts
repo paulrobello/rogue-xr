@@ -142,7 +142,7 @@ it.each([
   ['SWEEP005', 'hall'],
   ['SWEEP00A', 'study'],
 ] as const)(
-  'keeps the dark-circuit fallback switchboard (%s, %s) in front of its trim',
+  'seats the dark-circuit fallback switchboard (%s, %s) on its wall, in front of its trim',
   async (seed, template) => {
     // No seed sends the switchboard to its fallback wall, so refuse the mount search to reach it.
     const assets = await loadAuditAssets();
@@ -157,6 +157,10 @@ it.each([
     expect(board.map((row) => row.kit.split('/')[0])).toEqual([template]);
     expect(board[0].samples, 'fallback board measured against its wall').toBeGreaterThan(400);
     expect(board[0].buried, 'fallback board behind trim').toBe(0);
+    // A mounted board's front stands 125 mm off its wall; the fallback seats its board the same way.
+    expect(Math.abs(board[0].gap - 0.125), 'fallback board front off its wall').toBeLessThanOrEqual(
+      0.005,
+    );
   },
   60_000,
 );
