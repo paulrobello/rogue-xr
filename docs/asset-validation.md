@@ -103,6 +103,13 @@ The corridor was rebuilt through the room kit generator against the December 7 s
 - Creative: pass. Independent 83 on the shipped GLB `5dc0cdbc8a29`, clearing the bar of 80 (form 24 of 30, passage 21 of 25, surface 17 of 20, colour 12 of 15, readability 9 of 10). The rebuild adds a flush brass compass medallion at mid-length, opens each lantern on the room side around a candle and flame, tints the floor's baked light warm and dark, and softens the lantern cones. Same day, old build to new: floor L* 31.9 to 20.3 and saturation 0.41 to 0.67 top-down, against the hall floor at L* 16 to 18, and the steepest wall edge under a lantern fell from 1.14 to 0.44 L* per pixel. Still costing points: the medallion reads cream rather than brass at seated range (hue 32, saturation 0.31), a dark baked patch sits on the ceiling above each lantern (L* 5.4 against 13.5 beside it), the lantern core is paler, and the room is still a straight 2 by 8 m tube. The score block holds 36 hashed captures and records under `assets-source/rooms/corridor/staging/review-2026-12-08-*`.
 - Owner: pending, as before.
 
+### Closed hall recheck, December 10, 2026
+
+- Technical pass on `bdc8a4eac8497a16`. The wrapper rebuilds the closed variant with 7,512 triangles, 14 material slots and a 2048 px lightmap. A fresh Blender reimport passed, the geometry-only repeat reproduced the GLB byte for byte, and UV1 measured zero overlaps with a 20 px minimum island gap. The source, runtime and review hashes are recorded in [provenance](../assets-source/rooms/hall-closed/provenance.json).
+- Independent desktop review scored 83/100 against an 80-point threshold. The brass-framed roundel adds ruby and sapphire to the north bay, with a muted lavender pool baked into the floor. In matched seated captures, the north wallpaper region fell from 52.4% below L* 5 to 0%. Mean L* on the inner firebox lining fell from 67.85 to 7.78, giving the flames a dark backing. The panes still read like enamel, and the wall fill is broad. The [entry](../assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-hero-seated.jpg), [bay](../assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-front.jpg) and [firebox](../assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-firebox-close.jpg) comparisons show the previous build on the left.
+- The [120-floor relief sweep](verification/wall-relief-table-2026-12-10.json) produced byte-identical rows to the pre-hall sweep. Of 5,144 recorded mounts, 4,863 were measured across 133 fixture and kit pairs, with zero buried. The 281 remaining rows are themed lights excluded from measurement. The SWEEP002 floor 2 hall chimes still clear the trim by 1.08 mm.
+- Owner approval and the physical Quest look check remain pending.
+
 ## 5. Gear-shaft and guardian-vault rooms
 
 Files: `assets-source/rooms/{gear-shaft,guardian-vault}/`, `public/assets/rooms/...`.
@@ -172,7 +179,7 @@ Files: `assets-source/dice/{brass-d6,glass-d8}/`, `public/assets/dice/...`. Gene
 | 3 Cog Sentry | pass | pass | pass (80) | pending |
 | 4a Hall | pass | pass | independent 80 on the shipped `da48daf828a2` (2026-12-07) | updated hall and fire pending Quest review |
 | 4b Corridor | pass | pass | pass (independent 83 on the shipped `5dc0cdbc8a29`, 2026-12-08) | pending |
-| 4c Closed hall | pass | pass | fail (independent 74 on the shipped `a114d6ff1e4c2635`, 2026-12-07) | pending |
+| 4c Closed hall | pass | pass | independent 83 on `bdc8a4eac8497a16` (2026-12-10) | pending |
 | 5a Gear-shaft | pass | pass | independent 81 on `8428cd8`, unchanged since | pending |
 | 5b Guardian-vault | pass | pass | independent 82 on the shipped `97d979de11c2c0e8` (2026-12-07) | pending |
 | 6a Spring Hound | pass | pass | pass (82) | pending |

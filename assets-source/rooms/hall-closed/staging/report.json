@@ -1,145 +1,180 @@
 {
   "piece": "hall",
-  "blender": "5.3.0",
-  "gltf_exporter": "Blender 5.3.0 bundled io_scene_gltf2 5.3.43",
-  "host_load_start": 1.55,
+  "blender": "5.2.2 LTS",
+  "gltf_exporter": "Blender 5.2.2 LTS bundled io_scene_gltf2 5.2.40",
+  "host_load_start": 164.66,
   "lightmap_size": 2048,
   "samples": 256,
   "generator": "scripts/assets/build-hall-closed.py (wraps scripts/assets/build-room-kit.py)",
   "helper": "scripts/assets/room_kit.py (reuses build-room-study.py functions)",
   "lengthwise_grain_high": 316,
   "high": {
-    "triangles": 41227,
-    "slots": 7
+    "triangles": 44729,
+    "slots": 14
   },
   "lengthwise_grain_low": 316,
   "low": {
-    "triangles": 6658,
-    "vertices": 4916,
-    "materials": 7,
+    "triangles": 7512,
+    "vertices": 5484,
+    "materials": 14,
     "lightmap_density": {
-      "mean_px_per_m": 53.3,
-      "min_px_per_m": 45.06,
-      "max_px_per_m": 53.59
+      "mean_px_per_m": 51.67,
+      "min_px_per_m": 43.68,
+      "max_px_per_m": 51.95
     },
     "lightmap_density_by_slot": {
       "brass-aged": {
-        "area_m2": 9.95,
-        "median_px_per_m": 53.6,
-        "min_px_per_m": 45.1
+        "area_m2": 10.76,
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 43.7
       },
       "brass-polished": {
-        "area_m2": 2.13,
-        "median_px_per_m": 52.7,
-        "min_px_per_m": 45.1
+        "area_m2": 2.4,
+        "median_px_per_m": 51.1,
+        "min_px_per_m": 43.7
+      },
+      "firebox-lining": {
+        "area_m2": 1.64,
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
       },
       "flame": {
         "area_m2": 0.32,
-        "median_px_per_m": 53.6,
-        "min_px_per_m": 53.6
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
+      },
+      "jewel-ruby": {
+        "area_m2": 0.22,
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
+      },
+      "jewel-ruby-bevel": {
+        "area_m2": 0.09,
+        "median_px_per_m": 50.7,
+        "min_px_per_m": 47.6
+      },
+      "jewel-ruby-glint": {
+        "area_m2": 0.02,
+        "median_px_per_m": 50.0,
+        "min_px_per_m": 47.6
+      },
+      "jewel-sapphire": {
+        "area_m2": 0.54,
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
+      },
+      "jewel-sapphire-bevel": {
+        "area_m2": 0.21,
+        "median_px_per_m": 50.7,
+        "min_px_per_m": 50.4
+      },
+      "jewel-sapphire-glint": {
+        "area_m2": 0.03,
+        "median_px_per_m": 50.0,
+        "min_px_per_m": 50.0
       },
       "stone-floor": {
-        "area_m2": 104.45,
-        "median_px_per_m": 53.6,
-        "min_px_per_m": 53.6
+        "area_m2": 102.81,
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
       },
       "wallpaper": {
         "area_m2": 106.91,
-        "median_px_per_m": 53.6,
-        "min_px_per_m": 53.6
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 51.9
       },
       "walnut": {
         "area_m2": 238.83,
-        "median_px_per_m": 53.6,
-        "min_px_per_m": 46.9
+        "median_px_per_m": 51.9,
+        "min_px_per_m": 45.5
       },
       "wax": {
         "area_m2": 0.37,
-        "median_px_per_m": 51.5,
-        "min_px_per_m": 51.5
+        "median_px_per_m": 49.9,
+        "min_px_per_m": 49.9
       }
     },
     "panels": {
       "door-frame-e": {
         "triangles": 30,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.93,
+          "max_px_per_m": 51.94
         }
       },
       "door-frame-n": {
         "triangles": 30,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.93,
+          "max_px_per_m": 51.94
         }
       },
       "door-frame-s": {
         "triangles": 30,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.58
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.93,
+          "max_px_per_m": 51.94
         }
       },
       "door-frame-w": {
         "triangles": 30,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.58
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.93,
+          "max_px_per_m": 51.94
         }
       },
       "door-plug-e": {
         "triangles": 20,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.94,
+          "max_px_per_m": 51.94
         }
       },
       "door-plug-n": {
         "triangles": 20,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.94,
+          "max_px_per_m": 51.94
         }
       },
       "door-plug-s": {
         "triangles": 20,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.94,
+          "max_px_per_m": 51.94
         }
       },
       "door-plug-w": {
         "triangles": 20,
         "lightmap_density": {
-          "mean_px_per_m": 53.57,
-          "min_px_per_m": 53.57,
-          "max_px_per_m": 53.57
+          "mean_px_per_m": 51.94,
+          "min_px_per_m": 51.94,
+          "max_px_per_m": 51.94
         }
       }
     }
   },
-  "canonicalized_primitives": 19,
-  "glb_bytes": 478080,
-  "device": "GPU:METAL (Apple M4 (GPU - 10 cores))",
+  "canonicalized_primitives": 26,
+  "glb_bytes": 544216,
+  "device": "GPU:METAL (Apple M4 Max (GPU - 40 cores))",
   "lightmap_bake": {
-    "seconds": 53.96,
+    "seconds": 16.69,
     "pass_seconds": [
-      47.06,
-      6.9
+      11.41,
+      5.28
     ],
     "host_load": [
-      1.55,
-      2.81
+      164.66,
+      146.93
     ],
-    "timing_valid": true,
+    "timing_valid": false,
     "diffuse_bounces": 4,
     "margin_px": 8,
     "island_pad_px": 10,
@@ -147,14 +182,14 @@
   },
   "denoise": "compositor OIDN, HDR, accurate prefilter, high quality",
   "lightmap": {
-    "coverage": 0.7047,
-    "scale": 5.598338,
-    "clipped_fraction": 0.00995,
-    "mean_irradiance": 0.437592,
+    "coverage": 0.6411,
+    "scale": 4.958813,
+    "clipped_fraction": 0.01,
+    "mean_irradiance": 0.50067,
     "p05_irradiance": 0.0,
     "percentile": 99.0,
     "encoded_p05_255": 0,
-    "encoded_median_255": 40
+    "encoded_median_255": 48
   },
   "ktx2": {
     "tool": "ktx version: v4.4.2",
@@ -164,12 +199,12 @@
   },
   "blend": {
     "hall_high.blend": {
-      "sha256": "c32cbc59f02b0d95152f4dfd10c1645c89d4fab02bdd95ab5f58137929a12cbe",
-      "bytes": 1011603
+      "sha256": "afb95d90850ef47959bb4ae99dd96681ee7c4052c282e57b4193290771bb0bd5",
+      "bytes": 1140513
     },
     "hall_low.blend": {
-      "sha256": "7981a0e53a491e99269f1fafc5559e2a4be3340aeb7f35f3b4f48bbe1904e42c",
-      "bytes": 342553
+      "sha256": "c0c8e3a49ef9b85793aff98f55e27f777fbaf10b3361b73df65231bc7411c34d",
+      "bytes": 387486
     }
   },
   "colliders_added": [
@@ -520,15 +555,197 @@
         1.5
       ],
       "vfov": 70.0
+    },
+    "bay": {
+      "eye": [
+        1.1,
+        1.2,
+        -1.2
+      ],
+      "look": [
+        2.6,
+        2.15,
+        -5.0
+      ],
+      "vfov": 60.0
+    },
+    "firebox": {
+      "eye": [
+        -3.2,
+        1.2,
+        -2.8
+      ],
+      "look": [
+        -3.55,
+        0.42,
+        -4.8
+      ],
+      "vfov": 48.0
     }
   },
-  "host_load_end": 2.66,
+  "host_load_end": 146.93,
   "files": {
-    "hall.glb": "a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4",
-    "hall.lightmap.ktx2": "42e0d39f1712566ad5668a1686aeaa475e07540111c808efb39c9f60ed71721a",
-    "hall.lightmap.png": "8993bc8fe83791bde4994efed4100afc8c9cfee331df9cce43fca3acb9eda640",
-    "hall.manifest.json": "b64970dc815bcde254bb1aded665bf8e43e38cafc5b21cbfbb2b327a903d6f1a"
+    "hall.glb": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+    "hall.lightmap.ktx2": "7e27ecba46ae0d018dd20bfe7caea1c9f5d7276191199064c9a90d102c6fd847",
+    "hall.lightmap.png": "504d4cbe284ff2bc27e89624e460e6e92523c7949f8be4c8c128de149b071c0a",
+    "hall.manifest.json": "8cfe1bcf670aa5323668a4bdd947af94ecc67110a94dc4e076727d5fa8bed22a",
+    "uv1-report.json": "dd33c9770633654acce2cec0ad37f079b54e6c20e318200cfd8decff850f7828"
   },
   "variant": "hall-closed",
-  "window": "north lancet opening and frame omitted; hall sun and window sky removed"
+  "closedHallRepair": {
+    "roundel": {
+      "x": 2.6,
+      "z": 2.35,
+      "radius": 0.67,
+      "depth": 0.08
+    },
+    "fireboxLiningFaces": 4,
+    "materials": {
+      "firebox-lining": [
+        [
+          0.009,
+          0.006,
+          0.004
+        ],
+        0.97,
+        0.0,
+        0.0
+      ],
+      "jewel-sapphire": [
+        [
+          0.0262,
+          0.0685,
+          0.2918
+        ],
+        0.22,
+        0.0,
+        0.15
+      ],
+      "jewel-ruby": [
+        [
+          0.2918,
+          0.0152,
+          0.0242
+        ],
+        0.24,
+        0.0,
+        0.12
+      ],
+      "jewel-sapphire-bevel": [
+        [
+          0.010480000000000001,
+          0.027400000000000004,
+          0.11672
+        ],
+        0.18,
+        0.0,
+        0.08
+      ],
+      "jewel-sapphire-glint": [
+        [
+          0.03013,
+          0.078775,
+          0.33557
+        ],
+        0.18,
+        0.0,
+        0.15
+      ],
+      "jewel-ruby-bevel": [
+        [
+          0.11672,
+          0.00608,
+          0.009680000000000001
+        ],
+        0.18,
+        0.0,
+        0.08
+      ],
+      "jewel-ruby-glint": [
+        [
+          0.33557,
+          0.01748,
+          0.027829999999999997
+        ],
+        0.18,
+        0.0,
+        0.15
+      ]
+    },
+    "emissive": {
+      "jewel-sapphire": 0.15,
+      "jewel-ruby": 0.12,
+      "jewel-sapphire-bevel": 0.08,
+      "jewel-sapphire-glint": 0.15,
+      "jewel-ruby-bevel": 0.08,
+      "jewel-ruby-glint": 0.15
+    },
+    "bakeLights": [
+      {
+        "name": "hall_closed_north_warm_fill",
+        "type": "AREA",
+        "watts": 65.0,
+        "color": [
+          1.0,
+          0.8600000143051147,
+          0.6800000071525574
+        ],
+        "location": [
+          2.4000000953674316,
+          3.6500000953674316,
+          2.950000047683716
+        ]
+      },
+      {
+        "name": "hall_closed_roundel_sapphire",
+        "type": "SPOT",
+        "watts": 100.0,
+        "color": [
+          0.02500000037252903,
+          0.10000000149011612,
+          1.0
+        ],
+        "location": [
+          2.4800000190734863,
+          4.880000114440918,
+          2.0
+        ]
+      },
+      {
+        "name": "hall_closed_roundel_ruby",
+        "type": "SPOT",
+        "watts": 32.0,
+        "color": [
+          1.0,
+          0.014999999664723873,
+          0.02500000037252903
+        ],
+        "location": [
+          2.7799999713897705,
+          4.880000114440918,
+          2.0
+        ]
+      }
+    ]
+  },
+  "window": "north lancet opening and frame omitted; hall sun and window sky removed",
+  "selfReviewEvidence": [
+    {
+      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/bay.lightmapped.png",
+      "sha256": "edcb3df1187a6758f6840e95400d860c03112458c6fdbcac8191f69ab0bd73ab"
+    },
+    {
+      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/firebox.lightmapped.png",
+      "sha256": "70078af760c3c5e4340180a80e4065ce0107291169a674f4d96995d331b75afc"
+    },
+    {
+      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/hero.lightmapped.png",
+      "sha256": "709ecad4597c3a452e8d593227abacda9bfd0204cf7457827c9c6679e35f07b0"
+    }
+  ],
+  "determinism": {
+    "repeatSha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+    "byteIdentical": true,
+    "command": "Blender -b --factory-startup --python-exit-code 1 -P scripts/assets/build-hall-closed.py -- --room hall --glb-out <scratch>/hall-repeat.glb"
+  }
 }

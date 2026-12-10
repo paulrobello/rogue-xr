@@ -81,15 +81,22 @@ it('selects the continuous, separately baked hall at blocked bays and keeps the 
   const [open, closed] = await Promise.all([loadHall('hall'), loadHall('hall-closed')]);
   closed.updateWorldMatrix(true, true);
   const ray = new THREE.Raycaster();
+  const wallpaper: THREE.Mesh[] = [];
+  closed.traverse((node) => {
+    if (
+      node instanceof THREE.Mesh &&
+      !Array.isArray(node.material) &&
+      node.material.name === 'hall_wallpaper'
+    ) {
+      wallpaper.push(node);
+    }
+  });
   for (const x of [2.17, 2.6, 3.03]) {
     for (const y of [1.52, 2.4, 3.36]) {
       ray.set(new THREE.Vector3(x, y, -4.7), new THREE.Vector3(0, 0, -1));
-      const hit = ray.intersectObject(closed, true)[0];
+      // The wallpaper must close the former window even behind the roundel.
+      const hit = ray.intersectObjects(wallpaper, false)[0];
       expect(hit?.distance).toBeCloseTo(0.3, 3);
-      const surface = hit?.object;
-      if (!(surface instanceof THREE.Mesh) || Array.isArray(surface.material))
-        throw Error('The closed bay must have a continuous wallpaper surface');
-      expect(surface.material.name).toBe('hall_wallpaper');
     }
   }
   open.updateWorldMatrix(true, true);

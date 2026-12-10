@@ -1,9 +1,9 @@
 {
   "glb": "hall.glb",
-  "glb_sha256": "a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4",
+  "glb_sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
   "size": 2048,
-  "islands": 1587,
-  "coverage": 0.3303,
+  "islands": 1656,
+  "coverage": 0.3121,
   "overlap_px": 0,
   "texels_claimed_twice": 0,
   "claims_per_covered_texel": 1.0,

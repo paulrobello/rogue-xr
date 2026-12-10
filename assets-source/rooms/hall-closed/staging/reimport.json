@@ -1,7 +1,7 @@
 {
   "glb": "hall.glb",
-  "glb_sha256": "a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4",
-  "blender": "5.3.0",
+  "glb_sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+  "blender": "5.2.2 LTS",
   "meshes": [
     "door-frame-e",
     "door-frame-n",
@@ -13,17 +13,24 @@
     "door-plug-w",
     "hall"
   ],
-  "triangles": 6658,
+  "triangles": 7512,
   "materials": [
     "hall_brass-aged",
     "hall_brass-polished",
+    "hall_firebox-lining",
     "hall_flame",
+    "hall_jewel-ruby",
+    "hall_jewel-ruby-bevel",
+    "hall_jewel-ruby-glint",
+    "hall_jewel-sapphire",
+    "hall_jewel-sapphire-bevel",
+    "hall_jewel-sapphire-glint",
     "hall_stone-floor",
     "hall_wallpaper",
     "hall_walnut",
     "hall_wax"
   ],
-  "material_count": 7,
+  "material_count": 14,
   "uv_layers": [
     [
       "UVMap",
