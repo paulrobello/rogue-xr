@@ -1,0 +1,24 @@
+{
+ "port": "4265",
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+ "log": [
+  "OK  corridor-sealed-p5int {\"eye\":[-1,1.2,7.4],\"yaw\":179.91,\"pitch\":0,\"fov\":70,\"room\":1,\"calls\":401} -> /tmp/rxr-corridor-review/shots/new/corridor-sealed-p5int.png",
+  "OK  corridor-seated-1.2 {\"eye\":[-1,1.2,5.6],\"yaw\":179.91,\"pitch\":0,\"fov\":70,\"room\":1,\"calls\":428} -> /tmp/rxr-corridor-review/shots/new/corridor-seated-1.2.png",
+  "OK  corridor-seated-south-1.2 {\"eye\":[-1,1.2,12.4],\"yaw\":0,\"pitch\":0,\"fov\":70,\"room\":1,\"calls\":75} -> /tmp/rxr-corridor-review/shots/new/corridor-seated-south-1.2.png",
+  "OK  corridor-standing-1.7 {\"eye\":[-1,1.7,5.6],\"yaw\":179.91,\"pitch\":-0.1,\"fov\":70,\"room\":1,\"calls\":430} -> /tmp/rxr-corridor-review/shots/new/corridor-standing-1.7.png",
+  "OK  corridor-floor-standing {\"eye\":[-1,1.2,6],\"yaw\":179.91,\"pitch\":-0.6,\"fov\":70,\"room\":1,\"calls\":394} -> /tmp/rxr-corridor-review/shots/new/corridor-floor-standing.png",
+  "OK  corridor-topdown {\"eye\":[-1,3.2,9],\"yaw\":0,\"pitch\":-1.4,\"fov\":110,\"room\":1,\"calls\":62} -> /tmp/rxr-corridor-review/shots/new/corridor-topdown.png",
+  "OK  corridor-top-mid {\"eye\":[-1,2,9],\"yaw\":0,\"pitch\":-1.4,\"fov\":80,\"room\":1,\"calls\":26} -> /tmp/rxr-corridor-review/shots/new/corridor-top-mid.png",
+  "OK  corridor-lmonly-top-mid {\"eye\":[-1,2,9],\"yaw\":0,\"pitch\":-1.4,\"fov\":80,\"room\":1,\"calls\":26} -> /tmp/rxr-corridor-review/shots/new/corridor-lmonly-top-mid.png",
+  "OK  corridor-graze-north {\"eye\":[-1,0.35,5.4],\"yaw\":179.91,\"pitch\":-0.12,\"fov\":70,\"room\":1,\"calls\":431} -> /tmp/rxr-corridor-review/shots/new/corridor-graze-north.png",
+  "OK  lantern-mid-seated {\"eye\":[-1.6,1.2,9],\"yaw\":89.93,\"pitch\":0.62,\"fov\":70,\"room\":1,\"calls\":103} -> /tmp/rxr-corridor-review/shots/new/lantern-mid-seated.png",
+  "OK  lantern-mid-close {\"eye\":[-1,1.2,9],\"yaw\":89.93,\"pitch\":0.748,\"fov\":40,\"room\":1,\"calls\":21} -> /tmp/rxr-corridor-review/shots/new/lantern-mid-close.png",
+  "OK  lantern-end-seated {\"eye\":[-1,1.2,7],\"yaw\":210.04,\"pitch\":0.6,\"fov\":70,\"room\":1,\"calls\":244} -> /tmp/rxr-corridor-review/shots/new/lantern-end-seated.png",
+  "OK  door-north-inside {\"eye\":[-1,1.2,7.5],\"yaw\":0,\"pitch\":0,\"fov\":70,\"room\":1,\"calls\":47} -> /tmp/rxr-corridor-review/shots/new/door-north-inside.png",
+  "OK  door-south-inside {\"eye\":[-1,1.2,10.5],\"yaw\":179.91,\"pitch\":0,\"fov\":70,\"room\":1,\"calls\":367} -> /tmp/rxr-corridor-review/shots/new/door-south-inside.png",
+  "OK  door-north-from-hall {\"eye\":[-1,1.2,2.5],\"yaw\":179.91,\"pitch\":0,\"fov\":70,\"room\":0,\"calls\":499} -> /tmp/rxr-corridor-review/shots/new/door-north-from-hall.png",
+  "OK  threshold-north-down {\"eye\":[-1,1.7,5.3],\"yaw\":0,\"pitch\":-0.9,\"fov\":70,\"room\":1,\"calls\":26} -> /tmp/rxr-corridor-review/shots/new/threshold-north-down.png",
+  "OK  hall-topdown {\"eye\":[0,3.7,0],\"yaw\":0,\"pitch\":-1.4,\"fov\":100,\"room\":0,\"calls\":53} -> /tmp/rxr-corridor-review/shots/new/hall-topdown.png"
+ ],
+ "errors": []
+}

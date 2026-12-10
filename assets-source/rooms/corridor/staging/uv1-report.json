@@ -1,11 +1,11 @@
 {
   "glb": "corridor.glb",
-  "glb_sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4",
+  "glb_sha256": "5dc0cdbc8a29b2d363fbf0c53a478ab445b6528d20170ebcda0498b9106927ca",
   "size": 2048,
-  "islands": 581,
-  "coverage": 0.441,
+  "islands": 652,
+  "coverage": 0.4381,
   "overlap_px": 0,
-  "texels_claimed_twice": 6828,
-  "claims_per_covered_texel": 1.0037,
-  "min_gap_px": 15
+  "texels_claimed_twice": 0,
+  "claims_per_covered_texel": 1.0,
+  "min_gap_px": 14
 }

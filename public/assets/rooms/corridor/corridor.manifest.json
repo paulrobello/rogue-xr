@@ -5,8 +5,8 @@
     "file": "corridor.lightmap.ktx2",
     "uv": 1,
     "encoding": "srgb-scaled",
-    "scale": 3.821878433227539,
-    "intensity": 12.006785
+    "scale": 3.7171971797943115,
+    "intensity": 11.677919
   },
   "id": "corridor",
   "kinds": [
@@ -164,8 +164,8 @@
     }
   ],
   "budget": {
-    "tris": 1976,
-    "materials": 7,
+    "tris": 2634,
+    "materials": 9,
     "texturePx": 2048
   },
   "materials": {
@@ -196,7 +196,16 @@
     "corridor_lamp-glass": {
       "color": "#6c5530",
       "emissive": "#6c5530",
-      "emissiveIntensity": 7.0
+      "emissiveIntensity": 5.5
+    },
+    "corridor_wax": {
+      "color": "#e7d7b8",
+      "roughness": 0.55
+    },
+    "corridor_flame": {
+      "color": "#89764d",
+      "emissive": "#89764d",
+      "emissiveIntensity": 4.0
     }
   },
   "glassEmissiveIntensity": 0.8

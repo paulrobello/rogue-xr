@@ -1,6 +1,6 @@
 {
   "glb": "corridor.glb",
-  "glb_sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4",
+  "glb_sha256": "5dc0cdbc8a29b2d363fbf0c53a478ab445b6528d20170ebcda0498b9106927ca",
   "blender": "5.2.2 LTS",
   "meshes": [
     "corridor",
@@ -9,17 +9,19 @@
     "door-plug-n",
     "door-plug-s"
   ],
-  "triangles": 1976,
+  "triangles": 2634,
   "materials": [
     "corridor_brass-aged",
     "corridor_brass-polished",
     "corridor_cloth",
+    "corridor_flame",
     "corridor_lamp-glass",
     "corridor_stone-floor",
     "corridor_wallpaper",
-    "corridor_walnut"
+    "corridor_walnut",
+    "corridor_wax"
   ],
-  "material_count": 7,
+  "material_count": 9,
   "uv_layers": [
     [
       "UVMap",
@@ -65,7 +67,7 @@
   "panels": {
     "door-frame-n": {
       "found": true,
-      "triangles": 34
+      "triangles": 30
     },
     "door-plug-n": {
       "found": true,
@@ -73,7 +75,7 @@
     },
     "door-frame-s": {
       "found": true,
-      "triangles": 34
+      "triangles": 30
     },
     "door-plug-s": {
       "found": true,

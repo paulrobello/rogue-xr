@@ -17,7 +17,8 @@ gear-ring chandelier over a brass floor compass, two walnut benches, four corner
 niche on every wall, a stone fireplace in the north wall and a stained-glass lancet. Corridor: 2 x 8 m
 passage, a 1.2 m wainscot, panel mouldings over small-motif wallpaper, a walnut cove, brass pilaster
 ribs and walnut beams, three open-bottomed hexagonal lanterns alternating sides (the east one at the
-lamp socket) and a ruby banner at the banner socket.
+lamp socket), each open on the room side round a candle flame, a ruby banner at the banner socket and
+a brass compass medallion in the floor at mid length.
 """
 
 from __future__ import annotations
@@ -109,7 +110,7 @@ ROOMS = {
         # 2048: at 1024 the corridor sat at 52.8 px/m against the study's 66.3, and the review asked
         # for the kit's density. It lands above the project file's 32-64 px/m guide (see the notes).
         "lightmap": 2048,
-        "slots": ["stone-floor", "wallpaper", "walnut", "brass-aged", "brass-polished", "cloth", "lamp-glass"],
+        "slots": ["stone-floor", "wallpaper", "walnut", "brass-aged", "brass-polished", "cloth", "lamp-glass", "wax", "flame"],
         # Motifs a third of the hall's size: at 2 m wide the walls are within arm's reach.
         "tile": {"wallpaper": 0.25},
         "cameras": {
@@ -126,8 +127,19 @@ ROOMS = {
         # amber-white glass its lit term washed it to cream (245,240,177, s 0.28). Runtime 7.0 is capped
         # to 1/0.15 (the untoned cap), so the glass shows the full amber. At x 0.25 the lit term still
         # lifted it to h49.
-        "const": {"lamp-glass": ((0.15, 0.09, 0.03), 0.3, 0.0, 13.3)},
-        "emissive": {"lamp-glass": 7.0},
+        # The candle flame inside each lantern is the kit's hot flame core (1.0, 0.72, 0.30), paler than
+        # the amber glass behind it (at (1.0, 0.85, 0.55) it read cream-white in engine): same dark-albedo
+        # split (colour x 0.25, Blender strength 6 / 0.25), runtime intensity 1 / 0.25, the untoned cap
+        # (study-room.ts untonedEmitterIntensity).
+        "const": {"lamp-glass": ((0.15, 0.09, 0.03), 0.3, 0.0, 13.3), "flame": ((0.25, 0.18, 0.075), 0.5, 0.0, 24.0)},
+        # The glass at 5.5 (below its 1 / 0.15 cap) keeps the flame the brightest thing in the lantern.
+        "emissive": {"lamp-glass": 5.5, "flame": 4.0},
+        # Wax and flame cards sit on the lanterns' bake lights; shadow rays pass them (shadowless_bake_slot).
+        "shadowless": ["wax", "flame"],
+        # Linear multiply on the stone floor's baked light (tint_floor_island): the same-day engine read
+        # was L* 31-36, sat 0.43 against the hall floor's L* 20.8, sat 0.62; cutting the lantern watts
+        # instead darkened the walnut too (seated frame 17.8 % under L* 2, from 8.5 %).
+        "floor_tint": (0.58, 0.44, 0.33),
         # Lantern light leaves through clear glass: through the amber lamp-glass colour (1.0, 0.70, 0.32)
         # it reached the walls as (1.0, 0.55, 0.18) and the frame measured saturation 0.84 at best.
         "glass_transmit": (1.0, 1.0, 1.0),
@@ -217,6 +229,9 @@ HALL = {
 }
 CORRIDOR = {
     "wainscot": 1.2,
+    # Brass compass at mid length (the rug socket of the hall, at corridor scale): the passage's floor
+    # event, between the lamp and the banner. Outer ring radii, inner ring radii, spokes, star radius.
+    "medallion": {"outer": (0.49, 0.54), "inner": (0.25, 0.28), "spokes": 8, "star": 0.24},
     "frames": [(-3.75, -2.25), (-1.75, -0.55), (0.55, 1.75), (2.25, 3.75)],  # both side walls
     # Wall lanterns alternate sides: east at the lamp socket, west 3 m either side, outside the hero frame.
     "lanterns": [("lamp", 0.8, 0.0), ("lantern_s", -0.8, -3.0), ("lantern_n", -0.8, 3.0)],
@@ -226,17 +241,30 @@ CORRIDOR = {
     # clear glass, 44 / 104 put the hero at L* 18.5 (over the 15-18 band) and 40 / 95 at L* 17.4 with
     # 15.4% of the frame under L* 5 (over 15%). Rework 3's amber glass and walnut capitals return less
     # light: at 42 / 99 the hero sat at L* 17.3 with 15.6% under L* 5.
-    "lantern_w": (43.5, 102.5),
-    # Lantern bake colour: near white. The walnut and red wallpaper supply the warmth; at the kit's
-    # candle colour the frame saturation stayed above 0.72 whatever the bounces or the glass.
+    # 2026-12-08 (review 77): the pool spot carries the kit candle colour at lower power, so the stone
+    # under each lantern reads warm and dark like the hall floor (it read L* 35, saturation 0.35).
+    # 43.5 / 80 W. The pool's spill lights the end-bay wainscot: at 32 W the seated frame had 11.2 %
+    # under L* 2 (8.5 % shipped). Cutting watts to darken the floor crushes the walnut too, so
+    # ROOMS["corridor"]["floor_tint"] darkens the floor instead.
+    "lantern_w": (43.5, 80.0),
+    # Lantern bake colour of the point light: near white. The walnut and red wallpaper supply the
+    # warmth; at the kit's candle colour the frame saturation stayed above 0.72 whatever the bounces,
+    # and a paler warm (1.0, 0.86, 0.70) put 9.5 % of the seated frame's walnut under L* 2 (from 7.5 %).
     "lantern_color": (1.0, 0.92, 0.82),
+    "pool_color": (1.0, 0.58, 0.26),
+    # Source radius (m) of both bake lights: the lantern cage's shadows on the wall 0.2 m away were
+    # hard-edged at the default 0.02 m.
+    "light_radius": 0.06,
+    # Candle inside each open lantern: wax from z - 0.125 to z - 0.07, a flame card cluster above it
+    # round the bake light at z (height, half width).
+    "candle": {"r": 0.016, "z0": -0.145, "z1": -0.07, "flame_h": 0.11, "flame_r": 0.024},
 }
 # A lantern's bake light: a point for the glow on the walls near it, and a downward spot standing in
 # for the brass cap that throws its light down through the glass floor, so each lantern bakes its
-# own pool. Point lights 2.2 m up and 3 m apart light a 2 m corridor floor almost evenly. Softer
-# pools (blend 0.8, or a 0.08 m source radius on the point, the spot or both) each put 17-18 % of the
-# hero under L* 5 and dropped the floor pool/gap at row 585 / 510 below 1.8, so the edges stay hard.
-LANTERN_POOL = {"type": "SPOT", "spot_size": math.radians(70.0), "spot_blend": 0.35}
+# own pool. Point lights 2.2 m up and 3 m apart light a 2 m corridor floor almost evenly.
+# 2026-12-08: at 70 degrees and blend 0.35 the spot met the wall 0.2 m away as a hard hourglass (review
+# 77: left wall L* 8 to 68). A wider cone blended over its full width fades out before the wall edge.
+CORRIDOR_POOL = {"type": "SPOT", "spot_size": math.radians(90.0), "spot_blend": 1.0}
 VAULT_WINDOWS = [{"wall": "N", "a": a, "half_w": 0.55, "sill": 1.7, "spring": 3.1} for a in (-2.6, 0.0, 2.6)]
 VAULT_SCONCES = [("E", -2.2), ("E", 2.2), ("W", -2.2), ("W", 2.2)]
 VAULT_SCONCE_W = 80.0
@@ -345,15 +373,63 @@ def build_corridor(b, room: kit.Room, high: bool) -> tuple[list, list]:
             kit.moulding_frame(b, a0, a1, CORRIDOR["wainscot"] + 0.2, T - 0.45)
         b.xf = Matrix.Identity(4)
     lights = []
-    color = {"color": CORRIDOR["lantern_color"]}
+    radius = CORRIDOR["light_radius"]
+    point = {"color": CORRIDOR["lantern_color"], "radius": radius}
+    pool = {**CORRIDOR_POOL, "color": CORRIDOR["pool_color"], "radius": radius}
     for name, x, y in CORRIDOR["lanterns"]:
         flame = kit.lantern_open(b, x, y, 2.2, room.hx if x > 0 else -room.hx, high)
-        lights += [(name, flame, CORRIDOR["lantern_w"][0], color),
-                   (f"{name}_pool", flame - Vector((0, 0, 0.05)), CORRIDOR["lantern_w"][1], {**LANTERN_POOL, **color})]
+        open_lantern_front(b, x, y, 2.2, 1.0 if x > 0 else -1.0, high)
+        lights += [(name, flame, CORRIDOR["lantern_w"][0], point),
+                   (f"{name}_pool", flame - Vector((0, 0, 0.05)), CORRIDOR["lantern_w"][1], pool)]
     kit.banner(b, -room.hx, -room.hx + 0.04, 0.0, high)
-    kit.floor_inlay(b, room.hy - 0.08, (-0.5, 0.5), (-2.0, 0.0, 2.0))
+    corridor_medallion(b, high)
     assert (lights[0][1] - Vector((0.8, 0.0, 2.2))).length < 0.05, lights[0]  # the lamp light socket
     return [], lights
+
+
+def open_lantern_front(b, x: float, y: float, z: float, wall_sign: float, high: bool) -> None:
+    """Opens a kit.lantern_open cage on the room side so its candle shows: the four glass panes that face
+    the room or along the corridor are removed, and the two wall-side panes are turned to face in, so
+    they glow behind the flame. The runtime glass is opaque and emissive, so a flame behind any pane is
+    hidden. A wax candle stands on the floor pane with a soft flame round the bake light at z."""
+    glass = S.SLOTS.index("lamp-glass")
+    drop, flip = [], []
+    for f in b.bm.faces:
+        c = f.calc_center_median()
+        if f.material_index != glass or abs(f.normal.z) > 0.5 or math.hypot(c.x - x, c.y - y) > 0.1 or abs(c.z - z) > 0.14:
+            continue
+        (flip if f.normal.x * wall_sign > 0.5 else drop).append(f)
+    assert len(drop) == 4 and len(flip) == 2, (x, y, len(drop), len(flip))
+    for f in flip:
+        f.normal_flip()
+    bmesh.ops.delete(b.bm, geom=drop, context="FACES")
+    c = CORRIDOR["candle"]
+    b.cylinder(x, y, c["r"], z + c["z0"], z + c["z1"], 12 if high else 6, "wax", caps="t")
+    kit.soft_flame(b, x, y, z + c["z1"] + 0.004, c["flame_h"], c["flame_r"], cards=3, yaw=math.pi / 6)
+
+
+def corridor_medallion(b, high: bool) -> None:
+    """Brass compass inlaid flush in the floor at the corridor centre (CORRIDOR["medallion"]): two aged
+    rings joined by spokes round a polished eight-point star, the hall's floor compass at corridor scale.
+    At most 7 mm proud, under the 9 mm the runtime gives dropped notes."""
+    m = CORRIDOR["medallion"]
+    seg = 64 if high else 32
+    b.annulus(0, 0, *m["outer"], 0.0, 0.006, seg, "brass-aged", sides="tio")
+    b.annulus(0, 0, *m["inner"], 0.0, 0.006, seg, "brass-aged", sides="tio")
+    for k in range(m["spokes"]):
+        b.xf = Matrix.Rotation(2 * math.pi * (k + 0.5) / m["spokes"], 4, "Z")
+        b.box(m["inner"][1], m["outer"][0], -0.012, 0.012, 0.0, 0.005, "brass-aged", drop="bxX")
+        b.xf = Matrix.Identity(4)
+    pts = []
+    for k in range(16):
+        r = m["star"] * (1.0 if k % 4 == 0 else 0.58 if k % 2 == 0 else 0.23)
+        a = 2 * math.pi * k / 16
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    z = 0.007
+    for i in range(16):
+        (ax, ay), (bx_, by_) = pts[i], pts[(i + 1) % 16]
+        b.face([(0, 0, z), (ax, ay, z), (bx_, by_, z)], (0, 0, 1), "brass-polished")
+        b.face([(ax, ay, 0), (bx_, by_, 0), (bx_, by_, z), (ax, ay, z)], (ax + bx_, ay + by_, 0), "brass-polished")
 
 
 def lancet_opening(w: dict) -> tuple:
@@ -507,7 +583,7 @@ def build_lights(room: kit.Room, lights: list) -> None:
         o = opts[0] if opts else {}
         data = bpy.data.lights.new(f"{room.piece}_{name}", o.get("type", "POINT"))
         data.energy = energy
-        data.shadow_soft_size = 0.02
+        data.shadow_soft_size = o.get("radius", 0.02)
         data.color = o.get("color", ROOMS[room.piece].get("candle_color", (1.0, 0.58, 0.26)))
         if "spot_size" in o:  # a SPOT points down -Z unrotated
             data.spot_size = o["spot_size"]
@@ -689,16 +765,62 @@ def uv0(obj, report: dict, build_name: str) -> None:
         report[key] = report.get(key, 0) + kit.narrow_side_uv(obj, tile=TILE["walnut"])
 
 
-def remove_corridor_inlay(obj) -> None:
-    """Remove the five raised brass floor faces after the original UV atlas is packed."""
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    faces = [face for face in bm.faces if all(abs(v.co.z - 0.005) < 1e-6 for v in face.verts)]
-    assert len(faces) in (5, 10), f"expected five inlay faces, got {len(faces)}"
-    bmesh.ops.delete(bm, geom=faces, context="FACES_ONLY")
-    bm.to_mesh(obj.data)
-    bm.free()
-    obj.data.update()
+def shadowless_bake_slot(slot: str) -> None:
+    """Lets shadow rays pass a slot (Light Path 'Is Shadow Ray' mixes in a clear transparent BSDF), so
+    the corridor's candle and flame, which sit on their lantern's bake lights, cast no shadow. Camera,
+    bake and bounce rays still see the slot as before. Applied after export; the GLB never sees it."""
+    mat = S.material(slot)
+    nt = mat.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    surface = out.inputs["Surface"].links[0].from_socket
+    path = nt.nodes.new("ShaderNodeLightPath")
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    clear.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(path.outputs["Is Shadow Ray"], mix.inputs["Fac"])
+    nt.links.new(surface, mix.inputs[1])
+    nt.links.new(clear.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
+def tint_floor_island(rgba, obj, size: int, tint: tuple, pad_px: int) -> dict:
+    """Multiplies the baked irradiance of `obj`'s stone-floor texels (UV1, with `pad_px` of its bake
+    margin) by `tint`, in place on the denoised bake (row 0 at the top). The corridor's stone takes the
+    shared stone-floor set, so its warmer, darker read against the kit floor is carried by its own bake."""
+    import numpy as np
+
+    index = S.SLOTS.index("stone-floor")
+    uv = obj.data.uv_layers[S.lm.LIGHTMAP_UV].data
+    mask = np.zeros((size, size), dtype=bool)
+    ys, xs = np.mgrid[0:size, 0:size]
+    px, py = xs + 0.5, ys + 0.5
+    tris = 0
+    for poly in obj.data.polygons:
+        if poly.material_index != index:
+            continue
+        pts = [(uv[i].uv.x * size, (1.0 - uv[i].uv.y) * size) for i in poly.loop_indices]
+        for k in range(1, len(pts) - 1):
+            (ax, ay), (bx, by), (cx, cy) = pts[0], pts[k], pts[k + 1]
+            x0, x1 = int(max(0, min(ax, bx, cx) - 1)), int(min(size, max(ax, bx, cx) + 2))
+            y0, y1 = int(max(0, min(ay, by, cy) - 1)), int(min(size, max(ay, by, cy) + 2))
+            sx, sy = px[y0:y1, x0:x1], py[y0:y1, x0:x1]
+            d1 = (sx - bx) * (ay - by) - (ax - bx) * (sy - by)
+            d2 = (sx - cx) * (by - cy) - (bx - cx) * (sy - cy)
+            d3 = (sx - ax) * (cy - ay) - (cx - ax) * (sy - ay)
+            neg = (d1 < 0) | (d2 < 0) | (d3 < 0)
+            pos = (d1 > 0) | (d2 > 0) | (d3 > 0)
+            mask[y0:y1, x0:x1] |= ~(neg & pos)
+            tris += 1
+    for _ in range(pad_px):  # dilate into the bake margin, so mip and bilinear taps take the same tint
+        grown = mask.copy()
+        grown[1:] |= mask[:-1]
+        grown[:-1] |= mask[1:]
+        grown[:, 1:] |= mask[:, :-1]
+        grown[:, :-1] |= mask[:, 1:]
+        mask = grown
+    rgba[mask, :3] *= np.asarray(tint, dtype=rgba.dtype)
+    return {"slot": "stone-floor", "tint_linear": list(tint), "triangles": tris, "texels": int(mask.sum()), "pad_px": pad_px,
+            "why": "warm and darken the corridor stone toward the kit floor in its own bake (review 2026-12-07: L* 35, sat 0.35 against the hall's 17-21, 0.64-0.71)"}
 
 
 def remove_vault_approach(obj) -> None:
@@ -769,9 +891,7 @@ def main() -> None:
     for obj in high_all:
         uv0(obj, report, "high")
         S.apply_bevel(obj)
-    if P == "corridor":
-        remove_corridor_inlay(high)
-    elif P == "guardian-vault":
+    if P == "guardian-vault":
         remove_vault_approach(high)
     report["high"] = {"triangles": sum(S.count_tris(o) for o in high_all), "slots": len(S.SLOTS)}
 
@@ -793,9 +913,7 @@ def main() -> None:
     # padding; asset-check-uv1 gates the measured gap at 8 px). 10 px pack margin unless the room sets one.
     gap_px, margin_px = cfg.get("lightmap_gap_px", 10), cfg.get("bake_margin_px", 8)
     kit.unwrap_lightmap_uv_multi(low_all, size, gap_px=gap_px)
-    if P == "corridor":
-        remove_corridor_inlay(low)
-    elif P == "guardian-vault":
+    if P == "guardian-vault":
         remove_vault_approach(low)
     tris = sum(S.count_tris(o) for o in low_all)
     report["low"] = {
@@ -829,6 +947,8 @@ def main() -> None:
         report["bake_glass_transmit"] = list(cfg["glass_transmit"])
     elif "lamp-glass" in S.SLOTS:
         kit.bake_transmitting_glass("lamp-glass")
+    for slot in cfg.get("shadowless", []):
+        shadowless_bake_slot(slot)
     lightmap = None
     if not args.skip_bake:
         report["device"] = lm.select_device(args.device)
@@ -849,6 +969,11 @@ def main() -> None:
                                              "plugs fully visible, frames hidden from render (room_panels.bake_with_panels)"}
         lm.save_exr(raw, S.SCRATCH / f"{P}.lightmap.raw.exr")
         image = lm.denoise_image(raw, S.SCRATCH)
+        if "floor_tint" in cfg:  # 2026-12-08: the corridor's own stone tint, on the denoised bake
+            rgba = lm.image_rgba(image)
+            report["floor_tint"] = tint_floor_island(rgba, low, size, cfg["floor_tint"], gap_px // 2 - 1)
+            image.pixels.foreach_set(rgba[::-1].astype("float32").ravel())
+            image.update()
         if cfg.get("rigid_lightmap") == "invariant" or "door_apron" in cfg:  # room fixes 2026-11-17: edit the denoised bake
             rgba = lm.image_rgba(image)
             if rigid and cfg.get("rigid_lightmap") == "invariant":

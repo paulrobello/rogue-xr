@@ -4,16 +4,16 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/assets/build-room-kit.py",
-    "sha256": "9929766d83645ee9946099015e217085f449cad9ef7b0c34c9593768a523015f"
+    "sha256": "8cd89e523b802d80abd1560ed6fd60c84a8bd4b8082fd53192959dda1b1176e0"
   },
   "generatorDeps": [
     {
       "path": "scripts/assets/room_kit.py",
-      "sha256": "292e340c5086c8f7b811d4f8cfa28234beb5ad723414d734ca27120186d86603"
+      "sha256": "0137f356fb955d8d6637abeafc7cc27d356f955aeee835269e1c0018636aae03"
     },
     {
       "path": "scripts/assets/build-room-study.py",
-      "sha256": "b918e8511fef38f662c4a98c441a15780cbf621969691351a754f6e200274fce"
+      "sha256": "809c9db70529905825f5af345950c5a1ef78b8abb239504a8824e5afcd656685"
     },
     {
       "path": "scripts/assets/lightmap_helpers.py",
@@ -25,53 +25,55 @@
     },
     {
       "path": "scripts/assets/room_panels.py",
-      "sha256": "07154a7ecc06413468537a5043b7772df73c405c4a6b0f4294ef851efd9b1bc3"
+      "sha256": "ccc2606c6def41eb9b69e6524ee0c4ac2475ed54f6ee365e0fb5c1761138afa9"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code (dispatched sub-agent)",
     "model": "claude-opus-5-5"
   },
-  "blender": "5.3.0",
+  "blender": "5.2.2 LTS",
   "toolVersions": {
     "ktx": "ktx version: v4.4.2",
-    "gltfExporter": "Blender 5.2.2 bundled io_scene_gltf2"
+    "gltfExporter": "Blender 5.2.2 LTS bundled io_scene_gltf2 5.2.40"
   },
   "blendFiles": {
     "store": "assets-source/rooms/corridor/blend (storage ruling pending, docs/blender-kit-project.md ruling 5)",
     "files": {
       "corridor_high.blend": {
-        "sha256": "61e8e0af0a5c571a9165e19f7af11605a8361fdb0eab4f065ed6ea55c1811564",
-        "bytes": 365381
+        "sha256": "1e8972e034b492d4c914c515f793f078b1d63d3cd52f5e040debd8711b79f50b",
+        "bytes": 438668
       },
       "corridor_low.blend": {
-        "sha256": "b65cf54643159b8effc2e1b26484eb6914051af13bbde437b964914f9e0dfc80",
-        "bytes": 176621
+        "sha256": "ea063b35848a40a2671f56e2e1da67b4d42cde46ee79da006dcf4e775ceeeec3",
+        "bytes": 210004
       }
     }
   },
   "bake": {
-    "device": "GPU:METAL (Apple M4 (GPU - 10 cores))",
+    "device": "GPU:METAL (Apple M4 Max (GPU - 40 cores))",
     "lightmap": {
-      "coverage": 0.7405,
-      "scale": 3.821878,
-      "clipped_fraction": 0.01992,
-      "mean_irradiance": 0.681113,
+      "coverage": 0.7178,
+      "scale": 3.717197,
+      "clipped_fraction": 0.01999,
+      "mean_irradiance": 0.678038,
       "p05_irradiance": 0.0,
       "percentile": 98.0,
       "encoded_p05_255": 0,
-      "encoded_median_255": 65,
-      "seconds": 32.18,
+      "encoded_median_255": 64,
+      "seconds": 12.45,
       "pass_seconds": [
-        27.7,
-        4.48
+        9.87,
+        2.58
       ],
       "host_load": [
-        2.57,
-        2.09
+        10.99,
+        11.03
       ],
       "timing_valid": true,
       "diffuse_bounces": 1,
+      "margin_px": 8,
+      "island_pad_px": 10,
       "panels": "pass 1: shell, rigid nodes and door frames, every door frame and plug invisible to shadow, diffuse, glossy, transmission and volume rays; pass 2: door plugs only into the same image, plugs fully visible, frames hidden from render (room_panels.bake_with_panels)",
       "size": 2048,
       "samples": 256,
@@ -88,58 +90,68 @@
     }
   },
   "budgets": {
-    "triangles": 1976,
-    "materials": 7,
+    "triangles": 2634,
+    "materials": 9,
     "texturePx": {
       "corridor.lightmap.ktx2": {
         "width": 2048,
         "height": 2048
       }
     },
-    "highTriangles": 12061,
-    "glbBytes": 158048
+    "highTriangles": 14702,
+    "glbBytes": 202708
   },
   "texelDensityPxPerM": {
     "lightmap": {
-      "mean_px_per_m": 117.64,
-      "min_px_per_m": 99.84,
-      "max_px_per_m": 118.74
+      "mean_px_per_m": 117.19,
+      "min_px_per_m": 99.47,
+      "max_px_per_m": 118.31
     },
     "lightmapBySlot": {
       "brass-aged": {
-        "area_m2": 1.8,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 99.8
+        "area_m2": 1.57,
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 99.5
       },
       "brass-polished": {
-        "area_m2": 0.44,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 100.2
+        "area_m2": 0.48,
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 99.7
       },
       "cloth": {
         "area_m2": 2.03,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 118.7
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 118.3
+      },
+      "flame": {
+        "area_m2": 0.03,
+        "median_px_per_m": 112.0,
+        "min_px_per_m": 112.0
       },
       "lamp-glass": {
-        "area_m2": 0.46,
-        "median_px_per_m": 110.5,
-        "min_px_per_m": 110.5
+        "area_m2": 0.19,
+        "median_px_per_m": 110.1,
+        "min_px_per_m": 110.1
       },
       "stone-floor": {
         "area_m2": 16.0,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 118.7
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 118.3
       },
       "wallpaper": {
         "area_m2": 40.16,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 118.7
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 118.2
       },
       "walnut": {
         "area_m2": 60.74,
-        "median_px_per_m": 118.7,
-        "min_px_per_m": 103.7
+        "median_px_per_m": 118.3,
+        "min_px_per_m": 103.3
+      },
+      "wax": {
+        "area_m2": 0.02,
+        "median_px_per_m": 110.1,
+        "min_px_per_m": 110.1
       }
     }
   },
@@ -200,26 +212,27 @@
   "derivedFiles": [
     {
       "path": "public/assets/rooms/corridor/corridor.glb",
-      "sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4",
-      "bytes": 158048
+      "sha256": "5dc0cdbc8a29b2d363fbf0c53a478ab445b6528d20170ebcda0498b9106927ca",
+      "bytes": 202708
     },
     {
       "path": "public/assets/rooms/corridor/corridor.lightmap.ktx2",
-      "sha256": "45f926c5d3fffeecf8548a01a3656e956811b1b6a5afc9fc32f94de5bc2348a2",
-      "bytes": 2787004
+      "sha256": "031525f8adaade6ac2ba2a336d0de6c12767ba5722ee0f43bc1217443c70207f",
+      "bytes": 2704036
     },
     {
       "path": "public/assets/rooms/corridor/corridor.manifest.json",
-      "sha256": "74ad9485e68d224f4035d6a37e79c93ffa5fc6371ba3474687d4777a6ee92b72",
-      "bytes": 2756
+      "sha256": "7c7d1537b519d44822b52ad4f4de1796862e7b48a58742407b8f454af1195c9d",
+      "bytes": 2953
     }
   ],
   "stagingFiles": {
-    "corridor.glb": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4",
-    "corridor.lightmap.ktx2": "45f926c5d3fffeecf8548a01a3656e956811b1b6a5afc9fc32f94de5bc2348a2",
-    "corridor.manifest.json": "74ad9485e68d224f4035d6a37e79c93ffa5fc6371ba3474687d4777a6ee92b72",
-    "engine-compare.json": "f9962786914b96b35d94c4cd4c89a5a85557eb5f88a1e6c95c27908e60b7e1f3",
-    "uv1-report.json": "85d12595fff2005e059593bd1ff4bd3b58ca32e30642b84dd999a5f3bbc468de"
+    "corridor.glb": "5dc0cdbc8a29b2d363fbf0c53a478ab445b6528d20170ebcda0498b9106927ca",
+    "corridor.lightmap.ktx2": "031525f8adaade6ac2ba2a336d0de6c12767ba5722ee0f43bc1217443c70207f",
+    "corridor.lightmap.png": "810c2a2202e1ea70aa0dd704bc75eefa1fb3776d0319dc5425daa943b60ef6ca",
+    "corridor.manifest.json": "7c7d1537b519d44822b52ad4f4de1796862e7b48a58742407b8f454af1195c9d",
+    "engine-compare.json": "9cf0bb4ad42aa3cd7434751ed32c4461211e0d4b461157602067b11927e12203",
+    "uv1-report.json": "0f16f5b8822168782a1e71f16957fe260b2804460744001f127940b3da8cefd1"
   },
   "references": [
     {
@@ -244,8 +257,8 @@
   "materialsUsed": "approved P4-T3 set (public/assets/materials), bound by slot name; not regenerated",
   "license": "Original work generated in Blender from a checked-in script; concept references from Paul's paid Higgsfield plan (Terms of Use 4.4)",
   "reimport": {
-    "triangles": 1976,
-    "material_count": 7,
+    "triangles": 2634,
+    "material_count": 9,
     "uv_layers": [
       [
         "UVMap",
@@ -286,7 +299,7 @@
   },
   "validation": {
     "pass": true,
-    "date": "2026-11-17",
+    "date": "2026-12-08",
     "checks": [
       "presence",
       "hashes",
@@ -296,8 +309,7 @@
       "image-free glb",
       "ktx2 size/mips/transfer",
       "manifest consistency",
-      "clean reimport",
-      "retained geometry compared with original baseline"
+      "clean reimport"
     ]
   },
   "approvals": [
@@ -330,213 +342,507 @@
     },
     {
       "gate": "independent visual score",
-      "status": "cleared: 80/100 (bar 80), scored 2026-11-17",
+      "status": "cleared: 83/100 (bar 80), scored 2026-12-08",
       "notes": "blender-kit-pieces requires an independent >= 80/100 score; unscored means unaccepted"
     }
   ],
   "reviewEvidence": [
     {
       "path": "assets-source/rooms/corridor/staging/review-sheet.jpg",
-      "sha256": "34b2b86355e31a15960b91699c54ed738475cfff2c99adc53ba8bb84cc28da06"
+      "sha256": "e16ba49465c1b10cdeb51571fd8a8bbc658ae6136666bf008c408cff4dfede9c"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-floor-sealed-north.jpg",
-      "sha256": "4e3408f2d176bf5a7288ec8dac41ec92cb76973fed764dc8b64564c488e956f1"
+      "sha256": "310a40cab269943d1285feb23b54043d2aa6867bab4d63f4a1913660a47bd086"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-hero.diffuse.jpg",
-      "sha256": "8bd172277b1165aae366765bdf18364ccdd124e63f6b013e2c84983ffcaafe48"
+      "sha256": "f1ffab071ce1381d6633c22586fe74982ae359c4f7566bf87a2159303ab7c20a"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-hero.jpg",
-      "sha256": "ab514188f1995ed77bfad68f54493125e20f3a192a2f0a925450d88697beb27b"
+      "sha256": "89f9646f2af2ff5e2903b62879a53c1cb2bcdc788d480e4289107075b04236bf"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-lamp.jpg",
-      "sha256": "c6406457722c19bb3854a78d8e465dca4ed1ecb0c2a3b56d027c8ad04dc3a5b7"
+      "sha256": "4c5d72cfdfe6285f5cd6a0e0f20972279d663988c9e5af5271173dec413f60c4"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-plug-n-in.jpg",
-      "sha256": "eb6dce36c86975f0fff0f4783cc5f6706ce19bb0e39f3dd7c8dcdad13d1dba5d"
+      "sha256": "dcd0dde6a6586f745493a2bc5a7171e23c24fb1298bc7f145e0dad42fd7017d5"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-plug-n-out.jpg",
-      "sha256": "445f07b31774d2948a7a4586652731fcb73960be6057ae9cce003a393dca47a1"
+      "sha256": "95834b343b4fd0a5ab3425ab8cbc62f4f13408ef0a1fc5b9807f4cb86fa043a2"
     },
     {
       "path": "docs/verification/p5-rooms-corridor-seam-from-corridor.jpg",
-      "sha256": "a92229a58cbac113335b90648f511eac081858c7738ad91854ee38c9e5664b84"
+      "sha256": "940d2a9dde88ee4133db12bceea7a69ae68c32c796b14d5210dce279ad11ead4"
     }
   ],
   "independentScore": {
-    "score": 77,
-    "date": "2026-12-07",
+    "score": 83,
+    "date": "2026-12-08",
     "scale": "0-100 visual fidelity to the art bible and study-kit language",
     "scorer": "independent reviewer (Claude Opus; did not build the asset)",
     "acceptanceBar": 80,
-    "clearsBar": false,
-    "build": "f9ac14a4385d56bb",
-    "previousScore": 80,
+    "clearsBar": true,
+    "build": "5dc0cdbc8a29b2d3",
+    "previousScore": 77,
     "rubric": [
       {
         "criterion": "form, layout and proportions",
         "points": 24,
         "max": 30,
-        "note": "Unchanged form: chamfered walnut vault, two ribs, moulded panels, a straight 2 x 8 m tube with no niche or jog. Inlay removal left no geometry: only door-threshold triangles remain below y 0.02 m in the GLB, and no face sits at the old inlay height."
+        "note": "Unchanged shell: chamfered walnut vault, two ribs, moulded panels, a straight 2 x 8 m tube with no niche, jog or alcove. GLB 2,634 tris (was 1,976), 9 materials (was 7), no textures embedded, budget 100k / 16 held. The added geometry is a 432-tri flush medallion (top faces at y 0.005-0.006 m, none coplanar with the floor, so no z-fight; no shimmer in the 0.35 m grazing crop) and candle wax (48) and flame cards (162) in the three lanterns. The medallion is a floor event, not a change of plan, so form stays at 24."
       },
       {
         "criterion": "signature features: passage",
-        "points": 18,
+        "points": 21,
         "max": 25,
-        "note": "Down 3. The previous 21 credited the brass floor inlay as the feature that leads the eye to the far door; it is gone, so the 8 m floor is plain stone again (corridor-floor-standing, corridor-topdown). The far door still opens on the hall compass and chandelier, and the red gear banner gives one wall event. Lanterns now glow warm (near glass hue 39.3, sat 0.52, L* 68.9) but still show no flame or core."
+        "note": "Up 3. A compass medallion (r 0.54 m, eight-point star) now marks mid-length and reads at seated range (corridor-seated-1.2, crop new-seated-medallion-3x); it echoes the hall's floor compass, which is visible through both door seams (door-north-inside, door-south-inside), so the run reads as a passage between linked rooms. Each lantern now shows a white candle and a teardrop flame at seated range (crop new-seated-near-lantern-4x: flame pixels L* 90, hue 43, sat 0.41). Still open: the medallion is a centre stop rather than a line that leads to the far door, and the rest of the 8 m floor is plain stone."
       },
       {
         "criterion": "surface detail and material read",
-        "points": 15,
+        "points": 17,
         "max": 20,
-        "note": "The shadow repair is clean. In lightmap-only frames (stone albedo and normal off) high-pass column and row means show no step at the former run columns or band rows. The only peaks (up to 8.9 L*) sit at the brass threshold and the crop edge. The textured standing and grazing views show no patch, seam or blotch. Still open: the floor stone is pale and grey against the kit, in-game box L* 34.8, sat 0.35 (seated 37.8, 0.33), against the hall floor at L* 17-21, sat 0.64-0.71, and the grout reads heavy."
+        "note": "Up 2. The floor is now warm and dark, in family with the hall. Same-day boxes, old asset (f9ac14a4) to new: top-down north L* 31.9 sat 0.41 to L* 20.3 sat 0.67, south 39.2/0.35 to 23.4/0.65, seated near floor 32.6/0.38 to 22.5/0.57, against the hall floor at L* 16.1-18.3, sat 0.74-0.75. Lightmap-only floor (map, normal and roughness nulled) is clean: high-pass (6 px minus 40 px Gaussian) row means within 1.9 L* and column means within 1.0, no halo round the medallion (ring mean +0.11). Still open: the medallion's brass reads pale cream at seated range (top quartile L* 64.7, hue 32, sat 0.31) rather than polished brass (#DEC16A, hue 45, sat 0.52), and the floor is still about 4-6 L* lighter and 0.1 less saturated than the hall's."
       },
       {
         "criterion": "colour, value and lighting mood",
         "points": 12,
         "max": 15,
-        "note": "Lantern colour on target (hue 38-39, sat 0.49-0.52 against #F3BE65 hue 37.6, sat 0.58). In-game frame L* 21.0, sat 0.622, 8.2% below L* 5. The hard hourglass cones remain under every lantern: left wall box 0-600 x 0-460 L* p10 8.2, p90 68.3 (previous 7.8 / 67.7)."
+        "note": "Held at 12: the cone fix is offset by paler lantern cores and a slightly darker frame. Cones: the hourglass shapes are gone. On the December 7 left-wall box (corridor-sealed-p5int, 0-600 x 0-460) L* p10/p90 moved from 7.6/68.3 (old asset, today) to 10.4/65.0; on the wall-only box 130-400 x 150-460 from 9.4/67.6 to 14.3/61.9, and the 99th-percentile gradient of a 10 px-blurred L* fell from 1.14 to 0.44 per px (pair-sealed-leftwall, pair-lantern-mid-seated). Lanterns, same day, old to new: whole-lantern box mean holds near amber on the mid lantern (hue 38.8 to 36.0, sat 0.50 to 0.51, against #F3BE65 hue 37.6, sat 0.58), but the bright core is paler on every lantern now that the room-facing panes are open and the viewer sees the candle: brightest 20% sat 0.47 to 0.44 (mid), 0.49 to 0.35 (far, from the hall), near-lantern glass box hue 42.1 to 41.2, sat 0.46 to 0.39; the flame itself is hue 43, sat 0.41. Frame value, same day, seated view, HUD excluded: L* 15.3 to 14.0, below L* 5 27.9% to 30.0%. Still open: a dark baked patch on the ceiling directly above each lantern (L* 5.4 against 13.5 beside it; old 3.5 against 12.5, so slightly better)."
       },
       {
         "criterion": "readability and comfort at seated VR distance",
-        "points": 8,
+        "points": 9,
         "max": 10,
-        "note": "Low black crush (1.9% below L* 2), calm motif scale. The cone edges stay the highest-contrast edges on the walls at eye height."
+        "note": "Up 1. The cone edges are no longer the highest-contrast edges on the walls at eye height; the medallion and the lantern flames now hold that role, which is the intended focus. Black crush: today's runtime renders the unchanged old asset much darker than on December 7 (seated frame below L* 2 1.9% to 8.7%; the hall top-down rose the same way, 5.8% to 15.7%), so most of the rise is the runtime. This asset adds a little on top, same day: seated frame below L* 2 8.7% to 9.3%, left wainscot below L* 2 15.2% to 20.1%. Across all 17 poses the darkest frame mean is L* 12.3 (old 12.9) and the worst frame is 23.1% below L* 2 (old 23.2%), both the hall-side door view. The extra wainscot crush keeps this at 9."
       }
     ],
     "topFixes": [
-      "Give the passage a floor or wall event again to replace the removed inlay (a runner, a centre medallion, or a lit niche at mid length), so the 8 m run leads somewhere.",
-      "Warm and darken the floor stone to the kit floor (L* 35, sat 0.35 now against the hall's 17-21, 0.64-0.71).",
-      "Soften the hourglass lantern cones (L* p10 8 to p90 68 on the left wall) and put a visible flame in the lantern glass."
+      "Warm the medallion's brass toward #DEC16A (hue 45, sat 0.52) so it reads as metal rather than cream stone at seated range: brightest quartile is hue 31.8, sat 0.54 top-down but hue 32, sat 0.31 seated, and the hall's own floor compass reads sat 0.34 at a similar seated angle, so the fix is hue and seated-angle response, not raw saturation.",
+      "Lift the baked shadow on the ceiling above each lantern (L* 5.4 against 13.5 beside it) so the lantern cap does not print a black patch on the boards.",
+      "Push the flame and the open lantern core back toward candle amber (flame hue 43, sat 0.41, far-lantern core sat 0.35, against #F3BE65 hue 37.6, sat 0.58), and pull the lower wainscot out of the crush it gained (below L* 2 15% to 20%, same day); then, for a fourth point on passage, add a lead line or runner from the medallion toward each door."
     ],
-    "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000. The repo script scripts/shots/p5-int.mjs failed every shot on its plan check (SPIRE002 now places 29 rooms; the first seven still match its PLAN), so /tmp/rxr-review-rooms/scripts/shoot.mjs reproduces its boot, rig placement and desktop drag-turn path, checks only the first seven rooms, and adds eye height, fov, HUD hiding and a lightmap-only floor mode (stone-floor map, normalMap and roughnessMap nulled, colour white). Served bytes were confirmed: curl of every room GLB and lightmap from :4261 hashes identical to public/. Measurements in Pillow/numpy (sRGB to CIE L*, HSV of box means); crops at 2-3x nearest-neighbour. Runtime dressing (table decor, puzzle gates, shelves, notes, the guardian, HUD and the 'VR not available' button) is excluded from scoring. Read art-bible.md, each provenance's last independent block and the derivation blocks; no repo edits. Views: the p5-int corridor-sealed pose, seated at 5.6 m, standing looking down, top-down at three stations (z 6.6, 9.0, 11.4), the same three plus standing repeated lightmap-only, and grazing at 0.35 m. Seam test: high-pass (Gaussian 6 px minus 40 px) of the lightmap-only L* across the floor, column and row means compared at the former run lines (x -1.5 and -0.5) and band rows (z 7, 9, 11). Geometry test: triangle centroids in corridor.glb at floor height.",
-    "findings": [
+    "method": "Confirmed bytes first: curl of corridor.glb, corridor.lightmap.ktx2 and corridor.manifest.json from http://localhost:4265 hash identical to the worktree's public/ copies (reviewedFiles), and the :4261 GLB and lightmap hash f9ac14a4... and 45f926c5..., the December 7 build. Captured both ports at 17 identical poses with headless Chromium (channel chromium, headless, --use-angle=metal --enable-gpu --ignore-gpu-blocklist, 1600x1000; UNMASKED_RENDERER_WEBGL 'ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)' on both runs; no SwiftShader). No black frames: over all 34 captures, HUD excluded, the lowest frame mean is L* 12.3 and the lowest 99th-percentile L* is 38.8 (allframes.json). The script (/tmp/rxr-corridor-review/scripts/shoot.mjs) is the December 7 shoot.mjs with the port as an argument, a wait on window.__flow.flow.phase === 'explore', a plan check of the first two rooms only (hall entry, corridor at (-1, 9) as before), and a pose check (all 34 shots OK). Views: the p5-int corridor-sealed pose, seated 1.2 m north and south, standing 1.7 m, standing looking down, top-down wide and at mid-length (textured and lightmap-only), grazing at 0.35 m, the mid lantern at seated range and close, an end lantern, both door seams from inside and the north seam from the hall, and a hall top-down for the floor reference. Measurements in Pillow/numpy under python3.14 -I (sRGB to CIE L*, HSV of box means, percentiles, high-pass and blurred-gradient tests; boxes in measurements.json, applied identically to both builds); crops 3-4x nearest-neighbour. Geometry: triangle, material and centroid census of the shipped GLB. The December 7 left-wall cone box reproduces exactly on its own capture (p10 8.2, p90 68.3), so it is used like-for-like. Runtime drift: today's capture of the unchanged old asset differs from December 7's by mean |dL*| 2.87 and its frame below L* 2 went 1.9% to 8.7%; the hall top-down shows the same rise (5.8% to 15.7%), so absolute frame crush is compared same-day only. Runtime dressing (puzzle gate, note, sign, the 'VR not available' button and the HUD) is excluded. Read art-bible.md, blender-kit-project.md and the December 7 independentScore before capturing; read provenance buildDecisions 'Rework 4' only after scoring, and it did not change the score. Read-only on the repo. 1-minute load average 10.1 at the first capture, 16.7 during measurement (screenshots, not timings).",
+    "reviewedFiles": [
       {
-        "where": "floor, full length",
-        "severity": "medium",
-        "costsPoints": true,
-        "detail": "Removing the inlay removed the passage's floor feature the previous score credited; the corridor is a featureless tube underfoot. Below the bar at 77."
+        "path": "public/assets/rooms/corridor/corridor.glb",
+        "sha256": "5dc0cdbc8a29b2d363fbf0c53a478ab445b6528d20170ebcda0498b9106927ca",
+        "bytes": 202708,
+        "servedFrom": "http://localhost:4265/assets/rooms/corridor/corridor.glb",
+        "servedSha256Matches": true
       },
       {
-        "where": "floor, former inlay lines",
-        "severity": "none",
-        "costsPoints": false,
-        "detail": "Interpolated lightmap shows no blotch, patch or seam in lightmap-only or textured frames; no leftover geometry in the GLB."
+        "path": "public/assets/rooms/corridor/corridor.lightmap.ktx2",
+        "sha256": "031525f8adaade6ac2ba2a336d0de6c12767ba5722ee0f43bc1217443c70207f",
+        "bytes": 2704036,
+        "servedFrom": "http://localhost:4265/assets/rooms/corridor/corridor.lightmap.ktx2",
+        "servedSha256Matches": true
       },
       {
-        "where": "floor stone",
-        "severity": "medium",
-        "costsPoints": true,
-        "detail": "Pale grey stone (L* 35, sat 0.35) off the warm kit; carried from the previous review."
-      },
-      {
-        "where": "walls under each lantern",
-        "severity": "medium",
-        "costsPoints": true,
-        "detail": "Hard hourglass light cones; carried."
-      },
-      {
-        "where": "lanterns",
-        "severity": "low",
-        "costsPoints": true,
-        "detail": "Warm glass but no visible flame."
+        "path": "public/assets/rooms/corridor/corridor.manifest.json",
+        "sha256": "7c7d1537b519d44822b52ad4f4de1796862e7b48a58742407b8f454af1195c9d",
+        "bytes": 2953,
+        "servedFrom": "http://localhost:4265/assets/rooms/corridor/corridor.manifest.json",
+        "servedSha256Matches": true
       }
     ],
     "evidence": [
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-sealed-p5int.jpg",
-        "sha256": "c1eef00f0ca3ba483db24f785075e6920e0ffab476e79ef7db6d1c1a0a736358",
-        "note": "captured as corridor-sealed-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-seated-1.2.jpg",
-        "sha256": "4752356f687ac9fe62fe309d78fa0d6d57c33b8d6bb3dfa0ee1dfdf70209e143",
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-seated-1.2.jpg",
+        "sha256": "26d579c6b939c8458bb5b8427e78b8c01a32f6348585b31badf287041aa011f4",
+        "capturedSha256": "7a026947ca2a3312de4d06890825541c6436d3880466737e12ea2920265960ce",
         "note": "captured as corridor-seated-1.2.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-floor-standing.jpg",
-        "sha256": "ef56324260ca0defcaa75b83ddd868acd715c91fc0526f05874330295d61c65b",
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-sealed-p5int.jpg",
+        "sha256": "a0ea44c548ac5721265e9838ce60b3d19374520b88fa6b5542c54768209d9bec",
+        "capturedSha256": "ff268809d8c67b003dd037b60656246be985ecabbc9e76b7b821380e17db6164",
+        "note": "captured as corridor-sealed-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-standing-1.7.jpg",
+        "sha256": "5e1a04c748dad9b912d11a907555b1f5beb7559002ded9c27ee8315987f75010",
+        "capturedSha256": "54712932b50705eab8587e3d0d20afbcf370f83ffc6caf787f61e886ce8129b9",
+        "note": "captured as corridor-standing-1.7.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-corridor-standing-1.7.jpg",
+        "sha256": "12207f2dc5904415399be4627efec4573127b335499d1879848b0605d9423165",
+        "capturedSha256": "d2f35e73cd66613ebf1b72c34d51fdb646b679a635353d508746a33f944e8f68",
+        "note": "captured as corridor-standing-1.7.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-floor-standing.jpg",
+        "sha256": "dfb9b96004216ac62a4d22cf70676f0484d2daa973fc91de780ff8f76a4c1fe6",
+        "capturedSha256": "1ea469ae4a68da2c56d8511efc890398405354dedd5b67ac0c30502ae8dc88a4",
         "note": "captured as corridor-floor-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-topdown.jpg",
-        "sha256": "d6ef2c60625aa9e2dc8d71a1efcfb915cee6e4dbb1039d210a2e046af6286e97",
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-lantern-mid-close.jpg",
+        "sha256": "317f612202c6793d9466f021f39a544411f083d86e47d39dfa56407d62a05cdb",
+        "capturedSha256": "7b2d85fef89dbe84073baa1ca9439dc93fe0004bd677b14ba7879dba2b129cf3",
+        "note": "captured as lantern-mid-close.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-door-north-from-hall.jpg",
+        "sha256": "e4d037cab071b0b2842bdf37dda4189dcbfd1ca9377f0f145026a131b53c9fbe",
+        "capturedSha256": "8b0fd5cc6e5d6718da4b194569020192fa80e3a4621e6e9735c4e067d2a42722",
+        "note": "captured as door-north-from-hall.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-door-south-inside.jpg",
+        "sha256": "e575cf77d8da11892f6e66f89b0268f463d3ecd47605797412dd79b0f3c0a821",
+        "capturedSha256": "f1fb2e2dfaeb44642bf759bda5768e909ab954051de3cf08bbdf0444add7d991",
+        "note": "captured as door-south-inside.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-topdown.jpg",
+        "sha256": "466eee21c8be77e6a5530b91a7715ccf593a6e28caae2733b19b1ea9c33414d8",
+        "capturedSha256": "4383bed682bc24912bf24b9b35ceb47c0f17ac4389571acd76d25043ff288eab",
         "note": "captured as corridor-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-north.jpg",
-        "sha256": "cba0a6937017fe26131896e53fef7fd5fc94918bec69e88f2c272ee398c9baa4",
-        "note": "captured as corridor-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-mid.jpg",
-        "sha256": "78ba1aabc83fec5b3c2d09d70903d8e41af47aed125885085f5de88588ceb69c",
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-top-mid.jpg",
+        "sha256": "1ce234d2962bb457062b8fdb7bf3c1dd2cd55dfebb8efe8b8f88238f24bbff32",
+        "capturedSha256": "e2df76ea96609e63e1fe4754543ba0ce7aa8dfad832ad1d124584b22c5fd9c95",
         "note": "captured as corridor-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-south.jpg",
-        "sha256": "08a05d089eb6ed9fd2e118bdb695fa0ebe738c5a9b083a90f36e09a85c5c62ee",
-        "note": "captured as corridor-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-north.jpg",
-        "sha256": "9fd90f859a3513699050ca062c7842bdffa5431a2e133b6b0068ba9c88492bc3",
-        "note": "captured as corridor-lmonly-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
-      },
-      {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-mid.jpg",
-        "sha256": "d04c7e9e7543aa964574f0861ca1c60f6f48d145816c749007be4146abed0fab",
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-lmonly-top-mid.jpg",
+        "sha256": "9bbddeb0b7b2e0ca824af483ef44121fd1b97789ff001481a31e044bf1e12c88",
+        "capturedSha256": "994a1febec6d7d517e76b1d96d57c08932809dab40012301df61cb8f12748959",
         "note": "captured as corridor-lmonly-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-south.jpg",
-        "sha256": "48652b0fb679b220f23e1a004d4be1dcde102cd0d1395066297f4c31af671188",
-        "note": "captured as corridor-lmonly-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-corridor-graze-north.jpg",
+        "sha256": "c598c9372ace60078a4d72399ba890116924ba650e8a151378e62407d5dfbff0",
+        "capturedSha256": "1e47ffeb0bdba78e31a597c7d4ef57365bf545cb37b0ffe2fd1f63033bf031b8",
+        "note": "captured as corridor-graze-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-standing.jpg",
-        "sha256": "353d62dd357fb69d80f001a62a9d65227f26a667c560f61cf6625898b03cf64d",
-        "note": "captured as corridor-lmonly-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-lantern-mid-seated.jpg",
+        "sha256": "148c48596bdf9a2abe5364f5fa4da4d4f5038f15d7d312904839e2c534f45136",
+        "capturedSha256": "9f6f2198e3356a8f8fc333b673ca1d09a5566fe512872c797c54463ab234e633",
+        "note": "captured as lantern-mid-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-north-row159-2x.jpg",
-        "sha256": "5cb9f84d6e7f5c2d57b1f7b16b1c9b24f6fa8e157195ba70d742acc22bc01b99",
-        "note": "captured as review-2026-12-07-corridor-lmonly-north-row159-2x.png, kept as JPEG"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-lantern-end-seated.jpg",
+        "sha256": "dbe0c87e962624ec430fcb4764c0f32b740becbfbca4a8968694c7eaac1171fc",
+        "capturedSha256": "3e65ceb4cf26fdc9b927b563ef831d0883725bdb763136d2a4deaf3a94202ee0",
+        "note": "captured as lantern-end-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-textured-north-row159-2x.jpg",
-        "sha256": "de7bba878f5133613f5752fb58b9c5cf23a492e845971ee00aeb432216153aef",
-        "note": "captured as review-2026-12-07-corridor-textured-north-row159-2x.png, kept as JPEG"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-door-north-inside.jpg",
+        "sha256": "308103872c586c245903a9bfb042bc35ca37913dc709c1689c7355564d9ad959",
+        "capturedSha256": "83feb90415b78e19e9ac86818a23cbd0c384bae06de6e9807259709249675181",
+        "note": "captured as door-north-inside.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "public/assets/rooms/corridor/corridor.glb",
-        "sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-door-south-inside.jpg",
+        "sha256": "4d0efd8a1d981db1c227b62e481de626edb7bbe65b7b8c1fea51b1aef78624b1",
+        "capturedSha256": "b94f527f607ae0914f0e19f19194ba55e87005603c2415611bebd0d703811cae",
+        "note": "captured as door-south-inside.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "public/assets/rooms/corridor/corridor.lightmap.ktx2",
-        "sha256": "45f926c5d3fffeecf8548a01a3656e956811b1b6a5afc9fc32f94de5bc2348a2"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-door-north-from-hall.jpg",
+        "sha256": "3f0deefaf399774f63cec486b04bb3e8f1ebdac67d1eb1922fa302377d01e329",
+        "capturedSha256": "cc54c2821893f2cd3277b306b65e762ff6db66a52da27840b884c36a1355a50e",
+        "note": "captured as door-north-from-hall.png (1600x1000 PNG), kept at 1280x800 JPEG"
       },
       {
-        "path": "docs/art-bible.md",
-        "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-hall-topdown.jpg",
+        "sha256": "67f4f1c10f2c5efbba4abdebdaeb64393e3e65e12b0ebe2f6316b1fbbdb29315",
+        "capturedSha256": "ed1a965be0289a328ea04ddc577b5a0178b5db89a295fb75ed46f9d95add39b6",
+        "note": "captured as hall-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-corridor-seated-1.2.jpg",
+        "sha256": "65164c046036afd7b4b684ac1f8906c5f60f4626da3ac50c37ab44f5cff9f258",
+        "capturedSha256": "0e83c6de1ef0308fd99d164df2660838d972a8f18af57940d8cd1c52fa8cc17a",
+        "note": "captured as corridor-seated-1.2.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-corridor-sealed-p5int.jpg",
+        "sha256": "e6f80669dd1325f7cb2a9849ef7de49a6f3e1102810680eb5504a1334327dae5",
+        "capturedSha256": "61e24bb95501e82c9387b171bcea11ed8280a47f6917446adf5a47608e4666d7",
+        "note": "captured as corridor-sealed-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-corridor-top-mid.jpg",
+        "sha256": "92947915d69c23f4af475b5ac7695c6bb39b22905da943018588dcdc49340a8a",
+        "capturedSha256": "25210a86d3a981182ea368edf5e9198d06e45107d7a4f422c6a2565c106b2461",
+        "note": "captured as corridor-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-corridor-lmonly-top-mid.jpg",
+        "sha256": "629f10f74dbb6988811e2c50de6e61c05e265d764d8f56150e6665adbf6c17d1",
+        "capturedSha256": "0e665284535fb3cf78a3cea061d34a74c3e3c6518f494b535a01caaea7452e20",
+        "note": "captured as corridor-lmonly-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-lantern-mid-seated.jpg",
+        "sha256": "5446ac3a8b758ff2eedc3b0cd40227529d613b12beb44f9fdce04e320e449741",
+        "capturedSha256": "cac9dd481f799f9f06d7add953e7f0ff7ec1c43d0544b4bc6ad2d427cd93c170",
+        "note": "captured as lantern-mid-seated.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-hall-topdown.jpg",
+        "sha256": "81d20c9a757d8a69c454ba06acd7e2b5736423a289028ac251d901fb3a9b5008",
+        "capturedSha256": "37a026267d9efb43f314940e439cf84ad9610b9aea709c8ebd235a0e4da13786",
+        "note": "captured as hall-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-new-seated-near-lantern-4x.jpg",
+        "sha256": "e62ad1f9cdb3b869a6aff7ed3b10027878d942761b4aacf853eebf5dbb410a92",
+        "capturedSha256": "78941349ead83d6ca2e2ca30fdef4ae81140eee83d1c23be904b7ec88e7f200b",
+        "note": "captured as new-seated-near-lantern-4x.png (400x540 PNG), kept at 400x540 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-new-seated-medallion-3x.jpg",
+        "sha256": "a8ae0d6ae5d6606348a65c8fc890f8abbb4360eb4ef03fd870417bfaba0a1288",
+        "capturedSha256": "b4b76f6da6d30408b69e387dff798e4d904b3d2c25014ec62c37a30e16f7ccfe",
+        "note": "captured as new-seated-medallion-3x.png (750x360 PNG), kept at 750x360 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-new-door-seam-north-3x.jpg",
+        "sha256": "170bcc5c0f6309f223953a41da6d4ac14cff6d580fbd97187c640ec1a60945eb",
+        "capturedSha256": "81841b24a07bb2e4ede6297405dd3a68d36a7fa23c83e396a185aa6dd9ffef6c",
+        "note": "captured as new-door-seam-north-3x.png (600x810 PNG), kept at 600x810 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-new-graze-medallion-4x.jpg",
+        "sha256": "4b8e179762a906d335d9945e7d5fc116de29f847ae8e6592b8d93787e4c83b5a",
+        "capturedSha256": "b43b61796f84b021465b546e16d8c35f6932f0fc9dce38a244c511ed562ec6c3",
+        "note": "captured as new-graze-medallion-4x.png (960x160 PNG), kept at 960x160 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-pair-lantern-mid-seated.jpg",
+        "sha256": "2a914dc8cb641a8dce33c7f73371fee3f164e131a0d747de07d615cad7d79cf8",
+        "capturedSha256": "ce5888325324c28800edcb165105fa52d31b934a198be6728a225210d3f6f55f",
+        "note": "captured as pair-lantern-mid-seated.png (1610x500 PNG), kept at 1610x500 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-pair-sealed-leftwall.jpg",
+        "sha256": "dffbd3893c2441cc1e9b6514a07bcbf423db618d3055357d398c2c6a821e5745",
+        "capturedSha256": "f6179c2eda963b0111ba9fa5dbb2c0263e2456eeb1c58460355c63484ccfb354",
+        "note": "captured as pair-sealed-leftwall.png (1410x520 PNG), kept at 1410x520 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-pair-lmonly-top-mid.jpg",
+        "sha256": "d3e13ffb504667d4d875ff771fa9f4c6ffa425a3864b154dd89522c216108c91",
+        "capturedSha256": "9c6f3110023b2926e44d410579c458330418340a96e7a7523d9494f4ee8f183a",
+        "note": "captured as pair-lmonly-top-mid.png (1610x500 PNG), kept at 1610x500 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-crops-pair-door-south.jpg",
+        "sha256": "e656d86ce31e2e2f130106129b0120bf44b8c779200d803358ad4fc91da48dba",
+        "capturedSha256": "4065e38355de745b99882eccae7ae7291ea08f52406d8de831f45155b2091f1b",
+        "note": "captured as pair-door-south.png (1210x500 PNG), kept at 1210x500 JPEG"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-measurements.json",
+        "sha256": "cc37aa1efd198e9bfa31466ff1abd92f16f07578f6115ae339f006036a61cd40",
+        "capturedSha256": "cc37aa1efd198e9bfa31466ff1abd92f16f07578f6115ae339f006036a61cd40",
+        "note": "reviewer record, kept byte for byte"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-allframes.json",
+        "sha256": "06f3ee4d6f6cecf727aa80b551a716d1c6db96236ab9ad72c9747389f3c9c854",
+        "capturedSha256": "06f3ee4d6f6cecf727aa80b551a716d1c6db96236ab9ad72c9747389f3c9c854",
+        "note": "reviewer record, kept byte for byte"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-new-_log.json",
+        "sha256": "013ed2260f563fa5cd2b758465010a7334043cb738a872a7b2dc2bcfb4bb2310",
+        "capturedSha256": "013ed2260f563fa5cd2b758465010a7334043cb738a872a7b2dc2bcfb4bb2310",
+        "note": "reviewer record, kept byte for byte"
+      },
+      {
+        "path": "assets-source/rooms/corridor/staging/review-2026-12-08-shots-old-_log.json",
+        "sha256": "e73b5fbbd5e590c0d2f34b9fa7201c198d4695263093959b2c86e7da5f7fcf81",
+        "capturedSha256": "e73b5fbbd5e590c0d2f34b9fa7201c198d4695263093959b2c86e7da5f7fcf81",
+        "note": "reviewer record, kept byte for byte"
+      }
+    ],
+    "evidenceNotKept": [
+      {
+        "path": "scripts/shoot.mjs",
+        "sha256": "de957fa47f9200615449423450b3a6eb67951f68d29bb5f43401463dfea1f3ae"
+      },
+      {
+        "path": "scripts/shots.json",
+        "sha256": "174487d269f822a2e31b1b91758a63089aa645831ce441efb2b8751402b27b1d"
+      },
+      {
+        "path": "scripts/measure.py",
+        "sha256": "7214670c55d42c69f51d55d672a7a60ecb70c66a59de642a43a7b4883aeff056"
       }
     ]
   },
-  "buildDecisions": {
-    "by": "rebake-2 sub-agent of the 2026-11-17 orchestrator (build decisions, not owner approvals; Paul's review is still pending)",
-    "date": "2026-11-17",
-    "decisions": [],
-    "notes": [
-      "Rework 2 (2026-11-17): bake with 1 diffuse bounce, lantern light near white (1.0, 0.92, 0.82) at 40 / 95 W leaving through clear glass (the amber lamp-glass colour had tinted it to about (1.0, 0.55, 0.18)), walnut ribs following the vault replace the box beams, brass floor inlay, pilaster side faces re-UVed inside a plank. Build choices of a sub-agent, not owner approvals.",
-      "Rework 3 (2026-11-17): lamp-glass carries the candle amber (1.0, 0.6, 0.2) as colour x 0.15 with Blender strength 13.3 and runtime intensity 7.0 (capped to the untoned 1/0.15), so the glass reads amber while the bake light stays near white; pilaster capitals walnut instead of brass-aged. The lantern lighting is HEAD's: softer pools (spot blend 0.8, or a 0.08 m source radius) put 17-18 % of the hero under L* 5 and dropped the floor pool/gap below 1.8."
-    ]
-  },
   "independentScoreHistory": [
+    {
+      "score": 77,
+      "date": "2026-12-07",
+      "scale": "0-100 visual fidelity to the art bible and study-kit language",
+      "scorer": "independent reviewer (Claude Opus; did not build the asset)",
+      "acceptanceBar": 80,
+      "clearsBar": false,
+      "build": "f9ac14a4385d56bb",
+      "previousScore": 80,
+      "rubric": [
+        {
+          "criterion": "form, layout and proportions",
+          "points": 24,
+          "max": 30,
+          "note": "Unchanged form: chamfered walnut vault, two ribs, moulded panels, a straight 2 x 8 m tube with no niche or jog. Inlay removal left no geometry: only door-threshold triangles remain below y 0.02 m in the GLB, and no face sits at the old inlay height."
+        },
+        {
+          "criterion": "signature features: passage",
+          "points": 18,
+          "max": 25,
+          "note": "Down 3. The previous 21 credited the brass floor inlay as the feature that leads the eye to the far door; it is gone, so the 8 m floor is plain stone again (corridor-floor-standing, corridor-topdown). The far door still opens on the hall compass and chandelier, and the red gear banner gives one wall event. Lanterns now glow warm (near glass hue 39.3, sat 0.52, L* 68.9) but still show no flame or core."
+        },
+        {
+          "criterion": "surface detail and material read",
+          "points": 15,
+          "max": 20,
+          "note": "The shadow repair is clean. In lightmap-only frames (stone albedo and normal off) high-pass column and row means show no step at the former run columns or band rows. The only peaks (up to 8.9 L*) sit at the brass threshold and the crop edge. The textured standing and grazing views show no patch, seam or blotch. Still open: the floor stone is pale and grey against the kit, in-game box L* 34.8, sat 0.35 (seated 37.8, 0.33), against the hall floor at L* 17-21, sat 0.64-0.71, and the grout reads heavy."
+        },
+        {
+          "criterion": "colour, value and lighting mood",
+          "points": 12,
+          "max": 15,
+          "note": "Lantern colour on target (hue 38-39, sat 0.49-0.52 against #F3BE65 hue 37.6, sat 0.58). In-game frame L* 21.0, sat 0.622, 8.2% below L* 5. The hard hourglass cones remain under every lantern: left wall box 0-600 x 0-460 L* p10 8.2, p90 68.3 (previous 7.8 / 67.7)."
+        },
+        {
+          "criterion": "readability and comfort at seated VR distance",
+          "points": 8,
+          "max": 10,
+          "note": "Low black crush (1.9% below L* 2), calm motif scale. The cone edges stay the highest-contrast edges on the walls at eye height."
+        }
+      ],
+      "topFixes": [
+        "Give the passage a floor or wall event again to replace the removed inlay (a runner, a centre medallion, or a lit niche at mid length), so the 8 m run leads somewhere.",
+        "Warm and darken the floor stone to the kit floor (L* 35, sat 0.35 now against the hall's 17-21, 0.64-0.71).",
+        "Soften the hourglass lantern cones (L* p10 8 to p90 68 on the left wall) and put a visible flame in the lantern glass."
+      ],
+      "method": "Captured the live production preview at http://localhost:4261 (seed SPIRE002, ?debug) with headless Chromium (channel chromium, ANGLE Metal, Apple M4 Max; no SwiftShader) at 1600x1000. The repo script scripts/shots/p5-int.mjs failed every shot on its plan check (SPIRE002 now places 29 rooms; the first seven still match its PLAN), so /tmp/rxr-review-rooms/scripts/shoot.mjs reproduces its boot, rig placement and desktop drag-turn path, checks only the first seven rooms, and adds eye height, fov, HUD hiding and a lightmap-only floor mode (stone-floor map, normalMap and roughnessMap nulled, colour white). Served bytes were confirmed: curl of every room GLB and lightmap from :4261 hashes identical to public/. Measurements in Pillow/numpy (sRGB to CIE L*, HSV of box means); crops at 2-3x nearest-neighbour. Runtime dressing (table decor, puzzle gates, shelves, notes, the guardian, HUD and the 'VR not available' button) is excluded from scoring. Read art-bible.md, each provenance's last independent block and the derivation blocks; no repo edits. Views: the p5-int corridor-sealed pose, seated at 5.6 m, standing looking down, top-down at three stations (z 6.6, 9.0, 11.4), the same three plus standing repeated lightmap-only, and grazing at 0.35 m. Seam test: high-pass (Gaussian 6 px minus 40 px) of the lightmap-only L* across the floor, column and row means compared at the former run lines (x -1.5 and -0.5) and band rows (z 7, 9, 11). Geometry test: triangle centroids in corridor.glb at floor height.",
+      "findings": [
+        {
+          "where": "floor, full length",
+          "severity": "medium",
+          "costsPoints": true,
+          "detail": "Removing the inlay removed the passage's floor feature the previous score credited; the corridor is a featureless tube underfoot. Below the bar at 77."
+        },
+        {
+          "where": "floor, former inlay lines",
+          "severity": "none",
+          "costsPoints": false,
+          "detail": "Interpolated lightmap shows no blotch, patch or seam in lightmap-only or textured frames; no leftover geometry in the GLB."
+        },
+        {
+          "where": "floor stone",
+          "severity": "medium",
+          "costsPoints": true,
+          "detail": "Pale grey stone (L* 35, sat 0.35) off the warm kit; carried from the previous review."
+        },
+        {
+          "where": "walls under each lantern",
+          "severity": "medium",
+          "costsPoints": true,
+          "detail": "Hard hourglass light cones; carried."
+        },
+        {
+          "where": "lanterns",
+          "severity": "low",
+          "costsPoints": true,
+          "detail": "Warm glass but no visible flame."
+        }
+      ],
+      "evidence": [
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-sealed-p5int.jpg",
+          "sha256": "c1eef00f0ca3ba483db24f785075e6920e0ffab476e79ef7db6d1c1a0a736358",
+          "note": "captured as corridor-sealed-p5int.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-seated-1.2.jpg",
+          "sha256": "4752356f687ac9fe62fe309d78fa0d6d57c33b8d6bb3dfa0ee1dfdf70209e143",
+          "note": "captured as corridor-seated-1.2.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-floor-standing.jpg",
+          "sha256": "ef56324260ca0defcaa75b83ddd868acd715c91fc0526f05874330295d61c65b",
+          "note": "captured as corridor-floor-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-topdown.jpg",
+          "sha256": "d6ef2c60625aa9e2dc8d71a1efcfb915cee6e4dbb1039d210a2e046af6286e97",
+          "note": "captured as corridor-topdown.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-north.jpg",
+          "sha256": "cba0a6937017fe26131896e53fef7fd5fc94918bec69e88f2c272ee398c9baa4",
+          "note": "captured as corridor-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-mid.jpg",
+          "sha256": "78ba1aabc83fec5b3c2d09d70903d8e41af47aed125885085f5de88588ceb69c",
+          "note": "captured as corridor-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-top-south.jpg",
+          "sha256": "08a05d089eb6ed9fd2e118bdb695fa0ebe738c5a9b083a90f36e09a85c5c62ee",
+          "note": "captured as corridor-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-north.jpg",
+          "sha256": "9fd90f859a3513699050ca062c7842bdffa5431a2e133b6b0068ba9c88492bc3",
+          "note": "captured as corridor-lmonly-top-north.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-mid.jpg",
+          "sha256": "d04c7e9e7543aa964574f0861ca1c60f6f48d145816c749007be4146abed0fab",
+          "note": "captured as corridor-lmonly-top-mid.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-top-south.jpg",
+          "sha256": "48652b0fb679b220f23e1a004d4be1dcde102cd0d1395066297f4c31af671188",
+          "note": "captured as corridor-lmonly-top-south.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-standing.jpg",
+          "sha256": "353d62dd357fb69d80f001a62a9d65227f26a667c560f61cf6625898b03cf64d",
+          "note": "captured as corridor-lmonly-standing.png (1600x1000 PNG), kept at 1280x800 JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-lmonly-north-row159-2x.jpg",
+          "sha256": "5cb9f84d6e7f5c2d57b1f7b16b1c9b24f6fa8e157195ba70d742acc22bc01b99",
+          "note": "captured as review-2026-12-07-corridor-lmonly-north-row159-2x.png, kept as JPEG"
+        },
+        {
+          "path": "assets-source/rooms/corridor/staging/review-2026-12-07-corridor-textured-north-row159-2x.jpg",
+          "sha256": "de7bba878f5133613f5752fb58b9c5cf23a492e845971ee00aeb432216153aef",
+          "note": "captured as review-2026-12-07-corridor-textured-north-row159-2x.png, kept as JPEG"
+        },
+        {
+          "path": "public/assets/rooms/corridor/corridor.glb",
+          "sha256": "f9ac14a4385d56bb83732c08c1cdae86fed8141c1a4f858e1139bbb36b0963e4"
+        },
+        {
+          "path": "public/assets/rooms/corridor/corridor.lightmap.ktx2",
+          "sha256": "45f926c5d3fffeecf8548a01a3656e956811b1b6a5afc9fc32f94de5bc2348a2"
+        },
+        {
+          "path": "docs/art-bible.md",
+          "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
+        }
+      ]
+    },
     {
       "score": 80,
       "scale": "0-100 visual fidelity to the art bible and study-kit language",
@@ -782,30 +1088,14 @@
       ]
     }
   ],
-  "derivation": {
-    "method": "Removed five original brass floor inlay faces after UV packing and repaired their baked shadows on the unchanged floor lightmap UV island.",
-    "baseline_glb_sha256": "442b67f4a6b45abb6b63771d3422a5aa5eb8934e3ce52cad1cb6b375bb35a7de",
-    "script": "scripts/assets/strip-corridor-inlay.py",
-    "blend_script": "scripts/assets/strip-corridor-inlay-blend.py",
-    "prior_bake_and_density": "Baseline bake and density measurements predate removal; only the former inlay shadow texels were interpolated.",
-    "script_sha256": "1301f2cc425b47e4e24bd7187f955467248304241d20ab966e4d9ed554eb3c1b",
-    "blend_script_sha256": "1949d4aa0dc780fe555a9384795711588246e5dae1b83fab4382e8ec9fd591a6",
-    "source_blender": "5.3.0",
-    "blend_edit_blender": "5.2.2 LTS (newer-file compatibility warning)",
-    "verification": "Original and edited blend mesh faces compared with per-corner position, normal and every UV, normalized by face and corner order, matching to 7 decimals. GLB retained triangle index order and all attribute buffers are byte-identical.",
-    "baseline_commit": "459f5bc25023504d13c3dbe8e7e2f298d6b9c722",
-    "mesh_fingerprint_script": "scripts/assets/corridor-mesh-fingerprint.py",
-    "mesh_fingerprint_script_sha256": "b3074dbe5478dfd9a444d47a4a4a8ae0ff26e7a34855a238582c0f868779d285",
-    "lightmap_repair": {
-      "script": "scripts/assets/repair-corridor-lightmap.py",
-      "baseline_lightmap_sha256": "8f8256439177825f8aa855e384a413bf064e0e5da0e99119d6c5803154f66932",
-      "baseline_commit": "459f5bc25023504d13c3dbe8e7e2f298d6b9c722",
-      "repair_pixels": 28626,
-      "level0_blocks_total": 262144,
-      "method": "Interpolate adjacent floor irradiance across five removed inlays; retain original UASTC blocks elsewhere at every mip level.",
-      "script_sha256": "d39a91c2c170f2abe7423350123e944635ee3119b40e9446f767545f48566436",
-      "level0_blocks_touched": 2200,
-      "level0_blocks_changed": 2190
-    }
+  "buildDecisions": {
+    "by": "rebake-2 sub-agent of the 2026-11-17 orchestrator (build decisions, not owner approvals; Paul's review is still pending)",
+    "date": "2026-11-17",
+    "decisions": [],
+    "notes": [
+      "Rework 2 (2026-11-17): bake with 1 diffuse bounce, lantern light near white (1.0, 0.92, 0.82) at 40 / 95 W leaving through clear glass (the amber lamp-glass colour had tinted it to about (1.0, 0.55, 0.18)), walnut ribs following the vault replace the box beams, brass floor inlay, pilaster side faces re-UVed inside a plank. Build choices of a sub-agent, not owner approvals.",
+      "Rework 3 (2026-11-17): lamp-glass carries the candle amber (1.0, 0.6, 0.2) as colour x 0.15 with Blender strength 13.3 and runtime intensity 7.0 (capped to the untoned 1/0.15), so the glass reads amber while the bake light stays near white; pilaster capitals walnut instead of brass-aged. The lantern lighting is HEAD's: softer pools (spot blend 0.8, or a 0.08 m source radius) put 17-18 % of the hero under L* 5 and dropped the floor pool/gap below 1.8.",
+      "Rework 4 (2026-12-08, Blender 5.2.2 LTS on MacDaddy, GPU Metal): against the 2026-12-07 review (77). A brass compass medallion (outer ring r 0.54 m, polished eight-point star) is inlaid flush at the corridor centre between the lamp and the banner; the dead floor_inlay build-then-remove path is gone. Each lantern is open on the room side (four room-facing panes removed, the two wall panes turned inward) round a wax candle and a three-card soft flame (new wax and flame slots, the flame on the runtime's *_flame path; both pass shadow rays in the bake only). The pool spot is 90 degrees at blend 1.0 and kit candle colour (1.0, 0.58, 0.26) at 80 W, both bake lights at a 0.06 m radius, and the stone floor's own baked light is multiplied by (0.58, 0.44, 0.33) linear (report floor_tint), so engine_compare's floor band reads 0.62 by design. Build choices of a sub-agent, not owner approvals."
+    ]
   }
 }

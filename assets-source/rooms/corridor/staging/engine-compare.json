@@ -1,21 +1,21 @@
 {
   "lightmap_vs_cycles_diffuse": {
-    "frame_ratio": 0.873,
-    "rmse_srgb": 0.0258,
+    "frame_ratio": 0.801,
+    "rmse_srgb": 0.0648,
     "bands": {
       "ceiling": 0.891,
-      "upper walls": 0.819,
-      "lower walls": 0.866,
-      "floor near": 0.932
+      "upper walls": 0.816,
+      "lower walls": 0.874,
+      "floor near": 0.621
     }
   },
   "frame_means_255": {
-    "engine.floor-sealed-north.png": 42.7,
-    "engine.hero.diffuse.png": 38.6,
-    "engine.hero.png": 41.7,
-    "engine.lamp.png": 44.4,
-    "engine.plug-n-in.png": 44.8,
-    "engine.plug-n-out.png": 41.0,
-    "engine.seam-from-corridor.png": 44.1
+    "engine.floor-sealed-north.png": 36.8,
+    "engine.hero.diffuse.png": 37.6,
+    "engine.hero.png": 37.8,
+    "engine.lamp.png": 36.7,
+    "engine.plug-n-in.png": 38.0,
+    "engine.plug-n-out.png": 35.1,
+    "engine.seam-from-corridor.png": 38.2
   }
 }
