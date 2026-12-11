@@ -1,0 +1,146 @@
+{
+  "pieceId": "copper-scorpion",
+  "version": 1,
+  "route": "original scripted Blender character, staged for combined model, rig and animation review",
+  "generator": {
+    "path": "scripts/assets/build-copper-scorpion.py",
+    "sha256": "8d668cd876ffed9a09ea9fc8d8ee4b1594bc55dfd3c25d4b4e4d874aa835071c",
+    "bytes": 25762
+  },
+  "blender": "5.2.2 LTS",
+  "budgets": {
+    "triangles": 23860,
+    "materials": 4,
+    "bones": 39,
+    "maxInfluences": 1
+  },
+  "skin": {
+    "policy": "one rigid bone weight per vertex",
+    "unweightedVertices": 0,
+    "maxWeightSumError": 0
+  },
+  "rootMotion": "code-owned; root joint fixed",
+  "frame": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "floor"
+  },
+  "references": [
+    {
+      "path": "assets-source/concepts/clockwork-fauna/enemies.png",
+      "sha256": "901174b4590a6abe79f7b19fc5d160f5c2eb04e67a3b5d115b24eddccefb0198",
+      "bytes": 2011281,
+      "provider": "OpenAI image generation",
+      "note": "Clockwork fauna concept sheet, approved for the combined authored batch"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/assets/build-copper-scorpion.py",
+      "sha256": "8d668cd876ffed9a09ea9fc8d8ee4b1594bc55dfd3c25d4b4e4d874aa835071c",
+      "bytes": 25762
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/copper-scorpion.blend",
+      "sha256": "d2b7d96f99d9d4266c601764867161e3fa3dbc3f95c0cd4d58daa83d7b6498e4",
+      "bytes": 618507
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/reimport-report.json",
+      "sha256": "0fbcd40a55c6920555c331a570b1c3b52b4e5fd1e298eb289926d92941c539fc",
+      "bytes": 2666
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/pose-metrics.json",
+      "sha256": "df8ca7e32c0f8ac9f2c3e6a5fed101514372397b1b9116a1eaeb14b93656a365",
+      "bytes": 1177
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "public/assets/enemies/copper-scorpion/copper-scorpion.glb",
+      "sha256": "d977c78b557221def5daa4a32c2e36acf8c5c57932227b2d0595ad8476d23125",
+      "bytes": 1747180
+    },
+    {
+      "path": "public/assets/enemies/copper-scorpion/copper-scorpion.manifest.json",
+      "sha256": "16e7a669c6cf61f0d893ff3dd89b328e2776bb89fe0ccdc3928cbd9176df0660",
+      "bytes": 3815
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/review-death.png",
+      "sha256": "033d5790873f5bf26913789cff182e3320ecbee0d7555548b3141c30e0b2e66f",
+      "bytes": 336736
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/review-neutral.png",
+      "sha256": "916d1a39ac2ff8b435ec812fbd6e59bdf47e08b09999a7909b6786ba7966b829",
+      "bytes": 346376
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/review-pincer.png",
+      "sha256": "ac63cf6d2dc51e0482b0feb8677bc678f0f398f8200d06b0223b7874c2ce6b75",
+      "bytes": 345914
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/review-side.png",
+      "sha256": "198ea36f7f14c6750bfe231fd7fe772d205d488572bd74e40d75ee2e81ace8a4",
+      "bytes": 307603
+    },
+    {
+      "path": "assets-source/enemies/copper-scorpion/staging/runtime/review-tail-strike.png",
+      "sha256": "767ce625a55bb1af3c2b3bcab02c2677f5c3bb61d714aeab3a012539078fcddd",
+      "bytes": 338879
+    },
+    {
+      "path": "docs/verification/copper-scorpion-combat.jpg",
+      "sha256": "640b1c80fa96855f4b5d12fdd95ca609b413c9269db1af228074c1b749f2d25f",
+      "bytes": 278771
+    },
+    {
+      "path": "docs/verification/clockwork-fauna.mp4",
+      "sha256": "6dfa9817d251cfac3c90273a6460998984eb70a53a477f549f9f57640117046d",
+      "bytes": 2101636
+    }
+  ],
+  "license": "Original project-owned Blender work from the checked-in generator and concept sheet.",
+  "validation": {
+    "pass": true,
+    "checks": [
+      "staged check_enemy passed",
+      "GLB reimported and sampled",
+      "single normalized bone influence per vertex",
+      "pose floor sweep"
+    ]
+  },
+  "approvals": [
+    {
+      "gate": "model",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "rig",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "animation",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "independent visual score",
+      "status": "passed",
+      "notes": "Independent visual and correctness review of final GLB, renders and combat capture, 92/100."
+    },
+    {
+      "gate": "gameplay",
+      "status": "pending",
+      "notes": "Verified through turn two on desktop in GEAR0001. Paul approved the combined review on 2026-12-11. Physical Quest testing remains open."
+    }
+  ]
+}

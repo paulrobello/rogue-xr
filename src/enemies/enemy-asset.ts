@@ -27,6 +27,8 @@ export const SHIPPED_ENEMY_MODELS = [
   'null-crown-auditor',
   'mortar-scarab',
   'lantern-bailiff',
+  'copper-scorpion',
+  'chime-heron',
 ] as const satisfies readonly EnemyKind[];
 export const ENEMY_CLIPS = ['idle', 'attack', 'hit', 'death', 'frozen'] as const;
 export type EnemyClip = (typeof ENEMY_CLIPS)[number];

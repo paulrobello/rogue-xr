@@ -1,0 +1,199 @@
+{
+  "id": "copper-scorpion",
+  "version": 1,
+  "glb": "copper-scorpion.glb",
+  "frame": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "floor"
+  },
+  "root": "copper-scorpion",
+  "mesh": "copper-scorpion-body",
+  "bounds": {
+    "min": [
+      -1.5640000104904175,
+      0.0,
+      -0.9329025745391846
+    ],
+    "max": [
+      1.5640000104904175,
+      1.4591999053955078,
+      0.5108000040054321
+    ]
+  },
+  "skeleton": {
+    "root": "root",
+    "bones": 39,
+    "joints": [
+      "root",
+      "chassis",
+      "head",
+      "pincer.left",
+      "jaw.left",
+      "pincer.right",
+      "jaw.right",
+      "leg.left.0.upper",
+      "leg.left.0.lower",
+      "leg.left.0.foot",
+      "leg.left.1.upper",
+      "leg.left.1.lower",
+      "leg.left.1.foot",
+      "leg.left.2.upper",
+      "leg.left.2.lower",
+      "leg.left.2.foot",
+      "leg.left.3.upper",
+      "leg.left.3.lower",
+      "leg.left.3.foot",
+      "leg.right.0.upper",
+      "leg.right.0.lower",
+      "leg.right.0.foot",
+      "leg.right.1.upper",
+      "leg.right.1.lower",
+      "leg.right.1.foot",
+      "leg.right.2.upper",
+      "leg.right.2.lower",
+      "leg.right.2.foot",
+      "leg.right.3.upper",
+      "leg.right.3.lower",
+      "leg.right.3.foot",
+      "shell.left",
+      "shell.right",
+      "tail.0",
+      "tail.1",
+      "tail.2",
+      "tail.3",
+      "tail.4",
+      "tail.5"
+    ],
+    "maxInfluences": 1
+  },
+  "rootMotion": "code-owned; root joint fixed",
+  "clips": {
+    "idle": {
+      "duration": 2.0,
+      "loop": "repeat",
+      "events": {}
+    },
+    "attack": {
+      "duration": 1.2,
+      "loop": "once",
+      "events": {
+        "impact": 0.4
+      }
+    },
+    "hit": {
+      "duration": 0.5,
+      "loop": "once",
+      "events": {}
+    },
+    "death": {
+      "duration": 1.4,
+      "loop": "once",
+      "events": {
+        "down": 0.9
+      }
+    },
+    "frozen": {
+      "duration": 1.0,
+      "loop": "repeat",
+      "events": {},
+      "held": true
+    }
+  },
+  "intentClips": {
+    "spring-coil": "intent-spring-coil",
+    "tail-strike": "intent-tail-strike",
+    "pincer-snap": "intent-pincer-snap"
+  },
+  "actionClips": {
+    "spring-coil": "action-spring-coil",
+    "tail-strike": "action-tail-strike",
+    "pincer-snap": "action-pincer-snap"
+  },
+  "actionTimings": {
+    "spring-coil": {
+      "duration": 1.2,
+      "impact": 0.4
+    },
+    "tail-strike": {
+      "duration": 1.2,
+      "impact": 0.4
+    },
+    "pincer-snap": {
+      "duration": 1.2,
+      "impact": 0.35,
+      "secondImpact": 0.5833333333333334
+    }
+  },
+  "sockets": {
+    "socket-hit": {
+      "bone": "chassis",
+      "parent": "chassis",
+      "position": [
+        0.0,
+        0.7479999661445618,
+        -0.0
+      ]
+    },
+    "socket-eye": {
+      "bone": "head",
+      "parent": "head",
+      "position": [
+        0.0,
+        0.5800000429153442,
+        -0.46000000834465027
+      ]
+    },
+    "socket-weapon": {
+      "bone": "tail.5",
+      "parent": "tail.5",
+      "position": [
+        0.30000001192092896,
+        0.9580000042915344,
+        -0.23000000417232513
+      ]
+    }
+  },
+  "emissive": {
+    "material": "amber-core",
+    "color": "#FF9126",
+    "intensity": 2,
+    "nodes": [
+      "socket-eye"
+    ]
+  },
+  "materialSlots": {
+    "copper": {
+      "set": null,
+      "factorOnly": true
+    },
+    "aged-brass": {
+      "set": null,
+      "factorOnly": true
+    },
+    "dark-iron": {
+      "set": null,
+      "factorOnly": true
+    },
+    "amber-core": {
+      "set": null,
+      "factorOnly": true,
+      "emissive": true
+    }
+  },
+  "cull": {
+    "center": [
+      0.0,
+      0.7546014293840955,
+      -0.19586670398712158
+    ],
+    "radius": 1.9437758208342404
+  },
+  "budget": {
+    "tris": 23860,
+    "materials": 4,
+    "bones": 39,
+    "influences": 1
+  }
+}

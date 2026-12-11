@@ -1,5 +1,7 @@
 import {
+  CHIME_HERON,
   CONSERVATORY_OWL,
+  COPPER_SCORPION,
   DUNGEON_ENCOUNTERS,
   ENCOUNTERS,
   type Encounter,
@@ -72,7 +74,9 @@ export const QUIET_EXPLORATION_VERSION = 39;
 export const QUIET_ROUTES_VERSION = 40;
 /** Three or more full-size, encounter-free rooms are added to every fresh floor. */
 export const FURNISHED_ROOMS_VERSION = 41;
-export const ENCOUNTER_CONTENT_VERSION = FURNISHED_ROOMS_VERSION;
+/** Clockwork fauna encounters in fresh Upper Works and Conservatory floors. */
+export const CLOCKWORK_FAUNA_VERSION = 42;
+export const ENCOUNTER_CONTENT_VERSION = CLOCKWORK_FAUNA_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',
@@ -94,6 +98,9 @@ export function chooseEncounter(
   floor = 1,
   stoneDungeon = false,
 ): Encounter {
+  const fauna = () =>
+    contentVersion >= CLOCKWORK_FAUNA_VERSION &&
+    Stream.fromKey(`${seed}:room-${room}:content-42`).int(1, 3) === 1;
   if (floor === 3 && count === 1 && tier === 'regular') {
     if (
       contentVersion < TRELLIS_KEEPER_VERSION ||
@@ -101,6 +108,7 @@ export function chooseEncounter(
       seed === floorSeedFor('MAPTEST2', 3)
     )
       return CONSERVATORY_OWL;
+    if (fauna()) return CHIME_HERON;
     return Stream.fromKey(`${seed}:floor-3:regular-single`).pick([
       CONSERVATORY_OWL,
       TRELLIS_KEEPER,
@@ -112,8 +120,10 @@ export function chooseEncounter(
     tier === 'regular' &&
     count === 1 &&
     contentVersion >= DUNGEON_CONTENT_VERSION
-  )
+  ) {
+    if (fauna()) return COPPER_SCORPION;
     return Stream.fromKey(`${seed}:room-${room}:dungeon-encounter`).pick(DUNGEON_ENCOUNTERS);
+  }
   const pool =
     contentVersion < FOUNDRY_VERSION
       ? ENCOUNTERS[tier].filter((e) => LEGACY_ENCOUNTER_IDS.has(e.id))

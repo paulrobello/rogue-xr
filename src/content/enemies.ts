@@ -23,7 +23,9 @@ export type EnemyKind =
   | 'mortar-scarab'
   | 'lantern-bailiff'
   | 'waking-armor'
-  | 'trellis-keeper';
+  | 'trellis-keeper'
+  | 'copper-scorpion'
+  | 'chime-heron';
 
 export type EncounterTier = 'regular' | 'elite' | 'guardian';
 
@@ -217,6 +219,32 @@ export const ENEMIES: Readonly<Record<EnemyKind, EnemySetup>> = {
       move('hook-jab', 'attack', 3, [hit(6)]),
     ],
   },
+  'copper-scorpion': {
+    id: 'copper-scorpion',
+    name: 'Copper Scorpion',
+    hp: 36,
+    moves: [
+      {
+        ...move('spring-coil', 'buff', 2, [windUp(1), block(6)], 'guarded'),
+        followUp: 'tail-strike',
+      },
+      move('tail-strike', 'attack', 0, [hit(14)], 'exposed'),
+      move('pincer-snap', 'attack', 3, [hit(4, 2)]),
+    ],
+  },
+  'chime-heron': {
+    id: 'chime-heron',
+    name: 'Chime Heron',
+    hp: 40,
+    moves: [
+      {
+        ...move('bell-guard', 'defend', 2, [block(12)], 'guarded'),
+        followUp: 'beak-lunge',
+      },
+      move('beak-lunge', 'attack', 0, [hit(11)], 'exposed'),
+      move('chime-peal', 'attack-debuff', 2, [hit(5), onPlayer('vulnerable', 2)]),
+    ],
+  },
 };
 
 /** Threat cost of one enemy against a floor budget. */
@@ -234,6 +262,8 @@ export const ENEMY_THREAT: Readonly<Record<EnemyKind, number>> = {
   'lantern-bailiff': 4,
   'waking-armor': 4,
   'trellis-keeper': 3,
+  'copper-scorpion': 3,
+  'chime-heron': 4,
 };
 
 export interface Encounter {
@@ -258,6 +288,10 @@ export const ARMORY_ENCOUNTER = encounter('waking-armor', 'regular', ['waking-ar
 export const CONSERVATORY_OWL = encounter('conservatory-owl', 'regular', ['clockwork-owl']);
 
 export const TRELLIS_KEEPER = encounter('trellis-keeper', 'regular', ['trellis-keeper']);
+
+export const COPPER_SCORPION = encounter('copper-scorpion', 'regular', ['copper-scorpion']);
+
+export const CHIME_HERON = encounter('chime-heron', 'regular', ['chime-heron']);
 
 /** Regular solo encounters reserved for the stone dungeon rooms. */
 export const DUNGEON_ENCOUNTERS: readonly Encounter[] = [

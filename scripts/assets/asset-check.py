@@ -715,6 +715,8 @@ ENEMY_BASE_DRAFTS = {
 
 # Move-specific poses and actions required for each authored enemy.
 ENEMY_MOVES_WITH_TIMING = {
+    "copper-scorpion": ("spring-coil", "tail-strike", "pincer-snap"),
+    "chime-heron": ("bell-guard", "beak-lunge", "chime-peal"),
     "mortar-scarab": ("shell-seal", "mortar-rake", "grind"),
     "lantern-bailiff": ("draw-chain", "lantern-sweep", "cinder-glance", "lantern-parry"),
     "trellis-keeper": ("trellis-brace", "double-cut", "hook-jab"),

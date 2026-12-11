@@ -141,3 +141,74 @@ describe('Foundry actor lifecycle', () => {
     }
   });
 });
+
+describe('Clockwork fauna actor lifecycle', () => {
+  it.each(['copper-scorpion', 'chime-heron'] as const)(
+    'plays the %s move cues, survives interruption and resets after death',
+    async (id) => {
+      const asset = await load(id);
+      const actor = asset.spawn();
+      try {
+        actor.freeze();
+        actor.update(0.5);
+        expect(actor.frozen).toBe(true);
+        actor.unfreeze();
+        for (const move of ENEMIES[id].moves) {
+          actor.showIntent(move.id);
+          actor.update(1);
+          expect(actor.state).toBe(`intent-${move.id}`);
+          actor.hit();
+          actor.update(actor.action('hit').getClip().duration + 0.1);
+          expect(actor.state).toBe(`intent-${move.id}`);
+          const timing = actor.timingForMove(move.id);
+          const events: string[] = [];
+          actor.onEvent = (event) => events.push(event);
+          actor.attack(move.id);
+          expect(actor.state).toBe(`action-${move.id}`);
+          actor.update(timing.impact - 0.01);
+          expect(events).toEqual([]);
+          actor.update(0.02);
+          expect(events).toEqual(['impact']);
+          if (move.id === 'pincer-snap') expect(timing.secondImpact).toBeGreaterThan(timing.impact);
+          actor.update(timing.duration);
+          expect(actor.state).toBe(`intent-${move.id}`);
+        }
+        const death = actor.die();
+        actor.update(actor.action('death').getClip().duration + 0.1);
+        await death;
+        actor.reset();
+        expect(actor.dead).toBe(false);
+        expect(actor.state).toBe('idle');
+      } finally {
+        actor.dispose();
+        asset.dispose();
+      }
+    },
+  );
+});
+
+describe('Clockwork fauna strike direction', () => {
+  it.each([
+    ['copper-scorpion', 'tail-strike'],
+    ['chime-heron', 'beak-lunge'],
+  ] as const)('%s reaches toward the player at impact', async (id, move) => {
+    const asset = await load(id);
+    const actor = asset.spawn();
+    try {
+      const tip = actor.socket('socket-weapon');
+      if (!tip) throw new Error(`Missing strike socket on ${id}`);
+      actor.update(0);
+      const rest = tip.getWorldPosition(new THREE.Vector3());
+      actor.showIntent(move);
+      actor.update(1);
+      actor.attack(move);
+      actor.update(actor.timingForMove(move).impact);
+      const impact = tip.getWorldPosition(new THREE.Vector3());
+      // Enemy models face local -Z. A downward-only motion can disappear behind the torso.
+      expect(impact.z).toBeLessThan(rest.z - 0.2);
+    } finally {
+      actor.dispose();
+      asset.dispose();
+    }
+  });
+});

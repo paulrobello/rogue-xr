@@ -1,0 +1,146 @@
+{
+  "pieceId": "chime-heron",
+  "version": 1,
+  "route": "original scripted Blender character, staged for combined model, rig and animation review",
+  "generator": {
+    "path": "scripts/assets/build-chime-heron.py",
+    "sha256": "893afb9f7941b256c0895444ef21624ac4492a692d0a4b082a44a3be53cf7e85",
+    "bytes": 21416
+  },
+  "blender": "5.2.2 LTS",
+  "budgets": {
+    "triangles": 18300,
+    "materials": 4,
+    "bones": 17,
+    "maxInfluences": 1
+  },
+  "skin": {
+    "policy": "one rigid bone weight per vertex",
+    "unweightedVertices": 0,
+    "maxWeightSumError": 0
+  },
+  "rootMotion": "code-owned; root joint fixed",
+  "frame": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "floor"
+  },
+  "references": [
+    {
+      "path": "assets-source/concepts/clockwork-fauna/enemies.png",
+      "sha256": "901174b4590a6abe79f7b19fc5d160f5c2eb04e67a3b5d115b24eddccefb0198",
+      "bytes": 2011281,
+      "provider": "OpenAI image generation",
+      "note": "Clockwork fauna concept sheet, approved for combined authored batch"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/assets/build-chime-heron.py",
+      "sha256": "893afb9f7941b256c0895444ef21624ac4492a692d0a4b082a44a3be53cf7e85",
+      "bytes": 21416
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/chime-heron.blend",
+      "sha256": "ed9be0521ea4bdec85ba45bac460bd4452f5e699570295e95135e5ca1f0a6c65",
+      "bytes": 491527
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/reimport-report.json",
+      "sha256": "4cc39c1de69c18b7bd390571d735d0c0d2c56d8682c544d183181c2d63cc5f89",
+      "bytes": 2638
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/pose-metrics.json",
+      "sha256": "2e449e7974dee961b374b517d50d4fe32e447646950f385c2660b75d9dc3c008",
+      "bytes": 2682
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "public/assets/enemies/chime-heron/chime-heron.glb",
+      "sha256": "db82f23586e6954968a346f8bc930a7f30d0bb32d933a539d503ce1da5f00c15",
+      "bytes": 1176720
+    },
+    {
+      "path": "public/assets/enemies/chime-heron/chime-heron.manifest.json",
+      "sha256": "6f8ca9a14b51b296331ccdcac1cd4c8a3d12c0cf57c9956553958a2e26f733df",
+      "bytes": 3179
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/review-death.png",
+      "sha256": "ac65d0c7c5b94200ec3423aa7a992f647a8c9f4a0c3745dd747bd1947b4f7f68",
+      "bytes": 465580
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/review-guard.png",
+      "sha256": "5d27e3583da5b71db2d21934b7768ef0ecba74e0694006231c6329a47e9c7ba0",
+      "bytes": 451996
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/review-lunge.png",
+      "sha256": "00f8e1bd91388d47bae4728637543d5af28cc440c058c160b568703ad7478746",
+      "bytes": 446929
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/review-neutral.png",
+      "sha256": "27f48f480943d46f6200ca60d3d6db8afbdf209eeecf2ad6b4b11b9afe6f79b0",
+      "bytes": 462440
+    },
+    {
+      "path": "assets-source/enemies/chime-heron/staging/runtime/review-side.png",
+      "sha256": "72e66fd8da2caca56376c9f4cb56064e32c68f8d540425462551c82e6cb69879",
+      "bytes": 392947
+    },
+    {
+      "path": "docs/verification/chime-heron-combat.jpg",
+      "sha256": "d7cf11d65e82f671b1c8cbcb67e154e746d88590451688e25eafc13fad840308",
+      "bytes": 322717
+    },
+    {
+      "path": "docs/verification/clockwork-fauna.mp4",
+      "sha256": "6dfa9817d251cfac3c90273a6460998984eb70a53a477f549f9f57640117046d",
+      "bytes": 2101636
+    }
+  ],
+  "license": "Original project-owned Blender work from the checked-in generator and concept sheet.",
+  "validation": {
+    "pass": true,
+    "checks": [
+      "staged check_enemy passed",
+      "GLB reimported and sampled",
+      "single normalized bone influence per vertex",
+      "120 fps reimported pose floor sweep, minimum 0 m to 1 micrometer rounding"
+    ]
+  },
+  "approvals": [
+    {
+      "gate": "model",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "rig",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "animation",
+      "status": "approved",
+      "notes": "Paul approved the combined review of both enemies on 2026-12-11."
+    },
+    {
+      "gate": "independent visual score",
+      "status": "passed",
+      "notes": "Independent visual and correctness review of final GLB, renders and combat capture, 93/100."
+    },
+    {
+      "gate": "gameplay",
+      "status": "pending",
+      "notes": "Verified through turn two on desktop in GEAR0001. Paul approved the combined review on 2026-12-11. Physical Quest testing remains open."
+    }
+  ]
+}

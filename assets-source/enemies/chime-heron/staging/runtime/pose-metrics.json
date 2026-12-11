@@ -1,0 +1,156 @@
+{
+  "action-beak-lunge": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "action-bell-guard": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": 0.27615
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "action-chime-peal": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "attack": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "death": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": 0.0,
+        "shin.right": 0.0
+      }
+    ]
+  },
+  "frozen": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "hit": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "idle": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "intent-beak-lunge": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "intent-bell-guard": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": 0.27615
+      }
+    ]
+  },
+  "intent-chime-peal": {
+    "minZ": -0.0,
+    "supportStartEnd": [
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      },
+      {
+        "shin.left": -0.0,
+        "shin.right": -0.0
+      }
+    ]
+  },
+  "_floorSweep": {
+    "fps": 120,
+    "sourceFps": 30,
+    "clips": [
+      "intent-bell-guard",
+      "action-bell-guard",
+      "death"
+    ],
+    "minMetersRoundedToMicrometer": 0,
+    "notes": "Quarter-frame sweep of the reimported GLB; left foot planted during guard and both feet grounded at death end."
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "pass": true,
+  "blender": "5.2.2 LTS",
+  "glb_sha256": "db82f23586e6954968a346f8bc930a7f30d0bb32d933a539d503ce1da5f00c15",
+  "blend_sha256": "ed9be0521ea4bdec85ba45bac460bd4452f5e699570295e95135e5ca1f0a6c65",
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "max_weight_sum_error": 0.0,
+  "triangleCount": 18300,
+  "jointCount": 17,
+  "measuredClips": {
+    "idle": {
+      "frames": [
+        0,
+        15,
+        30,
+        45,
+        60
+      ],
+      "maxVertexTravelM": 0.07891930935471998,
+      "endDifferenceM": 0.0
+    },
+    "attack": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.39417631918928747,
+      "endDifferenceM": 0.0
+    },
+    "hit": {
+      "frames": [
+        0,
+        3,
+        7,
+        11,
+        15
+      ],
+      "maxVertexTravelM": 0.4412576774552278,
+      "endDifferenceM": 0.0
+    },
+    "death": {
+      "frames": [
+        0,
+        10,
+        21,
+        31,
+        42
+      ],
+      "maxVertexTravelM": 0.8069734441738216,
+      "endDifferenceM": 0.8069734441738216
+    },
+    "frozen": {
+      "frames": [
+        0,
+        7,
+        15,
+        22,
+        30
+      ],
+      "maxVertexTravelM": 0.0,
+      "endDifferenceM": 0.0
+    },
+    "intent-bell-guard": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.5815098199567584,
+      "endDifferenceM": 0.5815098199567584
+    },
+    "intent-beak-lunge": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.21985152768957222,
+      "endDifferenceM": 0.21985152768957222
+    },
+    "intent-chime-peal": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.32444990322472506,
+      "endDifferenceM": 0.2621610484165164
+    },
+    "action-bell-guard": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.5815098199567584,
+      "endDifferenceM": 0.5815098199567584
+    },
+    "action-beak-lunge": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.5879128323243019,
+      "endDifferenceM": 0.21985152768957222
+    },
+    "action-chime-peal": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.31614743880936785,
+      "endDifferenceM": 0.18410657257287966
+    }
+  },
+  "note": "Reimported and sampled, five poses per clip. Visual review, contact and gameplay lifecycle remain pending."
+}

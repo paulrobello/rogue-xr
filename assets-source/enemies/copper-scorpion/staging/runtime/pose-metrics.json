@@ -1,0 +1,52 @@
+{
+  "frozen": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4592000246047974,
+    "frame_count": 25
+  },
+  "idle": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4592000246047974,
+    "frame_count": 49
+  },
+  "intent-spring-coil": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.505966305732727,
+    "frame_count": 17
+  },
+  "action-spring-coil": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.518642783164978,
+    "frame_count": 30
+  },
+  "intent-tail-strike": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4709007740020752,
+    "frame_count": 17
+  },
+  "action-tail-strike": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4709007740020752,
+    "frame_count": 30
+  },
+  "intent-pincer-snap": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4592000246047974,
+    "frame_count": 17
+  },
+  "action-pincer-snap": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4592000246047974,
+    "frame_count": 30
+  },
+  "hit": {
+    "min_z": -8.907187520890147e-08,
+    "max_z": 1.4592000246047974,
+    "frame_count": 13
+  },
+  "death": {
+    "min_z": -1.915173584166041e-07,
+    "max_z": 1.4592000246047974,
+    "frame_count": 35
+  }
+}

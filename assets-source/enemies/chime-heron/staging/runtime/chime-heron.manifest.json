@@ -1,0 +1,176 @@
+{
+  "id": "chime-heron",
+  "version": 1,
+  "glb": "chime-heron.glb",
+  "frame": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "floor"
+  },
+  "root": "chime-heron",
+  "mesh": "chime-heron-body",
+  "bounds": {
+    "min": [
+      -0.7460000514984131,
+      0.0,
+      -0.22090905904769897
+    ],
+    "max": [
+      0.5757290124893188,
+      1.5452849864959717,
+      0.1499999612569809
+    ]
+  },
+  "skeleton": {
+    "root": "root",
+    "bones": 17,
+    "joints": [
+      "root",
+      "body",
+      "neck.0",
+      "neck.1",
+      "neck.2",
+      "neck.3",
+      "neck.4",
+      "head",
+      "wing.left",
+      "chime.0",
+      "chime.1",
+      "chime.2",
+      "wing.right",
+      "leg.left",
+      "shin.left",
+      "leg.right",
+      "shin.right"
+    ],
+    "maxInfluences": 1
+  },
+  "rootMotion": "code-owned; root joint fixed",
+  "clips": {
+    "idle": {
+      "duration": 2.0,
+      "loop": "repeat",
+      "events": {}
+    },
+    "attack": {
+      "duration": 1.2,
+      "loop": "once",
+      "events": {
+        "impact": 0.4
+      }
+    },
+    "hit": {
+      "duration": 0.5,
+      "loop": "once",
+      "events": {}
+    },
+    "death": {
+      "duration": 1.4,
+      "loop": "once",
+      "events": {
+        "down": 0.9
+      }
+    },
+    "frozen": {
+      "duration": 1.0,
+      "loop": "repeat",
+      "events": {},
+      "held": true
+    }
+  },
+  "intentClips": {
+    "bell-guard": "intent-bell-guard",
+    "beak-lunge": "intent-beak-lunge",
+    "chime-peal": "intent-chime-peal"
+  },
+  "actionClips": {
+    "bell-guard": "action-bell-guard",
+    "beak-lunge": "action-beak-lunge",
+    "chime-peal": "action-chime-peal"
+  },
+  "actionTimings": {
+    "bell-guard": {
+      "duration": 1.2,
+      "impact": 0.4
+    },
+    "beak-lunge": {
+      "duration": 1.2,
+      "impact": 0.4
+    },
+    "chime-peal": {
+      "duration": 1.2,
+      "impact": 0.35
+    }
+  },
+  "sockets": {
+    "socket-hit": {
+      "bone": "body",
+      "parent": "body",
+      "position": [
+        0.0,
+        0.9709666967391968,
+        -0.20000000298023224
+      ]
+    },
+    "socket-eye": {
+      "bone": "head",
+      "parent": "head",
+      "position": [
+        0.11500000208616257,
+        1.506766676902771,
+        -0.1340000033378601
+      ]
+    },
+    "socket-weapon": {
+      "bone": "head",
+      "parent": "head",
+      "position": [
+        0.3799999952316284,
+        1.4597667455673218,
+        -0.2199999988079071
+      ]
+    }
+  },
+  "emissive": {
+    "material": "amber-core",
+    "color": "#FF9126",
+    "intensity": 2,
+    "nodes": [
+      "socket-eye"
+    ]
+  },
+  "materialSlots": {
+    "porcelain": {
+      "set": null,
+      "factorOnly": true
+    },
+    "aged-brass": {
+      "set": null,
+      "factorOnly": true
+    },
+    "dark-iron": {
+      "set": null,
+      "factorOnly": true
+    },
+    "amber-core": {
+      "set": null,
+      "factorOnly": true,
+      "emissive": true
+    }
+  },
+  "cull": {
+    "center": [
+      -0.15084758400917053,
+      0.7804455260296308,
+      -0.16619445383548737
+    ],
+    "radius": 1.2615088362426738
+  },
+  "budget": {
+    "tris": 18300,
+    "materials": 4,
+    "bones": 17,
+    "influences": 1
+  }
+}

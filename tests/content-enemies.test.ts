@@ -82,6 +82,8 @@ describe('roster', () => {
       'Lantern Bailiff',
       'Waking Armor',
       'Trellis Keeper',
+      'Copper Scorpion',
+      'Chime Heron',
     ]);
     for (const [kind, setup] of Object.entries(ENEMIES)) expect(setup.id).toBe(kind);
   });

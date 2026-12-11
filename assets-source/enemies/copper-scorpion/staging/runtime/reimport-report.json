@@ -1,0 +1,135 @@
+{
+  "pass": true,
+  "blender": "5.2.2 LTS",
+  "glb_sha256": "d977c78b557221def5daa4a32c2e36acf8c5c57932227b2d0595ad8476d23125",
+  "blend_sha256": "d2b7d96f99d9d4266c601764867161e3fa3dbc3f95c0cd4d58daa83d7b6498e4",
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "max_weight_sum_error": 0.0,
+  "triangleCount": 23860,
+  "jointCount": 39,
+  "measuredClips": {
+    "idle": {
+      "frames": [
+        0,
+        15,
+        30,
+        45,
+        60
+      ],
+      "maxVertexTravelM": 0.007880461391845037,
+      "endDifferenceM": 0.0
+    },
+    "attack": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.6525959800321438,
+      "endDifferenceM": 0.08523456687065813
+    },
+    "hit": {
+      "frames": [
+        0,
+        3,
+        7,
+        11,
+        15
+      ],
+      "maxVertexTravelM": 0.08852928156520494,
+      "endDifferenceM": 0.0
+    },
+    "death": {
+      "frames": [
+        0,
+        10,
+        21,
+        31,
+        42
+      ],
+      "maxVertexTravelM": 0.5842078837530628,
+      "endDifferenceM": 0.5842078837530628
+    },
+    "frozen": {
+      "frames": [
+        0,
+        7,
+        15,
+        22,
+        30
+      ],
+      "maxVertexTravelM": 0.0,
+      "endDifferenceM": 0.0
+    },
+    "intent-spring-coil": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.23134903781247243,
+      "endDifferenceM": 0.23134903781247243
+    },
+    "intent-tail-strike": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.08523456687065813,
+      "endDifferenceM": 0.08523456687065813
+    },
+    "intent-pincer-snap": {
+      "frames": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "maxVertexTravelM": 0.11563683653394975,
+      "endDifferenceM": 0.11563683653394975
+    },
+    "action-spring-coil": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.23134903781247243,
+      "endDifferenceM": 0.23134903781247243
+    },
+    "action-tail-strike": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.6525959800321438,
+      "endDifferenceM": 0.08523456687065813
+    },
+    "action-pincer-snap": {
+      "frames": [
+        0,
+        9,
+        18,
+        27,
+        36
+      ],
+      "maxVertexTravelM": 0.24654598629036087,
+      "endDifferenceM": 0.11563683653394975
+    }
+  },
+  "note": "Reimported and sampled, five poses per clip. Visual review, contact and gameplay lifecycle remain pending."
+}
