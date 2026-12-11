@@ -54,6 +54,8 @@ A reference pendulum and an adjustable pendulum sit beside the gate to an option
 
 The skylit gallery reuses the stone bays and separate furnishings. The selected weight and length, opened passage and collected treasure survive Continue.
 
+Brass-edged plaques identify the reference and adjustable arms. An amber rim marks the fitted weight. The Length / Phase dial sets the latch after a matching trial, and the Phase latched plate tells the player to pull Test again. [Seated comparison on `PN000003`](verification/puzzle-pendulum-visuals.jpg)
+
 ## Ingredients for future puzzles
 
 | Ingredient | What the player can do or notice | A possible payoff |
@@ -118,6 +120,8 @@ These are design ingredients. The component kits supply physical starting pieces
 In eligible Upper Works layouts, an open stone workshop leads to a barred reward recess. Select or grip the brass winding key one mark at a time. Wind above the engraved band, then wait for the needle to fall. Pull the clutch while the falling needle is between the two heavy marks. A catch sound and the **Catch set** marker confirm the release while the portcullis lowers. A late pull lowers the grille partway before it closes again. Pulling too early unwinds the spring to zero. Reset also unwinds it.
 
 The assembled stone room holds a separate stone cabinet, gauge, winding assembly, clutch, portcullis, shelves, and torches. Continue restores tension, gate position, and the claimed reward. Find the workshop off Upper Works room 4 on `SPIRE002`.
+
+The broad brass band marks the release window on the enamel dial. The amber Clutch ready lamp lights while the falling needle is inside the band. Separate engraved labels identify Wind, Reset, and Clutch. [Seated comparison on `SPIRE002`](verification/puzzle-spring-tension-visuals.jpg)
 
 ## Dark Circuit
 

@@ -5,6 +5,7 @@ import { SPRING_TENSION_VERSION } from '../src/combat/encounter-choice.ts';
 import { rectsOverlap, worldRooms } from '../src/floor/generate.ts';
 import { placeStairEntry } from '../src/floor/stairs.ts';
 import { RunFlow } from '../src/flow/flow.ts';
+import { PALETTE } from '../src/palette.ts';
 import { validateSnapshot } from '../src/persist/saves.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
 import {
@@ -173,6 +174,10 @@ describe('Spring Tension', () => {
       const key = station.object.getObjectByName('spring-tension-wind');
       const needle = station.object.getObjectByName('spring-tension-needle');
       if (!key || !needle) throw new Error('The station needs a physical key and needle');
+      const lens = station.object.getObjectByName('spring-ready-lens');
+      if (!(lens instanceof THREE.Mesh) || !(lens.material instanceof THREE.MeshBasicMaterial))
+        throw new Error('Missing the clutch-ready lens');
+      expect(lens.material.color.getHexString()).toBe(PALETTE.brassDark.slice(1));
       const eye = station.object.localToWorld(new THREE.Vector3(0, 1.43, 1.9));
       const keyPoint = key.getWorldPosition(new THREE.Vector3());
       expect(station.pick(eye, keyPoint.clone().sub(eye).normalize())?.action).toBe('wind');
@@ -190,8 +195,14 @@ describe('Spring Tension', () => {
       station.update(0.4);
       expect(station.leaf.position.y).toBeCloseTo(0);
       expect(station.sampledTension).toBeLessThan(1);
+      station.sync({ tension: station.range.max, open: false });
+      expect(lens.material.color.getHexString()).toBe(PALETTE.brassDark.slice(1));
+      station.update(0.8);
+      expect(station.readyForRelease).toBe(true);
+      expect(lens.material.color.getHexString()).toBe(PALETTE.candle.slice(1));
       const solved = { tension: station.range.min, open: true };
       station.sync(solved);
+      expect(lens.parent?.visible).toBe(false);
       station.update(SPRING_GATE_SECONDS / 2);
       expect(station.leaf.position.y).toBeLessThan(0);
       expect(station.leaf.visible).toBe(true);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { PALETTE } from '../palette.ts';
 import {
   MAX_SPRING_TENSION,
   readSpringTension,
@@ -41,6 +42,10 @@ export class SpringTension {
   private readonly needle = new THREE.Group();
   private readonly clutch = new THREE.Group();
   private readonly completionMarker = new THREE.Group();
+  private readonly readyMarker = new THREE.Group();
+  private readonly readyLens = this.keep(
+    new THREE.MeshBasicMaterial({ color: PALETTE.brassDark, toneMapped: false }),
+  );
   private readonly controlPoints: Record<SpringTensionControl, THREE.Object3D>;
   private readonly brass = this.keep(
     new THREE.MeshStandardMaterial({
@@ -58,7 +63,7 @@ export class SpringTension {
   );
   private readonly stone = this.keep(
     new THREE.MeshStandardMaterial({
-      color: new THREE.Color().setRGB(0.33, 0.35, 0.33),
+      color: 0x9f9080,
       roughness: 0.89,
     }),
   );
@@ -197,7 +202,7 @@ export class SpringTension {
     line1: string,
     line2: string,
   ): THREE.Mesh {
-    const label = this.keep(new ClockInscription(name, width, title, line1, line2));
+    const label = this.keep(new ClockInscription(name, width, title, line1, line2, 'instrument'));
     label.object.position.fromArray(position);
     this.object.add(label.object);
     return label.object;
@@ -229,21 +234,39 @@ export class SpringTension {
       1.36,
       [0, 1.93, 0.282],
       'Spring Tension',
-      'Wind above the engraved interval.',
-      'Pull the clutch as the needle falls into the band.',
+      'Wind past the brass band.',
+      'Pull the clutch as the needle falls into it.',
     );
     const completion = new ClockInscription(
       'spring-tension-completion',
       0.48,
       'CATCH SET',
       'Gate released.',
-      'Proceed through.',
+      '',
+      'instrument',
     );
     this.parts.push(completion);
     completion.object.position.set(0.48, 1.68, 0.29);
     this.completionMarker.add(completion.object);
     this.object.add(this.completionMarker);
     this.completionMarker.visible = false;
+    this.readyMarker.add(
+      this.engraving('spring-ready-label', 0.24, [0.52, 1.645, 0.258], 'Clutch ready', '', ''),
+    );
+    this.object.add(this.readyMarker);
+    this.mesh(
+      'spring-ready-bezel',
+      this.readyMarker,
+      new THREE.TorusGeometry(0.045, 0.009, 6, 20),
+      [0.52, 1.537, 0.245],
+    );
+    this.mesh(
+      'spring-ready-lens',
+      this.readyMarker,
+      new THREE.CircleGeometry(0.041, 20),
+      [0.52, 1.537, 0.246],
+      this.readyLens,
+    );
   }
 
   private buildGauge(art: THREE.Object3D | undefined): void {
@@ -280,20 +303,23 @@ export class SpringTension {
       dial.mesh.position.z = 0.183;
       dial.draw((ctx, width) => {
         const c = width / 2;
-        ctx.fillStyle = '#eadcba';
+        ctx.fillStyle = PALETTE.parchment;
         ctx.beginPath();
         ctx.arc(c, c, c - 3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#926033';
-        ctx.lineWidth = 13;
+        ctx.strokeStyle = PALETTE.brassDark;
+        ctx.lineWidth = 28;
         ctx.beginPath();
-        ctx.arc(c, c, c - 54, -angleFor(this.range.min - 0.13), -angleFor(this.range.max + 0.13));
+        ctx.arc(c, c, c - 54, -angleFor(this.range.min), -angleFor(this.range.max));
+        ctx.stroke();
+        ctx.strokeStyle = PALETTE.brass;
+        ctx.lineWidth = 13;
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#37271b';
-        ctx.strokeStyle = '#37271b';
-        ctx.font = 'bold 29px Georgia';
+        ctx.fillStyle = PALETTE.warmBlack;
+        ctx.strokeStyle = PALETTE.warmBlack;
+        ctx.font = 'bold 40px Georgia, serif';
         for (let tick = 0; tick <= MAX_SPRING_TENSION; tick++) {
           const angle = angleFor(tick);
           const radial = (radius: number): [number, number] => [
@@ -301,14 +327,14 @@ export class SpringTension {
             c - radius * Math.sin(angle),
           ];
           const end = tick === this.range.min || tick === this.range.max;
-          ctx.lineWidth = end ? 10 : 5;
+          ctx.lineWidth = end ? 12 : 6;
           ctx.beginPath();
           ctx.moveTo(...radial(c - (end ? 81 : 69)));
           ctx.lineTo(...radial(c - 39));
           ctx.stroke();
           ctx.fillText(String(tick), ...radial(c - 111));
         }
-        ctx.font = 'bold 31px Georgia';
+        ctx.font = 'bold 34px Georgia, serif';
         ctx.fillText('TENSION', c, c + 117);
       });
       gauge.add(dial.mesh);
@@ -387,13 +413,15 @@ export class SpringTension {
       this.object,
       [0.15, 0.056, 0.085],
       [0.05, 0.984, 0.495],
+      this.iron,
     );
+    this.box('spring-reset-cap', reset, [0.116, 0.033, 0.016], [0, 0, 0.046]);
     const controls = [
-      ['wind', [-0.49, 1.09, 0.555], [0.24, 0.19, 0.23], 'Wind', 'One mark', -0.49],
-      ['release', [0.49, 1.28, 0.535], [0.19, 0.32, 0.22], 'Clutch', 'Test the catch', 0.49],
-      ['reset', [0.05, 0.984, 0.537], [0.19, 0.092, 0.078], 'Reset', 'Back to zero', 0.05],
+      ['wind', [-0.49, 1.09, 0.555], [0.24, 0.19, 0.23], 'Wind', -0.49],
+      ['release', [0.49, 1.28, 0.535], [0.19, 0.32, 0.22], 'Clutch', 0.49],
+      ['reset', [0.05, 0.984, 0.537], [0.19, 0.092, 0.078], 'Reset', 0.05],
     ] as const;
-    for (const [action, position, size, title, hint, x] of controls) {
+    for (const [action, position, size, title, x] of controls) {
       const hit = this.box(
         `spring-tension-${action}`,
         this.object,
@@ -404,10 +432,10 @@ export class SpringTension {
       this.targets.set(hit, action);
       const plate = this.engraving(
         `spring-${action}-label`,
-        action === 'reset' ? 0.26 : 0.29,
+        0.32,
         [x, 0.824, 0.442],
         title,
-        hint,
+        '',
         '',
       );
       this.targets.set(plate, action);
@@ -503,6 +531,7 @@ export class SpringTension {
     );
     this.needle.rotation.z = angleFor(this.shown) - Math.PI / 2;
     this.key.rotation.z = -this.shown * Math.PI * 0.54;
+    this.readyLens.color.set(this.readyForRelease ? PALETTE.candle : PALETTE.brassDark);
     const testFraction = this.testAge / TEST_SECONDS;
     const attempt = this.reduced ? Number(testFraction < 1) : Math.sin(testFraction * Math.PI);
     const offset = this.state.open
@@ -513,6 +542,7 @@ export class SpringTension {
     this.leaf.position.y = offset;
     this.leaf.visible = !this.released;
     this.clutch.rotation.x = -0.62 * (this.state.open ? 1 : attempt);
+    this.readyMarker.visible = !this.state.open;
     this.completionMarker.visible = this.state.open;
     if (this.state.open && !this.reduced)
       this.completionMarker.scale.setScalar(

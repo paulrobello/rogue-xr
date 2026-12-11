@@ -94,9 +94,16 @@ it.each([false, true])(
     expect(gallery.reference.children.some((n) => n.name === 'bob')).toBe(authored);
 
     floor.world.current = spec.source.room;
+    const selectedWeights = () =>
+      [0, 1, 2].filter(
+        (i) => gallery.station.getObjectByName(`pendulum-weight-fitted-${i}`)?.visible,
+      );
+    expect(selectedWeights()).toEqual([]);
     const weight = pendulumWeightTarget(seed);
-    game.setPendulumWeight(((weight + 1) % 3) as 0 | 1 | 2);
+    const wrongWeight = ((weight + 1) % 3) as 0 | 1 | 2;
+    game.setPendulumWeight(wrongWeight);
     gallery.sync(game.pendulumGallery);
+    expect(selectedWeights()).toEqual([wrongWeight]);
     const position = gallery.station.localToWorld(new THREE.Vector3(0, 1.37, 1.38));
     for (const [name, action] of [
       ['pendulum-adjustment', 'adjust'],
@@ -142,6 +149,7 @@ it.each([false, true])(
     game.setPendulumWeight(weight);
     while (game.pendulumGallery.detent !== target) expect(game.advancePendulumDetent()).toBe(true);
     gallery.sync(game.pendulumGallery);
+    expect(selectedWeights()).toEqual([weight]);
     expect(gallery.start()).toBe(true);
     const finish = pendulumTrialSeconds(target, target);
     gallery.update(finish - 0.01, false);
@@ -150,6 +158,12 @@ it.each([false, true])(
     expect(results).toEqual(['wrong-weight', 'matched']);
     expect(game.advancePendulumDetent()).toBe(true);
     gallery.sync(game.pendulumGallery);
+    expect(gallery.station.getObjectByName('pendulum-caption-latched')?.visible).toBe(true);
+    expect(gallery.start()).toBe(true);
+    floor.world.current = (spec.source.room + 1) % floor.world.rooms.length;
+    gallery.update(0.1, false);
+    expect(gallery.station.getObjectByName('pendulum-caption-latched')?.visible).toBe(true);
+    floor.world.current = spec.source.room;
     expect(gallery.start()).toBe(true);
     gallery.update(finish - 0.01, false);
     gallery.update(0.02, false);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PALETTE } from '../palette.ts';
 import {
   PENDULUM_PERIODS,
   type PendulumDetent,
@@ -19,7 +20,7 @@ type Layout = NonNullable<FloorWorld['plan']['pendulumGallery']>;
 type Action = 'adjust' | 'release' | 'weight-0' | 'weight-1' | 'weight-2';
 export type PendulumPick = { readonly action: Action; readonly distance: number };
 type TrialResult = 'ignored' | 'wrong' | 'wrong-weight' | 'matched' | 'opened';
-type Feedback = 'ready' | 'running' | 'wrong' | 'wrong-weight' | 'matched' | 'opened';
+type Feedback = 'ready' | 'running' | 'wrong' | 'wrong-weight' | 'matched' | 'latched' | 'opened';
 interface Arm {
   readonly pivot: THREE.Object3D;
   readonly rod: THREE.Object3D;
@@ -80,6 +81,11 @@ export class PendulumGallery {
   });
   private readonly dial = new THREE.Group();
   private readonly weights = new THREE.Group();
+  private readonly weightRims: THREE.Mesh[] = [];
+  private readonly selectedBrass = new THREE.MeshBasicMaterial({
+    color: PALETTE.candle,
+    toneMapped: false,
+  });
   private readonly dialNeedle = new THREE.Group();
   private readonly release = new THREE.Group();
   private readonly doorLeft = new THREE.Group();
@@ -192,6 +198,8 @@ export class PendulumGallery {
       this.boxPart(this.station, [0.015, 0.41, 0.013], [x, 1.16, 0.113], this.brass);
       this.disk(this.station, 0.058, 0.032, [x, 1.525, 0.215], this.steel);
     }
+    this.engrave('pendulum-reference-label', 'Reference', 0.35, [-0.265, 1.638, 0.229]);
+    this.engrave('pendulum-adjustable-label', 'Adjustable', 0.35, [0.265, 1.638, 0.229]);
     this.buildControls();
     this.signs = {
       ready: this.sign(
@@ -199,8 +207,8 @@ export class PendulumGallery {
         1.35,
         1.87,
         'Pendulum Rendezvous',
-        'Match the adjustable bob to the reference.',
-        'Set the length, then pull the test lever.',
+        'Fit a weight to match the reference.',
+        'Set the length, then pull Test.',
       ),
       running: this.sign(
         this.station,
@@ -239,7 +247,15 @@ export class PendulumGallery {
         1.35,
         1.87,
         'Phase captured',
-        'Set the phase latch, then test again.',
+        'Set Phase, then pull Test again.',
+        '',
+      ),
+      latched: this.sign(
+        this.station,
+        1.35,
+        1.87,
+        'Phase latched',
+        'Pull Test to open the doors.',
         '',
       ),
     };
@@ -291,11 +307,30 @@ export class PendulumGallery {
     first: string,
     second: string,
   ): THREE.Object3D {
-    const sign = new ClockInscription('pendulum-caption', width, title, first, second);
+    const sign = new ClockInscription(
+      'pendulum-caption',
+      width,
+      title,
+      first,
+      second,
+      'instrument',
+    );
     sign.object.position.set(0, y, 0.22);
     parent.add(sign.object);
     this.labels.push(sign);
     return sign.object;
+  }
+
+  private engrave(
+    name: string,
+    title: string,
+    width: number,
+    at: readonly [number, number, number],
+  ): void {
+    const plate = new ClockInscription(name, width, title, '', '', 'instrument');
+    plate.object.position.fromArray(at);
+    this.station.add(plate.object);
+    this.labels.push(plate);
   }
 
   private buildArm(authored: THREE.Object3D | undefined, x: number, length: number): Arm {
@@ -319,7 +354,7 @@ export class PendulumGallery {
     for (const angle of [-0.9, 0, 0.9])
       this.disk(
         this.dial,
-        0.009,
+        0.013,
         0.006,
         [0.091 * Math.sin(angle), 0.091 * Math.cos(angle), 0.039],
         this.brass,
@@ -332,6 +367,8 @@ export class PendulumGallery {
     this.boxPart(this.release, [0.032, 0.137, 0.032], [0, 0.049, 0.059], this.steel);
     this.boxPart(this.release, [0.104, 0.054, 0.069], [0, 0.112, 0.069], this.brass);
     this.station.add(this.release);
+    this.engrave('pendulum-length-label', 'Length / Phase', 0.35, [-0.53, 0.831, 0.11]);
+    this.engrave('pendulum-test-label', 'Test', 0.24, [0.53, 0.831, 0.11]);
     this.weights.position.set(0, 0.27, 0.19);
     for (const [i, scale] of BOB_SCALES.entries()) {
       const size = 0.067 * scale;
@@ -342,6 +379,18 @@ export class PendulumGallery {
         [-0.23 + i * 0.23, 0, 0],
       );
       bob.name = `pendulum-weight-${i}`;
+    }
+    for (const [i, scale] of BOB_SCALES.entries()) {
+      const radius = 0.067 * scale;
+      const rim = this.mesh(
+        this.weights,
+        new THREE.RingGeometry(radius + 0.006, radius + 0.016, 24),
+        this.selectedBrass,
+        [-0.23 + i * 0.23, 0, 0.029],
+      );
+      rim.name = `pendulum-weight-fitted-${i}`;
+      rim.visible = this.state.weight === i;
+      this.weightRims.push(rim);
     }
     this.boxPart(this.weights, [0.72, 0.055, 0.05], [0, 0, -0.046], this.walnut);
     this.station.add(this.weights);
@@ -505,6 +554,11 @@ export class PendulumGallery {
     for (const [key, sign] of Object.entries(this.signs)) sign.visible = key === status;
   }
 
+  private showIdle(): void {
+    const { phaseSet, phaseReady } = this.state;
+    this.show(phaseSet ? 'latched' : phaseReady ? 'matched' : 'ready');
+  }
+
   sync(state: PendulumGalleryState, immediate = false): void {
     if (this.state.detent !== state.detent || immediate) {
       setLength(this.a, this.target);
@@ -512,13 +566,14 @@ export class PendulumGallery {
       this.dialNeedle.rotation.z = 0.9 * (1 - state.detent);
       this.a.pivot.rotation.z = 0;
       this.b.pivot.rotation.z = 0;
-      this.show('ready');
     }
     this.state = state;
-    this.b.bob.visible = state.weight !== undefined || state.open;
-    this.b.bob.scale.setScalar(BOB_SCALES[state.weight ?? this.weightTarget]);
+    const fittedWeight = state.weight ?? (state.open ? this.weightTarget : undefined);
+    this.b.bob.visible = fittedWeight !== undefined;
+    this.b.bob.scale.setScalar(BOB_SCALES[fittedWeight ?? this.weightTarget]);
+    for (const [i, rim] of this.weightRims.entries()) rim.visible = fittedWeight === i;
     if (!state.open) {
-      this.show(state.phaseReady && !state.phaseSet ? 'matched' : 'ready');
+      this.showIdle();
       return;
     }
     this.trial = null;
@@ -565,7 +620,7 @@ export class PendulumGallery {
       this.release.rotation.z = 0;
       this.a.pivot.rotation.z = 0;
       this.b.pivot.rotation.z = 0;
-      this.show('ready');
+      this.showIdle();
       return;
     }
     const end = pendulumTrialSeconds(this.target, this.state.detent);
@@ -585,13 +640,14 @@ export class PendulumGallery {
     const result = this.finishTrial();
     if (result === 'wrong') this.show('wrong');
     else if (result === 'wrong-weight') this.show('wrong-weight');
-    else if (result === 'ignored') this.show('ready');
+    else if (result === 'ignored') this.showIdle();
   }
 
   dispose(): void {
     this.removeCollider?.();
     for (const label of this.labels) label.dispose();
     for (const geometry of this.geometries) geometry.dispose();
+    this.selectedBrass.dispose();
     for (const material of [this.walnut, this.brass, this.steel, this.glass, this.controlDark])
       material.dispose();
     this.station.removeFromParent();
