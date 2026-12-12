@@ -1,10 +1,10 @@
 {
   "pass": true,
-  "glb_sha256": "db5f8f497a45270f513ad2fd596a76ee11ac4f8c654c23489477a67dd8da688a",
+  "glb_sha256": "197f4c438c974b167473a50c105fdc007a135745136c94d4a56ba78f01bbb7e6",
   "max_influences": 1,
   "unweighted_vertices": 0,
   "max_weight_sum_error": 0.0,
-  "triangles": 8800,
+  "triangles": 23248,
   "bone_count": 8,
   "clips": {
     "attack": {

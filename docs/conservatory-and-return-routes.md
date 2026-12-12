@@ -21,7 +21,7 @@ The Upper Works service door has a brass knock circle. Knock inside the circle t
 
 ## Seed and save contract
 
-The Trellis Keeper is an alternate seeded fight in new Conservatory runs. Its guarded stance forecasts Double Cut, then opens its defenses before the two-hit attack. The prototype uses the combat stand-in while the character art goes through review. [Actor design and fixture seed](trellis-keeper-actor-contract.md)
+The Trellis Keeper is an alternate seeded fight in new Conservatory runs. Its guarded stance forecasts Double Cut, then opens its defenses before the two-hit attack. The rigged model animates the two contacts separately. [Actor design and fixture seed](trellis-keeper-actor-contract.md)
 
 Give each puzzle its own named random streams for answers and locations. Replaying a seed must reproduce the answer and each clue’s room and position, including the clock’s striking hour. Two runs containing the same puzzles should send the player looking in different places. A fixed showcase seed remains reproducible. Preserve the readings, discoveries, opened doors and rewards of an existing save.
 

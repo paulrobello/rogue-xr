@@ -1335,6 +1335,8 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (heroMaterials) {
       target.world.dressPuzzleGates(heroMaterials.set, heroEnv);
       target.lift?.dress(heroMaterials.set, heroEnv);
+      target.office?.dress(heroMaterials.set, heroEnv);
+      target.floatElevator?.dress(heroMaterials.set, heroEnv);
       target.springTension?.dress(heroMaterials.set, heroEnv);
       target.valvehouse?.dress(heroMaterials.set);
       target.pendulumGallery?.dress(heroMaterials.set, heroEnv);
@@ -1594,6 +1596,7 @@ flow.onChange((event) => {
     } else if (event.loot.kind === 'card') {
       // The card rises out of the coffer and waits there to be claimed: no panel yet.
       if (coffer) {
+        floor?.dismissPuzzleToast();
         coffer.open(true);
         if (event.loot.cogs) coffer.showCogs(event.loot.cogs);
         coffer.showCard(event.loot.card, chestCardFace(event.loot.card), true, camera);

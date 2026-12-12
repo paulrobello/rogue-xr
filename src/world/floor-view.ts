@@ -896,8 +896,9 @@ export function mountFloorView(
   };
   const cofferOf = (room: number, socketId: string): Coffer | undefined =>
     world.coffers.find((c) => c.room === room && c.socketId === socketId);
-  const lootLocked = (room: number): boolean =>
-    (world.plan.floatElevator?.room === room && !floatElevator?.released) ||
+  const lootLocked = ({ room, keyLockHit }: Coffer): boolean =>
+    (world.plan.floatElevator?.room === room &&
+      (!floatElevator?.released || keyLockHit !== null)) ||
     (world.plan.shadowStencil?.room === room && !shadowStencil?.released) ||
     (world.plan.springTension?.recess === room && !springTension?.released) ||
     (world.plan.darkCircuit?.recess === room && !darkCircuit?.released) ||
@@ -912,7 +913,7 @@ export function mountFloorView(
     },
     open(room, socketId, found) {
       const coffer = cofferOf(room, socketId);
-      if (!coffer || lootLocked(room)) return false;
+      if (!coffer || lootLocked(coffer)) return false;
       coffer.open(true);
       if (found.kind === 'cogs') coffer.showCogs(found.cogs);
       dropToast();
@@ -923,7 +924,7 @@ export function mountFloorView(
     },
     showLock(room, socketId) {
       const coffer = cofferOf(room, socketId);
-      if (!coffer || !lootLocked(room)) return false;
+      if (!coffer || !lootLocked(coffer)) return false;
       dropToast();
       const at = coffer.object.getWorldPosition(new THREE.Vector3());
       toast = new LootToast(
@@ -931,9 +932,11 @@ export function mountFloorView(
           text: 'Locked',
           caption:
             plan.floatElevator?.room === room
-              ? floatElevator?.opening
-                ? 'Wait for the lock to release'
-                : 'Recover the fitting from the open hatch'
+              ? floatElevator?.released
+                ? 'Select the padlock to use the reservoir key'
+                : floatElevator?.opening
+                  ? 'Wait for the fitting to release'
+                  : 'Recover the fitting from the open hatch'
               : plan.shadowStencil?.room === room
                 ? 'Follow the lantern’s floor symbol'
                 : plan.springTension?.recess === room

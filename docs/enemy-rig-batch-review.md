@@ -1,6 +1,6 @@
 # Enemy rig and animation review
 
-Paul approved the three base models and one combined rig and animation review on November 21, 2026. The game loads the Bailiff and Scarab through the normal enemy loader. The Keeper rig remains staged separately. The gameplay observations below describe the original batch.
+Paul approved the three base models and one combined rig and animation review on November 21, 2026. The game loads the Bailiff, Scarab and Keeper through the normal enemy loader. The gameplay observations below describe the original batch.
 
 | Enemy | Seed and encounter | Independent score | Review evidence |
 | --- | --- | --- | --- |

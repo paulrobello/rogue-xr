@@ -1,6 +1,7 @@
 """Build the Pressure Works props. Blender Z-up maps to runtime (x, z, -y).
 
 blender -b --factory-startup --python-exit-code 1 -P scripts/assets/build-pressure-works.py
+Set PRESSURE_GALLERY_ONLY=1 to rebuild just the instrumented gallery.
 """
 
 from __future__ import annotations
@@ -61,6 +62,8 @@ def box(pos, size, mat, group="body"):
     o = bpy.context.object
     o.dimensions = (size[0], size[2], size[1])
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if group == "sight-fluid":
+        return finish(o, mat, group)
     bevel = o.modifiers.new('cast edge', 'BEVEL')
     bevel.width = min(0.012, min(size) * 0.22)
     bevel.segments = 1
@@ -229,19 +232,86 @@ def manifold():
     gauge(0, 1.74, 0.31, 0.09, 0)
 
 
-def gallery():
-    # A shallow open framework leaves the central placard region unobstructed.
+def gallery_sleeve(
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+    radius: float,
+    pipe: float,
+    sides: int = 16,
+    capped: bool = False,
+) -> None:
+    """Turn brass shoulders into the pipe. Only the outboard socket face is exposed."""
+    start, end = Vector(loc(a)), Vector(loc(b))
+    axis = end - start
+    length = axis.length
+    bevel = min(0.008, (radius - pipe) * 0.75)
+    profile = (
+        (0, pipe - 0.002),
+        (bevel, radius),
+        (length - bevel, radius),
+        (length, radius - bevel if capped else pipe - 0.002),
+    )
+    verts = []
+    faces = []
+    for row, (offset, r) in enumerate(profile):
+        for j in range(sides):
+            theta = math.tau * j / sides
+            verts.append((r * math.cos(theta), r * math.sin(theta), offset))
+            if row:
+                first = (row - 1) * sides
+                u, v = first + j, first + (j + 1) % sides
+                faces.append((u, v, v + sides, u + sides))
+    if capped:
+        faces.append(tuple(range(len(verts) - sides, len(verts))))
+    mesh = bpy.data.meshes.new("Turned socket")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    for poly in mesh.polygons:
+        poly.use_smooth = len(poly.vertices) == 4
+    for edge in mesh.edges:
+        u, v = edge.vertices
+        edge.use_edge_sharp = u // sides == v // sides
+    obj = bpy.data.objects.new("Turned socket", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = start
+    obj.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
+    finish(obj, "brass", "body")
+
+
+def gallery() -> None:
+    # Preserve the shipped mesh and material names even on a gallery-only rebuild.
+    for mat in MATS.values():
+        mat.name = mat.name.split(".")[0] + ".002"
     for x in (-1.55, 1.55):
         box((x, 0.045, -0.075), (0.14, 0.09, 0.05), "iron")
-    for x in (-1.55, 1.55):
         box((x, 1.12, -0.075), (0.08, 2.18, 0.05), "iron")
     for y in (0.12, 2.16):
         box((0, y, -0.075), (3.18, 0.07, 0.05), "iron")
-        cylinder((-1.55, y, -0.005), (1.55, y, -0.005), 0.043, "copper")
+        cylinder((-1.55, y, -0.005), (1.55, y, -0.005), 0.043, "copper", sides=24)
         for x in (-1.38, -1.28, -1.15, -0.91, 0, 0.91, 1.15, 1.28, 1.38):
-            cylinder((x - 0.035, y, -0.005), (x + 0.035, y, -0.005), 0.053, "brass", sides=20)
-        for x in (-1.55, 1.55):
-            cylinder((x, y, -0.075), (x, y, -0.005), 0.046, "brass")
+            if y > 1 and abs(x) == 1.28:
+                continue
+            gallery_sleeve(
+                (x - 0.037, y, -0.005), (x + 0.037, y, -0.005), 0.053, 0.043, sides=18
+            )
+        for sign in (-1, 1):
+            x = sign * 1.55
+            cylinder((x, y, -0.075), (x, y, -0.005), 0.035, "iron", sides=16)
+            gallery_sleeve(
+                (x - sign * 0.055, y, -0.005),
+                (x + sign * 0.043, y, -0.005),
+                0.057,
+                0.043,
+                sides=20,
+                capped=True,
+            )
+            cylinder(
+                (x + sign * 0.041, y, -0.005),
+                (x + sign * 0.052, y, -0.005),
+                0.032,
+                "iron",
+                sides=8,
+            )
     for i, x in enumerate((-1.38, -1.15, -0.91, 0.91, 1.15, 1.38)):
         radius = (0.028, 0.016, 0.024, 0.024, 0.016, 0.028)[i]
         z = (-0.015, 0.005, -0.01, -0.01, 0.005, -0.015)[i]
@@ -256,24 +326,46 @@ def gallery():
         ]
         swept_pipe(points, radius, "copper" if i % 3 else "patina")
         for y, sign in ((0.12, 1), (2.16, -1)):
-            cylinder((x, y + sign*0.028, z), (x, y + sign*0.10, z), radius + 0.010, "brass", sides=20)
-        for y in (0.38, 0.69):
-            cylinder((x, y - 0.035, z), (x, y + 0.035, z), radius + 0.012, "brass")
-        for y in (1.17, 1.57):
-            cylinder(
-                (x + shift, y - 0.035, z),
-                (x + shift, y + 0.035, z),
-                radius + 0.012,
-                "brass",
+            gallery_sleeve(
+                (x, y + sign * 0.026, z),
+                (x, y + sign * 0.115, z),
+                radius + 0.011,
+                radius,
+                sides=16,
             )
-        cylinder((x, 2.04, z), (x, 2.09, z), radius + 0.012, "brass")
+        for y in (0.38, 1.57):
+            cx = x if y < 1 else x + shift
+            gallery_sleeve(
+                (cx, y - 0.031, z), (cx, y + 0.031, z), radius + 0.010, radius, sides=12
+            )
     for index, x in enumerate((-1.28, 0, 1.28)):
-        cylinder((x, 0.12, -0.005), (x, 0.70, -0.005), 0.026, "copper")
-        cylinder((x, 0.145, -0.005), (x, 0.21, -0.005), 0.038, "brass", sides=20)
+        cylinder((x, 0.12, -0.005), (x, 0.70, -0.005), 0.026, "copper", sides=16)
+        if x:
+            gallery_sleeve((x, 0.145, -0.005), (x, 0.21, -0.005), 0.038, 0.026)
         gauge(x, 0.70, 0.005, 0.12 if x else 0.10, index)
-        end = (-1.30 if x < 0 else 1.30 if x > 0 else 0.83)
-        swept_pipe([(x, 0.70, -0.005), (x, 1.08, -0.005), (end, 1.08, -0.005)], 0.023, "copper", bend=0.06)
-        cylinder((end, 1.04, -0.005), (end, 1.12, -0.005), 0.037, "brass", sides=20)
+        if x:
+            sign = math.copysign(1, x)
+            cylinder(
+                (x, 0.70, -0.005),
+                (sign * 1.34, 0.93, -0.015),
+                0.021,
+                "copper",
+                sides=16,
+            )
+            gallery_sleeve(
+                (sign * 1.36, 0.89, -0.015),
+                (sign * 1.32, 0.97, -0.015),
+                0.039,
+                0.025,
+            )
+        else:
+            swept_pipe(
+                [(0, 0.70, -0.005), (0, 1.08, -0.005), (0.83, 1.08, -0.005)],
+                0.023,
+                "copper",
+                bend=0.06,
+            )
+            gallery_sleeve((0.83, 1.04, -0.010), (0.83, 1.12, -0.010), 0.037, 0.024)
     # Porcelain sight glass, recessed between two brass caps under the placard.
     box((0, 0.35, 0.006), (0.12, 0.30, 0.055), "iron")
     box((0, 0.35, 0.037), (0.07, 0.25, 0.012), "ivory")
@@ -283,7 +375,16 @@ def gallery():
     cylinder((0, 0.25, 0.05), (0, 0.46, 0.05), 0.003, "brass", sides=8)
     for x in (-1.55, 1.55):
         for y in (0.25, 0.65, 1.05, 1.45, 1.85, 2.08):
-            rivet(x, y, -0.04)
+            rivet(x, y, -0.047)
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.get("group") != "body":
+            continue
+        if (
+            obj.data.name.startswith(("Torus", "Cylinder"))
+            and len(obj.data.vertices) >= 24
+        ):
+            for poly in obj.data.polygons:
+                poly.use_smooth = len(poly.vertices) == 4
 
 
 def merge_groups(name):
@@ -356,6 +457,26 @@ def render_preview(name):
     )
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = 3.9
+    if name == "gallery-pipes":
+        scene.render.resolution_x, scene.render.resolution_y = 1200, 1000
+        camera.data.ortho_scale = 3.5
+        scene.world = bpy.data.worlds.new("Gallery review")
+        scene.world.color = (0.23, 0.175, 0.13)
+        light.data.color = (1, 0.90, 0.76)
+        for location, energy, size in (
+            ((-2.7, -2.7, 3.5), 230, 2.4),
+            ((0.6, 1.05, 3.6), 420, 3.2),
+            ((0.4, -0.72, 0.13), 32, 1.6),
+        ):
+            bpy.ops.object.light_add(type="AREA", location=location)
+            rim = bpy.context.object
+            rim.data.energy = energy
+            rim.data.shape = "DISK"
+            rim.data.size = size
+            rim.data.color = (1, 0.80, 0.57)
+            rim.rotation_euler = (
+                (Vector((0, 0, 1.2)) - rim.location).to_track_quat("-Z", "Y").to_euler()
+            )
     scene.camera = camera
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = str(SOURCE / f"{name}-front-three-quarter.png")
@@ -388,6 +509,21 @@ def build(name, fn):
             assert (
                 o.matrix_world.translation - Vector(loc((x, 1.05, 0.39)))
             ).length < 1e-4, o.matrix_world.translation[:]
+    if name == "gallery-pipes":
+        assert len(objs) == 10 and all(o.parent is None for o in objs)
+        pivots = {
+            f"gauge-needle-{i}": (x, 0.70, 0.043)
+            for i, x in enumerate((-1.28, 0, 1.28))
+        }
+        pivots["sight-fluid"] = (0, 0.245, 0.046)
+        for label, pivot in pivots.items():
+            expected = Matrix.Translation(Vector(loc(pivot)))
+            transform = bpy.data.objects[label].matrix_world
+            assert all((a - b).length < 1e-5 for a, b in zip(transform, expected)), label
+        report["instrument_separation"] = (
+            "Three gauge needles and the sight fluid are separate root meshes with "
+            "identity rotation and axle or bottom pivots."
+        )
     assert all(
         not n.image or n.image.packed_file
         for m in bpy.data.materials
@@ -516,6 +652,8 @@ def split_existing_instruments():
 
 if os.environ.get("PRESSURE_SPLIT_MODEL"):
     split_existing_instruments()
+elif os.environ.get("PRESSURE_GALLERY_ONLY"):
+    build("gallery-pipes", gallery)
 else:
     build("manifold", manifold)
     if not os.environ.get("PRESSURE_MANIFOLD_ONLY"):

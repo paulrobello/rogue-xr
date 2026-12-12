@@ -1,10 +1,67 @@
 // @vitest-environment node
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SHOWCASE_UPPER_SEED } from '../src/floor/generate.ts';
 import { mountFloorView } from '../src/world/floor-view.ts';
+import { dressPumpMaterials } from '../src/world/pump-materials.ts';
+import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
 describe('Pressure Works on a playable floor', () => {
+  it('keeps real drive gears on visible axles and dresses real gallery pipes with PBR response', async () => {
+    const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), 'P1PE0028');
+    const works = floor.pressure;
+    if (!works) throw new Error('missing pressure works');
+    const load = async (name: string) => {
+      const bytes = await readFile(`public/assets/props/pressure-works/${name}.glb`);
+      return (await nodeGeometryLoader().parseAsync(Uint8Array.from(bytes).buffer, '')).scene;
+    };
+    const drive = await load('pump-drive');
+    const manifold = await load('manifold');
+    works.dress({ 'pump-drive': drive, manifold });
+    works.pump.updateWorldMatrix(true, true);
+    const local = works.pump.matrixWorld.clone().invert();
+    for (const name of ['gear_small', 'gear_medium']) {
+      const shaft = works.pump.getObjectByName(`pressure-drive-${name}-axle`);
+      const gear = works.pump.getObjectByName(name);
+      if (!(shaft instanceof THREE.Mesh) || !gear) throw Error('Missing drive hardware');
+      const from = new THREE.Vector3(shaft.position.x, shaft.position.y, 1);
+      const ray = new THREE.Raycaster(from, new THREE.Vector3(0, 0, -1));
+      manifold.updateMatrixWorld(true);
+      const face = ray.intersectObject(manifold)[0].point.z;
+      const support = new THREE.Box3().setFromObject(shaft).applyMatrix4(local);
+      const wheel = new THREE.Box3().setFromObject(gear).applyMatrix4(local);
+      expect(support.min.z).toBeLessThan(face);
+      expect(support.max.z).toBeGreaterThan(wheel.max.z);
+      expect(support.max.z - wheel.max.z).toBeLessThan(0.03);
+    }
+    const gallery = await load('gallery-pipes');
+    const pipe = gallery.children.find(
+      (n) => n instanceof THREE.Mesh && n.material.name.startsWith('copper'),
+    );
+    if (!(pipe instanceof THREE.Mesh)) throw Error('Missing gallery copper');
+    const map = new THREE.Texture();
+    const pbr = new THREE.MeshStandardMaterial({ map });
+    dressPumpMaterials(
+      { 'gallery-pipes': gallery },
+      {
+        manifest: {
+          'brass-aged': {
+            tileMeters: 0.4,
+            maps: { basecolor: 'base', normal: 'normal', orm: 'orm' },
+          },
+        },
+        materials: new Map([['brass-aged', pbr]]),
+      },
+    );
+    expect(pipe.material.map).toBe(map);
+    for (const name of ['gauge-needle-0', 'sight-fluid']) {
+      const instrument = gallery.getObjectByName(name);
+      if (!(instrument instanceof THREE.Mesh)) throw Error(name);
+      expect(instrument.material.map).toBeNull();
+    }
+    floor.dispose();
+  });
   it('retains original saved layouts and only adds new rooms to a current floor', () => {
     for (const contentVersion of [1, 2, 3]) {
       const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), 'P1PE0028', {

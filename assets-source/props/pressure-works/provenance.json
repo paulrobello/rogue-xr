@@ -1,18 +1,18 @@
 {
   "source": "Original procedural Blender geometry and PBR material colors authored by Codex; no external inputs, images or paid providers.",
-  "blender": "5.3.0 (manifold, accumulator-bank); prior gallery build retains its recorded version",
+  "blender": "5.3.0 (manifold, accumulator-bank), 5.2.2 LTS (gallery-pipes)",
   "validation": "Manifold and accumulator bank reimported in Blender 5.3.0 and geometry budgets checked. For each tank, 36 triangle ray samples at each of two sections verify the socket lies inside the dome and surrounds the neck; triangle BVH intersections verify the lower return fitting contacts both the pipe and plinth. Orthogonal neck profile cuts are in accumulator-bank-contact.svg. Owner headset acceptance and independent creative review remain pending.",
   "sha256": {
-    "scripts/assets/build-pressure-works.py": "3114c5808f2ddfbdfd3f22e67e2bcd1cf4202f53b922e3eda7a48321ea550b4b",
+    "scripts/assets/build-pressure-works.py": "4ba7961825897969039bf9bee1ee7bfb533a0b991ae3ba0eff314863fbb080f2",
     "scripts/assets/pressure_works_check.py": "88fdbf349f104c649ec7f8bb13c18e7828ef7bfdc0f83f3e6a77fa45bcf0b917",
     "public/assets/props/pressure-works/manifold.glb": "a95bdd72eff98b3f6684663ef5edb528eae1b81d3dfe40b152fc1e4665a63556",
     "assets-source/props/pressure-works/manifold.blend": "8de082a8228e69b9b4f524c971f7c330982ef3101e7f67f15c211c1a1ae88813",
     "assets-source/props/pressure-works/manifold.report.json": "94db02df480575bdd6220b2f8476b4f1628c1f911e48a3f6bbc8ca67141fa2c6",
     "assets-source/props/pressure-works/manifold-front-three-quarter.png": "4bd85370ac68576eb17e69b81b5cf0470204d24246d4a48e8f45e84b8fa28a08",
-    "public/assets/props/pressure-works/gallery-pipes.glb": "55f9d8a7ce3adba8c7edbd7c7bfb2644adbc644f5ba821de8309b6584dd33cb9",
-    "assets-source/props/pressure-works/gallery-pipes.blend": "11af06ce92aed213b6c001fad534054b2acc3b73696a2bd058015729596c6444",
-    "assets-source/props/pressure-works/gallery-pipes.report.json": "f346edd6d826fbb6b3039b27627bdd2a8d624e3406567485d50a4e1a6a28f965",
-    "assets-source/props/pressure-works/gallery-pipes-front-three-quarter.png": "910698d62d3af5af414ed0f6b5bcb103ec9fcfe6814615ab02e4846fe86e0b64",
+    "public/assets/props/pressure-works/gallery-pipes.glb": "e20d7daf4e5ac9eea97b2edf83d80c68c7a528e92aea60886d32116c9e629a55",
+    "assets-source/props/pressure-works/gallery-pipes.blend": "52c5c5f34fe9c48c59736c970b12daa6205c782181493a7941089e5440cdedca",
+    "assets-source/props/pressure-works/gallery-pipes.report.json": "d9f5e2eb42f82c18ef24f35f460ae45f17361d60a4469ce36b542ce63ebd054d",
+    "assets-source/props/pressure-works/gallery-pipes-front-three-quarter.png": "ec172d1db552b0ed04946f40bb34e79a694ed396430811ee635d57650b87393b",
     "scripts/assets/build-pressure-accumulator.py": "3390098196549586d640bed0553301c747883e84f77ef7eba9b84c0a984c9618",
     "public/assets/props/pressure-works/accumulator-bank.glb": "628b3bcaab8a70aebf07b34ec7af85378dd8315808f193baf7060b784dc930b5",
     "assets-source/props/pressure-works/accumulator-bank.blend": "7b2ab31e92df00a93ee8f3d35e7d0a558b91574d2595e416b76078e52aeb946d",
@@ -43,6 +43,13 @@
       "outOf": 100,
       "sha256": "5403ee1a1b3e7ad8d55cc8bcaad3664692809838d19b5943366205b4b0b956f1",
       "observation": "The tanks cover the library shelving while preserving wheel and label visibility from the seat."
+    },
+    {
+      "model": "gallery-pipes",
+      "score": 87,
+      "outOf": 100,
+      "sha256": "e20d7daf4e5ac9eea97b2edf83d80c68c7a528e92aea60886d32116c9e629a55",
+      "observation": "The upper main has smooth sides and capped ends. Pipe branches seat in turned couplings. The three gauge faces and sight glass remain readable."
     }
   ],
   "galleryVerification": {
@@ -73,5 +80,12 @@
       "accumulator-bank": "5c7407c445d60034597dcf914b8e656c4819c3794918ca6557dd815eae2d9464"
     },
     "method": "Use PRESSURE_SPLIT_MODEL and PRESSURE_SPLIT_SOURCE_DIR with build-pressure-works.py to split existing authored polygon islands. Source blends come from the recorded commit. Blender 5.2.3 LTS; geometry comparison found identical triangle positions to 0.1 mm. Prior finish and headset evidence above remains associated with its recorded asset hashes."
+  },
+  "galleryRevision": {
+    "build": "PRESSURE_GALLERY_ONLY=1 blender -b --factory-startup -t 3 --python-exit-code 1 -P scripts/assets/build-pressure-works.py",
+    "glbSha256": "e20d7daf4e5ac9eea97b2edf83d80c68c7a528e92aea60886d32116c9e629a55",
+    "model": "gpt-6.3-astra (high)",
+    "validation": "Two identical GLB exports. Reimported 10 named roots with the original three needle pivots and fluid pivot. The main has 24 radial segments, smooth sides and flat end caps.",
+    "ownerReview": "pending"
   }
 }

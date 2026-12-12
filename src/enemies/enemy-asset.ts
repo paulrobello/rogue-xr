@@ -27,6 +27,7 @@ export const SHIPPED_ENEMY_MODELS = [
   'null-crown-auditor',
   'mortar-scarab',
   'lantern-bailiff',
+  'trellis-keeper',
   'copper-scorpion',
   'chime-heron',
 ] as const satisfies readonly EnemyKind[];

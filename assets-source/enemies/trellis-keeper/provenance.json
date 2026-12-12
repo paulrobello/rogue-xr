@@ -1,0 +1,131 @@
+{
+  "pieceId": "trellis-keeper",
+  "version": 1,
+  "route": "Original Blender rig from the approved base, packaged from the reviewed export for local testing.",
+  "generator": {
+    "path": "scripts/assets/build-trellis-keeper.py",
+    "sha256": "2f484d854afbc32b6dfad81b6bf9c638229c3ce7c84a037858e83e0d9ac01269",
+    "bytes": 28321
+  },
+  "blender": "5.2.2 LTS",
+  "budgets": {
+    "triangles": 22588,
+    "materials": 4,
+    "bones": 23,
+    "maxInfluences": 1,
+    "glbBytes": 1688804
+  },
+  "derivedFiles": [
+    {
+      "path": "public/assets/enemies/trellis-keeper/trellis-keeper.glb",
+      "sha256": "c0aff4bc245b5e3ee59375b6271911aef1f26a64fa350a434a21e7d4d33e18e4",
+      "bytes": 1688804
+    },
+    {
+      "path": "public/assets/enemies/trellis-keeper/trellis-keeper.manifest.json",
+      "sha256": "575accc0cd2387fbc173f72d926490311d80aed47f8c6f17f99770dfbea0c60a",
+      "bytes": 3581
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/assets/build-trellis-keeper-base.py",
+      "sha256": "3003b27176e5989a490ca8aa7b6864d98e0f723c388b5cd21c3797774cb1c7fe",
+      "bytes": 18017
+    },
+    {
+      "path": "scripts/assets/build-spring-hound.py",
+      "sha256": "432c7c8a1218564bef7c697dee7ff76225fa2915bdb3e454d4960723ddfad8ba",
+      "bytes": 105430
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/base/trellis-keeper-base.blend",
+      "sha256": "6825c6ac3c3ca23f5e1357d30e55e2534e44009caf85ea6ed4997f4ec7679e18",
+      "bytes": 212780
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/base/trellis-keeper-base.glb",
+      "sha256": "10abf45b2ec01a79ca6890aec1dd5c8baefa4baf8f24f75bf1f98a5dab3d200c",
+      "bytes": 671136
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/base/visual-review.json",
+      "sha256": "0942622be2b1e1eea422ebd2caabbe8ebf40b3e8c1254c56f3f7cad8ea18db0e",
+      "bytes": 685
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/trellis-keeper.blend",
+      "sha256": "e95a0641c0d4dd1aa779b5bc73b65af2e7d80184de95547c7f224942f4f74c53",
+      "bytes": 1017517
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/trellis-keeper.glb",
+      "sha256": "c0aff4bc245b5e3ee59375b6271911aef1f26a64fa350a434a21e7d4d33e18e4",
+      "bytes": 1688804
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/trellis-keeper.manifest.json",
+      "sha256": "575accc0cd2387fbc173f72d926490311d80aed47f8c6f17f99770dfbea0c60a",
+      "bytes": 3581
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/reimport-report.json",
+      "sha256": "f2e53123985714d9f59c391ea16457bde128caf3c580ef00c196ce52d9a05ccd",
+      "bytes": 9278
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/review-contact-sheet.png",
+      "sha256": "e03225e36014c6afd3ab96f99d1196d0ba3291c346cb674cccd884def4184b9f",
+      "bytes": 1618226
+    },
+    {
+      "path": "assets-source/enemies/trellis-keeper/staging/runtime/review-moves.mp4",
+      "sha256": "32500f1a99fb3dd6bd948a384fd3701643e8f3c97b6cdfe80efdfeeea6dedbd8",
+      "bytes": 382698
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/concepts/trellis-keeper/trellis-keeper.png",
+      "sha256": "85776601e055218254313a3dbf85a243d41bacb1a7fced5cd7fdb4479d87458f",
+      "bytes": 4406969
+    }
+  ],
+  "validation": {
+    "pass": true,
+    "checks": [
+      "Staged asset check and clean reimport",
+      "GLB matches the independent rig review",
+      "Original generator, helper, concept, base and rig hashes verified"
+    ]
+  },
+  "approvals": [
+    {
+      "gate": "base",
+      "status": "approved",
+      "notes": "Approved for rig review on November 21, 2026."
+    },
+    {
+      "gate": "independent visual score",
+      "score": 87,
+      "reference": "docs/enemy-rig-batch-review.md",
+      "glbSha256": "c0aff4bc245b5e3ee59375b6271911aef1f26a64fa350a434a21e7d4d33e18e4"
+    },
+    {
+      "gate": "owner rig and clips",
+      "status": "pending"
+    },
+    {
+      "gate": "independent visual score",
+      "status": "reviewed",
+      "glbSha256": "c0aff4bc245b5e3ee59375b6271911aef1f26a64fa350a434a21e7d4d33e18e4",
+      "score": 88,
+      "outOf": 100,
+      "who": "Astra 6.3 (high)",
+      "when": "2026-12-12",
+      "notes": "The full actor and lit pod are visible across the table in DNGS80EC Conservatory room 2."
+    }
+  ]
+}

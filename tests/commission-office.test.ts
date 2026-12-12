@@ -51,3 +51,43 @@ it('mounts separate supported pickups, presents the stamp on read, and flies onl
   office.dispose();
   world.dispose();
 });
+
+it('connects each tilted recovery tray to the wall after the spring is removed', () => {
+  const facings = new Set<number>();
+  for (const seed of ['DNGS80EC', 'SPIRE002', 'SPIRE003']) {
+    const world = buildFloorWorld(playableFloorPlan(seed, 42));
+    const office = CommissionOffice.mount(world, art(), 1, 'recovery');
+    if (!office) throw Error('Missing office');
+    for (const { node, room } of office.springs) {
+      node.visible = false;
+      const tray = node.parent;
+      const perch = tray?.parent;
+      const support = perch?.getObjectByName('spring-perch-bracket');
+      if (!tray || !perch || !(support instanceof THREE.Mesh)) throw Error('Missing bracket');
+      facings.add(perch.rotation.y);
+      const surfaces = world.roomGroups[room].children.filter((o) => o !== perch);
+      const origin = perch.localToWorld(new THREE.Vector3(0, 0, 0.63));
+      const ray = new THREE.Raycaster(
+        origin,
+        perch.getWorldDirection(new THREE.Vector3()).negate(),
+      );
+      const wall = ray.intersectObjects(surfaces)[0].point;
+      const back = new THREE.Box3().setFromBufferAttribute(support.geometry.attributes.position).min
+        .z;
+      expect(back).toBeCloseTo(perch.worldToLocal(wall).z, 2);
+      for (const x of [-0.1, 0.1]) {
+        const underside = tray.localToWorld(new THREE.Vector3(x, -0.035, -0.05));
+        const probe = new THREE.Raycaster(
+          underside.setY(underside.y + 0.05),
+          new THREE.Vector3(0, -1, 0),
+          0,
+          0.05,
+        );
+        expect(probe.intersectObject(support).length).toBeGreaterThan(0);
+      }
+    }
+    office.dispose();
+    world.dispose();
+  }
+  expect(facings.size).toBe(4);
+});

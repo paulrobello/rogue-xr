@@ -47,20 +47,24 @@ function projectMachineUvs(mesh: THREE.Mesh, tileMeters: number): void {
 
 export function dressPumpMaterials(art: PressureArt, set: PbrSet): void {
   for (const [name, assembly] of Object.entries(art)) {
-    if (name === 'gallery-pipes' || !assembly) continue;
+    if (!assembly) continue;
     assembly.updateMatrixWorld(true);
     const dressed = new Set<THREE.Material>();
     assembly.traverse((mesh) => {
       if (!(mesh instanceof THREE.Mesh) || !(mesh.material instanceof THREE.MeshStandardMaterial))
         return;
-      const material = mesh.material;
-      const finish = FINISHES[material.name];
+      // Gallery needles and fluid share materials with the fixed pipes in the GLB.
+      const gallery = name === 'gallery-pipes';
+      if (gallery && !mesh.name.startsWith('body-')) return;
+      const finish = FINISHES[mesh.material.name.replace(/\.\d+$/, '')];
       if (!finish) return;
       const slot =
         finish === 'wood' ? 'walnut' : finish === 'brass' ? 'brass-polished' : 'brass-aged';
       const source = set.materials.get(slot);
       if (!source) return;
       projectMachineUvs(mesh, set.manifest[slot].tileMeters);
+      const material = gallery ? mesh.material.clone() : mesh.material;
+      if (gallery) mesh.material = material;
       if (dressed.has(material)) return;
       dressed.add(material);
       material.map = source.map;

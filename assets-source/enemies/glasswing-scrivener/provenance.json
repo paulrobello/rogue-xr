@@ -4,45 +4,46 @@
   "route": "Procedural original Blender geometry, rig, and keyed clips from approved concept.",
   "generator": {
     "path": "scripts/assets/build-foundry-enemies.py",
-    "sha256": "0f6e6efd527cb7d28a642f4db53de1f6f41598f6f4af97ce4d6847b96f83fe23",
-    "bytes": 25377
+    "sha256": "a7fe2fa52b442973ec5334d63eb00d4461513d78e58f0e5872539d08c0f73c16",
+    "bytes": 37796
   },
   "authoringAgent": {
-    "harness": "Codex delegated Blender author"
+    "harness": "Codex delegated Blender author",
+    "model": "gpt-6.3-astra (high)"
   },
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "derivedFiles": [
     {
       "path": "public/assets/enemies/glasswing-scrivener/glasswing-scrivener.glb",
-      "sha256": "9077abb1b0de7b85e8ebcb1d5652ae02f882483d9e938f6cc60ec121fa095356",
-      "bytes": 507416
+      "sha256": "d3bed212e7e625555f61f8c8404cb540e52b9da87c42e7b6e4e34c8392be6372",
+      "bytes": 518516
     },
     {
       "path": "public/assets/enemies/glasswing-scrivener/glasswing-scrivener.manifest.json",
-      "sha256": "ea161f52b507e1d8d640978553173d1da5e8f21063ab9c5c75124c661866b4af",
+      "sha256": "a282bb4250644f69a1d7f3e89421562e5abbe45f91ab0a634a4205be8c062712",
       "bytes": 2490
     }
   ],
   "sourceFiles": [
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/glasswing-scrivener.blend",
-      "sha256": "80dd818d3ac713f675648e3bf05669a740ed74ece94bafc5551f06aa6c78c1d9",
-      "bytes": 327255
+      "sha256": "c1e026ceb047cb9f490123dca7f3ead994e16b3a03f6dd024cff3f5ea2d91acd",
+      "bytes": 349841
     },
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/provenance.json",
-      "sha256": "99deba42e94112261788782682c32056fb976bbb30c2ab197da058470a75aa1d",
-      "bytes": 2022
+      "sha256": "160ae8919a2e0c32357899234410c395e7e98a3ecd9cbe6bddb0243c7b1e9561",
+      "bytes": 2527
     },
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/reimport.json",
-      "sha256": "7a189810ea9217ff5fd58a2558ab6c3d652190bb8ee814b4c46b93db598c9cb0",
-      "bytes": 1820
+      "sha256": "1695707a6cdda3b689e10302fe7bef137dde5f62287dd4658cda12d0771bbd3c",
+      "bytes": 1904
     },
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/pose-frames.json",
-      "sha256": "0a204bb82b1547ae2fcd3ea7919e28c9b1c5c2c97acad991b91d05cd7cadec11",
-      "bytes": 549
+      "sha256": "3176338113f7406a2da316d960d881f8b40eafe4d3e76da427cf225fe119eadc",
+      "bytes": 807
     },
     {
       "path": "scripts/assets/build-spring-hound.py",
@@ -50,9 +51,9 @@
       "bytes": 105430
     },
     {
-      "path": "scripts/assets/render-foundry-polish.py",
-      "sha256": "af8058f42b1e26f1bd98d5dc3b30e2db35fa9a68e5fb10e8251032ea8a8b7d48",
-      "bytes": 3060
+      "path": "scripts/assets/render-foundry-revision.py",
+      "sha256": "243a20f49167adf384788b3b83b857c37412e0b0324e03f923919678495ec150",
+      "bytes": 4206
     }
   ],
   "references": [
@@ -65,59 +66,69 @@
   "reviewEvidence": [
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/renders/idle.png",
-      "sha256": "60bdd64fe6d006ac772f3f105789deaa92cd7422ef5374583c4c3d2238487c46",
-      "bytes": 463710
-    },
-    {
-      "path": "assets-source/enemies/glasswing-scrivener/staging/renders/intent-cross-out.png",
-      "sha256": "4e32233a6cfa6d817e64cce9bfa4a9834a3f3f73e4b55da438bd94b867c04b0d",
-      "bytes": 464986
+      "sha256": "c36f77ac7467228348187be5879319a464fe918690b8e5c959e28127904cddf1",
+      "bytes": 485085
     },
     {
       "path": "assets-source/enemies/glasswing-scrivener/staging/renders/intent-proof.png",
-      "sha256": "cc3a966a32cf173fb1490cd676dc364b625c024331de2e403361b3ff74e32c26",
-      "bytes": 425542
+      "sha256": "8726e7249ba20e59b36420ddfe2b6a399f55f0d88d84f46cf8a0871e68ada11b",
+      "bytes": 467693
+    },
+    {
+      "path": "assets-source/enemies/glasswing-scrivener/staging/renders/intent-cross-out.png",
+      "sha256": "7afe2cf24aa4f8402cc6d6680f5453aa2e5d6a172d405e50fc46117e11ec91ed",
+      "bytes": 487242
+    },
+    {
+      "path": "assets-source/enemies/glasswing-scrivener/staging/side/idle.png",
+      "sha256": "470cde10512b4d1fa1ddc491cc68b2feb2f6e1428b33208796ceee33c1bf8be6",
+      "bytes": 467086
+    },
+    {
+      "path": "assets-source/enemies/glasswing-scrivener/staging/side/intent-proof.png",
+      "sha256": "760c7faa35215349bd0598b8cfae7692d352cbbe015bd8b415e7c373e9b16b85",
+      "bytes": 464552
     }
   ],
   "license": "Original procedural Blender work; concept reference is user-provided and approved.",
   "validation": {
     "pass": true,
-    "scope": "Technical export and Blender reimport passed. Clip floor bounds were sampled separately on the skinned runtime asset. The final actors were exercised in desktop combat. Physical Quest playtest feedback on these revised models is pending.",
+    "scope": "Blender reimport, skinned pose sampling and rendered pose checks. Owner review remains open.",
     "sampledPoses": {
-      "glbSha256": "9077abb1b0de7b85e8ebcb1d5652ae02f882483d9e938f6cc60ec121fa095356",
-      "method": "Three.js GLTFLoader, skinned vertex bounds in actor space sampled at 24 fps through every clip including endpoints. The Levy clip also has a sample at 0.6 seconds.",
+      "glbSha256": "d3bed212e7e625555f61f8c8404cb540e52b9da87c42e7b6e4e34c8392be6372",
+      "method": "Three.js GLTFLoader, skinned vertex bounds in actor space at 24 fps including both endpoints.",
       "clips": {
         "attack": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "death": {
-          "minY": -7e-05,
-          "maxY": 1.75681
+          "minY": -0.00007,
+          "maxY": 1.7551
         },
         "frozen": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "hit": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "idle": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "intent-cross-out": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "intent-inscribe": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         },
         "intent-proof": {
           "minY": 0,
-          "maxY": 1.73539
+          "maxY": 1.73355
         }
       }
     }
@@ -162,13 +173,23 @@
     },
     {
       "gate": "independent visual score",
-      "status": "reviewed",
+      "status": "historical review of previous GLB",
       "glbSha256": "9077abb1b0de7b85e8ebcb1d5652ae02f882483d9e938f6cc60ec121fa095356",
       "score": 90,
       "outOf": 100,
       "who": "Independent Astra visual review",
       "when": "2026-11-18",
       "evidence": "Current reimported GLB and seated pose renders; see staging/pose-frames.json."
+    },
+    {
+      "gate": "independent visual score",
+      "status": "reviewed",
+      "glbSha256": "d3bed212e7e625555f61f8c8404cb540e52b9da87c42e7b6e4e34c8392be6372",
+      "score": 85,
+      "outOf": 100,
+      "who": "Astra 6.3 (high)",
+      "when": "2026-12-12",
+      "notes": "Both sets of wing veins sit against the panes in side views. A small dark patch remains on the dorsal shell."
     }
   ]
 }

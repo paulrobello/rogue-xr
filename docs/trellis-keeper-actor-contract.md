@@ -2,7 +2,7 @@
 
 The Trellis Keeper is a seeded solo Conservatory opponent. Its arched trellis body exposes a seed-pod lamp and the two pruning arms have separate hinges. The front, side and back views show the same neutral assembly for owner review. [Concept sheet](../assets-source/concepts/trellis-keeper/trellis-keeper.png)
 
-The deployed game uses the standard combat stand-in until the model, rig and clips are accepted. New Conservatory runs can choose either the Owl or the Keeper. Earlier saves and the showcase keep the Owl. Seed `TRE10002` places the Keeper in Conservatory room 1 and opens with Trellis Brace.
+The game loads the rigged Keeper for Conservatory encounters. The original room showcase keeps the Owl. Seed `TRE10002` places the Keeper in Conservatory room 1 and opens with Trellis Brace. The dungeon showcase `DNGS80EC` places it in room 2.
 
 ## Combat and tells
 

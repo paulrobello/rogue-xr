@@ -4,45 +4,46 @@
   "route": "Procedural original Blender geometry, rig, and keyed clips from approved concept.",
   "generator": {
     "path": "scripts/assets/build-foundry-enemies.py",
-    "sha256": "0f6e6efd527cb7d28a642f4db53de1f6f41598f6f4af97ce4d6847b96f83fe23",
-    "bytes": 25377
+    "sha256": "a7fe2fa52b442973ec5334d63eb00d4461513d78e58f0e5872539d08c0f73c16",
+    "bytes": 37796
   },
   "authoringAgent": {
-    "harness": "Codex delegated Blender author"
+    "harness": "Codex delegated Blender author",
+    "model": "gpt-6.3-astra (high)"
   },
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "derivedFiles": [
     {
       "path": "public/assets/enemies/furnace-mite/furnace-mite.glb",
-      "sha256": "db5f8f497a45270f513ad2fd596a76ee11ac4f8c654c23489477a67dd8da688a",
-      "bytes": 384248
+      "sha256": "197f4c438c974b167473a50c105fdc007a135745136c94d4a56ba78f01bbb7e6",
+      "bytes": 1104792
     },
     {
       "path": "public/assets/enemies/furnace-mite/furnace-mite.manifest.json",
-      "sha256": "2ff972841e9be67b4122929a42dbf1ac99c3ed151d760a9f98e31d904bbc9060",
-      "bytes": 2400
+      "sha256": "ad61e4804ff9c5f5ed4ff58960be6434ca99bf9ebec68ae1b40ee90a1159f549",
+      "bytes": 2402
     }
   ],
   "sourceFiles": [
     {
       "path": "assets-source/enemies/furnace-mite/staging/furnace-mite.blend",
-      "sha256": "765b0584eeb90b6b44ac73b3266055f0148847fde0583056a80e9f9ca6d2d76f",
-      "bytes": 264737
+      "sha256": "2529b3a5cc53665e48f6bbc7f790fd1133c192c531ed35166619dbdaf86acd15",
+      "bytes": 749276
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/provenance.json",
-      "sha256": "7d87e413ab9fcaa0a87f2f1c5b48dce22311f5a91fbcbe7c423643ffc8f3295a",
-      "bytes": 2036
+      "sha256": "5bc2cbd9cd52ec71d916a05601a91d55ee70283a3a080099d088ee9edbfa32b0",
+      "bytes": 2037
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/reimport.json",
-      "sha256": "bf536b6968f139a49d375e27a1b47120155c7eef73465d01b24658023bf282d9",
-      "bytes": 1835
+      "sha256": "ffe9f76101aff8e30dd4b2c98dfc9427c7b0b1cd8f2be2d608715333e2d5442f",
+      "bytes": 1836
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/pose-frames.json",
-      "sha256": "29925628930892fa9091bc3aad2c5ec2572200de113903ecfce6520abf00d9a7",
-      "bytes": 943
+      "sha256": "3421fc736af8c0ac85bdf54fe7e9059ad42259ebc503adc7a19c333e0ddf4f3e",
+      "bytes": 1164
     },
     {
       "path": "scripts/assets/build-spring-hound.py",
@@ -50,9 +51,9 @@
       "bytes": 105430
     },
     {
-      "path": "scripts/assets/render-foundry-polish.py",
-      "sha256": "af8058f42b1e26f1bd98d5dc3b30e2db35fa9a68e5fb10e8251032ea8a8b7d48",
-      "bytes": 3060
+      "path": "scripts/assets/render-foundry-revision.py",
+      "sha256": "243a20f49167adf384788b3b83b857c37412e0b0324e03f923919678495ec150",
+      "bytes": 4206
     }
   ],
   "references": [
@@ -64,80 +65,85 @@
   ],
   "reviewEvidence": [
     {
-      "path": "assets-source/enemies/furnace-mite/staging/renders/attack-impact.png",
-      "sha256": "af41accacbfc98ef3ea5a8a2b3a94713ac3a5a8f88926cae84d07520a6797fe3",
-      "bytes": 383623
-    },
-    {
-      "path": "assets-source/enemies/furnace-mite/staging/renders/attack.png",
-      "sha256": "6613a5c69c21ea322313a826db1e89127c39ebfd1cbb27b1fc454791a0eaabc4",
-      "bytes": 387241
-    },
-    {
       "path": "assets-source/enemies/furnace-mite/staging/renders/idle.png",
-      "sha256": "3141569b99ae9afe299de5386d6407669536220eb3f2fb508f9aeeaa4e78be46",
-      "bytes": 388681
-    },
-    {
-      "path": "assets-source/enemies/furnace-mite/staging/renders/intent-clink.png",
-      "sha256": "258fb6252535de01580f5f61417e9acea526c8543f6a09d5aeb674700d04fe83",
-      "bytes": 386928
+      "sha256": "11138c3245ccccf89a234a07a4e6bbd2d31852c2645dc39f2ae92cc70016a02e",
+      "bytes": 521820
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/renders/intent-double-spark.png",
-      "sha256": "462d9fe5d1759b2ba4ad832973bdfe6ffc97829ff27381d557ce4e31984e3ffb",
-      "bytes": 389128
+      "sha256": "acd8f598a981794e13171a4f0e67daec1c834e0fabb5495f1456f9e9f349eb3f",
+      "bytes": 513920
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/renders/intent-stoke.png",
-      "sha256": "4d6f0f0a253148deb84fc85b97d026fc3a7ff4c5cc92503122ae76e2368bde86",
-      "bytes": 389253
+      "sha256": "5705ef27a33900911d694250fb48a9feda8ecf17f35f7e9cc9c489b0dcd87e84",
+      "bytes": 518036
+    },
+    {
+      "path": "assets-source/enemies/furnace-mite/staging/renders/intent-clink.png",
+      "sha256": "59a996467a5d55419c404eb22a567a02a76ff87f1a21aba442a8f77d4b365e70",
+      "bytes": 519319
+    },
+    {
+      "path": "assets-source/enemies/furnace-mite/staging/renders/attack.png",
+      "sha256": "833f9b52a5da65e650f0a2c892542aadcf0e7a0edcdc357e31abc9431c66dbb0",
+      "bytes": 512366
+    },
+    {
+      "path": "assets-source/enemies/furnace-mite/staging/renders/attack-impact.png",
+      "sha256": "367a2eb70a768e698ef7fcd9419c0c74073b1208968cc56408719cb52814ed24",
+      "bytes": 506101
     },
     {
       "path": "assets-source/enemies/furnace-mite/staging/variant-single/idle.png",
-      "sha256": "87401f78bd7688b7e7bdb57771a0af495f2a65c5db866df50163cc264d066d95",
-      "bytes": 389686
+      "sha256": "5912e1dc498d86286208529195f3a98553293279f5aeff283013ca58c226f53c",
+      "bytes": 523073
+    },
+    {
+      "path": "assets-source/enemies/furnace-mite/staging/variant-single/three-quarter.png",
+      "sha256": "f28f488b9bd79febbdecc2f3dbdd3ab3ce40e4560983f6b8c695016cc91c1d07",
+      "bytes": 522656
     }
   ],
   "license": "Original procedural Blender work; concept reference is user-provided and approved.",
   "validation": {
     "pass": true,
-    "scope": "Technical export and Blender reimport passed. Clip floor bounds were sampled separately on the skinned runtime asset. The final actors were exercised in desktop combat. Physical Quest playtest feedback on these revised models is pending.",
+    "scope": "Blender reimport, skinned pose sampling and rendered pose checks. Owner review remains open.",
     "sampledPoses": {
-      "glbSha256": "db5f8f497a45270f513ad2fd596a76ee11ac4f8c654c23489477a67dd8da688a",
-      "method": "Three.js GLTFLoader, skinned vertex bounds in actor space sampled at 24 fps through every clip including endpoints. The Levy clip also has a sample at 0.6 seconds.",
+      "glbSha256": "197f4c438c974b167473a50c105fdc007a135745136c94d4a56ba78f01bbb7e6",
+      "method": "Three.js GLTFLoader, skinned vertex bounds in actor space at 24 fps including both endpoints.",
       "clips": {
         "attack": {
           "minY": 0,
-          "maxY": 1.23846
+          "maxY": 1.23562
         },
         "death": {
-          "minY": -0.00027,
-          "maxY": 1.23578
+          "minY": -0.0004,
+          "maxY": 1.24943
         },
         "frozen": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         },
         "hit": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         },
         "idle": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         },
         "intent-clink": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         },
         "intent-double-spark": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         },
         "intent-stoke": {
           "minY": 0,
-          "maxY": 1.21489
+          "maxY": 1.20904
         }
       }
     }
@@ -192,7 +198,7 @@
     },
     {
       "gate": "independent visual score",
-      "status": "reviewed",
+      "status": "historical review of previous GLB",
       "glbSha256": "db5f8f497a45270f513ad2fd596a76ee11ac4f8c654c23489477a67dd8da688a",
       "score": 89,
       "outOf": 100,
@@ -200,6 +206,16 @@
       "when": "2026-11-18",
       "evidence": "Current reimported GLB and seated pose renders; see staging/pose-frames.json.",
       "notes": "Double Spark, Stoke and Clink show two, one and no lit cores from the seat, including at about 50 pixels. Warning and strike remain fairly similar."
+    },
+    {
+      "gate": "independent visual score",
+      "status": "reviewed",
+      "glbSha256": "197f4c438c974b167473a50c105fdc007a135745136c94d4a56ba78f01bbb7e6",
+      "score": 91,
+      "outOf": 100,
+      "who": "Astra 6.3 (high)",
+      "when": "2026-12-12",
+      "notes": "The single ruby and paired ivory bands, shutter positions, legs and joint details are distinct at combat distance."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "vertices": 13608,
-  "triangles": 10684,
+  "vertices": 11547,
+  "triangles": 11836,
   "materials": 6,
   "runtime_bounds_min": [
     -1.6200000047683716,
@@ -9,11 +9,11 @@
   ],
   "runtime_bounds_max": [
     1.619999885559082,
-    2.2130000591278076,
-    0.053000058978796005
+    2.217000722885132,
+    0.05300072953104973
   ],
-  "sha256": "55f9d8a7ce3adba8c7edbd7c7bfb2644adbc644f5ba821de8309b6584dd33cb9",
-  "blender": "5.2.3 LTS",
-  "provenance": "Original procedural geometry by Codex, no external inputs or textures.",
-  "instrument_separation": "Existing authored polygon islands separated at original rest positions; identity rotation and axle or bottom pivots."
+  "instrument_separation": "Three gauge needles and the sight fluid are separate root meshes with identity rotation and axle or bottom pivots.",
+  "sha256": "e20d7daf4e5ac9eea97b2edf83d80c68c7a528e92aea60886d32116c9e629a55",
+  "blender": "5.2.2 LTS",
+  "provenance": "Original procedural geometry by Codex, no external inputs or textures."
 }

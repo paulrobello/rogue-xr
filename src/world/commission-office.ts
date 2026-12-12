@@ -7,8 +7,10 @@ import {
   COMMISSION_TITLES,
   type CommissionKind,
 } from '../rules/commissions.ts';
+import { dressFixture, fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
+import type { PbrSet } from './materials.ts';
 import { findPuzzleMount, kitPart, type PuzzleMount } from './puzzle-placement.ts';
 
 type Spring = 0 | 1 | 2;
@@ -55,7 +57,12 @@ export class CommissionOffice {
   private readonly caption: CanvasLabel | null;
   private readonly fixtures: THREE.Object3D[] = [];
   private readonly clear: (() => void)[] = [];
-  private readonly materials: THREE.Material[] = [];
+  private readonly timber = new THREE.MeshStandardMaterial({ color: 0xd3b494, roughness: 0.78 });
+  private readonly brass = new THREE.MeshStandardMaterial({
+    color: 0xdeb979,
+    roughness: 0.49,
+    metalness: 0.6,
+  });
   private readonly geometry: THREE.BufferGeometry[] = [];
   private readonly cast = new THREE.Raycaster();
   private readonly box = new THREE.Box3();
@@ -170,14 +177,16 @@ export class CommissionOffice {
     root.updateWorldMatrix(true, true);
     this.fixtures.push(root);
   }
+  dress(set: PbrSet, environment: THREE.Texture | null): void {
+    dressFixture(set, environment, [
+      [this.timber, 'walnut'],
+      [this.brass, 'brass-aged'],
+    ]);
+  }
   private shelf(w: number, h: number, d: number): THREE.Mesh {
-    if (!this.materials.length)
-      this.materials.push(
-        new THREE.MeshStandardMaterial({ color: 0x735537, roughness: 0.55, metalness: 0.54 }),
-      );
-    const geometry = new THREE.BoxGeometry(w, h, d);
+    const geometry = fixtureBox(w, h, d, 0, 0, 0, 0.006);
     this.geometry.push(geometry);
-    return new THREE.Mesh(geometry, this.materials[0]);
+    return new THREE.Mesh(geometry, this.timber);
   }
   private mountSpring(art: THREE.Object3D, spring: Spring, site: PuzzleMount): void {
     const mount = new THREE.Group();
@@ -189,11 +198,32 @@ export class CommissionOffice {
     const top = this.shelf(0.32, 0.035, 0.235);
     top.position.y = -0.018;
     tray.add(top);
+
+    // The wall probe and center are room-local, but the shelf extends along mount-local +Z.
+    const normal = new THREE.Vector3(Math.sin(site.yaw), 0, Math.cos(site.yaw));
+    const wall = site.wallSurface.clone().sub(site.center).dot(normal);
+    // The dado can project farther than the panel at the probe height.
+    const front = Math.max(wall + 0.035, 0.025);
+    const back = wall - 0.003;
+    const plate = fixtureBox(0.32, 0.23, front - back, 0, -0.315, (front + back) / 2, 0.009);
+    const pieces = [plate];
     for (const x of [-0.1, 0.1]) {
-      const bracket = this.shelf(0.025, 0.11, 0.17);
-      bracket.position.set(x, -0.32, 0.14);
-      mount.add(bracket);
+      const rear = front - 0.008;
+      const depth = 0.24 - rear;
+      pieces.push(fixtureBox(0.032, 0.045, depth, x, -0.323, rear + depth / 2, 0.005));
+      pieces.push(fixtureBox(0.032, 0.081, 0.053, x, -0.286, 0.14, 0.005));
+      for (const y of [-0.237, -0.392])
+        pieces.push(
+          new THREE.CylinderGeometry(0.012, 0.014, 0.012, 6)
+            .rotateX(Math.PI / 2)
+            .translate(x, y, front + 0.003),
+        );
     }
+    const supports = fixtureGeometry(pieces);
+    this.geometry.push(supports);
+    const bracket = new THREE.Mesh(supports, this.brass);
+    bracket.name = 'spring-perch-bracket';
+    mount.add(bracket);
     const node = kitPart(art, 'ReturnSpring' + (spring + 1)).clone(true);
     tray.add(node);
     this.attach(mount, site);
@@ -326,6 +356,7 @@ export class CommissionOffice {
     this.paper?.dispose();
     this.caption?.dispose();
     for (const g of this.geometry) g.dispose();
-    for (const m of this.materials) m.dispose();
+    this.timber.dispose();
+    this.brass.dispose();
   }
 }

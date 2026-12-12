@@ -15,4 +15,20 @@ This is a playable combat and puzzle route. Room numbers are visible from the ra
 | 3 | 0 → 2 | Trellis Keeper. The Looking-glass archive is through the puzzle door to room 6. |
 | 3 | 0 → 9 or 0 → 1 → 3 → 4 → 11 | Borrowed Light and Drum Gallery remain available for comparison. The stone skylight uses the same modular kit. |
 
-Mortar Scarab and Lantern Bailiff use their authored combat models. Trellis Keeper uses a stand-in. The route shows the waking armory variant. To compare the static parade display, choose the existing **Armory parade display · ARM0R003** preset.
+Mortar Scarab, Lantern Bailiff and Trellis Keeper use their authored combat models. The route shows the waking armory variant. To compare the static parade display, choose the existing **Armory parade display · ARM0R003** preset.
+
+## December 12 Quest follow-up
+
+The [enemy comparisons](verification/quest-1212-actors.jpg) and [fixture comparisons](verification/quest-1212-fixtures.jpg) pair the original Quest reports on the left with revised three.js game views on the right. The revised views are desktop captures. Physical headset review is pending.
+
+| Report | Where to check on `DNGS80EC` | Verified change |
+| --- | --- | --- |
+| 1 | Conservatory room 2 | The Keeper loads the 23-joint rig and exposes both Double Cut contacts. The combat view showed the animated hook-jab tell. |
+| 2 | Lower Works room 15 | The reservoir has supported valves, a moving pointer and a visible service sequence. Selecting the chest while still holding the key leaves the reward untouched. |
+| 3 | Pump Room | Two stepped journals run from the case through the gear bores. A pad supports the outer journal across the stepped edge. |
+| 4 | Pipe Gallery | Smooth copper mains, capped ends and turned sleeves keep the gauge needles and sight fluid independent. |
+| 5 | Lower Works room 2 | Both Furnace Mites have fitted enamel bands, cast shutters, visible furnace slots and articulated legs. |
+| 6 | Lower Works room 4 | The wing veins follow the glass across 1,020 sampled locations. Both surfaces use the same rigid wing joint. |
+| 7 | Lower Works recovery shelves | A brass plate and paired supports connect each tilted tray to its wall. Pick up the spring to inspect the back and side. |
+
+For this seed, fill to mark 1, drain to 0, refill to 1, then take the key. Select the padlock, then the lid. The old lock check allowed the run to record an opened chest while the physical lock still prevented the lid from moving. The new check waits for the padlock to release. The [reward sequence](verification/quest-1212-reward.jpg) shows the result. Desktop and emulated Quest controller tests both restored the pending Counterweight card after Continue and added it to the deck exactly once.

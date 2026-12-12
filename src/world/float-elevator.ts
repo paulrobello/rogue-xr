@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import type { Box } from '../content/rooms.ts';
+import { PALETTE } from '../palette.ts';
 import {
   FLOAT_SERVICE_READY,
   type FloatElevatorControl,
@@ -10,9 +11,11 @@ import {
   readFloatElevator,
 } from '../rules/float-elevator.ts';
 import { ClockInscription } from './clock-inscription.ts';
+import { dressFixture, fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import type { Coffer } from './loot.ts';
+import type { PbrSet } from './materials.ts';
 import { findPuzzleMount } from './puzzle-placement.ts';
 
 type Pick = { readonly action: FloatElevatorControl; readonly distance: number };
@@ -61,7 +64,7 @@ class FloatServiceNote {
       ctx.moveTo(36, 120);
       ctx.lineTo(w - 48, 122);
       ctx.stroke();
-      ctx.font = '30px Georgia, serif';
+      ctx.font = 'bold 36px Georgia, serif';
       ctx.fillText(line1, 36, 174, w - 72);
       ctx.fillText(line2, 36, 227, w - 72);
       ctx.font = 'italic 26px Georgia, serif';
@@ -87,6 +90,10 @@ const LEVEL_STEP = 0.265;
 const LOAD_RISE = 0.166;
 const HATCH_HALF_HEIGHT = 0.116;
 const HATCH_ANGLE = 0.59;
+const GAUGE_X = 0.397;
+const GAUGE_WIDTH = 0.194;
+const GAUGE_HEIGHT = 1.28;
+const VALVE_Y = 1.076;
 const waterHeight = (level: number): number => WATER_LOW + LEVEL_STEP * level;
 const loadHeight = (level: number): number => waterHeight(level) + LOAD_RISE;
 
@@ -107,7 +114,7 @@ export class FloatElevator {
   private readonly resources: { dispose(): void }[] = [];
   private readonly releases: (() => void)[] = [];
   private readonly iron = new THREE.MeshStandardMaterial({
-    color: 0x354042,
+    color: 0x73665c,
     metalness: 0.52,
     roughness: 0.52,
   });
@@ -116,9 +123,25 @@ export class FloatElevator {
     roughness: 0.9,
   });
   private readonly brass = new THREE.MeshStandardMaterial({
-    color: 0xbb9657,
+    color: 0xf6d790,
     metalness: 0.59,
     roughness: 0.41,
+  });
+  private readonly copper = new THREE.MeshStandardMaterial({
+    color: 0xe0875b,
+    metalness: 0.58,
+    roughness: 0.48,
+  });
+  private readonly walnut = new THREE.MeshStandardMaterial({ color: 0xc3a48d, roughness: 0.74 });
+  private readonly key = new THREE.MeshStandardMaterial({
+    color: 0xffdb79,
+    metalness: 0.58,
+    roughness: 0.31,
+    emissive: PALETTE.candle,
+  });
+  private readonly index = new THREE.MeshBasicMaterial({
+    color: PALETTE.candle,
+    toneMapped: false,
   });
   private readonly water: THREE.Group = new THREE.Group();
   private readonly float = new THREE.Group();
@@ -129,6 +152,7 @@ export class FloatElevator {
   private readonly drain: THREE.Mesh;
   private readonly take: THREE.Mesh;
   private readonly readyLabel: THREE.Mesh;
+  private readonly status: THREE.Mesh[];
   private readonly clue?: FloatServiceNote;
   readonly clueRoom?: number;
 
@@ -179,7 +203,16 @@ export class FloatElevator {
     this.water.name = 'reservoir-water';
     this.brass.envMap = environment ?? null;
     this.brass.envMapIntensity = 0.48;
-    this.resources.push(this.iron, this.stone, this.brass);
+    this.key.envMap = environment ?? null;
+    this.resources.push(
+      this.iron,
+      this.stone,
+      this.brass,
+      this.copper,
+      this.walnut,
+      this.key,
+      this.index,
+    );
 
     const parent = world.roomGroups[room];
     const site = findPuzzleMount(world, [room], furnishings, 'reservoir', 1.14, 1.04, 2.1);
@@ -189,11 +222,12 @@ export class FloatElevator {
       this.object.translateZ(0.51);
     }
     parent.add(this.object);
+    this.buildCase();
     this.buildTube(art);
     this.valves = [this.valve(-0.7, art), this.valve(0.86, art)];
-    this.fill = this.sign('reservoir-fill-control', 0.45, 'Fill', 'Raise one mark', '');
+    this.fill = this.sign('reservoir-fill-control', 0.45, 'Fill  +1');
     this.fill.position.set(-0.7, 0.75, 0.365);
-    this.drain = this.sign('reservoir-drain-control', 0.45, 'Drain', 'Lower one mark', '');
+    this.drain = this.sign('reservoir-drain-control', 0.45, 'Drain  −1');
     this.drain.position.set(0.86, 0.75, 0.365);
     const reachable = new Set<number>([0]);
     for (const reachableRoom of reachable)
@@ -213,8 +247,8 @@ export class FloatElevator {
       this.clueRoom = clueMount.room;
       this.clue = new FloatServiceNote(
         'Float Elevator Service',
-        `Raise to hatch ${this.target} to prime the catch.`,
-        'Bleed one mark, then refill to lift the fitting.',
+        `Fill to hatch ${this.target} to prime the catch.`,
+        'Drain one mark, then refill for the key.',
       );
       this.clue.object.position.copy(clueMount.wallSurface).setY(1.49);
       this.clue.object.rotation.set(0, clueMount.yaw, -0.035);
@@ -222,14 +256,11 @@ export class FloatElevator {
       world.roomGroups[clueMount.room].add(this.clue.object);
       this.resources.push(this.clue);
     }
-    this.readyLabel = this.sign(
-      'reservoir-fitting-ready',
-      0.5,
-      'Fitting ready',
-      'Select or grab',
-      '',
+    this.readyLabel = this.sign('reservoir-fitting-ready', 0.49, 'Take key');
+    this.status = ['Reservoir', 'Primed', 'Refill', 'Key taken'].map((title, i) =>
+      this.sign(`reservoir-status-${i}`, 0.49, title),
     );
-    this.readyLabel.position.set(0.86, 1.61, 0.357);
+    for (const plate of [...this.status, this.readyLabel]) plate.position.set(0, 1.795, 0.307);
     const hidden = new THREE.MeshBasicMaterial({ visible: false });
     this.resources.push(hidden);
     this.valveTargets = [
@@ -286,49 +317,18 @@ export class FloatElevator {
     return mesh;
   }
 
-  private collar(
-    parent: THREE.Object3D,
-    radius: number,
-    height: number,
-    y: number,
-    material: THREE.Material,
-  ): THREE.Mesh {
-    const mesh = this.mesh(
-      parent,
-      new THREE.CylinderGeometry(radius, radius, height, 32),
-      material,
-      'reservoir-collar',
-    );
-    mesh.position.y = y;
-    return mesh;
+  dress(set: PbrSet, environment: THREE.Texture | null): void {
+    dressFixture(set, environment, [
+      [this.walnut, 'walnut'],
+      [this.iron, 'brass-aged'],
+      [this.copper, 'brass-polished'],
+      [this.brass, 'brass-polished'],
+      [this.key, 'brass-polished'],
+    ]);
   }
 
-  private flatRing(
-    parent: THREE.Object3D,
-    radius: number,
-    width: number,
-    y: number,
-    material: THREE.Material,
-  ): THREE.Mesh {
-    const mesh = this.mesh(
-      parent,
-      new THREE.TorusGeometry(radius, width, 6, 32),
-      material,
-      'reservoir-ring',
-    );
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.y = y;
-    return mesh;
-  }
-
-  private sign(
-    name: string,
-    width: number,
-    title: string,
-    line1: string,
-    line2: string,
-  ): THREE.Mesh {
-    const sign = new ClockInscription(name, width, title, line1, line2);
+  private sign(name: string, width: number, title: string): THREE.Mesh {
+    const sign = new ClockInscription(name, width, title, '', '', 'instrument');
     this.resources.push(sign);
     this.object.add(sign.object);
     return sign.object;
@@ -346,17 +346,121 @@ export class FloatElevator {
     });
   }
 
-  private buildTube(art: THREE.Object3D | undefined): void {
-    this.collar(this.object, 0.356, 0.145, 0.0725, this.stone);
-    this.collar(this.object, 0.284, 0.083, 0.172, this.iron);
-    this.flatRing(this.object, 0.258, 0.023, TUBE_BOTTOM + 0.018, this.brass);
-    this.collar(this.object, 0.281, 0.093, TUBE_TOP + 0.028, this.iron);
-    this.flatRing(this.object, 0.259, 0.022, TUBE_TOP - 0.024, this.brass);
+  private buildCase(): void {
+    const drum = (radius: number, height: number, y: number, bottom = radius) =>
+      new THREE.CylinderGeometry(radius, bottom, height, 32).translate(0, y, 0);
+    const bead = (radius: number, width: number, y: number) =>
+      new THREE.TorusGeometry(radius, width, 6, 32).rotateX(-Math.PI / 2).translate(0, y, 0);
+    const center = loadHeight(2);
+    const hatch = loadHeight(this.target);
+    this.mesh(this.object, drum(0.323, 0.099, 0.0495, 0.356), this.stone, 'reservoir-plinth');
+    const iron: THREE.BufferGeometry[] = [
+      drum(0.353, 0.032, 0.022),
+      drum(0.286, 0.082, 0.136, 0.329),
+      drum(0.309, 0.105, 1.786),
+      drum(0.146, 0.047, 1.88, 0.216),
+      fixtureBox(0.515, 0.154, 0.104, 0, 1.795, 0.253, 0.013),
+      fixtureBox(1.86, 0.123, 0.098, 0.08, 0.964, -0.278, 0.009),
+      fixtureBox(0.216, GAUGE_HEIGHT + 0.04, 0.072, GAUGE_X, center, 0.092, 0.014),
+    ];
+    const wood = [fixtureBox(0.453, 1.58, 0.084, 0, 0.97, -0.27, 0.012)];
+    const copper: THREE.BufferGeometry[] = [
+      drum(0.203, 0.066, 1.858, 0.303),
+      drum(0.272, 0.031, 0.169),
+    ];
+    const trim: THREE.BufferGeometry[] = [
+      fixtureBox(1.842, 0.013, 0.024, 0.08, 0.996, -0.226),
+      bead(0.322, 0.012, 0.098),
+      bead(0.277, 0.012, 0.174),
+      bead(0.282, 0.016, 1.731),
+      bead(0.306, 0.009, 1.83),
+      bead(0.153, 0.011, 1.896),
+      fixtureBox(GAUGE_WIDTH + 0.012, GAUGE_HEIGHT + 0.015, 0.014, GAUGE_X, center, 0.132, 0.005),
+    ];
+    for (const side of [-1, 1]) {
+      const x = side * 0.222;
+      trim.push(
+        new THREE.CylinderGeometry(0.015, 0.015, 1.54, 10).translate(x, 0.965, 0.111),
+        fixtureBox(0.026, HATCH_HALF_HEIGHT * 2, 0.045, side * 0.145, hatch, 0.209, 0.006),
+      );
+      for (const y of [0.252, 1.677]) {
+        iron.push(new THREE.CylinderGeometry(0.027, 0.027, 0.103, 10).translate(x, y, 0.111));
+        trim.push(new THREE.CylinderGeometry(0.031, 0.031, 0.018, 10).translate(x, y, 0.111));
+      }
+      const edge = new THREE.TorusGeometry(0.252, 0.013, 6, 18, 1.32);
+      trim.push(
+        edge
+          .rotateZ(-Math.PI / 2 - 0.66)
+          .rotateX(-Math.PI / 2)
+          .translate(0, hatch + side * HATCH_HALF_HEIGHT, 0),
+      );
+    }
+    for (const y of [0.283, 1.555]) {
+      iron.push(fixtureBox(0.276, 0.068, 0.062, 0.317, y, 0.045, 0.007));
+      trim.push(fixtureBox(0.217, 0.017, 0.084, GAUGE_X, y, 0.091));
+    }
+    for (const x of [-0.7, 0.86]) {
+      const side = Math.sign(x);
+      const y = side < 0 ? 1.785 : 0.149;
+      const elbow = new THREE.CurvePath<THREE.Vector3>();
+      const point = (a: number, b: number) => new THREE.Vector3(a, b, 0);
+      elbow.add(new THREE.LineCurve3(point(side * 0.27, y), point(x - side * 0.12, y)));
+      elbow.add(
+        new THREE.QuadraticBezierCurve3(
+          point(x - side * 0.12, y),
+          point(x, y),
+          point(x, y + side * 0.12),
+        ),
+      );
+      elbow.add(new THREE.LineCurve3(point(x, y + side * 0.12), point(x, VALVE_Y)));
+      copper.push(
+        new THREE.TubeGeometry(elbow, 28, 0.042, 10),
+        new THREE.CylinderGeometry(0.063, 0.063, 0.33, 16)
+          .rotateX(Math.PI / 2)
+          .translate(x, VALVE_Y, 0.14),
+      );
+      for (const offset of [0.365, Math.abs(x) - 0.168]) {
+        trim.push(
+          new THREE.CylinderGeometry(0.057, 0.057, 0.035, 12)
+            .rotateZ(Math.PI / 2)
+            .translate(side * offset, y, 0),
+        );
+      }
+      for (const level of [y + side * 0.186, VALVE_Y - side * 0.168])
+        trim.push(new THREE.CylinderGeometry(0.056, 0.056, 0.032, 12).translate(x, level, 0));
+      iron.push(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.156, 12).translate(x, VALVE_Y, 0),
+        new THREE.CylinderGeometry(0.161, 0.17, 0.079, 24)
+          .rotateX(Math.PI / 2)
+          .translate(x, VALVE_Y, 0.219),
+        fixtureBox(0.462, 0.137, 0.089, x, 0.75, 0.309, 0.012),
+      );
+      wood.push(fixtureBox(0.383, 0.518, 0.08, x, 0.942, 0.163, 0.022));
+      trim.push(new THREE.TorusGeometry(0.151, 0.009, 6, 24).translate(x, VALVE_Y, 0.258));
+      for (const dx of [-0.115, 0.115]) {
+        iron.push(
+          fixtureBox(0.058, 0.094, 0.41, x + dx, 0.964, -0.057, 0.006),
+          fixtureBox(0.068, 0.274, 0.034, x + dx, 0.927, 0.121, 0.004),
+        );
+        trim.push(
+          fixtureBox(0.025, 0.143, 0.084, x + dx, 0.816, 0.235, 0.004),
+          new THREE.CylinderGeometry(0.016, 0.016, 0.015, 6)
+            .rotateX(Math.PI / 2)
+            .translate(x + dx, 0.865, 0.278),
+        );
+      }
+    }
+    this.mesh(this.object, fixtureGeometry(wood), this.walnut, 'reservoir-walnut-case');
+    this.mesh(this.object, fixtureGeometry(iron), this.iron, 'reservoir-iron-frame');
+    this.mesh(this.object, fixtureGeometry(copper), this.copper, 'reservoir-copper-mains');
+    this.mesh(this.object, fixtureGeometry(trim), this.brass, 'reservoir-brass-trim');
+  }
 
+  private buildTube(art: THREE.Object3D | undefined): void {
     const transparent = new THREE.MeshStandardMaterial({
-      color: 0xc2e7df,
+      color: 0xfff5db,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.095,
       depthWrite: false,
       roughness: 0.16,
       envMap: this.brass.envMap,
@@ -368,64 +472,42 @@ export class FloatElevator {
     const hatch = loadHeight(this.target);
     const low = hatch - HATCH_HALF_HEIGHT,
       high = hatch + HATCH_HALF_HEIGHT;
-    for (const [bottom, top, start, length] of [
-      [TUBE_BOTTOM, low, 0, Math.PI * 2],
-      [low, high, HATCH_ANGLE, Math.PI * 2 - 2 * HATCH_ANGLE],
-      [high, TUBE_TOP, 0, Math.PI * 2],
-    ]) {
-      const shell = this.mesh(
-        this.object,
-        glass(0.241, top - bottom, start, length),
-        transparent,
-        'reservoir-sight-glass',
-      );
-      shell.position.y = (bottom + top) / 2;
-      shell.renderOrder = 5;
-    }
-    for (const side of [-1, 1]) {
-      for (const z of [-0.147, 0.147]) {
-        const post = this.mesh(
-          this.object,
-          new THREE.CylinderGeometry(0.019, 0.019, TUBE_TOP - 0.2, 10),
-          this.brass,
-          'reservoir-glass-stay',
-        );
-        post.position.set(side * 0.204, (TUBE_TOP + 0.2) / 2, z);
-      }
-      this.box(
-        'reservoir-hatch-jamb',
-        this.object,
-        [0.033, 2 * HATCH_HALF_HEIGHT, 0.042],
-        [side * 0.145, hatch, 0.23],
-        this.brass,
-      );
-    }
-    for (const y of [low, high]) {
-      const edge = this.mesh(
-        this.object,
-        new THREE.TorusGeometry(0.252, 0.014, 6, 18, 1.42),
-        this.brass,
-        'reservoir-hatch-sill',
-      );
-      edge.position.y = y;
-      edge.rotation.set(-Math.PI / 2, 0, -Math.PI / 2 - 0.71);
-    }
+    const panes = [
+      glass(0.241, low - TUBE_BOTTOM).translate(0, (TUBE_BOTTOM + low) / 2, 0),
+      glass(0.241, high - low, HATCH_ANGLE, Math.PI * 2 - 2 * HATCH_ANGLE).translate(0, hatch, 0),
+      glass(0.241, TUBE_TOP - high).translate(0, (high + TUBE_TOP) / 2, 0),
+    ];
+    this.mesh(
+      this.object,
+      fixtureGeometry(panes),
+      transparent,
+      'reservoir-sight-glass',
+    ).renderOrder = 5;
     this.gauge();
 
     const liquid = new THREE.MeshBasicMaterial({
-      color: 0x269890,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.33,
+      opacity: 0.64,
       depthWrite: false,
     });
     const surface = new THREE.MeshBasicMaterial({
-      color: 0x75d5bd,
+      color: 0x97cfec,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.83,
       depthWrite: false,
     });
     this.resources.push(liquid, surface);
     const body = this.mesh(this.water, glass(0.226, 1), liquid, 'reservoir-water-body');
+    const vertices = body.geometry.getAttribute('position');
+    const waterColors = new THREE.BufferAttribute(new Float32Array(vertices.count * 3), 3);
+    const deep = new THREE.Color(0x204379);
+    const shallow = new THREE.Color(0x548fc8);
+    for (let i = 0; i < vertices.count; i++) {
+      const tint = vertices.getY(i) > 0 ? shallow : deep;
+      waterColors.setXYZ(i, tint.r, tint.g, tint.b);
+    }
+    body.geometry.setAttribute('color', waterColors);
     body.position.y = 0.5;
     body.renderOrder = 3;
     const top = this.mesh(
@@ -446,85 +528,114 @@ export class FloatElevator {
       source.position.set(0, 0.037, 0);
       source.scale.setScalar(2.14);
       this.float.add(source);
-    } else this.collar(this.float, 0.161, 0.105, 0.037, this.brass);
-    this.flatRing(this.float, 0.171, 0.019, 0.083, this.brass);
-    this.float.add(this.fitting);
-    const head = this.mesh(
-      this.fitting,
-      new THREE.TorusGeometry(0.05, 0.015, 8, 20),
+    } else {
+      this.mesh(
+        this.float,
+        new THREE.CylinderGeometry(0.161, 0.157, 0.105, 24),
+        this.copper,
+        'reservoir-float-drum',
+      ).position.y = 0.037;
+    }
+    this.mesh(
+      this.float,
+      fixtureGeometry([
+        new THREE.TorusGeometry(0.171, 0.014, 6, 32).rotateX(-Math.PI / 2).translate(0, 0.083, 0),
+        new THREE.CylinderGeometry(0.167, 0.167, 0.02, 24).translate(0, 0.085, 0),
+      ]),
       this.brass,
+      'reservoir-float-tray',
+    );
+    this.mesh(
+      this.float,
+      new THREE.TorusGeometry(0.224, 0.006, 5, 32).rotateX(-Math.PI / 2),
+      surface,
+      'reservoir-waterline',
+    ).renderOrder = 4;
+    this.float.add(this.fitting);
+    this.mesh(
+      this.fitting,
+      fixtureBox(0.151, 0.014, 0.222, 0, 0.102, -0.043, 0.005),
+      this.iron,
+      'reservoir-key-slide',
+    );
+    this.mesh(
+      this.fitting,
+      fixtureGeometry([
+        new THREE.TorusGeometry(0.05, 0.015, 8, 20).translate(-0.055, 0.172, 0.032),
+        fixtureBox(0.121, 0.025, 0.032, 0.047, 0.172, 0.032, 0.005),
+        fixtureBox(0.022, 0.051, 0.032, 0.095, 0.148, 0.032),
+        fixtureBox(0.018, 0.037, 0.032, 0.057, 0.153, 0.032),
+        new THREE.CylinderGeometry(0.023, 0.023, 0.012, 12)
+          .rotateZ(Math.PI / 2)
+          .translate(0.026, 0.172, 0.032),
+      ]),
+      this.key,
       'reservoir-fitting-ring',
     );
-    head.position.set(-0.045, 0.172, 0);
-    this.box(
-      'reservoir-fitting-stem',
-      this.fitting,
-      [0.121, 0.025, 0.032],
-      [0.039, 0.172, 0],
-      this.brass,
-    );
-    this.box(
-      'reservoir-fitting-tooth',
-      this.fitting,
-      [0.026, 0.049, 0.032],
-      [0.089, 0.148, 0],
-      this.brass,
-    );
     this.object.add(this.float);
-    this.buildCounterweightRig();
-  }
-
-  private buildCounterweightRig(): void {
-    const rig = new THREE.Group();
-    rig.name = 'reservoir-counterweight-rig';
-    rig.position.set(0.305, 0, 0.19);
-    this.box('reservoir-counterweight-rail', rig, [0.035, 1.48, 0.035], [0, 0.9, 0], this.iron);
-    for (const y of [0.34, 0.72, 1.1, 1.48]) {
-      const weight = this.box(
-        'reservoir-counterweight-mark',
-        rig,
-        [0.13, 0.075, 0.05],
-        [0, y, 0],
-        this.brass,
-      );
-      weight.rotation.z = Math.PI / 4;
-    }
-    const pulley = this.mesh(
-      rig,
-      new THREE.TorusGeometry(0.075, 0.014, 6, 18),
-      this.brass,
-      'reservoir-counterweight-pulley',
-    );
-    pulley.position.set(0, 1.67, 0);
-    this.object.add(rig);
   }
 
   private gauge(): void {
+    const arrow = new THREE.Shape();
+    arrow.moveTo(0, -0.033);
+    arrow.lineTo(0.065, 0);
+    arrow.lineTo(0, 0.033);
+    arrow.closePath();
+    const pointer = this.mesh(
+      this.float,
+      new THREE.ExtrudeGeometry(arrow, {
+        depth: 0.015,
+        bevelEnabled: false,
+      }),
+      this.index,
+      'reservoir-level-pointer',
+    );
+    pointer.position.set(0.263, LOAD_RISE, 0.148);
+    this.mesh(
+      this.object,
+      fixtureGeometry([
+        new THREE.CylinderGeometry(0.011, 0.011, GAUGE_HEIGHT, 10).translate(
+          0.273,
+          loadHeight(2),
+          0.152,
+        ),
+        ...[0.283, 1.555].map((y) => fixtureBox(0.066, 0.035, 0.116, 0.291, y, 0.109, 0.006)),
+      ]),
+      this.brass,
+      'reservoir-counterweight-rail',
+    );
     if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
       return;
-    const scale = new CanvasLabel(116, 520, 0.305, false);
-    const height = scale.mesh.geometry.parameters.height;
-    const center = (loadHeight(0) + loadHeight(4)) / 2;
+    const scale = new CanvasLabel(194, 1280, GAUGE_WIDTH, false);
     scale.draw((ctx, w, h) => {
-      ctx.fillStyle = '#203631';
-      ctx.fillRect(4, 4, w - 8, h - 8);
-      ctx.strokeStyle = '#b49358';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(5, 5, w - 10, h - 10);
-      ctx.font = '600 32px Georgia, serif';
+      const enamel = ctx.createLinearGradient(0, 0, w, 0);
+      enamel.addColorStop(0, '#171210');
+      enamel.addColorStop(0.47, '#41332b');
+      enamel.addColorStop(1, '#211915');
+      ctx.fillStyle = enamel;
+      ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f6e4ad';
-      for (const n of [0, 1, 2, 3, 4] as const) {
-        const y = (0.5 - (loadHeight(n) - center) / height) * h;
-        const width = n === this.target ? 42 : 23;
-        ctx.fillRect(12, y - 2, width, 4);
-        ctx.fillText(String(n), 85, y);
-        if (n === this.target) ctx.strokeRect(66, y - 19, 37, 38);
+      ctx.font = 'bold 86px Georgia, serif';
+      for (let tick = 0; tick <= 16; tick++) {
+        const y = h / 2 - ((tick / 4 - 2) * LEVEL_STEP * h) / GAUGE_HEIGHT;
+        const major = tick % 4 === 0;
+        ctx.fillStyle = major ? PALETTE.parchment : '#ba9356';
+        ctx.fillRect(8, y - (major ? 4 : 2), major ? 49 : tick % 2 ? 21 : 32, major ? 8 : 4);
+        if (!major) continue;
+        const target = tick / 4 === this.target;
+        if (target) {
+          ctx.fillStyle = PALETTE.candle;
+          ctx.beginPath();
+          ctx.arc(122, y, 56, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = PALETTE.warmBlack;
+        }
+        ctx.fillText(String(tick / 4), 122, y + 3);
       }
     });
     scale.mesh.name = 'reservoir-level-gauge';
-    scale.mesh.position.set(0.395, center, 0.235);
+    scale.mesh.position.set(GAUGE_X, loadHeight(2), 0.141);
     this.object.add(scale.mesh);
     this.resources.push(scale);
   }
@@ -532,39 +643,30 @@ export class FloatElevator {
   private valve(x: number, art: THREE.Object3D | undefined): THREE.Group {
     const wheel = new THREE.Group();
     wheel.name = x < 0 ? 'reservoir-fill-valve' : 'reservoir-drain-valve';
-    wheel.position.set(x, 1.076, 0.303);
-    const ring = this.mesh(
-      wheel,
-      new THREE.TorusGeometry(0.113, 0.019, 7, 24),
-      this.brass,
-      'reservoir-valve-rim',
-    );
-    ring.position.z = 0.049;
-    for (let index = 0; index < 3; index++) {
-      const spoke = this.box(
-        'reservoir-valve-spoke',
-        wheel,
-        [0.199, 0.025, 0.019],
-        [0, 0, 0.048],
-        this.brass,
+    wheel.position.set(x, VALVE_Y, 0.303);
+    const wheelParts: THREE.BufferGeometry[] = [
+      new THREE.TorusGeometry(0.113, 0.019, 8, 32).translate(0, 0, 0.049),
+      new THREE.CylinderGeometry(0.041, 0.047, 0.071, 12)
+        .rotateX(Math.PI / 2)
+        .translate(0, 0, 0.035),
+    ];
+    for (let i = 0; i < 3; i++)
+      wheelParts.push(
+        fixtureBox(0.206, 0.019, 0.022, 0, 0, 0.048, 0.004).rotateZ((i * Math.PI) / 3),
       );
-      spoke.rotation.z = (index * Math.PI) / 3;
-    }
-    const end = Math.sign(x) * 0.23;
-    const pipe = this.mesh(
-      this.object,
-      new THREE.CylinderGeometry(0.035, 0.035, Math.abs(x - end), 12),
-      this.brass,
-      'reservoir-valve-pipe',
-    );
-    pipe.position.set((end + x) / 2, 1.076, 0.175);
-    pipe.rotation.z = Math.PI / 2;
-    this.box(
-      'reservoir-valve-stem',
-      this.object,
-      [0.095, 0.105, 0.144],
-      [x, 1.076, 0.241],
-      this.iron,
+    this.mesh(wheel, fixtureGeometry(wheelParts), this.brass, 'reservoir-valve-rim');
+    this.mesh(
+      wheel,
+      fixtureGeometry([
+        new THREE.CylinderGeometry(0.027, 0.029, 0.018, 6)
+          .rotateX(Math.PI / 2)
+          .translate(0, 0, 0.075),
+        new THREE.CylinderGeometry(0.023, 0.023, 0.048, 10)
+          .rotateX(Math.PI / 2)
+          .translate(0, 0.113, 0.061),
+      ]),
+      this.copper,
+      'reservoir-valve-cap',
     );
     const source = art?.getObjectByName('valve_body')?.clone(true);
     if (source) {
@@ -629,6 +731,11 @@ export class FloatElevator {
     this.fitting.visible = !this.state.collected;
     this.fitting.position.z = this.fittingReachable ? 0.192 : 0;
     this.readyLabel.visible = this.fittingReachable;
+    this.key.emissiveIntensity = this.fittingReachable ? 0.83 : 0.19;
+    const step = this.age < FLOAT_TRAVEL_SECONDS ? 0 : (this.state.serviceStep ?? 0);
+    const status = this.state.collected ? 3 : step;
+    for (const [i, plate] of this.status.entries())
+      plate.visible = !this.readyLabel.visible && i === status;
   }
 
   pick(origin: THREE.Vector3, direction: THREE.Vector3): Pick | null {

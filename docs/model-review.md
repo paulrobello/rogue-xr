@@ -107,6 +107,6 @@ The [spring contact check](../assets-source/props/commission-kit/review.md) foun
 
 ## Source variants
 
-Of the 19 tracked source GLBs at baseline, 14 matched public files byte for byte. The remaining five are the original Lantern Bailiff and Mortar Scarab bases, both stages of the Trellis Keeper and the earlier Tripo Clockmaker study. The 61 Blender files include high and low detail versions and rig stages. This review used their exports and available source renders. The revised generators were also run in Blender. The original approved bases, provider archives and staged Keeper remain separate from the revised runtime models.
+Of the 19 tracked source GLBs at baseline, 14 matched public files byte for byte. The remaining five are the original Lantern Bailiff and Mortar Scarab bases, both stages of the Trellis Keeper and the earlier Tripo Clockmaker study. The 61 Blender files include high and low detail versions and rig stages. This review used their exports and available source renders. The revised generators were also run in Blender. At this review the Keeper was still staged. The subsequent December 12 Quest corrections packaged the rig for playtesting.
 
 The asset checker reports existing differences between the recorded generator hashes and the current helpers for the gear shaft, vault, hall and study. Those rooms were judged from the shipped files. Their bakes and source records have not been replaced.

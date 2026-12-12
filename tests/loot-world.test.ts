@@ -322,6 +322,33 @@ describe('floor loot view', () => {
     view.dispose();
   });
 
+  it('keeps the reservoir lid locked between collecting the key and using it', () => {
+    const { view } = mount(DUNGEON_SHOWCASE_SEED);
+    try {
+      view.dressFloatElevator(undefined, DUNGEON_SHOWCASE_SEED, false, null);
+      const station = view.floatElevator;
+      if (!station) throw Error('Missing reservoir');
+      const room = station.room;
+      enter(view, room);
+      const chest = view.loot.coffers.find((c) => c.room === room && c.socketId === 'chest');
+      if (!chest) throw Error('Missing reservoir chest');
+      const held = { level: 1, collected: true, serviceStep: 3 } as const;
+      station.sync(held, true);
+      expect(chest.keyLockHit).not.toBeNull();
+      expect(view.loot.showLock(room, 'chest')).toBe(true);
+      const card = { kind: 'card', card: 'overwind' } as const;
+      expect(view.loot.open(room, 'chest', card)).toBe(false);
+      expect(chest.opened).toBe(false);
+      station.sync({ ...held, keyUsed: true });
+      expect(chest.keyLockHit).toBeNull();
+      expect(view.loot.showLock(room, 'chest')).toBe(false);
+      expect(view.loot.open(room, 'chest', card)).toBe(true);
+      expect(chest.opened).toBe(true);
+    } finally {
+      view.dispose();
+    }
+  });
+
   it('shows the lock on a combat coffer until its room is cleared', () => {
     const { view } = mount('SPIRE002');
     const coffer = view.loot.coffers.find((c) => view.world.plan.rooms[c.room]?.role === 'combat');

@@ -12,6 +12,7 @@ import {
   PRESSURE_REWARD,
   type PressureState,
 } from '../rules/pressure.ts';
+import { fixtureBox } from './fixture-geometry.ts';
 import type { FloorWorld } from './floor-world.ts';
 import { normalizePressureState, type PressureAction, primeMiss } from './pressure-compartment.ts';
 
@@ -504,6 +505,39 @@ export class PressureWorks {
         const assembly = this.parts['pump-drive'];
         assembly.clear();
         this.driveRotors.length = 0;
+        // The casing face steps from z=0.25 to 0.32. Seat both journals inside it.
+        const axle = new THREE.LatheGeometry(
+          [
+            [0.073, 0.23],
+            [0.073, 0.335],
+            [0.065, 0.343],
+            [0.047, 0.343],
+            [0.047, 0.38],
+            [0.042, 0.386],
+            [0.0275, 0.386],
+            [0.0275, 0.587],
+            [0.039, 0.587],
+            [0.039, 0.601],
+            [0.031, 0.608],
+            [0, 0.608],
+          ].map(([r, z]) => new THREE.Vector2(r, z)),
+          20,
+        ).rotateX(Math.PI / 2);
+        const driveMetal = new THREE.MeshStandardMaterial({
+          color: PALETTE.brass,
+          metalness: 0.64,
+          roughness: 0.38,
+        });
+        this.fallbackMaterials.push(driveMetal);
+        const foot = fixtureBox(0.18, 0.19, 0.098, -1.195, 0.52, 0.278, 0.012);
+        const iron = new THREE.MeshStandardMaterial({
+          color: 0x534438,
+          roughness: 0.55,
+          metalness: 0.48,
+        });
+        this.fallbackMaterials.push(iron);
+        this.fallbackGeometries.push(axle, foot);
+        assembly.add(new THREE.Mesh(foot, iron));
         for (const [i, name] of ['gear_small', 'gear_medium'].entries()) {
           const source = model.getObjectByName(name);
           if (!source) continue;
@@ -515,6 +549,10 @@ export class PressureWorks {
           cog.rotation.x = Math.PI / 2;
           cog.scale.setScalar(0.76);
           pivot.add(cog);
+          const shaft = new THREE.Mesh(axle, driveMetal);
+          shaft.name = `pressure-drive-${name}-axle`;
+          shaft.position.set(pivot.position.x, pivot.position.y, 0);
+          assembly.add(shaft);
           assembly.add(pivot);
           this.driveRotors.push(pivot);
         }

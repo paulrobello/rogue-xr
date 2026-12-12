@@ -1,37 +1,48 @@
 {
-  "glbSha256": "db5f8f497a45270f513ad2fd596a76ee11ac4f8c654c23489477a67dd8da688a",
+  "glbSha256": "197f4c438c974b167473a50c105fdc007a135745136c94d4a56ba78f01bbb7e6",
   "fps": 24,
-  "camera": "orthographic seated-facing technical view",
+  "engine": "BLENDER_EEVEE",
   "frames": {
-    "attack-impact.png": {
-      "frame": 14.4,
-      "seconds": 0.6
-    },
-    "attack.png": {
-      "frame": 18,
-      "seconds": 0.75
-    },
-    "idle.png": {
-      "frame": 30,
+    "renders/idle.png": {
+      "clip": "idle",
+      "frame": 30.0,
       "seconds": 1.25
     },
-    "intent-clink.png": {
-      "frame": 18,
+    "renders/intent-double-spark.png": {
+      "clip": "intent-double-spark",
+      "frame": 14.399999999999999,
+      "seconds": 0.6
+    },
+    "renders/intent-stoke.png": {
+      "clip": "intent-stoke",
+      "frame": 14.399999999999999,
+      "seconds": 0.6
+    },
+    "renders/intent-clink.png": {
+      "clip": "intent-clink",
+      "frame": 14.399999999999999,
+      "seconds": 0.6
+    },
+    "renders/attack.png": {
+      "clip": "attack",
+      "frame": 18.0,
       "seconds": 0.75
     },
-    "intent-double-spark.png": {
-      "frame": 18,
-      "seconds": 0.75
-    },
-    "intent-stoke.png": {
-      "frame": 18,
-      "seconds": 0.75
+    "renders/attack-impact.png": {
+      "clip": "attack",
+      "frame": 14.399999999999999,
+      "seconds": 0.6
     },
     "variant-single/idle.png": {
-      "frame": 30,
-      "seconds": 1.25,
-      "note": "Single stripe tinted red and extra stripe hidden to match runtime variant."
+      "clip": "idle",
+      "frame": 30.0,
+      "seconds": 1.25
+    },
+    "variant-single/three-quarter.png": {
+      "clip": "idle",
+      "frame": 30.0,
+      "seconds": 1.25
     }
   },
-  "notes": "Held intent clips end at 0.6 seconds and remain clamped. Frames at 0.75 seconds show the held pose. Impact frames sample the 0.6-second event."
+  "camera": "Orthographic seated front, with named side or three-quarter views."
 }

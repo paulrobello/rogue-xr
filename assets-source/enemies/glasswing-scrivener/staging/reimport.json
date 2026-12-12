@@ -1,10 +1,10 @@
 {
   "pass": true,
-  "glb_sha256": "9077abb1b0de7b85e8ebcb1d5652ae02f882483d9e938f6cc60ec121fa095356",
+  "glb_sha256": "d3bed212e7e625555f61f8c8404cb540e52b9da87c42e7b6e4e34c8392be6372",
   "max_influences": 1,
   "unweighted_vertices": 0,
   "max_weight_sum_error": 0.0,
-  "triangles": 11072,
+  "triangles": 11900,
   "bone_count": 12,
   "clips": {
     "attack": {
@@ -77,7 +77,8 @@
     "budget",
     "clip inventory and durations",
     "fixed root",
-    "Blender glTF reimport"
+    "Blender glTF reimport",
+    "exported brass centre lines on glass, both rigidly weighted to the same wing"
   ],
   "notChecked": [
     "sampled reimported floor clearance",

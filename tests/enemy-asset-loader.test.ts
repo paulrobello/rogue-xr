@@ -86,6 +86,33 @@ describe('per-enemy model loader', () => {
     );
     expect([...SHIPPED_ENEMY_MODELS].sort()).toEqual(packaged.sort());
   });
+  it('loads the Keeper rig and both Double Cut contacts from the packaged files', async () => {
+    const id = 'trellis-keeper';
+    expect(SHIPPED_ENEMY_MODELS).toContain(id);
+    const file = `public/assets/enemies/${id}/${id}`;
+    routes = {
+      [`/assets/enemies/${id}/${id}.manifest.json`]: json(
+        readFileSync(`${file}.manifest.json`, 'utf8'),
+      ),
+      [`/assets/enemies/${id}/${id}.glb`]: glb(readFileSync(`${file}.glb`)),
+    };
+    const asset = await loadEnemyAsset(id, opts);
+    const actor = asset.spawn();
+    try {
+      actor.showIntent('double-cut');
+      actor.update(0.5);
+      expect(actor.state).toBe('intent-double-cut');
+      expect(asset.manifest.actionTimings?.['double-cut']).toMatchObject({
+        impact: 12 / 30,
+        secondImpact: 26 / 30,
+      });
+      expect(actor.action('action-double-cut').getClip().duration).toBeCloseTo(44 / 30);
+    } finally {
+      actor.dispose();
+      asset.dispose();
+    }
+  });
+
   it('loads cog-sentry from its own manifest and GLB, unchanged', async () => {
     routes = shipped('cog-sentry');
     const asset = await loadEnemyAsset('cog-sentry', opts);
