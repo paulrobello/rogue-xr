@@ -1,10 +1,10 @@
 {
   "pass": true,
-  "glb_sha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
+  "glb_sha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
   "max_influences": 1,
   "unweighted_vertices": 0,
   "max_weight_sum_error": 0.0,
-  "triangles": 9072,
+  "triangles": 23736,
   "bone_count": 9,
   "clips": {
     "action-levy": {

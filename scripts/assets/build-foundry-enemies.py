@@ -323,52 +323,15 @@ def build_mite() -> None:
             mite_leg(s,y,f'leg{i}.{n}')
 
 
-def build_auditor():
-    ellipsoid((0,-.08,.77),(.30,.19,.40),DARK,'body')
-    rod((0,0,.47),(0,0,1.02),.065,GLOW,'body')
-    for z in (.53,.62,.71,.80,.89): P.ring((0,0,z),(0,0,1),.08,.08,.012,.009,BRASS,'body',n=12)
-    for s in (-1,1):
-        P.disc((s*.27,-.05,.91),(0,1,0),.15,.07,BRASS,'body',n=16)
-        P.disc((s*.27,.00,.91),(0,1,0),.09,.08,DARK,'body',n=16)
-    # Two hinged ledger covers and their pale page edges.
-    for s,n in [(-1,'L'),(1,'R')]:
-        bone=f'cover.{n}';
-        for j in range(3):
-            page=[(s*.035,.095+j*.012,.94+j*.025),(s*(.25+j*.02),.095+j*.012,1.02+j*.035),(s*(.31+j*.015),.095+j*.012,1.00+j*.035),(s*.035,.095+j*.012,.90+j*.025)]
-            plate(page,.009,IVORY,bone)
-        p=[(s*.035,.13,.53),(s*.34,.13,.49),(s*.37,.13,1.00),(s*.035,.13,.92)]
-        plate(p,.06,DARK,bone); border(p,BRASS,bone,.022)
-        rod((s*.10,.18,.57),(s*.29,.18,.88),.009,BRASS,bone)
-        for z in (.62,.70,.78):
-            rod((s*.10,.175,z),(s*.23,.175,z+.025),.006,IVORY,bone)
-        gem((s*.31,.18,.55),.035,bone); gem((s*.32,.18,.94),.035,bone)
-    rod((0,-.01,1.0),(0,0,1.32),.045,BRASS,'body')
-    mask=[(-.13,.10,1.39),(0,.16,1.19),(.13,.10,1.39),(.11,.10,1.56),(0,.10,1.64),(-.11,.10,1.56)]
-    plate(mask,.08,IVORY,'body'); border(mask,BRASS,'body',.015)
-    for s in (-1,1):
-        rod((s*.12,.0,1.27),(s*.31,0,1.36),.04,BRASS,'body')
-        rod((s*.31,0,1.36),(s*.39,0,1.62),.04,BRASS,'body')
-        rod((s*.39,0,1.62),(s*.27,0,1.75),.035,BRASS,'body')
-        gem((s*.31,.06,1.38),.045,'body')
-    # Left arm ends in a large broad stamp; right arm carries a three-row abacus.
-    rod((-.28,0,.94),(-.56,.02,.75),.105,BRASS,'stamp'); rod((-.56,.02,.75),(-.77,.06,.48),.085,DARK,'stamp')
-    ellipsoid((-.56,.05,.75),(.12,.12,.12),BRASS,'stamp')
-    P.disc((-.56,.16,.75),(0,1,0),.075,.04,DARK,'stamp',n=12)
-    ellipsoid((-.77,.06,.49),(.12,.12,.10),BRASS,'stamp')
-    # A stepped shoulder flares into the broad face of the press.
-    p=[(-1.16,.06,.17),(-.50,.06,.17),(-.58,.06,.40),(-.67,.06,.48),(-1.00,.06,.48),(-1.08,.06,.40)]
-    plate(p,.34,DARK,'stamp'); border(p,BRASS,'stamp',.045)
-    sole=[(-1.19,.06,.15),(-.47,.06,.15),(-.49,.06,.22),(-1.17,.06,.22)]
-    plate(sole,.38,BRASS,'stamp'); border(sole,DARK,'stamp',.018)
-    inset=[(-1.08,.25,.25),(-.58,.25,.25),(-.62,.25,.39),(-1.04,.25,.39)]
-    border(inset,BRASS,'stamp',.015)
-    for x in (-1.01,-.83,-.65): gem((x,.25,.31),.025,'stamp')
-    rod((.28,0,.94),(.56,.02,.72),.095,BRASS,'abacus')
-    frame=[(.60,.08,.42),(1.00,.08,.42),(1.00,.08,.92),(.60,.08,.92)]
-    border(frame,BRASS,'abacus',.024)
-    for i in range(3):
-        z=.52+i*.14; rod((.63,.09,z),(.97,.09,z),.012,BRASS,'abacus')
-        ellipsoid((.71+(i%2)*.14,.10,z),(.04,.045,.045),RUBY,f'bead.{i}')
+AUDITOR_SOURCE = Path(__file__).with_name('foundry_auditor.py')
+
+
+def build_auditor() -> None:
+    spec = importlib.util.spec_from_file_location('foundry_auditor', AUDITOR_SOURCE)
+    auditor = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(auditor)
+    auditor.build(P, h, boss, (BRASS, DARK, RUBY, GLOW, IVORY, GILT, AGED, IRON, LINER))
+
 
 {'glasswing-scrivener':build_scrivener,'furnace-mite':build_mite,'null-crown-auditor':build_auditor}[ID]()
 # Lower the suspended elite and its raised stamp within the seated camera.
@@ -393,7 +356,7 @@ shades={DARK:(.075,.051,.038,1),RUBY:(.36,.015,.035,1),BLUE:(.08,.18,.34,1), WIN
 remap={BRASS:0,DARK:1,RUBY:1,GLOW:2,IVORY:3,BLUE:1,WING_RED:3,WING_BLUE:3}
 if ID=='glasswing-scrivener':
     remap[IVORY]=3; shades[IVORY]=(.65,.80,.92,1)
-if ID == 'furnace-mite':
+if ID in ('furnace-mite', 'null-crown-auditor'):
     from mathutils.bvhtree import BVHTree
 
     shades.update({
@@ -401,6 +364,10 @@ if ID == 'furnace-mite':
         DARK:(.057,.036,.029,1), IRON:(.109,.071,.047,1), LINER:(.56,.404,.223,1),
     })
     remap.update({GILT:0, AGED:0, IRON:1, LINER:1})
+    if ID == 'null-crown-auditor':
+        shades.update({IVORY:(.88,.70,.43,1), RUBY:(.48,.012,.034,1), DARK:(.033,.019,.016,1),
+                       IRON:(.098,.059,.041,1), LINER:(.66,.403,.162,1)})
+        remap[LINER] = 3
     P.bm.normal_update()
     metal_tree = BVHTree.FromBMesh(P.bm)
     rays = []
@@ -420,12 +387,14 @@ if ID == 'furnace-mite':
                 if dist is not None:
                     shadow += weight * (1-dist/.075)
         grain = .055*math.sin(37*x+15*y-24*z) + .044*math.sin(81*z-66*x+57*y)
+        if ID == 'null-crown-auditor':
+            grain = grain*1.55 + .064*math.sin(141*x+97*z)*math.sin(97*y-73*z)
         patina[v] = max(.35, .975+grain-shadow*.11)
 for face in P.bm.faces:
     mat = face.material_index
     rgba = shades.get(mat,(1,1,1,1))
     for loop in face.loops:
-        if ID == 'furnace-mite' and mat not in (GLOW,IVORY):
+        if (ID == 'furnace-mite' and mat not in (GLOW,IVORY)) or (ID == 'null-crown-auditor' and mat != GLOW):
             gain = patina[loop.vert]
             loop[color] = (*[min(1,c*gain) for c in rgba[:3]],1)
         elif mat in (WING_RED,WING_BLUE):
@@ -455,7 +424,9 @@ colors=[((.64,.39,.12,1),.32,.8),((1,1,1,1),.44,.65),((1,.22,.012,1),.38,.1),(((
 for name,(rgba,rough,metal) in zip(MATS,colors):
     m=bpy.data.materials.new(name); m.diffuse_color=rgba; m.use_nodes=True
     bs=m.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=rgba;
-    if name in ('foundry-dark','foundry-glass') or (ID == 'furnace-mite' and name == 'foundry-brass'):
+    if name in ('foundry-dark','foundry-glass') or (ID == 'furnace-mite' and name == 'foundry-brass') or (
+        ID == 'null-crown-auditor' and name in ('foundry-brass','foundry-mark')
+    ):
         attr=m.node_tree.nodes.new('ShaderNodeVertexColor'); attr.layer_name='tint'; m.node_tree.links.new(attr.outputs['Color'],bs.inputs['Base Color'])
     bs.inputs['Roughness'].default_value=rough; bs.inputs['Metallic'].default_value=metal
     if name=='foundry-glass':
@@ -626,6 +597,9 @@ report={'concept':str((REPO/'assets-source/concepts/foundry'/f'{CONCEPT}.png').r
  'conceptApproval':'Paul, 2026-11-18','author':'Codex Blender author','blender':bpy.app.version_string,'generator':'scripts/assets/build-foundry-enemies.py',
  'maxInfluences':int(max((acc(p['attributes']['WEIGHTS_0']) > 1e-6).sum(axis=1).max() for p in prims)),'maxWeightSumError':float(max(np.abs(acc(p['attributes']['WEIGHTS_0']).sum(axis=1)-1).max() for p in prims)),'unweightedVertices':int(sum((acc(p['attributes']['WEIGHTS_0']).sum(axis=1)<1e-6).sum() for p in prims)),
  'glbSha256':sha(staged),'blendSha256':sha(OUT/(ID+'.blend')),'generatorSha256':sha(Path(__file__)),'triangles':triangles,'bones':len(BONES),'measuredClips':measured_clips,'reimport':reimport,'visualApproval':'pending','independentReview':'pending','gameplayLifecycle':'pending'}
+if ID == 'null-crown-auditor':
+    report['geometrySource'] = str(AUDITOR_SOURCE.relative_to(REPO))
+    report['geometrySourceSha256'] = sha(AUDITOR_SOURCE)
 if wing_leads:
     report['wingContacts'] = check_wing_contacts()
 assert not g.get('images') and len(BONES) <= 40

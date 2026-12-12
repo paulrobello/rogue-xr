@@ -4,11 +4,13 @@
  * `director.ts` binds it to three.js.
  */
 import type { EncounterPhase } from '../combat/encounter.ts';
+import { getCard } from '../content/cards.ts';
 import type { RoomKind } from '../content/rooms.ts';
 import type { GamePhase } from '../core/state.ts';
 import type { PuzzleGate } from '../floor/generate.ts';
 import type { FlowPhase } from '../flow/flow.ts';
 import type { FollowupRecipe } from '../rules/alchemy.ts';
+import { cardEffectsForRoll } from '../rules/index.ts';
 import type { RewardTier } from '../rules/run.ts';
 import { type CombatEvent, PLAYER_ID } from '../rules/types.ts';
 
@@ -38,6 +40,7 @@ export const SFX = {
   'card-draw': sfx('card-draw', 'positional', 0.05),
   'card-fling': sfx('card-fling', 'positional', 0.05),
   'card-impact': sfx('card-impact', 'positional', 0.05),
+  'heal-chime': sfx('heal-chime', 'positional', 0.05),
   'dice-roll': sfx('dice-roll', 'positional', 0.1),
   'dice-settle': sfx('dice-settle', 'positional', 0.05),
   'sigil-trace': sfx('sigil-trace', 'positional', 0, true),
@@ -375,7 +378,11 @@ export function sfxForCombatEvent(event: CombatEvent): SfxId | null {
     case 'card-drawn':
       return 'card-draw';
     case 'card-played':
-      return 'card-fling';
+      return cardEffectsForRoll(getCard(event.echoedCardId ?? event.cardId), event.dice).some(
+        (effect) => effect.type === 'heal',
+      )
+        ? 'heal-chime'
+        : 'card-fling';
     case 'damage-dealt':
       if (event.target === PLAYER_ID) return 'gear-clank';
       return event.hpLost > 0 ? 'automaton-hit' : 'gear-clank';

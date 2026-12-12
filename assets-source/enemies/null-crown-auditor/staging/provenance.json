@@ -3,15 +3,15 @@
   "conceptSha256": "dff47cf78a197e102345426edd3c14eb6eb43a5a011cc1c71da034683e7081c7",
   "conceptApproval": "Paul, 2026-11-18",
   "author": "Codex Blender author",
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "generator": "scripts/assets/build-foundry-enemies.py",
   "maxInfluences": 1,
   "maxWeightSumError": 0.0,
   "unweightedVertices": 0,
-  "glbSha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
-  "blendSha256": "32a81acbe0f21bd1dee2558a9f01eb3fbdbadc1399accad6d2f31c85bd519d68",
-  "generatorSha256": "0f6e6efd527cb7d28a642f4db53de1f6f41598f6f4af97ce4d6847b96f83fe23",
-  "triangles": 9072,
+  "glbSha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
+  "blendSha256": "b42bca9d0787eb16a4984dbeeb388d7aa3a44f75c6b3f55434bbee823b6e8a7f",
+  "generatorSha256": "9e1f5f56a319810d8b539d956bd60c5280390e240f9c8b8f0fd29a5b5c13a445",
+  "triangles": 23736,
   "bones": 9,
   "measuredClips": {
     "action-levy": {
@@ -85,5 +85,7 @@
   },
   "visualApproval": "pending",
   "independentReview": "pending",
-  "gameplayLifecycle": "pending"
+  "gameplayLifecycle": "pending",
+  "geometrySource": "scripts/assets/foundry_auditor.py",
+  "geometrySourceSha256": "736d78e897d1f2d58ad9daf86bf908094783c46ba2bd02074f49f553f3e7378b"
 }

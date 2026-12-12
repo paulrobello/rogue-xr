@@ -356,12 +356,12 @@ def build_display_armor(
         shell(
             arm,
             "Sleeve",
-            (s * 0.038, 0, 0),
+            (s * 0.055, 0, 0),
             [
-                (-0.332, 0.057, 0.065),
-                (-0.194, 0.071, 0.08),
-                (-0.027, 0.082, 0.085),
-                (0.044, 0.073, 0.077),
+                (-0.332, 0.043, 0.051),
+                (-0.194, 0.055, 0.061),
+                (-0.027, 0.060, 0.070),
+                (0.044, 0.051, 0.064),
             ],
             lining,
             16,
@@ -576,3 +576,68 @@ def build_display_armor(
             )
         applique(visor, faceplate, "Visor breaths", slits, lining, 0.0009)
     return root
+
+
+def check_sleeves() -> None:
+    """Verify that the reimported sleeves stay inside the overlapping steel plates."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    def plates(steel: Obj) -> list[BVHTree]:
+        # Export batches plates by material and splits vertices at UV seams.
+        mesh = bmesh.new()
+        mesh.from_mesh(steel.data)
+        bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=1e-6)
+        if any(not edge.is_contiguous for edge in mesh.edges):
+            raise ValueError(f"{steel.name} needs closed, consistently wound plates")
+        mesh.verts.index_update()
+        vertices = [v.co.copy() for v in mesh.verts]
+        pending = set(mesh.faces)
+        trees = []
+        while pending:
+            island = [pending.pop()]
+            for face in island:
+                for edge in face.edges:
+                    for neighbor in edge.link_faces:
+                        if neighbor in pending:
+                            pending.remove(neighbor)
+                            island.append(neighbor)
+            indices = [tuple(v.index for v in face.verts) for face in island]
+            trees.append(BVHTree.FromPolygons(vertices, indices, all_triangles=True))
+        mesh.free()
+        return trees
+
+    def covered(a: Vector, b: Vector, c: Vector, shells: list[BVHTree]) -> bool:
+        # A ball around the triangle must fit inside one plate. At overlaps, split
+        # the triangle until its parts fit into the neighboring plates separately.
+        center = (a + b + c) / 3
+        radius = max((p - center).length for p in (a, b, c))
+        clearance = max(
+            (distance if (point - center).dot(normal) > 0 else -distance)
+            for point, normal, _, distance in (tree.find_nearest(center) for tree in shells)
+        )
+        if clearance <= 0.001:
+            return False
+        if clearance > radius + 0.001:
+            return True
+        if radius < 0.0001:
+            return False
+        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        return all(
+            covered(*triangle, shells)
+            for triangle in ((a, ab, ca), (ab, b, bc), (bc, c, ca), (ab, bc, ca))
+        )
+
+    for side in ("Left", "Right"):
+        arm = bpy.data.objects[f"ClockworkArmor_{side}Arm"]
+        steel = bpy.data.objects[f"{arm.name}_Burnished harness steel"]
+        (sleeve,) = (child for child in arm.children if child.name.startswith("Sleeve"))
+        transform = steel.matrix_world.inverted() @ sleeve.matrix_world
+        points = [transform @ v.co for v in sleeve.data.vertices]
+        shells = plates(steel)
+        for face in sleeve.data.polygons:
+            if not covered(*(points[i] for i in face.vertices), shells):
+                raise ValueError(
+                    f"{arm.name} lining breaks plate clearance at face {face.index}"
+                )
+        print(arm.name, len(sleeve.data.polygons), "lining triangles inside steel")

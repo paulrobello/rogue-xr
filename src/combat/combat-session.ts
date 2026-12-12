@@ -2798,7 +2798,6 @@ export class CombatSession {
           { hpLost: 0, blocked: 0, healed: event.amount },
           PLAYER_NUMBER_SCALE,
         );
-        this.sfx('paper-unfold', at);
         continue;
       }
       if (event.type === 'damage-dealt' && event.target === PLAYER_ID) {
@@ -2910,7 +2909,7 @@ export class CombatSession {
     if (launch?.reveal && card) this.showReveal(card.id, Math.max(0, delay - REVEAL_EFFECT_AT));
     this.playEffectFx(steps, events, from, targets, delay, seconds, played);
     if (steps.length > 0 || targets.length > 0) perfWindow('cast');
-    // The card's fling sounds with the play; everything else waits for contact.
+    // The play cue precedes the effects that wait for contact.
     for (const e of events) if (e.type === 'card-played') this.deps.audio?.playCombatEvent(e);
     this.flight = {
       state,

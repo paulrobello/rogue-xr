@@ -160,7 +160,7 @@ const SIZES: Readonly<Record<InteriorFurnishingRoot, [number, number]>> = {
 };
 
 // The hall's lower bay molding tops out at 1.49 m above the floor.
-const PAINTING_BOTTOM_Y = 1.65;
+export const PAINTING_BOTTOM_Y = 1.65;
 const WALL_ART_CENTRE_Y = 2.345;
 // The center plank is lower than the brass strips at the ends of the table.
 const DINING_TABLE_SURFACE_Y = 0.84;

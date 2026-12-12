@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Stream } from '../core/rng.ts';
 import { STAIR_OUTWARD } from '../floor/stair-footprint.ts';
 import type { FloorWorld } from './floor-world.ts';
+import { PAINTING_BOTTOM_Y } from './interior-furnishings.ts';
 
 const STATUE_SCALE = 1.25;
 
@@ -92,7 +93,7 @@ function passiveWallArt(texture: THREE.Texture): THREE.Group {
   const image = new THREE.Mesh(artCanvas, paint);
   image.position.z = 0.042;
   root.add(new THREE.Mesh(artFrame, wood), image);
-  root.position.y = 1.61;
+  root.position.y = PAINTING_BOTTOM_Y + artFrame.parameters.height / 2;
   return root;
 }
 

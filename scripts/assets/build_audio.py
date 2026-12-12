@@ -137,6 +137,23 @@ def procedural_clockwork_chime(cue: dict, path: Path) -> None:
     write_wav_f32(path, signal.astype(np.float32)[:, None])
 
 
+def procedural_healing_chime(cue: dict, path: Path) -> None:
+    """Write a reproducible warm ascending three-note restorative chime."""
+    settings = cue["procedural"]
+    t = np.arange(round(float(settings["duration_seconds"]) * SR), dtype=np.float64) / SR
+    signal = np.zeros_like(t)
+    for index, fundamental in enumerate(settings["fundamentals_hz"]):
+        start = index * 0.18
+        local = np.maximum(0.0, t - start)
+        active = (t >= start).astype(np.float64)
+        envelope = np.minimum(1.0, local / 0.006) * np.exp(-4.9 * local)
+        signal += active * envelope * sum(
+            amplitude * np.sin(2 * np.pi * fundamental * ratio * local)
+            for ratio, amplitude in ((1.0, 0.8), (2.0, 0.20), (3.01, 0.08))
+        ) * 0.30
+    write_wav_f32(path, signal.astype(np.float32)[:, None])
+
+
 def procedural_pendulum_tick(cue: dict, path: Path) -> None:
     """A short wooden knock with the brighter contact of the brass escapement."""
     settings = cue["procedural"]
@@ -1090,7 +1107,9 @@ def build_sfx(spec: dict, only: set[str], derived: Path, out: Path) -> dict[str,
             clip, src, generation = recorded_foley(cue)
         elif "procedural" in cue:
             src = AUDIO_SRC / "sfx" / "procedural" / f"{cid}.wav"
-            if cid == "pendulum-tick":
+            if cid == "heal-chime":
+                procedural_healing_chime(cue, src)
+            elif cid == "pendulum-tick":
                 procedural_pendulum_tick(cue, src)
             elif cue["procedural"].get("kind") in {"borrowed-light-receiver", "borrowed-light-open", "pipe-send", "grille", "reliquary", "valvehouse-gate", "pendulum-gallery", "reservoir-fill", "reservoir-drain", "reservoir-release"}:
                 procedural_heavy_fixtures(cue, src)
@@ -1342,7 +1361,7 @@ def main() -> None:
             provenance["sfx"]["paper-unfold"]["approval"] = "New edit of the existing card-draw recording. Runtime verification is separate from owner listening approval."
         if "pendulum-tick" in provenance["sfx"]:
             provenance["sfx"]["pendulum-tick"]["approval"] = "Original project synthesis. Owner listening review pending."
-        for cue_id in ("dungeon-torch-crackle", "dungeon-chain-wind", "dungeon-scarab-scrape",
+        for cue_id in ("heal-chime", "dungeon-torch-crackle", "dungeon-chain-wind", "dungeon-scarab-scrape",
                        "cistern-pipe-send", "cistern-grille-open", "reliquary-stone-open",
                        "valvehouse-leak", "valvehouse-gate-open", "pendulum-gallery-open",
                        "armory-awaken", "borrowed-light-receiver", "borrowed-light-open",

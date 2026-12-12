@@ -458,7 +458,7 @@ for name,length,width,ang in [('WallClock_HourHand',.10,.018,-.7),('WallClock_Mi
 sh=empty('WallClock_Shutter',clock,(-.26,-.14,.42))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from display_armor import build_display_armor
+from display_armor import build_display_armor, check_sleeves
 steel = dining_pbr('Burnished harness steel', 'armor-steel')
 lining = material('Charcoal arming leather',(.024,.017,.016),.06,.74)
 MATS.extend([steel,lining])
@@ -533,6 +533,7 @@ required=['DoorSingle','DoorDouble','DoorArched','Curtain','DiningChair','Dining
 pivots=['DoorSingle_Leaf','DoorDouble_LeftLeaf','DoorDouble_RightLeaf','DoorArched_Leaf','Bookcase_Slider','Bookcase_PullBook','WallClock_HourHand','WallClock_MinuteHand','WallClock_Shutter','ClockworkArmor_Head','ClockworkArmor_Visor','ClockworkArmor_LeftArm','ClockworkArmor_RightArm','FramedPainting_RearLatch']+['Candelabrum_FlameSocket_%02d'%i for i in range(6)]
 missing=[n for n in required+pivots+['Canvas'] if not bpy.data.objects.get(n)]
 if missing: raise RuntimeError('Missing nodes: '+str(missing))
+check_sleeves()
 book_nodes=[bpy.data.objects[n] for n in ('Bookcase','Bookcase_PullBook','Bookcase_Slider')]
 for node in book_nodes:
     meshes=[o for o in node.children if o.type=='MESH']

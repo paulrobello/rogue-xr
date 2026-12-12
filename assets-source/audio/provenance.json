@@ -2193,6 +2193,30 @@
         }
       },
       "approval": "Original project synthesis. Owner listening review pending."
+    },
+    "heal-chime": {
+      "source_file": "assets-source/audio/sfx/procedural/heal-chime.wav",
+      "source_sha256": "4edb2eda059bf5d790a68cdff699ad435c0eba3e1d0d66bb470298dcf21c3cd5",
+      "runtime_file": "public/assets/audio/sfx/heal-chime.ogg",
+      "runtime_sha256": "ebfe7d80365d73be9708bf8354212043705e72cf6aff57045d7024b5b8a92b97",
+      "runtime_bytes": 9155,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "duration_seconds": 0.86,
+          "fundamentals_hz": [
+            440.0,
+            554.3653,
+            659.2551
+          ]
+        }
+      },
+      "approval": "Original project synthesis. Owner listening review pending."
     }
   },
   "music": {

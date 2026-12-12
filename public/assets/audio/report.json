@@ -4269,6 +4269,70 @@
           "duration_seconds": 0.38
         }
       }
+    },
+    "heal-chime": {
+      "intermediate_wav": "assets-source/audio/derived/heal-chime.wav",
+      "intermediate_sha256": "be0bfaec8ecdb7936374a3b1ed0fdd28b209da1a0c59c8c5fba44a8d4058eaf5",
+      "pre_gain": {
+        "integrated_lufs": -23.8,
+        "true_peak_dbtp": -11.4,
+        "momentary_max_lufs": -21.4
+      },
+      "gain_db": 7.8,
+      "encode_attempts": 1,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -16.0,
+        "true_peak_dbtp": -3.6,
+        "momentary_max_lufs": -13.6
+      },
+      "target_lufs": -16.0,
+      "deviation_lu": 0.0,
+      "loudness_status": "met",
+      "limited_by_true_peak": false,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 41280,
+      "decoded_duration_s": 0.86,
+      "decoded_pcm_sha256": "2ce856dfc25f70fb9a0b8423d61074aacde230440568ee9e353a1c77aeacfead",
+      "id": "heal-chime",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/heal-chime.wav",
+      "source_sha256": "4edb2eda059bf5d790a68cdff699ad435c0eba3e1d0d66bb470298dcf21c3cd5",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.86
+      },
+      "trim": {
+        "trimmed_head_ms": 0.0,
+        "trimmed_tail_ms": 0.0
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/heal-chime.ogg",
+      "runtime_sha256": "ebfe7d80365d73be9708bf8354212043705e72cf6aff57045d7024b5b8a92b97",
+      "runtime_bytes": 9155,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.8665
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "duration_seconds": 0.86,
+          "fundamentals_hz": [
+            440.0,
+            554.3653,
+            659.2551
+          ]
+        }
+      }
     }
   },
   "music": {

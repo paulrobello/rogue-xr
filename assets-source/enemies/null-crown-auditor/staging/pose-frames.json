@@ -1,28 +1,111 @@
 {
-  "glbSha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
+  "glbSha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
   "fps": 24,
-  "camera": "orthographic seated-facing technical view",
+  "engine": "BLENDER_EEVEE",
   "frames": {
-    "action-levy-impact.png": {
-      "frame": 14.4,
-      "seconds": 0.6
+    "renders/idle.png": {
+      "clip": "idle",
+      "seconds": 1.25,
+      "frame": 30.0,
+      "minZ": -0.0,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
     },
-    "action-levy.png": {
-      "frame": 18,
-      "seconds": 0.75
+    "renders/intent-levy.png": {
+      "clip": "intent-levy",
+      "seconds": 0.6,
+      "frame": 14.399999999999999,
+      "minZ": 0.0588,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
     },
-    "idle.png": {
-      "frame": 30,
-      "seconds": 1.25
+    "renders/intent-reconcile.png": {
+      "clip": "intent-reconcile",
+      "seconds": 0.6,
+      "frame": 14.399999999999999,
+      "minZ": 0.0588,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
     },
-    "intent-levy.png": {
-      "frame": 18,
-      "seconds": 0.75
+    "renders/intent-tally.png": {
+      "clip": "intent-tally",
+      "seconds": 0.6,
+      "frame": 14.399999999999999,
+      "minZ": 0.0,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
     },
-    "intent-reconcile.png": {
-      "frame": 18,
-      "seconds": 0.75
+    "renders/action-levy-impact.png": {
+      "clip": "action-levy",
+      "seconds": 0.6,
+      "frame": 14.399999999999999,
+      "minZ": 0.0,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
+    },
+    "renders/action-levy.png": {
+      "clip": "action-levy",
+      "seconds": 0.75,
+      "frame": 18.0,
+      "minZ": 0.026824,
+      "connectedAssemblies": 1,
+      "camera": [
+        0.0,
+        4.699999809265137,
+        1.5099999904632568
+      ],
+      "scale": 2.0399999618530273
+    },
+    "renders/three-quarter.png": {
+      "clip": "idle",
+      "seconds": 1.25,
+      "frame": 30.0,
+      "minZ": -0.0,
+      "connectedAssemblies": 1,
+      "camera": [
+        -3.3499999046325684,
+        4.300000190734863,
+        1.840000033378601
+      ],
+      "scale": 2.0399999618530273
+    },
+    "renders/rear.png": {
+      "clip": "idle",
+      "seconds": 1.25,
+      "frame": 30.0,
+      "minZ": -0.0,
+      "connectedAssemblies": 1,
+      "camera": [
+        3.3499999046325684,
+        -4.300000190734863,
+        1.840000033378601
+      ],
+      "scale": 2.0399999618530273
     }
-  },
-  "notes": "Held intent clips end at 0.6 seconds and remain clamped. Frames at 0.75 seconds show the held pose. Impact frames sample the 0.6-second event."
+  }
 }

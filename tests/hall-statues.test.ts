@@ -85,9 +85,12 @@ it('mounts passive endpoint décor facing into the corridor with a fixture colli
   (object.material as THREE.Material).dispose();
 });
 
-it('mounts textured art without adding a blocker in the Upper Works hallway', () => {
+it.each([
+  ['SP1RE010', 2],
+  ['DNGS80EC', 3],
+] as const)('hangs %s floor %i endpoint art above the rail without a blocker', (seed, floor) => {
   const world = buildFloorWorld(
-    playableFloorPlan(floorSeedFor('SP1RE010', 2), FURNISHED_ROOMS_VERSION, 2),
+    playableFloorPlan(floorSeedFor(seed, floor), FURNISHED_ROOMS_VERSION, floor),
   );
   const sites = hallEndpointSites(world);
   const [{ room }] = sites;
@@ -96,6 +99,9 @@ it('mounts textured art without adding a blocker in the Upper Works hallway', ()
   dressHallDecor(world, sites, null, texture);
   const picture = world.roomGroups[room].getObjectByName('hall-endpoint-wall-art');
   if (!picture) throw Error('Missing terminal corridor painting');
+  const bounds = new THREE.Box3().setFromObject(picture);
+  expect(bounds.min.y).toBeCloseTo(1.65);
+  expect(bounds.max.y).toBeLessThan(2.5);
   expect(
     picture.children.some(
       (node) =>

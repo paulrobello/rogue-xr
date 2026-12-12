@@ -32,3 +32,14 @@ The [enemy comparisons](verification/quest-1212-actors.jpg) and [fixture compari
 | 7 | Lower Works recovery shelves | A brass plate and paired supports connect each tilted tray to its wall. Pick up the spring to inspect the back and side. |
 
 For this seed, fill to mark 1, drain to 0, refill to 1, then take the key. Select the padlock, then the lid. The old lock check allowed the run to record an opened chest while the physical lock still prevented the lid from moving. The new check waits for the padlock to release. The [reward sequence](verification/quest-1212-reward.jpg) shows the result. Desktop and emulated Quest controller tests both restored the pending Counterweight card after Continue and added it to the deck exactly once.
+
+### Hall painting, armor, Auditor and healing cards
+
+The [before and after views](verification/quest-1212-auditor.jpg) use the same desktop cameras on `DNGS80EC`. The new build still needs a headset review.
+
+| Where to check | What to look or listen for |
+| --- | --- |
+| Conservatory room 19 | The river painting hangs 45.5 cm higher. Its frame clears the chair rail by 40 cm. |
+| Lower Works room 15 and Upper Works room 13 | Look at each upper arm from the opposite side. The lining stays inside the steel plates. Wind the second suit and start its challenge. |
+| Lower Works room 6 | The Null-Crown Auditor has a split crown, a lit mask and spine, a bound ledger, an abacus and a jointed seal press. Watch the raised press drop on Levy. |
+| Combat | Patch Kit and Field Dressing play a rising three-note chime once. Last Reserve plays it on a successful roll and keeps the usual card sound on a miss. |

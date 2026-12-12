@@ -1,6 +1,6 @@
 {
   "generator": "scripts/assets/build-interior-furnishings.py",
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "coordinate_system": "glTF Y-up; front +Z; dimensions metres",
   "materials": [
     "Walnut",
@@ -261,7 +261,7 @@
     "No authored colliders or LODs."
   ],
   "triangles": 60342,
-  "size_bytes": 7344084,
+  "size_bytes": 7344088,
   "candelabrum_extra_triangles": 726,
-  "sha256": "b11894a2e9212f47a2493fda8dec30335ffe123b79b64d3791a7992a1ed624c5"
+  "sha256": "73f2b2bc258dbdc5bd08847f2ac8b196df5c4bfdd7a4cb82317680875a693006"
 }

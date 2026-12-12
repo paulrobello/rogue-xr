@@ -300,6 +300,21 @@ describe('state to music cue mapping', () => {
     expect(audioStateForFlow('explore', 'idle', { room: 'rest' })).toBe('rest');
   });
 
+  it.each([
+    ['patch-kit', null, 'heal-chime'],
+    ['patch-kit+', null, 'heal-chime'],
+    ['field-dressing', null, 'heal-chime'],
+    ['field-dressing+', null, 'heal-chime'],
+    ['last-reserve', 5, 'card-fling'],
+    ['last-reserve', 6, 'heal-chime'],
+    ['last-reserve+', 8, 'heal-chime'],
+    ['last-reserve+', 1, 'card-fling'],
+  ] as const)('selects the play cue for %s with roll %s', (cardId, dice, cue) => {
+    expect(sfxForCombatEvent({ type: 'card-played', uid: 1, cardId, target: null, dice })).toBe(
+      cue,
+    );
+  });
+
   it('maps rules events to SFX and keeps state-owned events silent', () => {
     const damage = (target: string, hpLost: number): CombatEvent => ({
       type: 'damage-dealt',
@@ -320,6 +335,7 @@ describe('state to music cue mapping', () => {
         dice: null,
       }),
     ).toBe('card-fling');
+    expect(sfxForCombatEvent({ type: 'healed', target: 'player', amount: 6 })).toBeNull();
     expect(sfxForCombatEvent(damage('sentry', 5))).toBe('automaton-hit');
     expect(sfxForCombatEvent(damage('sentry', 0))).toBe('gear-clank');
     expect(sfxForCombatEvent(damage('player', 3))).toBe('gear-clank');

@@ -4,45 +4,46 @@
   "route": "Procedural original Blender geometry, rig, and keyed clips from approved concept.",
   "generator": {
     "path": "scripts/assets/build-foundry-enemies.py",
-    "sha256": "0f6e6efd527cb7d28a642f4db53de1f6f41598f6f4af97ce4d6847b96f83fe23",
-    "bytes": 25377
+    "sha256": "9e1f5f56a319810d8b539d956bd60c5280390e240f9c8b8f0fd29a5b5c13a445",
+    "bytes": 36034
   },
   "authoringAgent": {
-    "harness": "Codex delegated Blender author"
+    "harness": "Codex delegated Blender author",
+    "model": "gpt-6.3-astra (high)"
   },
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "derivedFiles": [
     {
       "path": "public/assets/enemies/null-crown-auditor/null-crown-auditor.glb",
-      "sha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
-      "bytes": 426580
+      "sha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
+      "bytes": 1326008
     },
     {
       "path": "public/assets/enemies/null-crown-auditor/null-crown-auditor.manifest.json",
-      "sha256": "39d6fbbcf3d5c00467e4c0feee217855b5ec133ed34315afab7e350da6545251",
-      "bytes": 2496
+      "sha256": "6bc147fbae4577f97c0da609b8a16247b6ec5613a8f37e5cc8968d1419101c7d",
+      "bytes": 2497
     }
   ],
   "sourceFiles": [
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/null-crown-auditor.blend",
-      "sha256": "32a81acbe0f21bd1dee2558a9f01eb3fbdbadc1399accad6d2f31c85bd519d68",
-      "bytes": 277970
+      "sha256": "b42bca9d0787eb16a4984dbeeb388d7aa3a44f75c6b3f55434bbee823b6e8a7f",
+      "bytes": 790143
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/provenance.json",
-      "sha256": "d4dd5d3a09b8e0e574e639e584f50da3c7fa1f8e36658ce53fba4ef83a2fdb17",
-      "bytes": 2125
+      "sha256": "27c1625fe9453f9eb3fd6189532ab35c928d4cede2ac74f8f3d83733d57145d4",
+      "bytes": 2277
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/reimport.json",
-      "sha256": "a6a7b5f434ad2f2ef41129df5f11a92faae6a11f57ea9801e39956c1b43140e1",
-      "bytes": 1924
+      "sha256": "27590d050fae5de2e8ec7b2d7abdc9ff3a6af2168e3b5009ebfb770613f464d1",
+      "bytes": 1925
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/pose-frames.json",
-      "sha256": "d2e18cc66af671867669f5e3dbbbb4f76e4f4fd93ac9acef67b730178aef35c4",
-      "bytes": 702
+      "sha256": "6e03fa4ea498fc1c356b3297d981aa5e3aa1c836ff8a93a3a491c80624b326ba",
+      "bytes": 2564
     },
     {
       "path": "scripts/assets/build-spring-hound.py",
@@ -50,9 +51,14 @@
       "bytes": 105430
     },
     {
-      "path": "scripts/assets/render-foundry-polish.py",
-      "sha256": "af8058f42b1e26f1bd98d5dc3b30e2db35fa9a68e5fb10e8251032ea8a8b7d48",
-      "bytes": 3060
+      "path": "scripts/assets/render-auditor.py",
+      "sha256": "9ab2baf80283529169c5782c0eab33b3c35fb5f029540fa61e14755353ef3a0f",
+      "bytes": 4228
+    },
+    {
+      "path": "scripts/assets/foundry_auditor.py",
+      "sha256": "736d78e897d1f2d58ad9daf86bf908094783c46ba2bd02074f49f553f3e7378b",
+      "bytes": 20452
     }
   ],
   "references": [
@@ -65,74 +71,89 @@
   "reviewEvidence": [
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/renders/action-levy-impact.png",
-      "sha256": "190c856ac8ccbc71a2e966b83bb8366c4c767cd4b2dc3c09ee8eb5209068fabf",
-      "bytes": 396519
+      "sha256": "6e243937fb66eb2e123241c0a85dce1f1a2c4d32247de85920bb7ef6952dccfd",
+      "bytes": 617121
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/renders/action-levy.png",
-      "sha256": "8f30e563255d94fbb40820533cee6635ee309ac0021349968a99060677e4bb77",
-      "bytes": 397130
+      "sha256": "f98c9e1933d6daf9c043df4969349188fe29b4f766d62e7f4cd2aa501b2b8b3a",
+      "bytes": 619336
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/renders/idle.png",
-      "sha256": "f418b2774ff6ce4ec16d0e6730dece224353d009992b943e3f8107f47089445d",
-      "bytes": 395831
+      "sha256": "55d22a8167f6119a586ae1c8cb5776c895fc8cd0194dc5811caa10620c81ef70",
+      "bytes": 617377
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/renders/intent-levy.png",
-      "sha256": "d64e043a31edd80671e62cb8739a182ccfe101e1d8e96cafbd721a75b094e17b",
-      "bytes": 391226
+      "sha256": "827649ecefa7a944bea7fb1d57cf659e3789d83fa4f7fa1d74f8c17e3434f3a9",
+      "bytes": 603020
     },
     {
       "path": "assets-source/enemies/null-crown-auditor/staging/renders/intent-reconcile.png",
-      "sha256": "2bc46d8e2a7eb360534ff416e9c2c5bf6825401275588f1216df86a283ffba23",
-      "bytes": 394039
+      "sha256": "a254b7de756790b7337a0c61fee43e0cd069ef2306269e74f4c3ae590c8367da",
+      "bytes": 619652
+    },
+    {
+      "path": "assets-source/enemies/null-crown-auditor/staging/renders/intent-tally.png",
+      "sha256": "23abdb490bf3f4b59cdd064478bf8a9d85d7c62229b17fcd893c1878f04c95d2",
+      "bytes": 617580
+    },
+    {
+      "path": "assets-source/enemies/null-crown-auditor/staging/renders/rear.png",
+      "sha256": "1b3eb2d722be2d4462cb17d3bed11c41736e1369b10216b8dcc44c470d549aa3",
+      "bytes": 579256
+    },
+    {
+      "path": "assets-source/enemies/null-crown-auditor/staging/renders/three-quarter.png",
+      "sha256": "daf709d2e2076185f140761f1cc0119a1aad3f3bf9fc9768e6d8e833587ef163",
+      "bytes": 606188
     }
   ],
   "license": "Original procedural Blender work; concept reference is user-provided and approved.",
   "validation": {
     "pass": true,
-    "scope": "Technical export and Blender reimport passed. Clip floor bounds were sampled separately on the skinned runtime asset. The final actors were exercised in desktop combat. Physical Quest playtest feedback on these revised models is pending.",
+    "scope": "Blender reimport, skinned pose sampling and eight rendered poses passed. The desktop encounter played Reconcile in Lower Works room 6. Physical Quest review is pending.",
     "sampledPoses": {
-      "glbSha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
+      "glbSha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
       "method": "Three.js GLTFLoader, skinned vertex bounds in actor space sampled at 24 fps through every clip including endpoints. The Levy clip also has a sample at 0.6 seconds.",
       "clips": {
         "action-levy": {
           "minY": 0,
-          "maxY": 1.56704,
+          "maxY": 1.44787,
           "minYAtImpact": 0
         },
         "attack": {
           "minY": 0,
-          "maxY": 1.38494
+          "maxY": 1.43596
         },
         "death": {
-          "minY": 0,
-          "maxY": 1.38494
+          "minY": -0.00003,
+          "maxY": 1.43608
         },
         "frozen": {
           "minY": 0,
-          "maxY": 1.38494
+          "maxY": 1.43596
         },
         "hit": {
           "minY": 0,
-          "maxY": 1.38494
+          "maxY": 1.43596
         },
         "idle": {
           "minY": 0,
-          "maxY": 1.38494
+          "maxY": 1.43596
         },
         "intent-levy": {
           "minY": 0,
-          "maxY": 1.57096
+          "maxY": 1.446
         },
         "intent-reconcile": {
           "minY": 0,
-          "maxY": 1.57216
+          "maxY": 1.43596
         },
         "intent-tally": {
           "minY": 0,
-          "maxY": 1.38494
+          "maxY": 1.43596
         }
       }
     }
@@ -177,7 +198,7 @@
     },
     {
       "gate": "independent visual score",
-      "status": "reviewed",
+      "status": "historical review of previous GLB",
       "glbSha256": "b2c3bd0c4ebbc4eebe1c2e43500881172d811ad6630d84cdb4e18ee37906392d",
       "score": 90,
       "outOf": 100,
@@ -185,6 +206,17 @@
       "when": "2026-11-18",
       "evidence": "Current reimported GLB and seated pose renders; see staging/pose-frames.json.",
       "notes": "Reconcile and Levy raised-stamp poses are distinct but their raised levels are subtle."
+    },
+    {
+      "gate": "independent visual score",
+      "status": "reviewed",
+      "glbSha256": "2f7c5cd1cfa3564965275bb1aa3d20f4bc9e420f027bc570be101361e3b7a1e4",
+      "score": 90,
+      "outOf": 100,
+      "who": "Independent Astra visual review",
+      "when": "2026-12-12",
+      "evidence": "Reimported poses, approved concept and desktop combat captures on DNGS80EC.",
+      "notes": "The mask, crown, ledger and tools read clearly at the table. The stamp partly overlaps the crown from the front. Levy and Reconcile still have similar raised poses."
     }
   ]
 }
