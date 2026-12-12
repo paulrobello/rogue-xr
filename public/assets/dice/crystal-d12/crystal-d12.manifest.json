@@ -142,23 +142,24 @@
     "crystal-body": {
       "role": "body",
       "factorOnly": true,
-      "roughness": 0.22,
-      "metalness": 0.28
+      "roughness": 0.33,
+      "metalness": 0.38,
+      "envMapScale": 0.65
     },
     "crystal-marks": {
       "role": "face",
       "factorOnly": true,
-      "roughness": 0.35,
+      "roughness": 0.42,
       "metalness": 0.12,
       "emissiveFactor": [
-        0.34,
-        0.195,
-        0.06
+        1.0,
+        0.405,
+        0.045
       ]
     }
   },
   "budget": {
-    "tris": 274,
+    "tris": 1130,
     "materials": 2,
     "texturesProduced": 0,
     "texturesSampled": []

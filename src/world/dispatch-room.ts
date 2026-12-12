@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { dispatchDestination, type StoredDispatchState } from '../rules/dispatch.ts';
 import { ClockInscription } from './clock-inscription.ts';
+import { dressFixture, fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import type { FloorWorld } from './floor-world.ts';
 import { DOOR_HEIGHT } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
@@ -48,12 +49,12 @@ export class DispatchRoom {
   private readonly box = new THREE.Box3();
   private readonly point = new THREE.Vector3();
   private readonly iron = new THREE.MeshStandardMaterial({
-    color: 0x414c4f,
+    color: 0x635a51,
     metalness: 0.65,
     roughness: 0.48,
   });
   private readonly copper = new THREE.MeshStandardMaterial({
-    color: 0x9b6947,
+    color: 0xe7b16f,
     metalness: 0.58,
     roughness: 0.42,
   });
@@ -162,17 +163,75 @@ export class DispatchRoom {
     this.resources.push(plate);
   }
 
+  private casting(
+    parent: THREE.Group,
+    material: THREE.Material,
+    parts: THREE.BufferGeometry[],
+  ): void {
+    const geometry = fixtureGeometry(parts);
+    this.resources.push(geometry);
+    parent.add(new THREE.Mesh(geometry, material));
+  }
+
+  private buildCabinet(parent: THREE.Group, width: number, depth: number, top: number): void {
+    const sender = parent === this.object;
+    const front = depth / 2;
+    const topWidth = parent === this.storage ? 1.16 : sender ? 1.42 : 1.14;
+    const topDepth = parent === this.storage ? 0.46 : sender ? 0.54 : 0.49;
+    const doorWidth = width / 2 - 0.093;
+    const wood = [fixtureBox(width, top - 0.065, depth, 0, (top - 0.065) / 2, 0, 0.014)];
+    const iron = [
+      fixtureBox(topWidth, 0.08, topDepth, 0, top - 0.04, 0, 0.014),
+      fixtureBox(width + 0.018, 0.094, depth + 0.016, 0, 0.055, 0, 0.009),
+    ];
+    const trim = [
+      fixtureBox(width + 0.024, 0.016, depth + 0.03, 0, top - 0.085, 0),
+      fixtureBox(width + 0.022, 0.014, depth + 0.024, 0, 0.11, 0),
+    ];
+    for (const side of [-1, 1]) {
+      const x = side * (width / 4 - 0.024);
+      const h = top - 0.292;
+      const y = top / 2 + 0.017;
+      iron.push(fixtureBox(doorWidth + 0.027, h + 0.024, 0.011, x, y, front + 0.003));
+      wood.push(fixtureBox(doorWidth, h, 0.019, x, y, front + 0.009, 0.008));
+      trim.push(
+        fixtureBox(0.025, top - 0.21, 0.023, side * (width / 2 - 0.042), y, front + 0.005, 0.005),
+        new THREE.CylinderGeometry(0.017, 0.025, 0.014, 10)
+          .rotateX(Math.PI / 2)
+          .translate(side * 0.063, y + 0.095, front + 0.022),
+      );
+      for (const height of [y - 0.164, y + 0.164])
+        trim.push(
+          fixtureBox(0.062, 0.029, 0.009, side * (width / 2 - 0.08), height, front + 0.019),
+        );
+      if (parent === this.storage) continue;
+      const cheek = width / 2 - 0.2;
+      const center = side * (0.18 + cheek / 2);
+      iron.push(fixtureBox(cheek, 0.61, 0.088, center, 1.157, -0.19, 0.021));
+      wood.push(fixtureBox(cheek - 0.058, 0.548, 0.024, center, 1.157, -0.142, 0.01));
+      trim.push(fixtureBox(cheek - 0.012, 0.031, 0.104, center, 0.897, -0.178, 0.008));
+    }
+    if (sender) {
+      for (const [x, y, r] of [
+        [-0.22, 1.1, 0.114],
+        [0.43, 0.99, 0.112],
+      ]) {
+        iron.push(
+          new THREE.CylinderGeometry(r, r + 0.01, 0.069, 24)
+            .rotateX(Math.PI / 2)
+            .translate(x, y, -0.125),
+        );
+        trim.push(new THREE.TorusGeometry(r, 0.008, 5, 24).translate(x, y, -0.094));
+      }
+    }
+    this.casting(parent, this.wood, wood);
+    this.casting(parent, this.iron, iron);
+    this.casting(parent, this.copper, trim);
+  }
+
   private buildSender(selector: THREE.Object3D, capsule: THREE.Object3D): void {
     this.object.name = 'dispatch-room';
-    this.block(this.object, [1.34, 0.81, 0.46], [0, 0.405, 0], this.wood);
-    this.block(this.object, [1.42, 0.085, 0.54], [0, 0.83, 0], this.iron);
-    for (const x of [-0.42, 0.42])
-      this.block(this.object, [0.48, 0.65, 0.085], [x, 1.14, -0.19], this.iron);
-    this.block(this.object, [1.32, 0.042, 0.02], [0, 0.9, -0.12], this.copper);
-    this.block(this.object, [1.16, 0.52, 0.035], [0, 0.47, -0.255], this.iron);
-    for (const x of [-0.62, 0.62]) {
-      this.block(this.object, [0.075, 0.7, 0.045], [x, 0.46, -0.25], this.copper);
-    }
+    this.buildCabinet(this.object, 1.34, 0.46, 0.8725);
     const manifold = selector.clone(true);
     manifold.name = 'dispatch-selector';
     manifold.position.set(-0.22, 1.1, -0.1);
@@ -208,17 +267,29 @@ export class DispatchRoom {
     plunger.position.z = -0.005;
     this.sendButton.add(plunger);
     this.resources.push(plunger.geometry);
-    const escutcheon = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 8, 16), this.copper);
+    const escutcheon = new THREE.Mesh(new THREE.TorusGeometry(0.103, 0.012, 6, 24), this.copper);
     escutcheon.name = 'dispatch-send-escutcheon';
-    escutcheon.rotation.x = Math.PI / 2;
-    escutcheon.position.z = 0.06;
+    escutcheon.position.z = 0.045;
     this.sendButton.add(escutcheon);
     this.resources.push(escutcheon.geometry);
-    this.block(this.sendButton, [0.11, 0.035, 0.012], [0, 0, 0.082], this.copper);
+    const arrow = new THREE.Shape();
+    arrow.moveTo(-0.052, -0.012);
+    arrow.lineTo(0.006, -0.012);
+    arrow.lineTo(0.006, -0.043);
+    arrow.lineTo(0.06, 0);
+    arrow.lineTo(0.006, 0.043);
+    arrow.lineTo(0.006, 0.012);
+    arrow.lineTo(-0.052, 0.012);
+    arrow.closePath();
+    this.casting(this.sendButton, this.copper, [
+      new THREE.ExtrudeGeometry(arrow, { depth: 0.006, bevelEnabled: false }).translate(
+        0,
+        0,
+        0.054,
+      ),
+    ]);
     this.object.add(this.sendButton);
     this.controls.push({ node: this.sendButton, action: 'send' });
-    for (const x of [-0.17, 0.21])
-      this.block(this.object, [0.07, 0.12, 0.25], [x, 0.93, 0.18], this.iron);
     this.travelCapsule.name = 'dispatch-travel-capsule';
     this.travelCapsule.add(capsule.clone(true));
     this.travelCapsule.position.set(0.02, CAPSULE_HEIGHT, SENDER_REST);
@@ -276,29 +347,55 @@ export class DispatchRoom {
     cuff.position.set(x, y, back + 0.045);
     parent.add(cuff);
     this.resources.push(cuffGeometry);
-    const collarGeometry = new THREE.TorusGeometry(radius, 0.016, 8, 24);
-    for (const z of [back + 0.084, front - 0.035]) {
-      const ring = new THREE.Mesh(collarGeometry, this.copper);
-      ring.position.set(x, y, z);
-      parent.add(ring);
+    const cradle = new THREE.Shape();
+    cradle.moveTo(-0.174, -0.19);
+    cradle.lineTo(-0.16, -0.145);
+    cradle.lineTo(-0.14, -0.035);
+    // Keep the three-millimetre bevel and its chords outside the bore.
+    cradle.absarc(0, 0, radius + 0.004, Math.PI + 0.3, 2 * Math.PI - 0.3, false);
+    cradle.lineTo(0.14, -0.035);
+    cradle.lineTo(0.16, -0.145);
+    cradle.lineTo(0.174, -0.19);
+    cradle.closePath();
+    const feet: THREE.BufferGeometry[] = [];
+    const fittings: THREE.BufferGeometry[] = [];
+    for (const z of [back + 0.084, front - 0.035])
+      fittings.push(new THREE.TorusGeometry(radius, 0.016, 8, 24).translate(x, y, z));
+    for (const z of [-0.108, front - 0.09]) {
+      feet.push(
+        new THREE.ExtrudeGeometry(cradle, {
+          depth: 0.044,
+          curveSegments: 8,
+          bevelSegments: 1,
+          bevelThickness: 0.004,
+          bevelSize: 0.003,
+        }).translate(x, y, z - 0.022),
+      );
+      for (const side of [-1, 1])
+        fittings.push(
+          new THREE.CylinderGeometry(0.014, 0.016, 0.011, 6)
+            .rotateX(Math.PI / 2)
+            .translate(x + side * 0.125, y - 0.114, z + 0.029),
+        );
     }
-    this.resources.push(collarGeometry);
-    for (const z of [back + 0.12, front - 0.09])
-      this.block(parent, [0.31, 0.034, 0.053], [x, y - radius - 0.018, z], this.iron);
+    feet.push(
+      fixtureBox(
+        0.367,
+        0.03,
+        parent === this.object ? 0.47 : 0.39,
+        x,
+        0.874,
+        parent === this.object ? 0.07 : 0.03,
+        0.008,
+      ),
+    );
+    this.casting(parent, this.iron, feet);
+    this.casting(parent, this.copper, fittings);
   }
 
   private buildReturn(capsule: THREE.Object3D, route: number): void {
     this.reply.name = 'dispatch-reply-station';
-    this.block(this.reply, [1.04, 0.8, 0.43], [0, 0.4, 0], this.wood);
-    this.block(this.reply, [1.14, 0.08, 0.49], [0, 0.82, 0], this.iron);
-    for (const x of [-0.34, 0.34])
-      this.block(this.reply, [0.32, 0.67, 0.09], [x, 1.14, -0.18], this.iron);
-    for (const x of [-0.2, 0.2])
-      this.block(this.reply, [0.16, 0.12, 0.29], [x, 0.9, 0.08], this.copper);
-    this.block(this.reply, [0.88, 0.05, 0.035], [0, 0.22, -0.24], this.copper);
-    for (const x of [-0.47, 0.47]) {
-      this.block(this.reply, [0.07, 0.7, 0.045], [x, 0.46, -0.235], this.copper);
-    }
+    this.buildCabinet(this.reply, 1.04, 0.43, 0.86);
     this.plate(
       this.reply,
       new ClockInscription(
@@ -339,9 +436,7 @@ export class DispatchRoom {
 
   private buildStorage(capsule: THREE.Object3D): void {
     this.storage.name = 'dispatch-vault-storage';
-    this.block(this.storage, [1.13, 1.05, 0.41], [0, 0.525, 0], this.wood);
-    this.block(this.storage, [1.16, 0.07, 0.46], [0, 1.05, 0], this.iron);
-    this.block(this.storage, [1.09, 0.066, 0.016], [0, 0.92, 0.21], this.copper);
+    this.buildCabinet(this.storage, 1.13, 0.41, 1.085);
     this.plate(
       this.storage,
       new ClockInscription(
@@ -379,23 +474,13 @@ export class DispatchRoom {
   }
 
   dress(set: PbrSet, environment: THREE.Texture | null = null): void {
-    for (const [material, slot] of [
+    dressFixture(set, environment, [
       [this.wood, 'walnut'],
       [this.iron, 'brass-aged'],
       [this.copper, 'brass-polished'],
       [this.conduit, 'brass-polished'],
       [this.button, 'brass-aged'],
-    ] as const) {
-      const source = set.materials.get(slot);
-      if (!source) continue;
-      material.map = source.map;
-      material.normalMap = source.normalMap;
-      material.normalScale.setScalar(0.13);
-      material.roughnessMap = source.roughnessMap;
-      material.envMap = environment;
-      material.envMapIntensity = 0.5;
-      material.needsUpdate = true;
-    }
+    ]);
   }
 
   private availableControl(action: DispatchAction): boolean {

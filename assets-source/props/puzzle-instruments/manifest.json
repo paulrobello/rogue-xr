@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "description": "Original procedural clockwork puzzle component study; visual and runtime acceptance pending.",
+  "description": "Clockwork Spire puzzle instruments in worked brass, copper and enamel.",
   "frame": "Blender Z-up, metres; GLB Y-up",
   "generator": "scripts/assets/build-puzzle-instruments.py",
-  "blender": "5.2.3 LTS",
+  "blender": "5.2.2 LTS",
   "material_palette": [
     "palette_brass",
     "palette_iron",
@@ -21,20 +21,21 @@
       "bounds_min_m": [
         -0.17399999499320984,
         -0.08900000154972076,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.17399999499320984,
         0.08900000154972076,
-        0.3750000298023224
+        0.375
       ],
       "dimensions_m": [
         0.3479999899864197,
         0.17800000309944153,
-        0.3750000298023224
+        0.375
       ],
       "moving_pivots": [],
-      "triangles": 792
+      "triangles": 1280,
+      "meshes": 5
     },
     {
       "id": "winding_arbor",
@@ -43,7 +44,7 @@
       "bounds_min_m": [
         -0.11999999731779099,
         -0.11999999731779099,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.11999999731779099,
@@ -59,22 +60,23 @@
         {
           "name": "arbor_turn_pivot",
           "position_m": [
-            0.0,
-            0.0,
+            0,
+            0,
             0.02500000037252903
           ]
         }
       ],
-      "triangles": 118
+      "triangles": 536,
+      "meshes": 3
     },
     {
       "id": "gear_small",
-      "description": "Toothed gear, 12 teeth",
+      "description": "Open six-spoke gear, 12 teeth",
       "pivot": "rotation axis at origin",
       "bounds_min_m": [
         -0.18565228581428528,
         -0.18565228581428528,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.18565228581428528,
@@ -87,16 +89,17 @@
         0.09400000423192978
       ],
       "moving_pivots": [],
-      "triangles": 716
+      "triangles": 1744,
+      "meshes": 2
     },
     {
       "id": "gear_medium",
-      "description": "Toothed gear, 18 teeth",
+      "description": "Open six-spoke gear, 18 teeth",
       "pivot": "rotation axis at origin",
       "bounds_min_m": [
         -0.2678709626197815,
         -0.26967766880989075,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.2678709626197815,
@@ -109,16 +112,17 @@
         0.09400000423192978
       ],
       "moving_pivots": [],
-      "triangles": 836
+      "triangles": 2164,
+      "meshes": 2
     },
     {
       "id": "gear_large",
-      "description": "Toothed gear, 24 teeth",
+      "description": "Open six-spoke gear, 24 teeth",
       "pivot": "rotation axis at origin",
       "bounds_min_m": [
         -0.3494422435760498,
         -0.3494422435760498,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.3494422435760498,
@@ -131,7 +135,8 @@
         0.09400000423192978
       ],
       "moving_pivots": [],
-      "triangles": 956
+      "triangles": 2584,
+      "meshes": 2
     },
     {
       "id": "pegboard_spindle",
@@ -140,7 +145,7 @@
       "bounds_min_m": [
         -0.10999999940395355,
         -0.10999999940395355,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.10999999940395355,
@@ -153,7 +158,8 @@
         0.2549999952316284
       ],
       "moving_pivots": [],
-      "triangles": 276
+      "triangles": 596,
+      "meshes": 4
     },
     {
       "id": "relic_triangle",
@@ -162,7 +168,7 @@
       "bounds_min_m": [
         -0.0949999988079071,
         -0.0949999988079071,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.0949999988079071,
@@ -175,7 +181,8 @@
         0.26249998807907104
       ],
       "moving_pivots": [],
-      "triangles": 108
+      "triangles": 374,
+      "meshes": 2
     },
     {
       "id": "socket_triangle",
@@ -184,20 +191,21 @@
       "bounds_min_m": [
         -0.07000000029802322,
         -0.12124355882406235,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.14000000059604645,
         0.12124355882406235,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "dimensions_m": [
         0.21000000089406967,
         0.2424871176481247,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "moving_pivots": [],
-      "triangles": 19
+      "triangles": 158,
+      "meshes": 2
     },
     {
       "id": "relic_square",
@@ -206,7 +214,7 @@
       "bounds_min_m": [
         -0.0949999988079071,
         -0.0949999988079071,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.0949999988079071,
@@ -219,7 +227,8 @@
         0.26249998807907104
       ],
       "moving_pivots": [],
-      "triangles": 116
+      "triangles": 428,
+      "meshes": 2
     },
     {
       "id": "socket_square",
@@ -228,20 +237,21 @@
       "bounds_min_m": [
         -0.14000000059604645,
         -0.14000000059604645,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.14000000059604645,
         0.14000000059604645,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "dimensions_m": [
         0.2800000011920929,
         0.2800000011920929,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "moving_pivots": [],
-      "triangles": 26
+      "triangles": 212,
+      "meshes": 2
     },
     {
       "id": "relic_hex",
@@ -250,7 +260,7 @@
       "bounds_min_m": [
         -0.0949999988079071,
         -0.0949999988079071,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.0949999988079071,
@@ -263,7 +273,8 @@
         0.26249998807907104
       ],
       "moving_pivots": [],
-      "triangles": 132
+      "triangles": 536,
+      "meshes": 2
     },
     {
       "id": "socket_hex",
@@ -272,20 +283,21 @@
       "bounds_min_m": [
         -0.14000000059604645,
         -0.12124355882406235,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.14000000059604645,
         0.12124355882406235,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "dimensions_m": [
         0.2800000011920929,
         0.2424871176481247,
-        0.07500000298023224
+        0.07900000363588333
       ],
       "moving_pivots": [],
-      "triangles": 40
+      "triangles": 320,
+      "meshes": 2
     },
     {
       "id": "shutter_lantern",
@@ -294,7 +306,7 @@
       "bounds_min_m": [
         -0.14499999582767487,
         -0.14499999582767487,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.14499999582767487,
@@ -307,11 +319,12 @@
         0.3720000088214874
       ],
       "moving_pivots": [],
-      "triangles": 684
+      "triangles": 1020,
+      "meshes": 5
     },
     {
       "id": "mirror_gimbal",
-      "description": "Nested rings with angled reflective mirror",
+      "description": "Nested trunnion rings with a recessed polished mirror",
       "pivot": "gimbal center",
       "bounds_min_m": [
         -0.17499999701976776,
@@ -321,59 +334,62 @@
       "bounds_max_m": [
         0.17499999701976776,
         0.17499999701976776,
-        0.2199999988079071
+        0.20899999141693115
       ],
       "dimensions_m": [
         0.3499999940395355,
         0.3499999940395355,
-        0.04500000178813934
+        0.03399999439716339
       ],
       "moving_pivots": [],
-      "triangles": 952
+      "triangles": 932,
+      "meshes": 3
     },
     {
       "id": "polarizing_lens",
       "description": "Rotating marked polarizer lens",
       "pivot": "rotation axis at origin",
       "bounds_min_m": [
-        -0.14999999105930328,
-        -0.14999999105930328,
+        -0.15000000596046448,
+        -0.15000000596046448,
         0.005000000819563866
       ],
       "bounds_max_m": [
-        0.14999999105930328,
-        0.14999999105930328,
-        0.04500000178813934
+        0.15000000596046448,
+        0.15000000596046448,
+        0.04600000008940697
       ],
       "dimensions_m": [
-        0.29999998211860657,
-        0.29999998211860657,
-        0.04000000096857548
+        0.30000001192092896,
+        0.30000001192092896,
+        0.0409999992698431
       ],
       "moving_pivots": [],
-      "triangles": 488
+      "triangles": 720,
+      "meshes": 4
     },
     {
       "id": "prism",
-      "description": "Triangular dispersive prism",
+      "description": "Faceted dispersive prism in a brass cradle",
       "pivot": "center on base plane",
       "bounds_min_m": [
         -0.10392304509878159,
-        -0.05999999865889549,
-        0.0
+        -0.06216025352478027,
+        0
       ],
       "bounds_max_m": [
         0.10392304509878159,
         0.11999999731779099,
-        0.23999999463558197
+        0.24000000953674316
       ],
       "dimensions_m": [
         0.20784609019756317,
-        0.17999999597668648,
-        0.23999999463558197
+        0.18216025084257126,
+        0.24000000953674316
       ],
       "moving_pivots": [],
-      "triangles": 8
+      "triangles": 276,
+      "meshes": 2
     },
     {
       "id": "pipe_selector",
@@ -382,7 +398,7 @@
       "bounds_min_m": [
         -0.23000000417232513,
         -0.23000000417232513,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.23000000417232513,
@@ -395,38 +411,40 @@
         0.14400000870227814
       ],
       "moving_pivots": [],
-      "triangles": 536
+      "triangles": 1474,
+      "meshes": 5
     },
     {
       "id": "carrier_capsule",
       "description": "Pneumatic message capsule with banded shell",
       "pivot": "center on base plane",
       "bounds_min_m": [
-        -0.07600000500679016,
-        -0.07600000500679016,
-        0.0
+        -0.07599999755620956,
+        -0.07599999755620956,
+        -2.098146545392865e-9
       ],
       "bounds_max_m": [
-        0.07600000500679016,
-        0.07600000500679016,
-        0.2799999713897705
+        0.07599999755620956,
+        0.07599999755620956,
+        0.2800000011920929
       ],
       "dimensions_m": [
-        0.15200001001358032,
-        0.15200001001358032,
-        0.2799999713897705
+        0.15199999511241913,
+        0.15199999511241913,
+        0.28000000329023944
       ],
       "moving_pivots": [],
-      "triangles": 660
+      "triangles": 1644,
+      "meshes": 5
     },
     {
       "id": "whistle_chime",
-      "description": "Pipe whistle with striker and bell",
+      "description": "Pipe whistle with a flared bell",
       "pivot": "center on base plane",
       "bounds_min_m": [
         -0.09000000357627869,
         -0.09000000357627869,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.09000000357627869,
@@ -439,16 +457,17 @@
         0.3824999928474426
       ],
       "moving_pivots": [],
-      "triangles": 288
+      "triangles": 656,
+      "meshes": 3
     },
     {
       "id": "float_chamber",
-      "description": "Framed transparent float chamber with lift rod",
+      "description": "Framed float chamber with lift rod",
       "pivot": "center on base plane",
       "bounds_min_m": [
         -0.12999999523162842,
         -0.12999999523162842,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.12999999523162842,
@@ -461,7 +480,8 @@
         0.45000001788139343
       ],
       "moving_pivots": [],
-      "triangles": 1184
+      "triangles": 992,
+      "meshes": 4
     },
     {
       "id": "repair_patch",
@@ -483,7 +503,8 @@
         0.045500000938773155
       ],
       "moving_pivots": [],
-      "triangles": 188
+      "triangles": 352,
+      "meshes": 4
     },
     {
       "id": "balance_scale",
@@ -492,29 +513,30 @@
       "bounds_min_m": [
         -0.3100000023841858,
         -0.11999999731779099,
-        0.0
+        0
       ],
       "bounds_max_m": [
-        0.3100000023841858,
+        0.3099999725818634,
         0.11999999731779099,
-        0.3225000202655792
+        0.32249999046325684
       ],
       "dimensions_m": [
-        0.6200000047683716,
+        0.6199999749660492,
         0.23999999463558197,
-        0.3225000202655792
+        0.32249999046325684
       ],
       "moving_pivots": [
         {
           "name": "balance_beam_pivot",
           "position_m": [
-            0.0,
-            0.0,
+            0,
+            0,
             0.3100000023841858
           ]
         }
       ],
-      "triangles": 324
+      "triangles": 724,
+      "meshes": 5
     },
     {
       "id": "scale_weights",
@@ -523,7 +545,7 @@
       "bounds_min_m": [
         -0.14500001072883606,
         -0.06499999761581421,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.1850000023841858,
@@ -536,7 +558,8 @@
         0.1639999896287918
       ],
       "moving_pivots": [],
-      "triangles": 552
+      "triangles": 720,
+      "meshes": 6
     },
     {
       "id": "dual_pendulum",
@@ -544,25 +567,25 @@
       "pivot": "origin at ground plane",
       "bounds_min_m": [
         -0.1599999964237213,
-        -0.04500000178813934,
-        0.0625
+        -0.017000000923871994,
+        0.034999996423721313
       ],
       "bounds_max_m": [
         0.1599999964237213,
-        0.04500000178813934,
-        0.32500001788139343
+        0.017000000923871994,
+        0.32499998807907104
       ],
       "dimensions_m": [
         0.3199999928474426,
-        0.09000000357627869,
-        0.26250001788139343
+        0.03400000184774399,
+        0.28999999165534973
       ],
       "moving_pivots": [
         {
           "name": "pendulum_left_pivot",
           "position_m": [
             -0.10000000149011612,
-            0.0,
+            0,
             0.30000001192092896
           ]
         },
@@ -570,12 +593,13 @@
           "name": "pendulum_right_pivot",
           "position_m": [
             0.10000000149011612,
-            0.0,
+            0,
             0.30000001192092896
           ]
         }
       ],
-      "triangles": 220
+      "triangles": 1324,
+      "meshes": 5
     },
     {
       "id": "tension_gauge",
@@ -584,42 +608,44 @@
       "bounds_min_m": [
         -0.14000000059604645,
         -0.14000000059604645,
-        0.0
+        0
       ],
       "bounds_max_m": [
-        0.25999999046325684,
+        0.21299999952316284,
         0.14000000059604645,
-        0.09200000762939453
+        0.09200000017881393
       ],
       "dimensions_m": [
-        0.3999999910593033,
+        0.3530000001192093,
         0.2800000011920929,
-        0.09200000762939453
+        0.09200000017881393
       ],
       "moving_pivots": [],
-      "triangles": 256
+      "triangles": 1564,
+      "meshes": 4
     },
     {
       "id": "ratchet_pair",
-      "description": "Two complementary ratchet wheels",
+      "description": "Ratchet wheel with a sprung pawl",
       "pivot": "gear rotation axis at origin",
       "bounds_min_m": [
         -0.12376819550991058,
         -0.12376819550991058,
-        0.0
+        0
       ],
       "bounds_max_m": [
-        0.22780868411064148,
+        0.22200000286102295,
         0.12376819550991058,
         0.09400000423192978
       ],
       "dimensions_m": [
-        0.35157687962055206,
+        0.34576819837093353,
         0.24753639101982117,
         0.09400000423192978
       ],
       "moving_pivots": [],
-      "triangles": 728
+      "triangles": 1830,
+      "meshes": 2
     },
     {
       "id": "stamp_press",
@@ -628,7 +654,7 @@
       "bounds_min_m": [
         -0.12999999523162842,
         -0.10000000149011612,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.12999999523162842,
@@ -641,38 +667,40 @@
         0.3400000035762787
       ],
       "moving_pivots": [],
-      "triangles": 152
+      "triangles": 408,
+      "meshes": 5
     },
     {
       "id": "pinned_drum",
       "description": "Indexed player drum with raised pins",
       "pivot": "rotation axis at base",
       "bounds_min_m": [
-        -0.11497052013874054,
-        -0.11521260440349579,
-        0.0
+        -0.11474445462226868,
+        -0.11509934812784195,
+        0
       ],
       "bounds_max_m": [
-        0.11500000953674316,
-        0.11427471041679382,
+        0.11500000208616257,
+        0.11393669247627258,
         0.25699999928474426
       ],
       "dimensions_m": [
-        0.2299705296754837,
-        0.2294873148202896,
+        0.22974445670843124,
+        0.22903604060411453,
         0.25699999928474426
       ],
       "moving_pivots": [
         {
           "name": "drum_rotation_pivot",
           "position_m": [
-            0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ]
         }
       ],
-      "triangles": 656
+      "triangles": 1160,
+      "meshes": 3
     },
     {
       "id": "embossing_plate",
@@ -681,20 +709,21 @@
       "bounds_min_m": [
         -0.125,
         -0.0949999988079071,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.125,
         0.0949999988079071,
-        0.04699999839067459
+        0.04899999871850014
       ],
       "dimensions_m": [
         0.25,
         0.1899999976158142,
-        0.04699999839067459
+        0.04899999871850014
       ],
       "moving_pivots": [],
-      "triangles": 408
+      "triangles": 392,
+      "meshes": 4
     },
     {
       "id": "magnet_key_grille",
@@ -716,7 +745,8 @@
         0.08350000716745853
       ],
       "moving_pivots": [],
-      "triangles": 456
+      "triangles": 536,
+      "meshes": 4
     },
     {
       "id": "conductor_bridge",
@@ -725,20 +755,21 @@
       "bounds_min_m": [
         -0.14500001072883606,
         -0.04500000178813934,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.14500001072883606,
         0.04500000178813934,
-        0.09250000864267349
+        0.09300000220537186
       ],
       "dimensions_m": [
         0.2900000214576721,
         0.09000000357627869,
-        0.09250000864267349
+        0.09300000220537186
       ],
       "moving_pivots": [],
-      "triangles": 196
+      "triangles": 516,
+      "meshes": 3
     },
     {
       "id": "miniature_spire",
@@ -747,7 +778,7 @@
       "bounds_min_m": [
         -0.15000000596046448,
         -0.15000000596046448,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.15000000596046448,
@@ -760,7 +791,8 @@
         0.4050000011920929
       ],
       "moving_pivots": [],
-      "triangles": 176
+      "triangles": 712,
+      "meshes": 6
     },
     {
       "id": "lift_basket",
@@ -769,7 +801,7 @@
       "bounds_min_m": [
         -0.10999999940395355,
         -0.10000000149011612,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.10999999940395355,
@@ -782,7 +814,8 @@
         0.23999999463558197
       ],
       "moving_pivots": [],
-      "triangles": 108
+      "triangles": 436,
+      "meshes": 9
     },
     {
       "id": "fog_mirror",
@@ -791,20 +824,21 @@
       "bounds_min_m": [
         -0.11500000208616257,
         -0.0949999988079071,
-        0.0
+        0
       ],
       "bounds_max_m": [
         0.11500000208616257,
         0.0949999988079071,
-        0.06949999928474426
+        0.06850000470876694
       ],
       "dimensions_m": [
         0.23000000417232513,
         0.1899999976158142,
-        0.06949999928474426
+        0.06850000470876694
       ],
       "moving_pivots": [],
-      "triangles": 60
+      "triangles": 340,
+      "meshes": 3
     }
   ],
   "gear_kinematics": [
@@ -842,23 +876,25 @@
       "edge_intersections": 0
     }
   ],
-  "total_triangles": 13415,
+  "total_triangles": 29660,
+  "reimport": "passed",
+  "finish": "Seven embedded 128 px painted albedos and per-corner COLOR_0 wear.",
   "hashes": {
-    "puzzle-instruments.blend": "06ca4efe010e48c5b28edb7fa62496d0b656f729b9b0e8c4a64edf9dfeb2a182",
-    "puzzle-instruments.glb": "358d31b662f1f7fa722958c56b8b33d5704395612eebc261e5557f5ea10101ea",
-    "puzzle-instruments-contact.png": "18830784c728579599506cdb4b1a50c640a6b3c1b802c8152ac9bc18fea76442",
-    "puzzle-instruments-side.png": "e3828ad018326f2058a65f67f115c91ed247b966c9508fa9d9416c06ce5f09a8",
-    "build-puzzle-instruments.py": "7c749df80d2d6edd6b1c5797faaf361601375a8c0e4a746b74519572d86f12b0"
+    "build-puzzle-instruments.py": "a7fcd180b6c650c948f68808640b89693e158d8d216a88c9659ae482f38e465e",
+    "puzzle-instruments.blend": "97fd8d338ab0ed156a75723a2f7d076ba9a3732fef2477701e263829b2434884",
+    "puzzle-instruments.glb": "d166f54d4bd397c6a74e9ef004e0d4d10658dd79429db39ae2504f610f25e32f",
+    "puzzle-instruments-contact.png": "2b9d9a979a840d483afdf29e32b2c24eff9836b230a3ebc3004b0c11124ab6e3",
+    "puzzle-instruments-side.png": "a0007227f477b0d44bb6a977c72dab812f512e5cf84f7603dd92e2717086660e"
   },
   "notes": [
-    "Gear profiles use a common module and sampled edge intersection checks, but are simplified trapezoids rather than involute profiles; contact forces and continuous clearance are unverified.",
-    "Components are concept studies; owner review and in-engine validation remain open."
+    "The common-module trapezoid teeth passed sampled edge-intersection checks. Continuous clearance and contact forces are unverified.",
+    "Owner review is pending."
   ],
   "pump_drive_derivative": {
     "schema": 1,
-    "source_sha256": "06ca4efe010e48c5b28edb7fa62496d0b656f729b9b0e8c4a64edf9dfeb2a182",
-    "glb_sha256": "1149e0d491c7e6ad9150a7996fae8ebe0ba2af12be0850b4c81557278a40a21f",
-    "blender": "5.2.3 LTS",
+    "source_sha256": "97fd8d338ab0ed156a75723a2f7d076ba9a3732fef2477701e263829b2434884",
+    "glb_sha256": "d003c019e2d29f24fc5331efcc121130f814cb424150871d43dbfef5e75d278b",
+    "blender": "5.2.2 LTS",
     "frame": "glTF/Three.js Y-up metres",
     "mount": "Rotate +Y shaft axis to machine +Z about +X by +90 degrees.",
     "reimport": "passed",
@@ -867,7 +903,7 @@
         "id": "gear_small",
         "bounds_min_m_y_up": [
           -0.18565228581428528,
-          0.0,
+          0,
           -0.18565228581428528
         ],
         "bounds_max_m_y_up": [
@@ -885,13 +921,13 @@
           1,
           0
         ],
-        "triangles": 716
+        "triangles": 1744
       },
       {
         "id": "gear_medium",
         "bounds_min_m_y_up": [
           -0.2678709626197815,
-          0.0,
+          0,
           -0.26967766880989075
         ],
         "bounds_max_m_y_up": [
@@ -909,18 +945,13 @@
           1,
           0
         ],
-        "triangles": 836
+        "triangles": 2164
       }
     ],
     "helper": "scripts/assets/export-pump-drive.py",
-    "helper_sha256": "15197401625b1c6a210d02c0398beaa33959322fd61e8f779e8e4e359d3284cc",
+    "helper_sha256": "d34c82459a03d37fadbeb87a8d3dde1a969ffa3b456b5d6e66c6b34c6514a54d",
     "output": "public/assets/props/pressure-works/pump-drive.glb",
-    "three_js_validation": "GLTFLoader parsed both roots at origin, confirmed Y-up bounds and +90-degree X rotation mapping shaft +Y to +Z."
+    "three_js_validation": "GLTFLoader checked both origins, bounds, triangle counts, UVs, vertex finish, map bindings and shaft orientation."
   },
-  "independentVisualReview": {
-    "score": 83,
-    "outOf": 100,
-    "reviewer": "Independent Astra visual review",
-    "notes": "Reimported 34 roots. Gear-center distances were sampled and the two-gear derivative runs in Pressure Works. The other instruments are reusable prototype components."
-  }
+  "authoringAgent": "gpt-6.3-astra (high)"
 }

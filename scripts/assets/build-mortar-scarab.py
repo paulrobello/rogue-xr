@@ -62,6 +62,130 @@ def rigid(pivot, rotation, delta=(0.,0.,0.)) -> Matrix:
     return Matrix.Translation(Vector(pivot)+Vector(delta)) @ rotation.to_matrix().to_4x4() @ Matrix.Translation(-Vector(pivot))
 
 
+def shell_mesh(source: bpy.types.Mesh, group: str) -> bpy.types.Mesh:
+    """Restore the stone section and its sliding saddle on the approved 8 x 5 grid."""
+    assert len(source.vertices) == 54 and len(source.polygons) == 80
+    side,row,_ = plates[group]
+    top = [v.co.copy() for v in source.vertices]
+    inward = [Vector((-v.normal.x, 0, -v.normal.z)).normalized() for v in source.vertices]
+    # A 45 mm course cannot slide through the original 31 mm step. Relieve
+    # the buried leading edges, leaving the exposed brow and tail in place.
+    if row < 2:
+        for i in range(9):
+            for j, trim in ((5, .062), (4, .031), (3, .012)):
+                k = 9*j + i
+                top[k] = top[k].lerp(top[k-18], trim/.102)
+    else:
+        # The fore course yaws across the shoulder at the grind tell.
+        for i in range(9):
+            top[i].y += .026*(i/8)**2
+    section_probes[group] = [(top[k],inward[k]) for k in (11,15,22,29,33)]
+    rim = [*range(9), *range(17,54,9), *range(52,44,-1), *range(36,0,-9)]
+    if side < 0:
+        rim.reverse()
+    verts, faces, slots, shades = [], [], [], []
+    sharp = set()
+
+    def add_face(ids: list[int], value: float, slot: int = 0) -> None:
+        faces.append(ids)
+        slots.append(slot)
+        shades.append(value)
+
+    def bridge(a: list[int], b: list[int], value: float, slot: int = 0) -> None:
+        for i, k in enumerate(a):
+            sharp.add(tuple(sorted((a[i-1], k))))
+            add_face([a[i-1], b[i-1], b[i], k], value, slot)
+
+    def ring(points: list[Vector]) -> list[int]:
+        first = len(verts)
+        verts.extend(points)
+        return list(range(first, len(verts)))
+
+    bevel = [Vector() for _ in top]
+    for k in rim:
+        j, i = divmod(k, 9)
+        if i in (0, 8):
+            bevel[k] += (top[k + (1 if i == 0 else -1)] - top[k]).normalized()
+        if j in (0, 5):
+            bevel[k] += (top[k + (9 if j == 0 else -9)] - top[k]).normalized()
+        bevel[k] *= .008 + .002*math.sin(2.1*k + row + side)
+    ring([p + bevel[k] for k,p in enumerate(top)])
+    ring([p + bevel[k] + .045*inward[k] for k,p in enumerate(top)])
+    for face in source.polygons:
+        ids = list(face.vertices)
+        add_face(ids, .78 - .07*(2-row))
+        add_face([k+54 for k in reversed(ids)], .23)
+    crowns[group] = BVHTree.FromPolygons(verts[:54], faces[::2], all_triangles=True)
+    previous = rim
+    for depth, inset, shade in ((.008, 0, 1.), (.030, 0, .56), (.038, .18, .40), (.045, 1, .29)):
+        edge = ([k+54 for k in rim] if depth == .045 else
+                ring([top[k] + depth*inward[k] + inset*bevel[k] for k in rim]))
+        bridge(previous, edge, shade)
+        previous = edge
+    # A recessed iron arch travels with each stone. Its lower edge enters
+    # the chassis and a brass return faces the open end of the course.
+    saddle_start = len(verts)
+    previous = []
+    for i in range(1, 8):
+        k = 27 + i
+        crown = top[k] + .028*inward[k]
+        seat = Vector((crown.x*.68, crown.y, .305 + .018*(2-row)))
+        section = ring([crown.lerp(seat,f) + Vector((0,y,0)) for f,y in (
+            (0,-.047), (0,.042), (.32,.042), (.36,.046), (.43,.046),
+            (.47,.040), (.77,.040), (.86,.030), (1,.030), (1,-.047))])
+        if side < 0:
+            section.reverse()
+        if not previous:
+            add_face(section, .65, 1)
+        else:
+            for j, v in enumerate(section):
+                brass = (j if side > 0 else (-j) % len(section)) in (3,4,5)
+                add_face([previous[j-1], section[j-1], v, previous[j]],
+                         .95 if brass else .68, 2 if brass else 1)
+                sharp.add(tuple(sorted((previous[j],v))))
+        previous = section
+    add_face(previous[::-1], .65, 1)
+    saddle_points[group] = np.array(verts[saddle_start:])
+    # A countersunk brass collar seats the original rivet against the curve.
+    k = 33
+    axis = -inward[k]
+    tangent = Vector((0,1,0))
+    radial = tangent.cross(axis)
+    rivets[group] = Matrix.Translation(top[k] + axis*.007) @ axis.to_track_quat("Z","Y").to_matrix().to_4x4()
+    previous = []
+    for radius, height, slot, shade in (
+        (.030,-.009,1,1.), (.030,.002,1,.85), (.026,.006,2,1.),
+        (.021,.006,2,.8), (.018,.003,2,.60), (.008,.003,1,.62), (.008,-.009,1,.55)):
+        edge = ring([top[k] + axis*height + radius*(radial*math.cos(theta) + tangent*math.sin(theta))
+                     for theta in (math.tau*i/16 for i in range(16))])
+        if previous:
+            bridge(edge, previous, shade, slot)
+        else:
+            bottom = edge
+        previous = edge
+    bridge(bottom, previous, .55, 1)
+    mesh = bpy.data.meshes.new(source.name + "-solid")
+    mesh.from_pydata(verts, [], faces)
+    for name in ("limestone","dark-iron","aged-brass"):
+        mesh.materials.append(bpy.data.materials[name])
+    for face, slot in zip(mesh.polygons,slots):
+        face.material_index = slot
+        face.use_smooth = True
+    for edge in mesh.edges:
+        edge.use_edge_sharp = edge.key in sharp
+    colors = mesh.color_attributes.new(name="Stone", type="FLOAT_COLOR", domain="CORNER")
+    for face, shade in zip(mesh.polygons,shades):
+        for loop in face.loop_indices:
+            k = mesh.loops[loop].vertex_index
+            v = shade
+            if k < 54 and face.index < 160:
+                v *= (.43,.91,1.,.93,.98,.77)[k//9]
+                v += .075*math.sin(1.8*k+row+side) + .055*math.cos(k*.47-row)
+            colors.data[loop].color = (v,v,v,1)
+    mesh.update()
+    return mesh
+
+
 assert sha(BASE) == json.loads((BASE.parent / "visual-review.json").read_text())["glbSha256"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(BASE))
@@ -71,6 +195,10 @@ bpy.context.preferences.filepaths.save_version = 0
 bones = []
 legs = {}
 plates = {}
+section_probes = {}
+rivets = {}
+crowns = {}
+saddle_points = {}
 owners = {}
 originals = list(scene.objects)
 
@@ -105,12 +233,30 @@ for side, sign in [("left",-1), ("right",1)]:
         for obj in originals:
             if obj.type=="MESH" and obj.name.startswith(prefix): owners[obj.name] = name
 pieces = []
-for obj in originals:
+base_by_group = {}
+for obj in sorted(originals, key=lambda o: "-fissure-" in o.name or o.name.endswith("-rivet")):
     if obj.type!="MESH": continue
     group = owners[obj.name] if obj.name in owners else "head" if obj.name.startswith("head-") else "chassis"
     assert group!="chassis" or obj.name=="body-armored-chassis"
+    base_by_group[group] = base_by_group.get(group,0) + len(obj.data.polygons)
     mesh = obj.data.copy()
+    if "-fissure-" in obj.name:
+        # Seat both ends of the short original fissures in the new surface.
+        ends = [[v for v in mesh.vertices if v.co.z*sign > 0] for sign in (-1,1)]
+        for end in ends:
+            centre = obj.matrix_world @ Vector((0,0,end[0].co.z))
+            offset = crowns[group].find_nearest(centre)[0] - centre
+            local_offset = obj.matrix_world.to_3x3().inverted() @ offset
+            for vertex in end:
+                vertex.co += local_offset
     mesh.transform(obj.matrix_world)
+    if obj.name.endswith("-rivet"):
+        mesh.transform(rivets[group] @ Matrix.Translation(-obj.matrix_world.translation))
+    if mesh.materials[0].name == "limestone":
+        mesh = shell_mesh(mesh, group)
+    else:
+        white = mesh.color_attributes.new(name="Stone", type="FLOAT_COLOR", domain="CORNER")
+        white.data.foreach_set("color", np.ones(4*len(white.data),dtype=np.float32))
     piece = bpy.data.objects.new("skin-"+obj.name,mesh)
     scene.collection.objects.link(piece)
     piece.vertex_groups.new(name=group).add(list(range(len(mesh.vertices))),1.,"REPLACE")
@@ -234,7 +380,18 @@ joint_names = [g["nodes"][i]["name"] for i in g["skins"][0]["joints"]]
 assert len(g["skins"])==1 and set(joint_names)=={b[0] for b in bones} and len(joint_names)<=40
 primitives = [p for mesh in g["meshes"] for p in mesh["primitives"]]
 triangles = sum(len(acc(p["indices"]))//3 for p in primitives)
-assert triangles == json.loads((BASE.parent/"reimport-report.json").read_text())["triangle_count"] <= 25000
+base_triangles = json.loads((BASE.parent/"reimport-report.json").read_text())["triangle_count"]
+# Each sheet gains its reverse, four 26-edge bevel courses, an iron saddle and a rivet collar.
+stone_tris = 2*80 + 4*26*2
+saddle_tris = 6*10*2 + 2*(10-2)
+collar_tris = 7*16*2
+added_per_plate = stone_tris - 80 + saddle_tris + collar_tris
+added_triangles = len(plates)*added_per_plate
+assert triangles == base_triangles + added_triangles <= 25000
+stone, = [p for p in primitives if g["materials"][p["material"]]["name"]=="limestone"]
+assert len(acc(stone["indices"])) == len(plates)*stone_tris*3
+tints = acc(stone["attributes"]["COLOR_0"])[:,:3]
+assert tints.min() < .25 and tints.max() > .95
 assert {m["name"] for m in g["materials"]}==set(MATERIALS) and not g.get("images") and not g.get("textures")
 positions = np.concatenate([acc(p["attributes"]["POSITION"]) for p in primitives])
 weight = np.concatenate([acc(p["attributes"]["WEIGHTS_0"]) for p in primitives])
@@ -263,12 +420,61 @@ geometry = np.empty((len(body.data.vertices),3),dtype=np.float32)
 idx_group = np.array([v.groups[0].group for v in body.data.vertices])
 groups = {n:np.flatnonzero(idx_group==body.vertex_groups[n].index) for n in joint_names if n!="root"}
 rest = np.array([v.co[:] for v in body.data.vertices])
-plate_tris = {}
-for p in plates:
-    rows = [tuple(face.vertices) for face in body.data.polygons
-            if face.material_index==body.data.materials.find("limestone") and face.vertices[0] in set(groups[p])]
+by_group = np.bincount([idx_group[f.vertices[0]] for f in body.data.polygons])
+assert sum(base_by_group.values()) == base_triangles
+for group, original_count in base_by_group.items():
+    expected = original_count + (added_per_plate if group in plates else 0)
+    assert by_group[body.vertex_groups[group].index] == expected, group
+
+
+def solid_section(p: str, indices: np.ndarray, faces: list[list[int]]) -> dict:
+    """Check the closed stone after welding glTF's color and normal seams."""
+    points, weld = np.unique(rest[indices], axis=0, return_inverse=True)
+    tris = weld[np.asarray(faces)]
+    assert len(tris) == stone_tris
+    edges = np.concatenate([tris[:, [i, (i+1) % 3]] for i in range(3)])
+    directed = {tuple(edge) for edge in edges}
+    assert len(directed) == len(edges) and all((b,a) in directed for a,b in directed), p
+    assert len(points) - len(edges)//2 + len(tris) == 2, p
+    a,b,c = points[tris].transpose(1,0,2)
+    volume = float((a*np.cross(b,c)).sum()/6)
+    assert volume > 0, p
+    tree = BVHTree.FromPolygons(points.tolist(), tris.tolist(), all_triangles=True)
+    for i,j in tree.overlap(tree):
+        assert not set(tris[i]).isdisjoint(tris[j]), (p,"self-intersection",i,j)
+    thickness = []
+    for crown, normal in section_probes[p]:
+        outer = tree.ray_cast(crown - normal*.01, normal)[0]
+        inner = tree.ray_cast(crown + normal*.06, -normal)[0]
+        assert outer is not None and inner is not None, p
+        thickness.append((inner-outer).length)
+    assert all(.0449 < v < .0451 for v in thickness), (p, thickness)
+    return {"triangles":len(tris), "volumeM3":volume, "closed":True,
+            "minSectionM":min(thickness), "maxSectionM":max(thickness)}
+
+
+def triangles_for(group: str, limestone: bool) -> tuple[np.ndarray, list[list[int]]]:
+    ids = set(groups[group])
+    rows = [tuple(f.vertices) for f in body.data.polygons
+            if f.vertices[0] in ids and (f.material_index == stone_slot) == limestone]
+    assert all(set(row) <= ids for row in rows)
     indices = np.unique(np.ravel(rows))
-    plate_tris[p] = (indices,np.searchsorted(indices,rows).tolist())
+    return indices, np.searchsorted(indices,rows).tolist()
+
+
+stone_slot = body.data.materials.find("limestone")
+plate_tris = {p:triangles_for(p,True) for p in plates}
+plate_sections = {p:solid_section(p,*data) for p,data in plate_tris.items()}
+metal_tris = {p:triangles_for(p,False) for p in [*plates, "chassis"]}
+saddle_faces = {}
+for p in plates:
+    ids, tris = metal_tris[p]
+    # Reimported bind transforms round the coordinates at float32 precision.
+    distances = np.linalg.norm(rest[ids,None] - saddle_points[p], axis=2)
+    on_saddle = distances.min(axis=1) < 1e-6
+    saddle_faces[p] = [face for face in tris if on_saddle[face].all()]
+    assert len(saddle_faces[p]) == saddle_tris
+shins = {p:triangles_for(p,False) for p in groups if p.startswith("shin.")}
 knee_heads = {key: val[3] for key,val in legs.items()}
 inverse_bind = {n:arm.data.bones[n].matrix_local.inverted() for n in joint_names}
 global_min,global_max = np.full(3,np.inf),np.full(3,-np.inf)
@@ -311,9 +517,19 @@ for name,length in DURATIONS.items():
         weapon_positions.append(list(bpy.data.objects["socket-weapon"].matrix_world.translation))
         trees = {p:BVHTree.FromPolygons(geometry[ids].tolist(),tris,all_triangles=True)
                  for p,(ids,tris) in plate_tris.items()}
+        metal = {p:BVHTree.FromPolygons(geometry[ids].tolist(),tris,all_triangles=True)
+                 for p,(ids,tris) in metal_tris.items()}
+        for p in plates:
+            saddle = BVHTree.FromPolygons(geometry[metal_tris[p][0]].tolist(),saddle_faces[p],all_triangles=True)
+            assert saddle.overlap(trees[p]), (name,frame,p,"detached from stone")
+            assert saddle.overlap(metal["chassis"]), (name,frame,p,"detached from chassis")
+        for shin,(ids,tris) in shins.items():
+            limb = BVHTree.FromPolygons(geometry[ids].tolist(),tris,all_triangles=True)
+            assert all(not limb.overlap(trees[p]) and not limb.overlap(metal[p]) for p in plates), (name,frame,shin)
         pairs = [(p,q) for i,p in enumerate(trees) for q in list(trees)[i+1:]]
-        crossing = [(p,q) for p,q in pairs if trees[p].overlap(trees[q])]
-        if crossing and frame in (12,13): print("Plate contact",name,frame,crossing,flush=True)
+        crossing = [(p,q) for p,q in pairs if trees[p].overlap(trees[q])
+                    or metal[p].overlap(metal[q]) or metal[p].overlap(trees[q]) or metal[q].overlap(trees[p])]
+        if crossing: print("Plate contact",name,frame,crossing,flush=True)
         plate_crossings += len(crossing)
         for leg,knee in knee_heads.items():
             center = poses_now["shin."+leg] @ knee
@@ -371,6 +587,9 @@ report = {"pass":True,"blender":bpy.app.version_string,"glb_sha256":sha(GLB),"bl
           "generator_sha256":sha(Path(__file__)),"helper_sha256":sha(helper_path),"base_glb_sha256":sha(BASE),
           "base_blend_sha256":sha(BASE.with_suffix(".blend")),"base_generator_sha256":sha(Path(__file__).with_name("build-mortar-scarab-base.py")),
           "max_influences":max_infl,"unweighted_vertices":unweighted,"max_weight_sum_error":err,
+          "shell":{"baseTriangles":base_triangles,"addedTriangles":added_triangles,"plates":plate_sections,
+                   "saddleTrianglesPerPlate":saddle_tris,"collarTrianglesPerPlate":collar_tris,
+                   "saddlesInContactEveryFrame":True,"shinIntersections":0},
           "triangleCount":triangles,"jointCount":len(joint_names),"materials":list(MATERIALS),"neutralBounds":manifest["bounds"],
           "measuredClips":summary,"rakeContactFrames":peaks,"measuredMotionBlenderM":marker_paths,
           "maxSocketTrackingErrorM":max_socket,"minKneeCapSphereToStoneM":min_clear,
@@ -411,7 +630,7 @@ front,high,low = (1.15,2.8,1.85),(.75,1.75,2.8),(.8,2.7,1.0)
 cam_data.ortho_scale = 1.55
 target = (-.045,.015,.26)
 shots = [
-    ("Neutral", "frozen",0,front),("Shell seal / tuck","intent-shell-seal",20,front),
+    ("Neutral", "frozen",0,low),("Shell seal / tuck","intent-shell-seal",20,front),
     ("Shell seal / locked","action-shell-seal",9,front),
     ("Rake / raised forelegs","intent-mortar-rake",20,front),("Rake / first contact","action-mortar-rake",9,front),
     ("Rake / second contact","action-mortar-rake",16,high),

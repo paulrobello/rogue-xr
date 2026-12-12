@@ -139,40 +139,83 @@ tube(r,[(-.004,-.036,.141),(-.015,-.052,.119),(-.022,-.056,.091)],.0035,brass)
 sphere(r,(.038,-.052,.103),(.005,.005,.005),brass);sphere(r,(-.022,-.056,.091),(.005,.005,.005),brass)
 emblem(r,(0,-.068,.070),.026,'xz')
 
-# Each recovery has its own stamped mount and strong 3D silhouette.
-def base(r):
+# Preserve flat end faces on the turned fittings; only the barrels shade smooth.
+def fitting(r: bpy.types.Object, x: float, y: float, low: float, high: float,
+            radius: float, material: bpy.types.Material, sides: int = 20) -> None:
+    bpy.ops.mesh.primitive_cylinder_add(vertices=sides, radius=radius, depth=high-low,
+                                       location=(x, y, (high+low)*.5))
+    o = attach(bpy.context.object, r, material)
+    bevel = o.modifiers.new('Turned lip', 'BEVEL')
+    bevel.width = min(.0015, (high-low)*.24, radius*.15)
+    bevel.segments = 1
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for face in o.data.polygons:
+        face.use_smooth = abs(face.normal.z) < .99
+
+def base(r: bpy.types.Object) -> None:
     box(r,(0,0,.012),(.22,.17,.024),wood,.008)
     box(r,(0,0,.027),(.195,.145,.008),brass,.005)
-    for x in (-.08,.08):
-        for y in (-.052,.052): sphere(r,(x,y,.032),(.005,.005,.003),dark)
-    emblem(r,(.073,-.05,.037),.012,'xy')
+    for x,y in [(-.08,-.052),(-.08,.052),(.08,.052)]:
+        fitting(r,x,y,.030,.034,.005,dark,12)
+        box(r,(x,y,.034),(.006,.0014,.0008),steel)
+    fitting(r,.073,-.048,.030,.034,.017,dark)
+    emblem(r,(.073,-.048,.034),.012,'xy')
 
 r=root('ReturnSpring1');base(r)
-# Flat spiral, terminated in an eye, sits on the mount.
+# Both ends of the flat spiral are captured on shouldered studs.
 points=[]
 for i in range(161):
-    a=i*math.tau*3.3/160;radius=.011+.00032*i;points.append((radius*math.cos(a)-.013,radius*math.sin(a)+.004,.045))
+    a=i*math.tau*3.2/160
+    radius=.008+.046*i/160
+    points.append((radius*math.cos(a)-.013,radius*math.sin(a)-.003,.045))
+eye_x,eye_y=.063*math.cos(a)-.013,.063*math.sin(a)-.003
+for i in range(1,25):
+    t=a+math.pi-math.tau*i/24
+    points.append((eye_x+.009*math.cos(t),eye_y+.009*math.sin(t),.045))
 tube(r,points,.0032,steel)
-ring(r,(points[-1][0]+.012,points[-1][1],.045),.012,.012,.0025,steel,'xy',24)
-sphere(r,(-.013,.004,.045),(.007,.007,.004),dark)
+for x,y in [(-.013,-.003),(eye_x,eye_y)]:
+    fitting(r,x,y,.030,.0425,.012,brass)
+    fitting(r,x,y,.041,.049,.007,dark)
+    fitting(r,x,y,.047,.052,.009,brass)
+    box(r,(x,y,.052),(.010,.002,.001),dark)
 
 r=root('ReturnSpring2');base(r)
-# Barrel spring/spool: dark center, visible steel winding and brass end flanges.
-disk(r,(-.015,0,.052),.060,.025,brass);disk(r,(-.015,0,.080),.050,.035,dark);disk(r,(-.015,0,.105),.060,.015,brass)
-for j in range(4): ring(r,(-.015,0,.064+j*.010),.051,.051,.0028,steel,'xy',32)
-disk(r,(-.015,0,.115),.014,.006,steel)
-line(r,(.037,.005,.085),(.080,.028,.085),.004,steel,tip=.002)
+# A continuous winding leaves the drum tangentially and locks into a side post.
+fitting(r,-.015,0,.030,.043,.049,dark,32)
+fitting(r,-.015,0,.039,.059,.060,brass,40)
+fitting(r,-.015,0,.057,.100,.050,dark,40)
+fitting(r,-.015,0,.097,.110,.060,brass,40)
+fitting(r,-.015,0,.109,.112,.044,dark,32)
+fitting(r,-.015,0,.111,.114,.039,brass,32)
+fitting(r,-.015,0,.113,.118,.014,steel)
+box(r,(-.015,0,.118),(.017,.003,.001),dark)
+points=[]
+for i in range(129):
+    t=-.72+math.tau*4*(i/128-1)
+    points.append((-.015+.051*math.cos(t),.051*math.sin(t),.057+.036*i/128))
+points.append((.076,.026,.093))
+tube(r,points,.0028,steel)
+fitting(r,.076,.026,.030,.039,.012,brass)
+fitting(r,.076,.026,.037,.094,.006,dark)
+fitting(r,.076,.026,.086,.099,.009,brass)
 
 r=root('ReturnSpring3');base(r)
-# Raised, bowed escapement wire and fork tips viewed in profile.
 pts=[]
 for i in range(33):
     t=i/32;pts.append((-.075+.15*t,0,.048+.075*math.sin(math.pi*t)))
 tube(r,pts,.004,steel)
 for x in (-.075,.075):
-    disk(r,(x,0,.043),.012,.018,brass)
-    line(r,(x,0,.05),(x+(.018 if x>0 else -.018),0,.075),.003,steel)
-line(r,(0,-.018,.095),(0,.018,.095),.003,brass)
+    fitting(r,x,0,.030,.038,.017,dark)
+    fitting(r,x,0,.036,.051,.013,brass)
+    fitting(r,x,0,.050,.055,.011,dark)
+    line(r,(x,0,.05),(x*1.24,0,.075),.003,steel)
+    line(r,(x*1.18,0,.06875),(x*1.22,0,.073),.0045,brass)
+# The cross pin passes through the saddle beneath the bow's crown.
+box(r,(0,0,.118),(.024,.016,.017),brass,.004)
+line(r,(0,-.018,.116),(0,.018,.116),.004,dark)
+for side in (-1,1):
+    line(r,(0,side*.007,.116),(0,side*.013,.116),.007,brass)
+    line(r,(0,side*.016,.116),(0,side*.019,.116),.0055,steel)
 
 # One mesh per independently animated semantic node, material slots shared per mesh.
 for r in roots.values():
@@ -222,8 +265,10 @@ world=bpy.context.scene.world;world.color=(.18,.18,.18)
 for loc,energy,color,size in [((-2,-4,4),750,(1,.70,.46),4),((3,-2,3),650,(.46,.66,1),3),((0,2,3),650,(1,.57,.27),3)]:
     bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=energy;o.data.color=color;o.data.shape='DISK';o.data.size=size
 bpy.ops.object.camera_add(location=(0,-5,1.6));cam=bpy.context.object;cam.data.type='ORTHO';scene=bpy.context.scene;scene.camera=cam;scene.render.engine='BLENDER_EEVEE';scene.render.resolution_x=1500;scene.render.resolution_y=1000;scene.render.resolution_percentage=85;scene.eevee.taa_render_samples=8
-for name,loc,target,scale in [('review-front',(0,-5,1.35),(0,0,.72),2.0),('review-three-quarter',(2,-4,2.1),(0,0,.72),2.1),('review-ledger',(0,-4,1.05),(0,0,.91),1.32),('review-springs',(.25,-2,1.5),(-.1,-.35,.05),1.35)]:
+for name,loc,target,scale in [('review-front',(0,-5,1.35),(0,0,.72),2.0),('review-three-quarter',(2,-4,2.1),(0,0,.72),2.1),('review-ledger',(0,-4,1.05),(0,0,.91),1.32),('review-springs',(.24,-2,1.28),(-.18,-.35,.045),.94)]:
+    scene.eevee.taa_render_samples = 48 if name == 'review-springs' else 8
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale;scene.render.filepath=str(OUT/(name+'.png'));bpy.ops.render.render(write_still=True)
+scene.eevee.taa_render_samples = 8
 # Isolated, uncropped purse inspection and opened letter backing.
 for n in ('CommissionLedger','ReturnSpring1','ReturnSpring2','ReturnSpring3'):
     for o in [bpy.data.objects[n]]+list(bpy.data.objects[n].children_recursive):o.hide_render=True

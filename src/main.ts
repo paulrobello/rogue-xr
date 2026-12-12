@@ -1334,6 +1334,8 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (target !== floor) return;
     if (heroMaterials) {
       target.world.dressPuzzleGates(heroMaterials.set, heroEnv);
+      target.lift?.dress(heroMaterials.set, heroEnv);
+      target.springTension?.dress(heroMaterials.set, heroEnv);
       target.valvehouse?.dress(heroMaterials.set);
       target.pendulumGallery?.dress(heroMaterials.set, heroEnv);
       target.speakingPipes?.dress(heroMaterials.set, heroEnv);

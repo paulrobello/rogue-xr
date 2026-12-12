@@ -10,8 +10,10 @@ import {
   springTensionWindow,
 } from '../rules/spring-tension.ts';
 import { ClockInscription } from './clock-inscription.ts';
+import { dressFixture, fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import { DOOR_HEIGHT, type FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
+import type { PbrSet } from './materials.ts';
 import { findPuzzleMount } from './puzzle-placement.ts';
 
 const GATE_YAW = { N: 0, E: -Math.PI / 2, S: Math.PI, W: Math.PI / 2 };
@@ -49,17 +51,20 @@ export class SpringTension {
   private readonly controlPoints: Record<SpringTensionControl, THREE.Object3D>;
   private readonly brass = this.keep(
     new THREE.MeshStandardMaterial({
-      color: 0xbd9257,
+      color: 0xf2ca83,
       metalness: 0.56,
       roughness: 0.39,
     }),
   );
   private readonly iron = this.keep(
     new THREE.MeshStandardMaterial({
-      color: 0x474b48,
+      color: 0x695c51,
       metalness: 0.6,
       roughness: 0.5,
     }),
+  );
+  private readonly walnut = this.keep(
+    new THREE.MeshStandardMaterial({ color: 0xcaaa8b, roughness: 0.64 }),
   );
   private readonly stone = this.keep(
     new THREE.MeshStandardMaterial({
@@ -130,6 +135,14 @@ export class SpringTension {
       max: footprint.max.toArray(),
     });
     this.draw();
+  }
+
+  dress(set: PbrSet, environment: THREE.Texture | null): void {
+    dressFixture(set, environment, [
+      [this.walnut, 'walnut'],
+      [this.iron, 'brass-aged'],
+      [this.brass, 'brass-polished'],
+    ]);
   }
 
   get released(): boolean {
@@ -209,26 +222,70 @@ export class SpringTension {
   }
 
   private buildCabinet(): void {
-    this.box('spring-stone-foot', this.object, [1.33, 0.12, 0.4], [0, 0.06, 0.231], this.stone);
+    const origin = [0, 0, 0] as const;
+    this.mesh(
+      'spring-stone-foot',
+      this.object,
+      fixtureBox(1.33, 0.12, 0.4, 0, 0.06, 0.231, 0.018),
+      origin,
+      this.stone,
+    );
+    const trim = [
+      fixtureBox(1.35, 0.048, 0.17, 0, 1.073, 0.244, 0.009),
+      fixtureBox(1.427, 0.015, 0.431, 0, 0.943, 0.237),
+      fixtureBox(1.427, 0.015, 0.431, 0, 1.03, 0.237),
+      new THREE.TorusGeometry(0.307, 0.013, 6, 40).translate(-0.15, 1.45, 0.299),
+    ];
+    const back = [
+      fixtureBox(1.315, 0.679, 0.125, 0, 1.387, 0.18, 0.021),
+      new THREE.CylinderGeometry(0.32, 0.335, 0.077, 32)
+        .rotateX(Math.PI / 2)
+        .translate(-0.15, 1.45, 0.268),
+      fixtureBox(0.285, 0.292, 0.214, 0.503, 1.564, 0.33, 0.028),
+    ];
+    const casework = [
+      fixtureBox(1.45, 0.13, 0.44, 0, 0.985, 0.235, 0.022),
+      fixtureBox(1.333, 0.185, 0.167, 0, 0.844, 0.344, 0.018),
+      fixtureBox(1.335, 0.704, 0.119, 0, 1.427, 0.133, 0.023),
+    ];
     for (const x of [-0.55, 0.55]) {
-      this.box('spring-stone-post', this.object, [0.21, 0.93, 0.32], [x, 0.545, 0.207], this.stone);
-      this.box(
+      this.mesh(
+        'spring-stone-post',
+        this.object,
+        fixtureBox(0.21, 0.93, 0.32, x, 0.545, 0.207, 0.025),
+        origin,
+        this.stone,
+      );
+      this.mesh(
         'spring-post-collar',
         this.object,
-        [0.238, 0.055, 0.346],
-        [x, 0.27, 0.207],
+        fixtureGeometry([
+          fixtureBox(0.238, 0.055, 0.346, x, 0.27, 0.207, 0.009),
+          fixtureBox(0.256, 0.064, 0.353, x, 0.732, 0.213, 0.009),
+        ]),
+        origin,
         this.iron,
       );
+      casework.push(fixtureBox(0.147, 0.418, 0.033, x, 0.5, 0.372, 0.012));
+      for (const y of [0.306, 0.699]) trim.push(fixtureBox(0.22, 0.016, 0.36, x, y, 0.212));
+      for (const y of [1.152, 1.676])
+        trim.push(
+          new THREE.CylinderGeometry(0.019, 0.024, 0.014, 8)
+            .rotateX(Math.PI / 2)
+            .translate(x, y, 0.246),
+        );
     }
-    this.box('spring-worktop', this.object, [1.45, 0.13, 0.44], [0, 0.985, 0.235], this.stone);
-    this.box(
-      'spring-instrument-back',
-      this.object,
-      [1.29, 0.67, 0.092],
-      [0, 1.355, 0.179],
-      this.iron,
-    );
-    this.box('spring-instrument-sill', this.object, [1.35, 0.048, 0.17], [0, 1.073, 0.244]);
+    for (const x of [-0.49, 0.49]) {
+      back.push(
+        new THREE.CylinderGeometry(0.065, 0.075, 0.191, 16)
+          .rotateX(Math.PI / 2)
+          .translate(x, 1.096, 0.334),
+      );
+      trim.push(new THREE.TorusGeometry(0.049, 0.01, 6, 20).translate(x, 1.096, 0.43));
+    }
+    this.mesh('spring-worktop', this.object, fixtureGeometry(casework), origin, this.walnut);
+    this.mesh('spring-instrument-back', this.object, fixtureGeometry(back), origin, this.iron);
+    this.mesh('spring-instrument-sill', this.object, fixtureGeometry(trim), origin);
     this.engraving(
       'spring-tension-instructions',
       1.36,
@@ -246,25 +303,25 @@ export class SpringTension {
       'instrument',
     );
     this.parts.push(completion);
-    completion.object.position.set(0.48, 1.68, 0.29);
+    completion.object.position.set(0.415, 1.614, 0.456);
     this.completionMarker.add(completion.object);
     this.object.add(this.completionMarker);
     this.completionMarker.visible = false;
     this.readyMarker.add(
-      this.engraving('spring-ready-label', 0.24, [0.52, 1.645, 0.258], 'Clutch ready', '', ''),
+      this.engraving('spring-ready-label', 0.26, [0.503, 1.644, 0.448], 'Clutch ready', '', ''),
     );
     this.object.add(this.readyMarker);
     this.mesh(
       'spring-ready-bezel',
       this.readyMarker,
       new THREE.TorusGeometry(0.045, 0.009, 6, 20),
-      [0.52, 1.537, 0.245],
+      [0.503, 1.525, 0.446],
     );
     this.mesh(
       'spring-ready-lens',
       this.readyMarker,
       new THREE.CircleGeometry(0.041, 20),
-      [0.52, 1.537, 0.246],
+      [0.503, 1.525, 0.447],
       this.readyLens,
     );
   }

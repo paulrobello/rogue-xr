@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SPRING_TENSION_VERSION } from '../src/combat/encounter-choice.ts';
@@ -19,6 +20,7 @@ import { createWorkshop } from '../src/rules/workshop.ts';
 import { mountFloorView, playableFloorPlan } from '../src/world/floor-view.ts';
 import { SPRING_GATE_SECONDS } from '../src/world/spring-tension.ts';
 import { exposedWindowBays } from '../src/world/window-bays.ts';
+import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
 const SEED = 'SPIRE002';
 const UPPER = floorSeedFor(SEED, 2);
@@ -27,6 +29,38 @@ const fresh = () =>
   new RunFlow({ workshop: createWorkshop(), starterDeck: ['strike'], rewardPool: ['cog-toss'] });
 
 describe('Spring Tension', () => {
+  it('keeps the ready label and lens visible past the authored spring from seated eye positions', async () => {
+    const bytes = Uint8Array.from(
+      await readFile('public/assets/props/puzzle-instruments/puzzle-instruments.glb'),
+    );
+    const { scene } = await nodeGeometryLoader().parseAsync(bytes.buffer, '');
+    const floor = mountFloorView(new THREE.Scene(), new THREE.Group(), UPPER, { floorNumber: 2 });
+    try {
+      floor.dressSpringTension(scene, SEED, false, null);
+      const root = floor.springTension?.object;
+      if (!root?.getObjectByName('spring-authored-gauge')) throw Error('Missing authored gauge');
+      root.updateWorldMatrix(true, true);
+      const surfaces: THREE.Mesh[] = [];
+      root.traverseVisible((node) => {
+        if (node instanceof THREE.Mesh && node.material.visible) surfaces.push(node);
+      });
+      for (const x of [-0.45, 0, 0.45]) {
+        const eye = root.localToWorld(new THREE.Vector3(x, 1.43, 1.6));
+        for (const name of ['spring-ready-label', 'spring-ready-lens']) {
+          const part = root.getObjectByName(name);
+          if (!part) throw Error(`Missing ${name}`);
+          for (const dx of name.endsWith('label') ? [-0.1, 0, 0.1] : [0]) {
+            const aim = part.localToWorld(new THREE.Vector3(dx, 0, 0));
+            const ray = new THREE.Raycaster(eye, aim.sub(eye).normalize());
+            expect(ray.intersectObjects(surfaces, false)[0]?.object.name).toBe(name);
+          }
+        }
+      }
+    } finally {
+      floor.dispose();
+    }
+  });
+
   it('appends both rooms only if they fit, preserves each prior route, and gates only the new recess', () => {
     let fits = 0;
     for (const seed of [SEED, ...ITERATED]) {

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { PALETTE } from '../palette.ts';
+import { dressFixture, fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
+import type { PbrSet } from './materials.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
 
 /** A wall-mounted lift with two sliding leaves and a destination call button. */
@@ -13,26 +15,20 @@ export class AstralLift {
   private readonly ray = new THREE.Raycaster();
   private readonly materials = {
     dark: new THREE.MeshStandardMaterial({
-      color: 0x3b4140,
-      emissive: 0x202a29,
-      metalness: 0.38,
-      roughness: 0.57,
-      toneMapped: false,
+      color: 0x574a42,
+      metalness: 0.45,
+      roughness: 0.58,
     }),
-    enamel: new THREE.MeshStandardMaterial({
-      color: 0x41716a,
-      emissive: 0x30534e,
-      metalness: 0.32,
-      roughness: 0.4,
-      toneMapped: false,
+    walnut: new THREE.MeshStandardMaterial({
+      color: 0xd3ad93,
+      roughness: 0.65,
     }),
     brass: new THREE.MeshStandardMaterial({
-      color: 0xc19a65,
-      emissive: 0x775839,
-      metalness: 0.55,
-      roughness: 0.42,
-      toneMapped: false,
+      color: 0xf2cf91,
+      metalness: 0.58,
+      roughness: 0.46,
     }),
+    glass: new THREE.MeshBasicMaterial({ color: PALETTE.candle, toneMapped: false }),
     interior: new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, toneMapped: false }),
   };
   private readonly geometries = new Set<THREE.BufferGeometry>();
@@ -62,7 +58,7 @@ export class AstralLift {
         : new CanvasLabel(840, 176, 1.03, false);
     if (this.label) {
       this.label.draw((ctx, w, h) => {
-        ctx.fillStyle = '#24363e';
+        ctx.fillStyle = PALETTE.warmBlack;
         ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = '#b9945e';
         ctx.lineWidth = 4;
@@ -88,65 +84,106 @@ export class AstralLift {
     this.open(0);
   }
 
-  private buildCase(): void {
-    this.boxes(this.object, this.materials.dark, [
-      [1.84, 2.3, 0.055, 0, 1.15, 0.026],
-      [0.32, 2.09, 0.245, -0.76, 1.065, 0.127],
-      [0.32, 2.09, 0.245, 0.76, 1.065, 0.127],
-      [1.84, 0.234, 0.279, 0, 2.204, 0.14],
-      [1.82, 0.031, 0.318, 0, 0.016, 0.137],
+  dress(set: PbrSet, environment: THREE.Texture | null): void {
+    const { walnut, brass, dark } = this.materials;
+    dressFixture(set, environment, [
+      [walnut, 'walnut'],
+      [brass, 'brass-polished'],
+      [dark, 'brass-aged'],
     ]);
-    this.boxes(this.object, this.materials.enamel, [
-      [0.26, 1.995, 0.059, -0.751, 1.066, 0.246],
-      [0.26, 1.995, 0.059, 0.751, 1.066, 0.246],
-      [1.15, 0.06, 0.024, 0, 2.06, 0.238],
-    ]);
-    this.boxes(this.object, this.materials.brass, [
-      [0.098, 2.065, 0.147, -0.557, 1.054, 0.224],
-      [0.098, 2.065, 0.147, 0.557, 1.054, 0.224],
-      [1.24, 0.033, 0.057, 0, 2.073, 0.267],
-      [1.86, 0.025, 0.066, 0, 2.326, 0.264],
-      [1.84, 0.013, 0.039, 0, 0.033, 0.278],
-    ]);
-    // The backing sits in front of the chair rail and behind the closed leaves.
-    const interior = this.boxes(this.object, this.materials.interior, [
-      [1.21, 2.11, 0.006, 0, 1.053, 0.125],
-    ]);
-    interior.name = 'astral-lift-interior';
-
-    for (const side of [-1, 1]) {
-      const leaf = new THREE.Group();
-      leaf.name = side < 0 ? 'astral-lift-door-left' : 'astral-lift-door-right';
-      this.boxes(leaf, this.materials.enamel, [[0.501, 2.015, 0.076, 0, 0, 0]]);
-      this.boxes(leaf, this.materials.dark, [
-        [0.343, 0.515, 0.016, 0, 0.683, 0.045],
-        [0.343, 0.708, 0.016, 0, -0.495, 0.045],
-      ]);
-      this.boxes(leaf, this.materials.brass, [
-        [0.013, 1.998, 0.014, -side * 0.239, 0, 0.043],
-        [0.011, 1.961, 0.012, side * 0.202, 0, 0.042],
-        [0.361, 0.014, 0.016, 0, 0.409, 0.045],
-        [0.361, 0.014, 0.016, 0, -0.122, 0.045],
-        [0.029, 0.255, 0.044, -side * 0.131, 0.117, 0.06],
-        [0.008, 0.288, 0.008, 0, 0.694, 0.057],
-        [0.008, 0.19, 0.008, -0.042, 0.694, 0.057],
-        [0.008, 0.19, 0.008, 0.042, 0.694, 0.057],
-      ]);
-      this.object.add(leaf);
-      this.leaves.push(leaf);
-    }
   }
 
-  private boxes(
+  private buildCase(): void {
+    const { dark, walnut, brass, interior } = this.materials;
+    const jambs = [
+      fixtureBox(1.84, 2.3, 0.055, 0, 1.15, 0.026),
+      fixtureBox(1.84, 0.234, 0.279, 0, 2.204, 0.14, 0.016),
+      fixtureBox(1.82, 0.031, 0.318, 0, 0.016, 0.137),
+    ];
+    const trim = [
+      fixtureBox(1.24, 0.033, 0.057, 0, 2.073, 0.267, 0.007),
+      fixtureBox(1.86, 0.025, 0.066, 0, 2.326, 0.264),
+      fixtureBox(1.84, 0.013, 0.039, 0, 0.033, 0.278),
+      new THREE.CylinderGeometry(0.095, 0.102, 0.016, 24)
+        .rotateX(Math.PI / 2)
+        .translate(0.69, 1.23, 0.276),
+    ];
+    const panels = [fixtureBox(1.15, 0.06, 0.024, 0, 2.06, 0.238)];
+    for (const side of [-1, 1]) {
+      const x = side * 0.751;
+      jambs.push(
+        fixtureBox(0.32, 2.09, 0.245, side * 0.76, 1.065, 0.127),
+        fixtureBox(0.098, 2.065, 0.141, side * 0.557, 1.054, 0.221, 0.015),
+      );
+      panels.push(fixtureBox(0.272, 1.995, 0.059, x, 1.066, 0.246, 0.016));
+      for (const y of [0.145, 1.994]) {
+        trim.push(fixtureBox(0.383, 0.055, 0.045, side * 0.711, y, 0.274, 0.009));
+        jambs.push(
+          fixtureBox(0.38, 0.088, 0.037, side * 0.711, y + (y < 1 ? -0.066 : 0.066), 0.272, 0.008),
+        );
+      }
+      for (const offset of [-0.035, 0.035])
+        trim.push(fixtureBox(0.012, 1.805, 0.011, side * 0.557 + offset, 1.07, 0.292));
+      for (const offset of [-0.109, 0.109])
+        trim.push(fixtureBox(0.009, 1.8, 0.009, x + offset, 1.07, 0.277));
+      this.buildLeaf(side);
+    }
+    this.fit(this.object, dark, jambs);
+    this.fit(this.object, walnut, panels);
+    this.fit(this.object, brass, trim);
+    // The backing sits in front of the chair rail and behind the closed leaves.
+    this.fit(this.object, interior, [fixtureBox(1.21, 2.11, 0.006, 0, 1.053, 0.125)]).name =
+      'astral-lift-interior';
+  }
+
+  private buildLeaf(side: number): void {
+    const leaf = new THREE.Group();
+    leaf.name = side < 0 ? 'astral-lift-door-left' : 'astral-lift-door-right';
+    const { walnut, dark, brass, glass } = this.materials;
+    this.fit(leaf, walnut, [
+      fixtureBox(0.501, 2.015, 0.076, 0, 0, 0, 0.007),
+      fixtureBox(0.299, 0.662, 0.019, 0, -0.495, 0.053, 0.008),
+    ]);
+    this.fit(leaf, dark, [
+      fixtureBox(0.343, 0.515, 0.017, 0, 0.683, 0.047, 0.008),
+      fixtureBox(0.343, 0.708, 0.017, 0, -0.495, 0.047, 0.008),
+    ]);
+    const pull = -side * 0.13;
+    const trim = [
+      fixtureBox(0.013, 1.998, 0.014, -side * 0.239, 0, 0.043),
+      fixtureBox(0.011, 1.961, 0.012, side * 0.202, 0, 0.042),
+      fixtureBox(0.366, 0.538, 0.012, 0, 0.683, 0.043, 0.005),
+      fixtureBox(0.366, 0.731, 0.012, 0, -0.495, 0.043, 0.005),
+      new THREE.CylinderGeometry(0.017, 0.017, 0.25, 10).translate(pull, 0.117, 0.07),
+      new THREE.TorusGeometry(0.106, 0.008, 5, 24).translate(0, 0.69, 0.059),
+    ];
+    for (const y of [0.009, 0.225])
+      trim.push(
+        new THREE.CylinderGeometry(0.025, 0.031, 0.033, 12)
+          .rotateX(Math.PI / 2)
+          .translate(pull, y, 0.052),
+      );
+    for (const y of [0.53, 0.85]) trim.push(fixtureBox(0.011, 0.11, 0.01, 0, y, 0.059));
+    this.fit(leaf, brass, trim);
+    const star = new THREE.Shape();
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      const r = i % 2 ? 0.027 : i % 4 ? 0.066 : 0.091;
+      if (i === 0) star.moveTo(r, 0);
+      else star.lineTo(r * Math.cos(a), r * Math.sin(a));
+    }
+    star.closePath();
+    this.fit(leaf, glass, [new THREE.ShapeGeometry(star).translate(0, 0.69, 0.058)]);
+    this.object.add(leaf);
+    this.leaves.push(leaf);
+  }
+
+  private fit(
     parent: THREE.Group,
     material: THREE.Material,
-    pieces: readonly (readonly [number, number, number, number, number, number])[],
+    parts: THREE.BufferGeometry[],
   ): THREE.Mesh {
-    const parts = pieces.map(([w, h, d, x, y, z]) =>
-      new THREE.BoxGeometry(w, h, d).translate(x, y, z),
-    );
-    const geometry = mergeGeometries(parts);
-    for (const part of parts) part.dispose();
+    const geometry = fixtureGeometry(parts);
     this.geometries.add(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     parent.add(mesh);

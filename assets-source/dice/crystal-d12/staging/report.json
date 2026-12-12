@@ -2,9 +2,25 @@
   "pieceId": "crystal-d12",
   "blender": "5.2.2 LTS",
   "reimport": {
-    "glb_sha256": "034130e084c872c06e220487ba0a14133faac6f3e3f8e566e694b8d117dfc2f9",
-    "glb_bytes": 21920,
-    "triangles": 274,
+    "maxHullVertexErrorM": 0.0,
+    "maxPlaneExcessM": 9.313225746154785e-10,
+    "markTrianglesPerFace": [
+      9,
+      35,
+      61,
+      14,
+      34,
+      55,
+      14,
+      82,
+      55,
+      49,
+      18,
+      44
+    ],
+    "glb_sha256": "c6606135d667cb5463020d9c9d99c2708b65a0bccb4f2e4f6b2d996970e7af23",
+    "glb_bytes": 99084,
+    "triangles": 1130,
     "materials": [
       "crystal-body",
       "crystal-marks"
@@ -26,14 +42,14 @@
     "blender_reimport": {
       "objects": 1,
       "meshes": 1,
-      "triangles": 274,
+      "triangles": 1130,
       "materials": [
         "crystal-body",
         "crystal-marks"
       ]
     }
   },
-  "modeling": "Original faceted solid with enlarged bold planar inset seven-segment numerals. 6 and 9 are underlined.",
-  "bake": "none; factor-only materials",
+  "modeling": "Cut sapphire enamel in a brass setting. Custom amber numeral outlines with underlined 6 and 9.",
+  "bake": "none; image-free corner colors and emissive factors",
   "lods": "LOD0 only"
 }

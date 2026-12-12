@@ -26,7 +26,7 @@ for name in names:
 bpy.context.view_layer.objects.active = bpy.data.objects[names[0]]
 bpy.ops.export_scene.gltf(filepath=a.out, export_format='GLB', use_selection=True,
                           use_active_scene=True, export_yup=True, export_lights=False,
-                          export_cameras=False)
+                          export_cameras=False, export_vertex_color='ACTIVE')
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=a.out)

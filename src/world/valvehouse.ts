@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SteamPuffs } from '../combat-view/steam-puffs.ts';
 import { gasketFor, type ValvehouseState } from '../rules/valvehouse.ts';
 import { ClockInscription } from './clock-inscription.ts';
+import { fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
 import { DOOR_HEIGHT, type FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import type { PbrSet } from './materials.ts';
@@ -337,11 +338,51 @@ export class Valvehouse {
   }
 
   private makeSupply(shape: Shape): void {
-    this.boxPart(this.supply, [0.64, 0.57, 0.095], [0, 1.13, 0.02], this.dark);
-    this.boxPart(this.supply, [0.76, 0.08, 0.28], [0, 0.86, 0.1], this.steel);
-    for (const x of [-0.28, 0.28])
-      this.boxPart(this.supply, [0.056, 0.31, 0.17], [x, 1.05, 0.11], this.steel);
-    this.disk(this.supply, 0.022, 0.084, [0, 1.24, 0.109], this.steel);
+    this.mesh(this.supply, fixtureBox(0.66, 0.57, 0.095, 0, 1.13, 0.02, 0.024), this.dark, 0, 0, 0);
+    const support = new THREE.Shape();
+    support.moveTo(0.05, 0.898);
+    support.lineTo(0.208, 0.898);
+    support.lineTo(0.208, 0.936);
+    support.quadraticCurveTo(0.106, 0.949, 0.096, 1.128);
+    support.lineTo(0.05, 1.165);
+    support.closePath();
+    const shelf = [fixtureBox(0.76, 0.08, 0.28, 0, 0.86, 0.1, 0.016)];
+    const trim = [
+      fixtureBox(0.737, 0.013, 0.01, 0, 0.866, 0.235),
+      fixtureBox(0.604, 0.014, 0.014, 0, 1.377, 0.07),
+    ];
+    for (const x of [-0.286, 0.286]) {
+      shelf.push(
+        new THREE.ExtrudeGeometry(support, {
+          depth: 0.036,
+          bevelSegments: 1,
+          bevelSize: 0.005,
+          bevelThickness: 0.005,
+          curveSegments: 6,
+        })
+          .rotateY(-Math.PI / 2)
+          .translate(x + 0.018, 0, 0),
+      );
+      trim.push(
+        fixtureBox(0.014, 0.465, 0.015, x, 1.145, 0.069),
+        new THREE.CylinderGeometry(0.018, 0.022, 0.017, 6)
+          .rotateX(Math.PI / 2)
+          .translate(x, 1.33, 0.078),
+      );
+    }
+    const hangerY = 1.17 + (shape === 'round' ? 0.088 : shape === 'square' ? 0.057 : 0.07);
+    shelf.push(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.123, 14)
+        .rotateX(Math.PI / 2)
+        .translate(0, hangerY, 0.122),
+    );
+    trim.push(
+      new THREE.CylinderGeometry(0.029, 0.035, 0.037, 12)
+        .rotateX(Math.PI / 2)
+        .translate(0, hangerY, 0.082),
+    );
+    this.mesh(this.supply, fixtureGeometry(shelf), this.steel, 0, 0, 0);
+    this.mesh(this.supply, fixtureGeometry(trim), this.bronze, 0, 0, 0);
     this.gasket.position.set(0, 1.17, 0.105);
     this.ring(this.gasket, shape, 0.18, 0.062, this.bronze);
     this.supply.add(this.gasket);
@@ -350,12 +391,40 @@ export class Valvehouse {
   }
 
   private makeControls(shape: Shape): void {
-    this.boxPart(this.controls, [1.44, 0.72, 0.13], [0, 1.14, 0.055], this.dark);
-    for (const x of [-0.59, 0.59])
-      for (const y of [0.86, 1.41])
-        this.disk(this.controls, 0.028, 0.02, [x, y, 0.14], this.bronze);
-    for (const x of [-0.64, 0.64])
-      this.boxPart(this.controls, [0.058, 0.58, 0.06], [x, 1.15, 0.14], this.steel);
+    this.mesh(
+      this.controls,
+      fixtureBox(1.44, 0.72, 0.13, 0, 1.14, 0.055, 0.025),
+      this.dark,
+      0,
+      0,
+      0,
+    );
+    const trim = [
+      fixtureBox(1.312, 0.015, 0.022, 0, 0.826, 0.124),
+      fixtureBox(1.312, 0.015, 0.022, 0, 1.455, 0.124),
+      new THREE.TorusGeometry(0.079, 0.011, 6, 20).translate(0.47, 1.05, 0.174),
+    ];
+    const mounts: THREE.BufferGeometry[] = [
+      new THREE.CylinderGeometry(0.083, 0.114, 0.076, 20)
+        .rotateX(Math.PI / 2)
+        .translate(0.47, 1.05, 0.144),
+      new THREE.CylinderGeometry(0.125, 0.148, 0.074, 24)
+        .rotateX(Math.PI / 2)
+        .translate(0.09, 1.28, 0.148),
+      new THREE.CylinderGeometry(0.093, 0.107, 0.112, 24)
+        .rotateX(Math.PI / 2)
+        .translate(-0.36, 1.22, 0.164),
+    ];
+    for (const x of [-0.644, 0.644]) {
+      mounts.push(fixtureBox(0.057, 0.652, 0.049, x, 1.141, 0.14, 0.012));
+      for (const y of [0.863, 1.418])
+        trim.push(
+          new THREE.CylinderGeometry(0.018, 0.022, 0.016, 6)
+            .rotateX(Math.PI / 2)
+            .translate(x, y, 0.169),
+        );
+    }
+    this.mesh(this.controls, fixtureGeometry(mounts), this.steel, 0, 0, 0);
     this.joint.position.set(-0.36, 1.22, 0.22);
     this.ring(this.joint, shape, 0.2, 0.07, this.steel);
     this.disk(this.joint, 0.074, 0.04, [0, 0, -0.01], this.dark);
@@ -367,8 +436,19 @@ export class Valvehouse {
 
     const gauge = new THREE.Group();
     gauge.name = 'valvehouse-pressure-gauge';
-    gauge.position.set(0.09, 1.28, 0.16);
-    this.disk(gauge, 0.157, 0.08, [0, 0, 0], this.bronze);
+    gauge.position.set(0.09, 1.28, 0.22);
+    const dial: THREE.BufferGeometry[] = [
+      new THREE.CylinderGeometry(0.153, 0.16, 0.08, 32).rotateX(Math.PI / 2),
+      new THREE.TorusGeometry(0.138, 0.012, 6, 32).translate(0, 0, 0.045),
+      new THREE.CylinderGeometry(0.014, 0.019, 0.018, 12)
+        .rotateX(Math.PI / 2)
+        .translate(0, 0, 0.067),
+    ];
+    for (let i = -4; i <= 4; i++)
+      dial.push(
+        fixtureBox(0.005, i % 2 ? 0.012 : 0.021, 0.004, 0, 0.109, 0.054).rotateZ(i * 0.135),
+      );
+    this.mesh(gauge, fixtureGeometry(dial), this.bronze, 0, 0, 0);
     this.disk(gauge, 0.129, 0.033, [0, 0, 0.035], this.dark);
     for (const [x, material] of [
       [-0.075, this.fault],
@@ -392,8 +472,26 @@ export class Valvehouse {
     const right = -0.17;
     const back = new THREE.Vector3(0, 0, -1);
     this.pipe(this.controls, [left + bend, base, front], [right - bend, base, front], radius);
-    this.pipe(this.controls, [-0.36, base, front], [-0.36, 1.22, front], 0.045);
-    this.pipe(this.controls, [0.09, base + bend, front], [0.09, 1.23, front], 0.045);
+    const jointBottom =
+      1.22 - 0.2 * (shape === 'round' ? 1 : shape === 'square' ? Math.SQRT1_2 : 0.5);
+    for (const [x, bottom, y] of [
+      [-0.36, base, jointBottom],
+      [0.09, base + bend, 1.127],
+    ]) {
+      this.pipe(this.controls, [x, bottom, front], [x, y - 0.019, front], 0.045);
+      trim.push(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.063, 8).translate(x, y - 0.016, front),
+        new THREE.CylinderGeometry(0.053, 0.053, 0.019, 16).translate(x, y - 0.055, front),
+        new THREE.CylinderGeometry(0.054, 0.054, 0.031, 16).translate(x, 0.772, front),
+      );
+    }
+    for (const x of [-0.429, -0.291])
+      trim.push(
+        new THREE.CylinderGeometry(0.056, 0.056, 0.028, 16)
+          .rotateZ(Math.PI / 2)
+          .translate(x, base, front),
+      );
+    this.mesh(this.controls, fixtureGeometry(trim), this.bronze, 0, 0, 0);
     for (const [x, axis] of [
       [left, new THREE.Vector3(1, 0, 0)],
       [right, new THREE.Vector3(-1, 0, 0)],
@@ -409,6 +507,8 @@ export class Valvehouse {
   }
 
   private makeDelivery(): void {
+    const mounts: THREE.BufferGeometry[] = [];
+    const bands: THREE.BufferGeometry[] = [];
     for (const x of [-0.48, 0.48]) {
       const radius = 0.078;
       const bend = radius * 1.35;
@@ -423,9 +523,13 @@ export class Valvehouse {
       );
       this.disk(this.chamber, 0.135, 0.05, [x, 0.22, 0.011], this.steel);
       this.pipe(this.chamber, [x, 1.44, 0.17], [x, 1.51, 0.17], 0.093, this.bronze);
-      for (const y of [0.38, 1.26])
-        this.boxPart(this.chamber, [0.22, 0.12, 0.33], [x, y, 0.05], this.dark);
+      for (const y of [0.38, 1.26]) {
+        mounts.push(fixtureBox(0.204, 0.121, 0.254, x, y, 0.012, 0.022));
+        bands.push(new THREE.CylinderGeometry(0.093, 0.093, 0.081, 20).translate(x, y, 0.17));
+      }
     }
+    this.mesh(this.chamber, fixtureGeometry(mounts), this.dark, 0, 0, 0);
+    this.mesh(this.chamber, fixtureGeometry(bands), this.bronze, 0, 0, 0);
     const radius = 0.078;
     const bend = radius * 1.35;
     this.pipe(this.chamber, [-0.48 + bend, 1.57, 0.17], [0.48 - bend, 1.57, 0.17], radius);

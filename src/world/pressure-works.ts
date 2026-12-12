@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import compartmentProvenance from '../../assets-source/props/pressure-compartment/provenance.json';
 import provenance from '../../assets-source/props/pressure-works/provenance.json';
+import { pump_drive_derivative as drive } from '../../assets-source/props/puzzle-instruments/manifest.json';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import { type Box, type Facing, rotateRect, templateById } from '../content/rooms.ts';
 import type { FloorPlan } from '../floor/generate.ts';
@@ -43,7 +44,11 @@ const FACING_IN: Record<Facing, number> = {
 };
 const NORMAL = new THREE.Vector3(0, 0, 1);
 const PRESSURE_GLBS = new Map(
-  Object.entries({ ...provenance.sha256, ...compartmentProvenance.inputs })
+  Object.entries({
+    ...provenance.sha256,
+    ...compartmentProvenance.inputs,
+    [drive.output]: drive.glb_sha256,
+  })
     .filter(
       ([path]) => path.startsWith('public/assets/props/pressure-works/') && path.endsWith('.glb'),
     )

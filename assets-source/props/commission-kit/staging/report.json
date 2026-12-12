@@ -1,7 +1,7 @@
 {
-  "glb_sha256": "fb6dc89e802a9bbbb857aab7a6c51374bd2c39207920bc0cdf36ea02471d6de1",
-  "generator_sha256": "85f4f68ad8b4242f00c5d40c2b88ba481b48c3806b627611a9fdf26ecda86916",
-  "source_blend_sha256": "444b4e9d737ec3d718bb239f105bf185bd075381a7d5cb1c2e8d1897c79c2907",
+  "glb_sha256": "805100b909e9a253c9af9b377673d1e8a7ea9bc3e8469638f4a9fc78f893fa95",
+  "generator_sha256": "5cddfa523fbe3c778ed8104017dc63fc03413c3c0b341d2c8d766f3e7f76cc38",
+  "source_blend_sha256": "9701a0f240863df57b0fc9dc56afe0807ef2a7bb6112765f0751c3edf9fa0689",
   "axes": "glTF +Y up, +Z front; metres",
   "root_nodes": [
     "CommissionLedger",
@@ -12,8 +12,8 @@
     "ReturnSpring2",
     "ReturnSpring3"
   ],
-  "triangles": 26953,
-  "blender": "5.2.3 LTS",
+  "triangles": 27577,
+  "blender": "5.2.2 LTS",
   "visual_approval": "pending independent and owner review",
   "limitations": [
     "No authored LOD or collider",
