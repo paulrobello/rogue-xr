@@ -3,6 +3,12 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     window.__xrEmu.device.primaryInputMode = 'hand';
   });
   await enterVr();
+  // A dev-server reload can replace the emulator between choosing hands and session entry.
+  await ev(async () => {
+    const p = window.__xrEmu;
+    if (p.device.primaryInputMode !== 'hand') p.device.primaryInputMode = 'hand';
+    await p.frames(6);
+  });
   const sources = await ev(() =>
     Array.from(window.__xrEmu.session.session.inputSources, (s) => [s.handedness, !!s.hand]),
   );
@@ -14,6 +20,9 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     hovered,
   );
   await shot('hand-settings');
+  await press('settings-minimap');
+  await press('minimap-enabled-on');
+  await press('minimap-back');
   await press('settings-back');
   await press('title-enter-seed');
   for (const ch of 'BRASS042') await press(`seedpad-k-${ch}`);
@@ -60,6 +69,12 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     await press('menu-cancel');
     record('pinch-resume', await ev(() => !window.__flow.ui.menuOpen));
   }
+  const mapVisible = () =>
+    ev(() =>
+      window.__xrEmu.scenes.some((s) => s.getObjectByName('minimap-anchor')?.children[0]?.visible),
+    );
+  await ev(() => window.__xrEmu.frames(12));
+  record('explore-minimap', await mapVisible());
   await ev(() => window.__combat.teleportToEncounter());
   if (
     !(await waitFor(
@@ -71,18 +86,31 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   )
     return;
   await ev(() => window.__xrEmu.frames(30));
+  record('combat-hides-minimap', !(await mapVisible()));
+  const fanStart = await ev(() =>
+    window.__combat.session.fan.root
+      .getWorldPosition(window.__combat.camera.position.clone())
+      .toArray(),
+  );
   await ev(() => {
     const { device } = window.__xrEmu;
     device.hands.left.setPin({
       anchor: 'wrist',
-      target: [-0.13, device.position.y - 0.31, -0.31],
+      target: [-0.35, device.position.y - 0.47, -0.24],
       wristRotation: [0, 0, Math.SQRT1_2, Math.SQRT1_2],
     });
   });
   await ev(() => window.__xrEmu.frames(8));
   record(
-    'palm-fan',
-    await ev(() => window.__combat.session.fan.root.parent?.name === 'tracked-palm-grip'),
+    'floating-fan',
+    await ev((start) => {
+      const fan = window.__combat.session.fan.root;
+      const point = fan.getWorldPosition(fan.position.clone());
+      return (
+        fan.parent?.name === 'floating-card-fan' &&
+        point.distanceTo(fan.position.clone().fromArray(start)) < 0.001
+      );
+    }, fanStart),
   );
   const card = await ev(() => {
     const s = window.__combat.session;
@@ -198,7 +226,70 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     await pinch(0);
   };
   await ev(() => window.__xrEmu.frames(45));
-  await pressControl('end-turn');
+  const tapControl = async (kind) => {
+    const point = await ev((key) => {
+      const { world, camera } = window.__xrEmu.ctx();
+      const button = world.getObjectByName(key);
+      const centre = button.getWorldPosition(button.position.clone());
+      const front = button.getWorldDirection(button.position.clone());
+      return {
+        distance: centre.distanceTo(camera.getWorldPosition(centre.clone())),
+        centre,
+        near: centre.clone().addScaledVector(front, 0.055),
+      };
+    }, kind);
+    record(`reachable-${kind}`, point.distance < 0.53, point.distance);
+    const near = await trackingPoint(point.near);
+    await pinIndexTip(near);
+    await pinIndexTip(await trackingPoint(point.centre));
+    await pinIndexTip(near);
+  };
+  const play = async (id) => {
+    const pos = await ev((name) => {
+      const s = window.__combat.session;
+      const c = s.controller.state.piles.hand.find((c) => c.def.id === name);
+      return c && s.worldOf('card', c.uid);
+    }, id);
+    if (!pos) throw Error(`Missing ${id}`);
+    await pinIndexTip(await trackingPoint(pos));
+    await pinch(1);
+    await pinIndexTip(heldPoint);
+    await throwDown();
+  };
+  await play('cog-toss');
+  if (!(await waitFor('waiting-die', () => window.__combat.session.awaitingThrow))) return;
+  await pinIndexTip(heldPoint);
+  await pinch(1);
+  const die = await ev(() => {
+    const s = window.__combat.session;
+    const mesh = s.dice.waiting;
+    const anchor = window.__xrEmu
+      .ctx()
+      .rig.children.find((o) => o.name === 'tracked-pinch' && o.visible && o.position.x > 0);
+    if (!mesh || !anchor) return null;
+    const local = anchor.worldToLocal(mesh.getWorldPosition(mesh.position.clone()));
+    return { local: local.toArray(), radius: s.dice.waitingRadius, pulse: s.dice.pulse };
+  });
+  record(
+    'pinched-die',
+    !!die &&
+      Math.hypot(die.local[0], die.local[1] - 0.65 * die.radius, die.local[2]) < 0.001 &&
+      die.pulse === 0,
+    die,
+  );
+  await shot('hand-die');
+  await pinch(0);
+  if (!(await waitFor('die-settled', () => window.__combat.session.stage === 'idle'))) return;
+  await ev(() => window.__xrEmu.frames(35));
+  await play('defend');
+  await ev(() => window.__xrEmu.frames(35));
+  const steam = await ev(() => ({
+    remaining: window.__combat.session.controller.state.player.steam,
+    glow: window.__xrEmu.ctx().world.getObjectByName('end-turn').material.emissiveIntensity,
+  }));
+  record('empty-steam-highlight', steam.remaining === 0 && steam.glow > 0, steam);
+  await shot('hand-zero');
+  await tapControl('end-turn');
   if (
     !(await waitFor('next-hand', () => {
       const s = window.__combat.session;
@@ -255,4 +346,17 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   await pressControl('sigil-cast');
   const cast = await ev(() => window.__combat.session.plate.labelText);
   record('finger-cast', !!cast && !/fizzle|too short/i.test(cast), cast);
+  await ev(() => window.__xrEmu.frames(55));
+  await tapControl('flee');
+  record('flee-confirm', await ev(() => window.__combat.session?.fleeConfirming));
+  await shot('hand-flee');
+  await tapControl('flee');
+  if (
+    await waitFor(
+      'fled',
+      () =>
+        window.__flow.flow.phase === 'explore' && window.__combat.floor.encounter.phase === 'idle',
+    )
+  )
+    record('restored-minimap', await mapVisible());
 }

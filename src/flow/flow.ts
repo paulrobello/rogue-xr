@@ -146,7 +146,7 @@ import {
   setDrumPin,
   windDrum,
 } from '../rules/drum-gallery.ts';
-import { canFlee } from '../rules/flee.ts';
+import { canFlee, fleeCost } from '../rules/flee.ts';
 import {
   operateFloatElevator,
   readFloatElevator,
@@ -1926,7 +1926,10 @@ export class RunFlow {
     if (result.outcome === 'flee') {
       if (!canFlee(result.tier)) return false;
       // The fight can be retried with a fresh deck after fleeing.
-      this.runValue = this.withHp(run, Math.min(run.hp, result.playerHp ?? run.hp));
+      this.runValue = {
+        ...this.withHp(run, Math.min(run.hp, result.playerHp ?? run.hp)),
+        cogs: run.cogs - fleeCost(run.cogs),
+      };
       return this.go('explore');
     }
     if (result.outcome === 'defeat') {

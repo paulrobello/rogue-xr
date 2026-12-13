@@ -246,6 +246,7 @@ export class CardFan {
   readonly root = new THREE.Group();
 
   private readonly options: FanOptions;
+  private floating = false;
   private readonly hoverSeconds: number;
   private readonly returnSeconds: number;
   private readonly syncLabels: boolean;
@@ -336,17 +337,25 @@ export class CardFan {
    * layout is unchanged; the root moves, so hit tests and released poses follow it.
    */
   attach(parent: THREE.Object3D, origin: Vec3 = this.options.origin): void {
+    if (this.floating) {
+      this.floating = false;
+      this.slots = fanLayout(this.cards.length, this.options);
+    }
     const o = this.options.origin;
     this.root.position.set(origin[0] - o[0], origin[1] - o[1], origin[2] - o[2]);
     this.root.rotation.set(0, 0, 0);
     parent.add(this.root);
   }
 
-  /** Attaches to a tracked palm. The palm's +Z points toward the player's eyes. */
-  attachTracked(parent: THREE.Object3D): void {
+  /** Cancel the layout tilt so the floating stand controls the card faces. */
+  attachFloating(parent: THREE.Object3D): void {
+    this.floating = true;
+    this.slots = this.layoutSlots();
     this.root.rotation.set(this.options.tilt, 0, 0);
-    const origin = tmpVec.set(...this.options.origin).applyQuaternion(this.root.quaternion);
-    this.root.position.set(0.018, 0.105, -0.012).sub(origin);
+    this.root.position
+      .set(...this.options.origin)
+      .applyQuaternion(this.root.quaternion)
+      .negate();
     parent.add(this.root);
   }
 
@@ -413,6 +422,14 @@ export class CardFan {
     return this.slots;
   }
 
+  private layoutSlots(): FanSlot[] {
+    // Leave the tray visible even after drawing extra cards.
+    return fanLayout(
+      this.cards.length,
+      this.floating ? { ...this.options, maxSpan: 0.206 } : this.options,
+    );
+  }
+
   /** Replaces the hand. `uids` default to the hand index; they are echoed back in every intent. */
   setHand(cards: readonly SliceCard[], uids?: readonly number[]): void {
     if (cards.length > MAX_HAND) {
@@ -423,7 +440,7 @@ export class CardFan {
     }
     this.cards = [...cards];
     this.uids = uids ? [...uids] : cards.map((_, i) => i);
-    this.slots = fanLayout(cards.length, this.options);
+    this.slots = this.layoutSlots();
     this.states = cards.map(() => 'fan');
     this.hoverT = cards.map(() => 0);
     this.poses = cards.map((_, i) => slotPose(this.slots[i] as FanSlot, newPose()));

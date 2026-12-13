@@ -72,8 +72,10 @@ converts each world-space card point into the player rig's tracking space and ap
 inward contact offset. The journey verifies Strike hover, a pinch pickup, a stationary pinch
 release that springs the card back, then a second pickup and a downward throw at 1 m/s.
 The final release must show the target ring, measure at least 0.45 m/s and play the card
-on an enemy. After ending the turn, the journey throws a glyph card, traces the plate with
-the index fingertip and selects Cast.
+on an enemy. The test enables the minimap, checks that it hides during combat, verifies the
+floating fan stays put as the left hand moves, checks the held die against the pinch, and
+spends the remaining Steam to check the End Turn highlight. It taps End Turn, throws a
+glyph card, traces the plate, selects Cast, taps Flee twice and checks the minimap returns.
 
 - The locomotion checks (`locomotionCheck`, run inside the walk and alone with `--loco`) use both
   sticks and the right controller: the left stick smooth moves, the right stick x snap turns and the right

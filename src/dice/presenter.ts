@@ -17,6 +17,7 @@ import {
   D6_HALF_EXTENT,
   D8_CIRCUMRADIUS,
   type DieKind,
+  dieRadius,
   dieVertices,
   faceNormals,
 } from './faces.ts';
@@ -469,6 +470,9 @@ interface Waiting {
   age: number;
   /** Tray-local point the hand holds it at, or null while it rests in the tray. */
   held: THREE.Vector3 | null;
+  /** Tray-local orientation supplied by tracked hand pose while held. */
+  heldOrientation: THREE.Quaternion;
+  radius: number;
 }
 
 interface Entry {
@@ -642,6 +646,11 @@ export class DicePresenter {
     return this.waitingDie?.mesh ?? null;
   }
 
+  /** Bounding-sphere radius of the waiting die, in tray metres, or zero when none waits. */
+  get waitingRadius(): number {
+    return this.waitingDie?.radius ?? 0;
+  }
+
   /** The waiting die's pulse, 0 to 1 (0 when none waits): its halo opacity, for checks. */
   get pulse(): number {
     return this.waitingDie ? this.halo.material.opacity : 0;
@@ -657,7 +666,14 @@ export class DicePresenter {
     const mesh = this.spawnMesh(kind, 'die-waiting');
     mesh.position.set(0, WAITING_LIFT, 0);
     this.root.add(mesh);
-    this.waitingDie = { mesh, kind, age: 0, held: null };
+    this.waitingDie = {
+      mesh,
+      kind,
+      age: 0,
+      held: null,
+      heldOrientation: mesh.quaternion.clone(),
+      radius: dieRadius(kind),
+    };
     this.halo.visible = true;
     this.stepWaiting(0);
   }
@@ -671,7 +687,14 @@ export class DicePresenter {
     this.clear();
     mesh.name = 'die-waiting';
     this.root.add(mesh);
-    this.waitingDie = { mesh, kind, age: 0, held };
+    this.waitingDie = {
+      mesh,
+      kind,
+      age: 0,
+      held,
+      heldOrientation: mesh.quaternion.clone(),
+      radius: dieRadius(kind),
+    };
     this.halo.visible = true;
     this.stepWaiting(0);
     return true;
@@ -689,13 +712,19 @@ export class DicePresenter {
   }
 
   /**
-   * Holds the waiting die at tray-local `point` (the main hand), or back in the tray for null. A
-   * throw then starts from where the hand let go.
+   * Holds the waiting die at tray-local `point` (the die centre), or back in the tray for null. A
+   * tracked hand can provide its tray-local orientation to keep the die aligned with the pinch.
+   * A throw then starts from where the hand let go.
    */
-  holdWaiting(point: THREE.Vector3 | null): void {
+  holdWaiting(point: THREE.Vector3 | null, orientation?: THREE.Quaternion): void {
     const waiting = this.waitingDie;
     if (!waiting) return;
-    waiting.held = point ? (waiting.held ?? new THREE.Vector3()).copy(point) : null;
+    if (point) {
+      waiting.held = (waiting.held ?? new THREE.Vector3()).copy(point);
+      if (orientation) waiting.heldOrientation.copy(orientation);
+    } else {
+      waiting.held = null;
+    }
     this.stepWaiting(0);
   }
 
@@ -899,19 +928,27 @@ export class DicePresenter {
     return mesh;
   }
 
-  /** Spins and swells the waiting die and pulses its halo; a held die follows the hand. */
+  /** Animates a tray die; a held die stays fixed to the tracked hand pose. */
   private stepWaiting(dt: number): void {
     const waiting = this.waitingDie;
     if (!waiting) return;
     waiting.age += dt;
     const wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * waiting.age) / WAITING_PULSE_SECONDS);
     const { mesh } = waiting;
-    if (waiting.held) mesh.position.copy(waiting.held);
-    else mesh.position.set(0, WAITING_LIFT + 0.01 * wave, 0);
+    if (waiting.held) {
+      mesh.position.copy(waiting.held);
+      mesh.quaternion.copy(waiting.heldOrientation);
+      mesh.scale.setScalar(1);
+      this.halo.visible = false;
+      this.halo.material.opacity = 0;
+      return;
+    }
+    mesh.position.set(0, WAITING_LIFT + 0.01 * wave, 0);
     mesh.rotation.set(0.5, waiting.age * WAITING_SPIN, 0.3);
     mesh.scale.setScalar(1 + WAITING_SWELL * wave);
-    this.halo.position.x = waiting.held ? waiting.held.x : 0;
-    this.halo.position.z = waiting.held ? waiting.held.z : 0;
+    this.halo.visible = true;
+    this.halo.position.x = 0;
+    this.halo.position.z = 0;
     this.halo.material.opacity = 0.25 + 0.75 * wave;
   }
 

@@ -17,6 +17,31 @@ const flowWith = (): RunFlow =>
   new RunFlow({ workshop: createWorkshop(), starterDeck: STARTER_DECK, rewardPool: REWARD_POOL });
 
 describe('fleeing a fight (card B)', () => {
+  it.each([
+    [9, 4],
+    [3, 0],
+    [0, 0],
+  ])('charges once on flee with %i cogs and saves the remaining %i', async (before, after) => {
+    const db = await openDb(undefined);
+    const source = flowWith();
+    source.newRun(SEED);
+    const snapshot = source.snapshot(1, 0);
+    if (!snapshot) throw new Error('no snapshot');
+    const flow = flowWith();
+    const saved = bindFlowPersistence(flow, db);
+    expect(flow.continueRun({ ...snapshot, run: { ...snapshot.run, cogs: before } })).toBe(true);
+    expect(flow.fightStarted(3)).toBe(true);
+    expect(flow.fightEnded({ room: 3, outcome: 'flee', tier: 'regular', playerHp: 20 })).toBe(true);
+    expect(flow.run?.cogs).toBe(after);
+    expect(flow.fightEnded({ room: 3, outcome: 'flee', tier: 'regular', playerHp: 20 })).toBe(
+      false,
+    );
+    expect(flow.run?.cogs).toBe(after);
+    await saved.flushed();
+    expect((await loadRunSnapshot(db))?.run.cogs).toBe(after);
+    saved.dispose();
+  });
+
   it('keeps healing from a win and prevents net healing from repeating a fled fight', () => {
     const fresh = flowWith();
     fresh.newRun(SEED);
@@ -58,9 +83,11 @@ describe('fleeing a fight (card B)', () => {
       flow.newRun(SEED);
       flow.fightStarted(4);
       const hp = flow.run?.hp;
+      const cogs = flow.run?.cogs;
       expect(flow.fightEnded({ room: 4, outcome: 'flee', tier, playerHp: 5 })).toBe(false);
       expect(flow.phase).toBe('combat');
       expect(flow.run?.hp).toBe(hp);
+      expect(flow.run?.cogs).toBe(cogs);
     }
   });
 

@@ -308,15 +308,16 @@ describe('CardFan grab lifecycle', () => {
 });
 
 describe('CardFan tracked hand input', () => {
-  it('attaches with a camera-facing tracked palm pose and clears prior rotation', () => {
+  it('centres the floating fan on its stand and restores the controller rotation', () => {
     const parent = new THREE.Group();
     const fan = new CardFan({ syncLabels: false });
     fan.root.rotation.set(0.4, 0.2, -0.1);
-    fan.attachTracked(parent);
+    fan.attachFloating(parent);
     expect(fan.root.parent).toBe(parent);
     expect(fan.root.rotation.y).toBe(0);
     expect(fan.root.rotation.z).toBe(0);
-    expect(fan.root.position.y).toBeGreaterThan(0);
+    const centre = fan.root.localToWorld(new THREE.Vector3(...DEFAULT_FAN.origin));
+    expect(centre.length()).toBeLessThan(1e-6);
     fan.attach(parent);
     expect(fan.root.rotation.x).toBe(0);
   });

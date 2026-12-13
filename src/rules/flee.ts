@@ -7,3 +7,8 @@ import type { RewardTier } from './run.ts';
 export function canFlee(tier: RewardTier): boolean {
   return tier === 'regular';
 }
+
+/** The cogs paid when fleeing, capped at five cogs carried and never below zero. */
+export function fleeCost(cogs: number): number {
+  return Number.isFinite(cogs) ? Math.min(5, Math.max(0, cogs)) : 0;
+}

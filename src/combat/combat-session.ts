@@ -94,6 +94,7 @@ import {
   canFlee,
   cardEffectsForRoll,
   type Difficulty,
+  fleeCost,
   foundryStance,
   intentDamage,
   PLAYER_ID,
@@ -117,6 +118,7 @@ import {
   iconSheet,
   iconSheetOnFirstRender,
 } from '../ui/icon-sheet.ts';
+import { createMenuTouch } from '../xr/menu-touch.ts';
 import type { EncounterDirector } from './encounter.ts';
 import { chooseEncounter, enemyKindOf, fightSeed } from './encounter-choice.ts';
 import { MechanismRack } from './mechanism-rack.ts';
@@ -371,6 +373,7 @@ export interface CombatSessionDeps {
    */
   options?: Pick<CombatOptions, 'enemyHp' | 'playerHp' | 'playerMaxHp' | 'bonusDice' | 'deck'> & {
     readonly difficulty?: Difficulty;
+    readonly cogs?: number;
   };
   /** The animated actor standing in for a body (the Cog Sentry), or null for a placeholder. */
   actorOf?: (body: THREE.Object3D) => SentryActor | null;
@@ -534,6 +537,11 @@ export class CombatSession {
   private readonly enemyIds: string[];
   private readonly bodies: THREE.Object3D[];
   private readonly hidden: THREE.Object3D[] = [];
+  private readonly floatingFan = new THREE.Group();
+  private readonly turnTouch = createMenuTouch();
+  private readonly turnFront = new THREE.Vector3();
+  private readonly turnTargets: THREE.Mesh[];
+  private readonly escapeCost: number;
   private readonly endButton: THREE.Mesh;
   private readonly castButton: THREE.Mesh;
   private readonly castLabel: CanvasLabel | null;
@@ -566,6 +574,8 @@ export class CombatSession {
   private readonly controlSurfaces: THREE.Object3D[] = [];
   private readonly controlIntersections: THREE.Intersection[] = [];
   private readonly handPoint = new THREE.Vector3();
+  private readonly dieTurn = new THREE.Quaternion();
+  private readonly trayTurn = new THREE.Quaternion();
   private readonly numberAt = new THREE.Vector3();
   /** Where each label drew its status badges, rebuilt with every paint, for the pointer tooltip. */
   private readonly statusHits: {
@@ -721,7 +731,8 @@ export class CombatSession {
             deps.floorNumber,
             deps.stoneDungeon,
           );
-    const { difficulty, ...controllerOptions } = deps.options ?? {};
+    const { difficulty, cogs = 0, ...controllerOptions } = deps.options ?? {};
+    this.escapeCost = fleeCost(cogs);
     this.controller = new CombatController({
       ...controllerOptions,
       ...(difficulty === undefined ? {} : { difficulty }),
@@ -851,6 +862,7 @@ export class CombatSession {
       this.fleeButton.position.y = -CONTROL_GAP;
       this.endButton.add(this.fleeButton);
     }
+    this.turnTargets = [this.endButton];
     this.fleeLabel = this.fleeButton ? buttonLabel(this.fleeButton, 'FLEE') : null;
     this.faceControlsToEye();
     this.tip = safeLabel(640, 240, TIP_WIDTH);
@@ -972,6 +984,8 @@ export class CombatSession {
     this.revealCard = new CastReveal({ reducedMotion: deps.reducedMotion ?? false });
     this.group.add(this.revealCard);
 
+    this.floatingFan.name = 'floating-card-fan';
+    this.group.add(this.floatingFan);
     this.handAnchor.name = 'desktop-hand';
     this.handAnchor.position.set(...HAND_HOME.position);
     this.handAnchor.rotation.x = HAND_HOME.pitch;
@@ -1572,11 +1586,10 @@ export class CombatSession {
     this.raycaster.ray.copy(ray);
     this.endButton.updateWorldMatrix(true, true);
     this.controlIntersections.length = 0;
-    return this.raycaster.intersectObjects(
-      this.controlSurfaces,
-      false,
-      this.controlIntersections,
-    )[0];
+    this.raycaster.intersectObjects(this.controlSurfaces, false, this.controlIntersections);
+    return this.controlIntersections.find(({ object }) =>
+      this.isCastControl(object) ? this.castButton.visible : this.endButton.visible,
+    );
   }
 
   rayDistance(ray: THREE.Ray): number | null {
@@ -1686,6 +1699,7 @@ export class CombatSession {
     this.stepFlight();
     this.syncScry();
     this.fan.root.visible = !this.scryPanel && !(this.xr?.trackedHand && this.plateLive());
+    this.endButton.visible = this.fan.root.visible;
     this.stepKnocks(dt);
     this.plate.update(dt);
     if (this.plate.phase === 'done') {
@@ -1837,8 +1851,19 @@ export class CombatSession {
         this.deps.audio?.startLoop('sigil-trace', this.platePose.center);
       } else if (!tracing && this.drawing === 'xr') this.liftPen();
     }
-    const canTouch =
-      !!xr.off && !this.holding && !this.plateLive() && !this.scryPanel && !this.diceFirst();
+    const free =
+      !this.holding && !this.holdingDie && !this.plateLive() && !this.scryPanel && !this.shown;
+    const canTouch = free && !this.held && !this.pendingThrow;
+    this.endButton.updateWorldMatrix(true, true);
+    const touch = this.turnTouch.sample(
+      free && (canTouch || this.rerollChoice) ? tip : null,
+      this.endButton.getWorldDirection(this.turnFront),
+      this.turnTargets,
+      (object) =>
+        object === this.fleeButton || object.parent === this.fleeButton ? 'flee' : 'end-turn',
+    );
+    if (touch.pressed === 'end-turn') this.endTurn();
+    if (touch.pressed === 'flee' && this.flee()) return;
     const index = this.fan.touchHover(canTouch ? tip : null);
     // Closing the pinch can pull the tip off the raised card before selectstart arrives.
     if (index !== null) {
@@ -1903,6 +1928,7 @@ export class CombatSession {
     }
     if (action.pressed && this.busy()) return;
     if (xr.trackedHand && action.control === 'trigger') {
+      if (action.pressed && this.turnTouch.held) return;
       if (this.holding === 'xr') {
         if (!action.pressed) this.use(true);
         return;
@@ -2218,7 +2244,7 @@ export class CombatSession {
   /** The waiting die follows the XR main hand while it is held; it drops back if the hand is lost. */
   private stepHeldDie(): void {
     if (!this.holdingDie) return;
-    const main = this.xr?.main;
+    const main = this.xr?.trackedHand ? this.xr.pinch : this.xr?.main;
     if ((!this.pendingThrow && !this.rerollChoice) || !main) {
       this.holdingDie = false;
       this.dice.holdWaiting(null);
@@ -2226,7 +2252,14 @@ export class CombatSession {
     }
     main.updateWorldMatrix(true, false);
     this.dice.root.updateWorldMatrix(true, false);
-    this.dice.holdWaiting(this.dice.root.worldToLocal(main.getWorldPosition(this.handPoint)));
+    if (this.xr?.trackedHand) {
+      // Keep the lower edge between the fingertips and the face clear of the thumb.
+      this.handPoint.set(0, this.dice.waitingRadius * 0.65, 0).applyMatrix4(main.matrixWorld);
+      this.dice.root.getWorldQuaternion(this.trayTurn).invert();
+      main.getWorldQuaternion(this.dieTurn).premultiply(this.trayTurn);
+      this.dice.holdWaiting(this.dice.root.worldToLocal(this.handPoint), this.dieTurn);
+    } else
+      this.dice.holdWaiting(this.dice.root.worldToLocal(main.getWorldPosition(this.handPoint)));
   }
 
   private rerollTarget(): THREE.Object3D | null {
@@ -2261,6 +2294,10 @@ export class CombatSession {
    * held (or, in XR, pointed at in the fan), or ''.
    */
   private tableHint(): string {
+    if (this.fleeArmed > 0)
+      return this.escapeCost
+        ? `Flee for ${this.escapeCost} ${this.escapeCost === 1 ? 'cog' : 'cogs'}?`
+        : 'Flee for free?';
     if (this.mechanismBeat)
       return `${getCard(this.mechanismBeat.segment.trigger.cardId).name} activates`;
     if (this.rerollChoice) {
@@ -2429,7 +2466,11 @@ export class CombatSession {
     (this.fleeButton.material as THREE.MeshStandardMaterial).color.set(
       armed && this.shown === null ? PALETTE.ruby : PALETTE.warmBlack,
     );
-    const text = armed ? FLEE_CONFIRM_LABEL : 'FLEE';
+    const text = armed
+      ? this.escapeCost
+        ? `PAY ${this.escapeCost}?`
+        : FLEE_CONFIRM_LABEL
+      : 'FLEE';
     if (this.fleeLabel && text !== this.fleeText) {
       this.fleeText = text;
       drawButtonText(this.fleeLabel, text);
@@ -2593,13 +2634,11 @@ export class CombatSession {
       this.group.add(panel.object);
       panel.object.lookAt(this.deps.camera.getWorldPosition(this.eye));
       this.fan.hover(null);
-      this.endButton.visible = false;
       this.pointStatus(null);
       this.scryPanel = panel;
     } else if (!state.scry && this.scryPanel) {
       this.scryPanel.dispose();
       this.scryPanel = null;
-      this.endButton.visible = true;
     }
   }
 
@@ -3441,9 +3480,17 @@ export class CombatSession {
     });
     // End Turn reads as disabled while the enemies act.
     const waiting = this.shown !== null;
-    (this.endButton.material as THREE.MeshStandardMaterial).color.set(
-      waiting ? PALETTE.void : PALETTE.warmBlack,
-    );
+    const empty =
+      !waiting &&
+      !this.rerollChoice &&
+      !this.held &&
+      !state.scry &&
+      !this.controller.outcome &&
+      state.player.steam === 0;
+    const button = this.endButton.material as THREE.MeshStandardMaterial;
+    button.color.set(waiting ? PALETTE.void : empty ? PALETTE.emerald : PALETTE.warmBlack);
+    button.emissive.set(empty ? PALETTE.emerald : 0);
+    button.emissiveIntensity = empty ? 0.65 : 0;
     this.paintFlee();
     const endText = this.rerollChoice ? 'KEEP ROLL' : waiting ? 'ENEMY TURN' : 'END TURN';
     if (this.endLabel && endText !== this.endText) {
@@ -3503,20 +3550,33 @@ export class CombatSession {
   }
 
   private setXr(xr: XrHands | null): void {
-    const next = xr?.main && (xr.off || xr.trackedHand) ? xr : null;
+    const next = xr?.trackedHand || (xr?.main && xr.off) ? xr : null;
     const was = this.xr;
     if (was && was.main !== next?.main && (was.trackedHand || next?.trackedHand)) {
       this.mainSqueezed = false;
       this.cancelPinch();
     }
+    if (next?.trackedHand && !was?.trackedHand) {
+      this.resetHud();
+      const eye = this.deps.camera.getWorldPosition(this.eye);
+      const yaw = -this.pose.yaw * DEG;
+      const up = new THREE.Vector3(0, 1, 0);
+      // Place once in the seat frame so a reach or glance never moves the target.
+      this.floatingFan.position.set(-0.155, -0.15, -0.465).applyAxisAngle(up, yaw).add(eye);
+      this.floatingFan.rotation.set(-0.14, yaw + 0.25, 0, 'YXZ');
+      this.fan.attachFloating(this.floatingFan);
+      this.endButton.position.set(0.18, -0.125, -0.402).applyAxisAngle(up, yaw).add(eye);
+      this.endButton.scale.setScalar(0.53);
+    } else if (was?.trackedHand && !next?.trackedHand) {
+      this.hudMoved = true;
+      this.resetHud();
+      this.turnTouch.sample(null, this.turnFront, [], () => null);
+    }
     this.xr = next;
     this.fan.setPinchGrip(next?.trackedHand ? (next.pinch ?? null) : null);
     if (next) {
-      if (next.off && this.fan.root.parent !== next.off) {
-        if (next.trackedHand) this.fan.attachTracked(next.off);
-        else this.fan.attach(next.off, GRIP_FAN_ORIGIN);
-      }
-      if (!next.off && this.fan.root.parent !== this.handAnchor) this.fan.attach(this.handAnchor);
+      if (!next.trackedHand && next.off && this.fan.root.parent !== next.off)
+        this.fan.attach(next.off, GRIP_FAN_ORIGIN);
       if (was?.main !== next.main) {
         this.fling.setMainGrip(next.main ?? undefined);
         this.fan.setMainGrip(next.main ?? undefined);

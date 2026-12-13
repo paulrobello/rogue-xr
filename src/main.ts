@@ -497,6 +497,7 @@ const fightOptions = () => {
     ...(run
       ? {
           deck: run.deck,
+          cogs: run.cogs,
           playerHp: Math.max(1, Math.min(run.maxHp, run.hp)),
           playerMaxHp: run.maxHp,
           bonusDice: run.bonusDice ?? 0,
@@ -4977,7 +4978,8 @@ function updateFrame(time: number, frame?: XRFrame): void {
     minimap?.dispose();
     minimap = null;
   } else if (
-    (flow.phase === 'explore' || flow.phase === 'combat') &&
+    flow.phase === 'explore' &&
+    floor?.encounter.phase === 'idle' &&
     stairTransit.phase === 'idle' &&
     (!ui?.visible || ui.menuView === 'minimap')
   ) {

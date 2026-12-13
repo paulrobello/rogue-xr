@@ -100,7 +100,7 @@ interface Rig {
 
 async function openFight(
   seed = 'SPIRE002',
-  options?: { enemyHp?: number; playerHp?: number; deck?: readonly string[] },
+  options?: { enemyHp?: number; playerHp?: number; deck?: readonly string[]; cogs?: number },
   extra: Pick<CombatHookDeps, 'onPlayerHit'> = {},
   where: { tier?: 'regular' | 'guardian'; tableAsset?: THREE.Object3D } = {},
 ): Promise<Rig & { session: CombatSession }> {
@@ -197,9 +197,13 @@ function xrHands(rig: Rig, trackedHand = false) {
   off.position.copy(head).add(new THREE.Vector3(-0.18, -0.3, -0.3));
   scene.add(main, mainRay, off);
   const indexTip = new THREE.Vector3();
-  const hands = { main, mainRay, off, trackedHand, indexTip, pinch: main };
+  const pinch = new THREE.Group();
+  main.add(pinch);
+  pinch.position.set(0.045, 0.012, -0.082);
+  const hands = { main, mainRay, off, trackedHand, indexTip, pinch };
   return {
     indexTip,
+    hands,
     rest: head.clone().add(new THREE.Vector3(0.18, -0.3, -0.3)),
     pose(from: THREE.Vector3, target: THREE.Vector3) {
       for (const o of [main, mainRay]) {
@@ -442,6 +446,74 @@ describe('combat session', () => {
     expect(session.controller.state.player.block).toBeGreaterThan(blockAfterFirst);
   }, 60_000);
 
+  it('keeps the floating fan steady and both fingertip controls in reach without a left hand', async () => {
+    stubCanvas2d();
+    const rig = await openFight('SPIRE002', { cogs: 3 });
+    const { session } = rig;
+    const xr = xrHands(rig, true);
+    xr.step();
+    const uid = session.controller.state.piles.hand[0]?.uid as number;
+    const point = at(session, 'card', uid);
+    const eye = rig.camera.getWorldPosition(new THREE.Vector3());
+    const step = () => rig.hook.update(DT, { ...xr.hands, off: null });
+    xr.hands.off.position.addScalar(1);
+    xr.step();
+    step();
+    expect(at(session, 'card', uid).distanceTo(point)).toBeLessThan(1e-6);
+    xr.indexTip.copy(point);
+    step();
+    expect(session.fan.hovered).toBe(0);
+    for (const kind of ['end-turn', 'flee'] as const)
+      expect(at(session, kind).distanceTo(eye)).toBeLessThan(0.53);
+    const flee = at(session, 'flee');
+    const tap = () => {
+      xr.indexTip.copy(flee).lerp(eye, 0.12);
+      step();
+      xr.indexTip.copy(flee);
+      step();
+    };
+    tap();
+    expect(session.fleeConfirming).toBe(true);
+    expect(session.hint).toContain('3 cogs');
+    xr.hand('trigger', true);
+    xr.hand('trigger', false);
+    step();
+    expect(rig.view.encounter.phase).toBe('active');
+    tap();
+    expect(rig.view.encounter.phase).toBe('folding');
+    rig.hook.dispose();
+    vi.restoreAllMocks();
+  });
+
+  it('lights End Turn only when Steam runs out and clears it on a fingertip press', async () => {
+    const rig = await openFight('SPIRE002', { deck: Array(10).fill('defend') });
+    const { session } = rig;
+    const xr = xrHands(rig, true);
+    xr.step();
+    const end = rig.view.world.group.getObjectByName('end-turn') as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.MeshStandardMaterial
+    >;
+    expect(end.material.emissiveIntensity).toBe(0);
+    const c = session.controller;
+    const steam = c.state.player.steam;
+    for (let i = 0; i < steam; i++) {
+      expect(c.select(c.state.piles.hand[0]?.uid as number).ok).toBe(true);
+      expect(c.table().ok).toBe(true);
+      xr.step(1);
+    }
+    expect(c.state.player.steam).toBe(0);
+    expect(end.material.emissiveIntensity).toBeGreaterThan(0);
+    const point = at(session, 'end-turn');
+    xr.indexTip.copy(point).lerp(rig.camera.getWorldPosition(new THREE.Vector3()), 0.12);
+    xr.step();
+    xr.indexTip.copy(point);
+    xr.step(0.1);
+    expect(session.enemyPhase).toBe(true);
+    expect(end.material.emissiveIntensity).toBe(0);
+    rig.hook.dispose();
+  });
+
   it.each(['strike', 'defend', 'cog-toss', 'warding-glyph'])(
     'uses tracked pinches for %s without squeezing',
     async (id) => {
@@ -531,6 +603,16 @@ describe('combat session', () => {
           xr.hand('trigger', true);
           xr.step();
           expect(session.hint).toBe('Release to throw');
+          const die = session.dice.waiting as THREE.Object3D;
+          const expected = xr.hands.pinch.localToWorld(
+            new THREE.Vector3(0, session.dice.waitingRadius * 0.65, 0),
+          );
+          expect(die.getWorldPosition(new THREE.Vector3()).distanceTo(expected)).toBeLessThan(1e-6);
+          expect(
+            die
+              .getWorldQuaternion(new THREE.Quaternion())
+              .angleTo(xr.hands.pinch.getWorldQuaternion(new THREE.Quaternion())),
+          ).toBeLessThan(1e-6);
           expect(session.awaitingThrow).toBe(true);
           xr.hand('trigger', false);
           xr.step();

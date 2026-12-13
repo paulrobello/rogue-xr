@@ -83,7 +83,7 @@ export {
   usesDice,
   validate,
 } from './engine.ts';
-export { canFlee } from './flee.ts';
+export { canFlee, fleeCost } from './flee.ts';
 export {
   advancePendulumDetent,
   completePendulumTrial,

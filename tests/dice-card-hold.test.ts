@@ -18,10 +18,37 @@ import {
 } from '../src/combat/combat-session.ts';
 import { dieById } from '../src/content/dice.ts';
 import { ActionBus } from '../src/core/actions.ts';
+import { Stream } from '../src/core/rng.ts';
+import { DicePresenter } from '../src/dice/presenter.ts';
 import { rollDie } from '../src/rules/dice.ts';
 import { mountFloorView } from '../src/world/floor-view.ts';
 
 const DT = 1 / 60;
+
+describe('held waiting die presentation', () => {
+  it('stays stable at the held centre and orientation without tray cues', async () => {
+    const presenter = await DicePresenter.create(Stream.fromKey('held-presentation'), {
+      halfX: 0.155,
+      halfZ: 0.095,
+    });
+    presenter.showWaiting('d8');
+    const centre = new THREE.Vector3(0.04, 0.12, -0.03);
+    const orientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, -0.6, 0.2));
+    presenter.holdWaiting(centre, orientation);
+    const mesh = presenter.waiting as THREE.Mesh;
+    expect(mesh.position.toArray()).toEqual(centre.toArray());
+    expect(mesh.quaternion.toArray()).toEqual(orientation.toArray());
+    expect(mesh.scale.x).toBe(1);
+    expect(presenter.pulse).toBe(0);
+    expect(presenter.waitingRadius).toBeCloseTo(0.026, 9);
+    presenter.update(2);
+    expect(mesh.position.toArray()).toEqual(centre.toArray());
+    expect(mesh.quaternion.toArray()).toEqual(orientation.toArray());
+    expect(mesh.scale.x).toBe(1);
+    expect(presenter.pulse).toBe(0);
+    presenter.dispose();
+  });
+});
 
 async function openFight(options: {
   enemyHp?: number;
