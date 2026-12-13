@@ -1,17 +1,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { type ActorClip, loadEnemyAsset } from '/src/enemies/enemy-asset.ts';
 import { PALETTE } from '/src/palette.ts';
 import { loadPbrSet } from '/src/world/materials.ts';
 
-/**
- * Standalone in-engine stills of one automaton (P5-T3, P5-T4): its own three.js renderer, the shipped GLB
- * and manifest from public/assets/enemies/<id>/, the shared P4-T3 sets bound by slot name exactly
- * as the sentry runtime binds them, warm candle lighting, and the model turned by the encounter's
- * heading convention (rotation.y = -heading) toward a seated player 2.6 m away at +Z, eye height
- * 1.2 m. Clips are posed directly on an AnimationMixer, so the shots show the authored clips, not
- * the runtime actor's freeze tint or hit flash. Served by Vite; driven by engine_shot.py.
- */
+/** Show the shipped skin, shared metals, glow and frozen tint at the seated viewing distance.
+ * Sample the authored pose at the exact event time, without gameplay overlays or hit flashes. */
 export async function mountAutomatonProof(id: string, width: number, height: number) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -40,62 +34,31 @@ export async function mountAutomatonProof(id: string, width: number, height: num
   scene.environmentIntensity = 0.45;
   pmrem.dispose();
 
-  const base = `/assets/enemies/${id}`;
-  const manifest = await (await fetch(`${base}/${id}.manifest.json`)).json();
-  const [gltf, set] = await Promise.all([
-    new GLTFLoader().loadAsync(`${base}/${manifest.glb}`),
-    loadPbrSet('/assets/materials', { anisotropy: renderer.capabilities.getMaxAnisotropy() }),
-  ]);
-  const bound = new Map<THREE.Material, THREE.Material>();
-  const bind = (source: THREE.Material): THREE.Material => {
-    const cached = bound.get(source);
-    if (cached) return cached;
-    const slot = manifest.materialSlots[source.name];
-    const shared = slot?.set ? set.materials.get(slot.set) : undefined;
-    let material: THREE.Material = source;
-    if (shared) {
-      const clone = shared.clone();
-      clone.normalScale.set(slot.normalScale ?? 1, slot.normalScale ?? 1);
-      clone.name = source.name;
-      material = clone;
-    }
-    bound.set(source, material);
-    return material;
-  };
-  const unbound: string[] = [];
-  gltf.scene.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    o.material = Array.isArray(o.material) ? o.material.map(bind) : bind(o.material);
-    if (o instanceof THREE.SkinnedMesh && manifest.cull) {
-      const [x, y, z] = manifest.cull.center;
-      o.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), manifest.cull.radius);
-    }
+  const materials = await loadPbrSet('/assets/materials', {
+    anisotropy: renderer.capabilities.getMaxAnisotropy(),
   });
-  for (const [name, slot] of Object.entries(manifest.materialSlots) as [string, { set: string | null }][]) {
-    if (slot.set && !set.materials.has(slot.set)) unbound.push(name);
-  }
-  const root = gltf.scene;
-  root.rotation.y = -Math.PI; // heading 180 deg: facing the player at +Z
-  scene.add(root);
-  const mixer = new THREE.AnimationMixer(root);
-  const top = manifest.bounds.max[1] as number;
-
-  const pose = (clip: string, time: number) => {
-    // phase-change (guardian only) is posed like any other clip; it is not in the runtime clip list yet.
-    const anim = gltf.animations.find((a) => a.name === clip);
-    if (!anim) throw new Error(`clip ${clip} missing`);
-    mixer.stopAllAction();
-    const action = mixer.clipAction(anim);
-    action.reset();
+  const asset = await loadEnemyAsset(id, { materials });
+  const actor = asset.spawn();
+  const unbound = Object.entries(asset.manifest.materialSlots)
+    .filter(([, slot]) => slot.set && !materials.materials.has(slot.set))
+    .map(([name]) => name);
+  actor.object.rotation.y = -Math.PI;
+  scene.add(actor.object);
+  const top = asset.manifest.bounds.max[1];
+  const pose = (clip: ActorClip, time: number) => {
+    actor.reset();
+    if (clip === 'frozen') actor.freeze();
+    actor.mixer.stopAllAction();
+    const action = actor.action(clip);
+    action.reset().setEffectiveWeight(1);
     action.setLoop(THREE.LoopOnce, 1);
     action.clampWhenFinished = true;
     action.play();
     action.time = time;
-    mixer.update(0);
-    // Taller models (warden rings, the 3.2 m guardian) need a wider lens at the same seat.
-    camera.fov = top > 2.9 ? 64 : top > 2.3 ? 56 : 50;
+    actor.mixer.update(0);
+    camera.fov = 73;
     camera.updateProjectionMatrix();
-    camera.position.set(0.7, 1.2, 2.6);
+    camera.position.set(0.45, 1.2, 2.6);
     camera.lookAt(0, clip === 'death' ? 0.3 : top * 0.5, 0);
     renderer.render(scene, camera);
     return {

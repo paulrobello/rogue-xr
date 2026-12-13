@@ -233,15 +233,12 @@ function seatEye(seat: number, eye: number, pitch = 0): THREE.PerspectiveCamera 
 function desktopView(session: CombatSession): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(70, 1.6, 0.05, 100);
   camera.position.set(0, tableHeightFor() + WAIST_DROP, 0);
-  const { must, want, floor } = session.framingPoints();
   const fit = fitCombatFraming({
     eye: camera.position,
     headingDeg: 0,
     aspect: 1.6,
     baseFov: 70,
-    must,
-    want,
-    floor,
+    ...session.framingPoints(),
   });
   camera.fov = fit.fov;
   camera.updateProjectionMatrix();
@@ -269,6 +266,31 @@ describe('HUD panels stay clear of each other from the seat', () => {
     vi.restoreAllMocks();
     if (behindDesktop.length)
       console.warn(`panels behind the desktop camera:\n${behindDesktop.join('\n')}`);
+  });
+
+  it('keeps the Grand Escapement crown above the tray and inside the desktop frame', async () => {
+    const [encounter] = ENCOUNTERS.guardian;
+    if (!encounter) throw new Error('Missing guardian encounter');
+    const session = await open({ encounter, seat: 1.1, spread: 1, beyond: 2 }, true);
+    try {
+      const [boss] = session.enemies;
+      if (!boss) throw new Error('Missing guardian');
+      const { body } = boss;
+      const { bounds, sockets } = manifest(body.userData.enemyKind);
+      const crown = crownBounds(bounds, sockets['socket-eye']?.position);
+      const top = body.localToWorld(new THREE.Vector3(...crown.max));
+      const camera = desktopView(session);
+      session.fitHudToView(camera);
+      const readout = panels(session).find((p) => p.name.startsWith('readout:'));
+      if (!readout) throw new Error('Missing guardian readout');
+      const hud = rectOf(camera, readout.points);
+      expect(hud.y1).toBeLessThan(1);
+      expect(top.project(camera).y).toBeLessThan(hud.y0);
+      const { must, floor } = session.framingPoints();
+      for (const p of must) expect(p.project(camera).y).toBeGreaterThanOrEqual(floor - 1e-6);
+    } finally {
+      session.dispose();
+    }
   });
 
   for (const encounter of ENCOUNTER_LIST) {

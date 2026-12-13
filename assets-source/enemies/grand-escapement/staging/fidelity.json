@@ -1,13 +1,10 @@
 {
-  "score": 78,
-  "date": "2026-11-16",
-  "method": "Author self-score from grand-escapement.fidelity-compare.jpg: orthographic EEVEE renders (AgX, the fixed shared light rig, not tuned to the score) of the low-poly model at the concept sheet's front, side and back angles, framed at the sheet's own scale (3.2 m over 808 sheet pixels), judged side by side and in zoomed crops of the head and bell, pediment, glazed doors, pauldrons, arms and anchors, legs and sabatons, plus the seven in-engine clip shots in staging/engine (three.js 0.186.1, ANGLE Metal on Apple M4). Case width and depth, pediment and roof heights, door and apron heights, head and bell sizes, hip, knee and ankle positions, the head's forward offset (side view: head bounding-box centre 0.067 m ahead of the case centre on the sheet, about 0.06 m on the model), and anchor spans were measured on the sheet's front and side views at the same framing. The case follows the sheet's squat cabinet rather than the design notes' longcase, because the sheet is the concept under review. Case colour was matched by sampling: the sheet's back panels read about sRGB (66, 38, 29); the model's back panels read about (135, 88, 65) before this pass and about (99, 60, 43) after it (darker, more saturated mahogany albedo and wood roughness 0.85, checked in both the Blender compare and the engine shots).",
+  "score": 87,
+  "date": "2026-12-12",
+  "method": "Author assessment of the revised guardian against the approved concept and art bible. Compared front, side and back in the fixed orthographic EEVEE rig, both three-quarter source renders, posed clips and the in-engine idle and phase-change views. Silhouette 26/30, signature features 23/25, surface detail 17/20, colour and value 12/15, combat readability 9/10. The angular amber slits follow the art bible. The open brass wheel, layered pauldrons, crown and cabinet follow the reference sheet. Checked the revised opening in close-up at intermediate frames and compared deformed panel and limb meshes in chest space.",
   "gaps": [
-    "The case is still lighter than the sheet's near-black mahogany (about sRGB 99, 60, 43 against 66, 38, 29 on the back panels), because the dielectric wood's specular adds grey under the shared light rig.",
-    "The glazed doors read as an even amber pane over a faint glowing disc; the sheet's frosted glass has a bright orange core glow. The interior glow stays peach at the project's GLOW_STRENGTH 0.7 convention for F08C2C, and the phase-2 corona reads as glowing gear teeth without bloom, short of the sheet's blazing escapement.",
-    "Limb armour (layered pauldrons, gunmetal upper arms with brass strips, squared vambraces, narrow thigh plates, greaves, knee bosses, sabatons with lames) carries gunmetal edge piping, but at the compare's scale the plates read smooth; the brass is uniform polished, without the sheet's engraving.",
-    "From the side the head reads as a smooth helm with no visible face-plate profile or eye glow; the arms hang in the frontal plane, so the anchors sit edge-on behind the legs where the sheet shows them angled forward.",
-    "The sabatons are smaller and darker from the front than the sheet's broad brass sabatons.",
-    "Phase change: the side plates stay shut until 0.85 s and spring open by 1.0 s; during those 0.15 s they sweep through the upper arms before settling behind them. The end pose is clear."
+    "The cabinet glass keeps the mechanism readable when closed. It is clearer than the concept's frosted pane, and the open wheel has a defined amber rim without the painted bloom.",
+    "The layered shoulders are strongest from the front. In profile the anchor arms hang straighter than the forward-angled concept, and the bell can sit behind the mask from a low seat.",
+    "The rear panel guides now carry the doors behind the shoulders during opening. Interior surfaces still overlap at the shoulder sockets."
   ]
 }

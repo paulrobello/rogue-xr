@@ -10,14 +10,14 @@ limbs, lathed and closed shells for pauldrons, cops and the bell, crowned wrappe
 bands, ridges and fluke arcs, extruded outlines for the apron, pediment, wheel, key and arrowheads),
 each weighted 1.0 to one bone of a 38-bone armature. Clips: the five automaton clips of the Cog
 Sentry contract (P4-T6) plus `phase-change` (one-shot, ends held open): the glazed doors and the
-side case plates spring open on their hinge bones, the two-tone corona slides out from behind the
+side case plates slide through rear guides and swing open, the two-tone corona slides from behind the
 back board round the escapement wheel, the wheel races and the key spins. Every part that opens is
 a rigid bone already present, closed, in phase 1; every other clip keys it closed.
 
 Materials (4 slots): `brass-polished` carries the shared P4-T3 set's name, so the runtime binds it
-by name (UV0 is in tile units, metres / tileMeters). `escapement-case` is factor-only and white:
+by name (UV0 in tile units, COLOR_0 multiplies the shared brass for different finishes). `escapement-case` is factor-only and white:
 its hue comes from the COLOR_0 vertex colours (mahogany, darker mahogany, dark iron, sapphire inlays
-and the non-emissive ember surrounds), so one slot carries every non-brass opaque surface.
+and lacquer), so one slot carries every non-brass opaque surface.
 `escapement-glass` is factor-only and alpha-blended (the door glazing, so the pendulum tells stay
 readable), and `escapement-glow` is the emissive slot at the project glow convention. The export is
 image-free. After export the GLB's triangle order and NORMALs are canonicalized (sort_triangles,
@@ -67,24 +67,27 @@ DEATH_MAX_Z = 1.2  # lying prone: the case is 0.6 m deep, the anchors and pauldr
 
 LIMITS = {"tris": 40_000, "materials": 4, "bones": 60, "influences": 4}
 GLOW = "escapement-glow"
-CASE = "escapement-case"  # factor-only, hue from COLOR_0: mahogany, dark iron, sapphire inlays, ember surrounds
+CASE = "escapement-case"  # factor-only, hue from COLOR_0: mahogany, dark iron, sapphire inlays
 GLASS = "escapement-glass"  # factor-only, alpha-blended glazing
 MATS = ["brass-polished", CASE, GLASS, GLOW]
 BP, CS, GS, GL = range(4)
-# Case-slot shades: Parts._tag maps these pseudo-slots to CS and writes the hue into COLOR_0.
-WN, WD, GM, JW, EM = 10, 11, 12, 13, 14
-SHADES = {WN: (0x36, 0x14, 0x05), WD: (0x26, 0x0C, 0x03), GM: (0x16, 0x14, 0x14), JW: (0x46, 0x2E, 0x96), EM: (0xD0, 0x62, 0x14)}
+# build_body converts the case and metal finish indices to COLOR_0 before export.
+WN, WD, GM, JW = 10, 11, 12, 13
+SHADES = {WN: (0x34, 0x10, 0x08), WD: (0x23, 0x09, 0x05), GM: (0x10, 0x0E, 0x12), JW: (0x45, 0x35, 0x98)}
+BRONZE, BLUED, GILT = 20, 21, 22
+# Linear reflectance multipliers over the shared polished brass. The raised mouldings retain full gold.
+FINISH = {BRONZE: (0.48, 0.29, 0.20), BLUED: (0.105, 0.115, 0.18), GILT: (1.0, 0.96, 0.90)}
 SETS = {"brass-polished": 0.35}  # shared set -> normal scale (as on the combat table)
 TILE_METERS = 0.5  # the brass set tiles at 0.5 m (public/assets/materials/materials.json)
 FACTORS = {  # sRGB base, roughness, metallic: the GLB look, and the fallback when the set fails
     "brass-polished": ((0xDE, 0xC1, 0x6A), 0.3, 1.0),
-    CASE: ((0xFF, 0xFF, 0xFF), 0.85, 0.0),  # hue from COLOR_0; rough, so env specular stays off the dark wood
-    GLASS: ((0xB4, 0x72, 0x34), 0.25, 0.0),  # amber: the glazing reads lit from inside, as on the sheet
+    CASE: ((0xFF, 0xFF, 0xFF), 0.76, 0.24),  # dark lacquer with subdued grazing reflections
+    GLASS: ((0x88, 0x43, 0x15), 0.42, 0.0),  # amber: the glazing reads lit from inside, as on the sheet
     # Emission stays at the project convention (GLOW_SRGB at GLOW_STRENGTH 0.7); a dark, fairly rough
     # base keeps the lit surface from adding white and washing the orange to peach under AgX.
     GLOW: ((0x3A, 0x14, 0x04), 0.5, 0.0),
 }
-GLASS_ALPHA = 0.36
+GLASS_ALPHA = 0.155
 GLOW_SRGB = (0xF0, 0x8C, 0x2C)
 GLOW_STRENGTH = 0.7
 
@@ -165,7 +168,7 @@ PARENT = {b[0]: b[1] for b in BONES}
 HEAD = {b[0]: b[2] for b in BONES}
 TAIL = {b[0]: b[3] for b in BONES}
 LOC_BONE = "pelvis"  # carries the body (in place: code owns root motion)
-LOC_EXTRA = ("corona",)  # the corona slides out from behind the back board (phase change)
+LOC_EXTRA = ("corona", "plate.L", "plate.R")
 # Bones whose idle loop ends turned by a symmetry of their part (the escape wheel advances one
 # spoke pitch, 72 degrees, per 6 s idle); the loop-seam check compares their parts as sets.
 SEAM_SYMMETRY = {"wheel": 72.0}
@@ -181,7 +184,7 @@ CLIPS = {
     "phase-change": {"duration": 3.0, "loop": "once", "events": {"open": 1.0}},
 }
 
-DETAIL = {"low": 0.8, "high": 1.6}  # segment multiplier
+DETAIL = {"low": 0.68, "high": 1.6}  # segment multiplier
 
 
 def sha256(path: Path) -> str:
@@ -287,7 +290,7 @@ class Parts:
     def loft(self, p0, p1, secs: list, mat: int, bone: str, color=None) -> None:
         """Sections [(f, rx, ry, p, cx, cy)] at fraction f along p0->p1 (local X ~ world X)."""
         m, length = axis_frame(p0, p1)
-        n = self.n(20)
+        n = 4 * self.n(5)
         self.rings([sect(rx, ry, n, pw, cx, cy) for _, rx, ry, pw, cx, cy in secs], [f * length for f, *_ in secs], m, mat, bone, color=color)
 
     def tube(self, p0, p1, r0: float, r1: float, mat: int, bone: str, sides: int | None = None, sx=1.0, sy=1.0) -> None:
@@ -308,7 +311,7 @@ class Parts:
     def ball(self, c, r: float, mat: int, bone: str, scale=(1.0, 1.0, 1.0), color=None, segs=None) -> None:
         from mathutils import Matrix
 
-        u, v = segs or (self.n(16), self.n(9))
+        u, v = segs or (self.n(13), self.n(8))
         m = Matrix.Translation(c) @ Matrix.Diagonal((r * scale[0], r * scale[1], r * scale[2], 1.0))
         verts = self.bmesh.ops.create_uvsphere(self.bm, u_segments=u, v_segments=v, radius=1.0, matrix=m)["verts"]
         faces = []
@@ -366,7 +369,7 @@ class Parts:
         f = lambda g, x: g(x) if callable(g) else g  # noqa: E731
         pts = [m @ Vector(((f(radius, v) - 0.003) * math.sin(aa), (f(radius, v) - 0.003) * math.cos(aa), v * length))
                for v in [v0 + (v1 - v0) * k / n for k in range(n + 1)]]
-        self.sweep(pts, chamfer_rect(w, w), mat, bone, hint=tuple(m.to_3x3() @ Vector((math.sin(aa), math.cos(aa), 0.0))))
+        self.sweep(pts, [(w / 2, 0), (0, w / 2), (-w / 2, 0), (0, -w / 2)], mat, bone, hint=tuple(m.to_3x3() @ Vector((math.sin(aa), math.cos(aa), 0.0))))
 
     def wrap(self, p0, p1, radius, a0, a1, t: float, mat: int, bone: str, v0=0.0, v1=1.0, nu: int | None = None,
              nv: int = 4, sx=1.0, sy=1.0, bevel=0.004, p: float = 2.0, color=None, crown: float = 0.0) -> None:
@@ -520,7 +523,7 @@ def yz_frame(x: float):
 def scallop(half: float, foot: float, depth: float, rise: float) -> list:
     """Apron outline hanging from y = 0: bracket feet at both ends, an arch rising between them."""
     out = [(-half - foot, 0.0), (half + foot, 0.0), (half + foot, -depth + 0.02), (half, -depth)]
-    out += [(half - 2 * half * f, -depth + rise * math.sin(math.pi * f) ** 0.7) for f in [k / 12 for k in range(13)]]
+    out += [(half - 2 * half * f, -depth + rise * math.sin(math.pi * f) ** 0.7) for f in [k / 12 for k in range(1, 12)]]
     return out + [(-half, -depth), (-half - foot, -depth + 0.02)]
 
 
@@ -539,6 +542,15 @@ def build_parts(P: Parts) -> None:
     box(P, (-W - 0.07, -D - 0.06, BASE[0]), (W + 0.07, D + 0.06, BASE[1] - 0.03), WN, "spine", 0.014)
     box(P, (-W - 0.05, -D - 0.04, BASE[1] - 0.034), (W + 0.05, D + 0.04, BASE[1] + 0.004), WN, "spine", 0.008)
     box(P, (-W - 0.072, -D - 0.062, BASE[0] + 0.035), (W + 0.072, D + 0.062, BASE[0] + 0.05), BP, "spine", 0.004)
+
+    # Recessed drop and gold line on the carved skirt below the doors.
+    for s in (-1, 1):
+        trim = [(s * x, D + 0.058, z) for x, z in ((0, 1.415), (0.12, 1.415), (0.27, 1.36), (0.39, 1.335), (0.46, 1.35))]
+        P.sweep(trim, chamfer_rect(0.014, 0.014), BP, "spine", hint=(0, 1, 0))
+    P.extrude([(-0.2, 1.459), (0, 1.347), (0.2, 1.459), (0.09, 1.474), (-0.09, 1.474)],
+              xz_frame(D + 0.049), 0.035, WD, "spine", bevel=0.007)
+    P.extrude([(-0.142, 1.455), (0, 1.375), (0.142, 1.455), (0, 1.412)],
+              xz_frame(D + 0.068), 0.014, GILT, "spine")
 
     # --- Cabinet body (chest): back wall, back board, front frame round the doors, corner columns.
     box(P, (-W + 0.02, -D, CAB[0]), (W - 0.02, -D + 0.026, CAB[1]), WN, "chest", 0.004)
@@ -562,49 +574,92 @@ def build_parts(P: Parts) -> None:
         # swan neck: a dark tympanum under a brass moulding that rises in an S from the raised outer
         # end to the scroll beside the head
         top = [(s * (W + 0.05 - (W - 0.115) * u), 0.05 + 0.13 * (3 * u * u - 2 * u ** 3)) for u in [k / 10 for k in range(11)]]
-        arc = [(s * (W + 0.05), 0.0), (s * 0.165, 0.0)] + top[::-1]
+        arc = [(s * (W + 0.05), -0.006), (s * 0.165, -0.007)] + top[::-1]
         if s < 0:
             arc = arc[::-1]
         P.extrude(arc, Matrix.Translation((0, 0, CORNICE[1])) @ xz_frame(D + 0.03), 0.04, WD, "chest", bevel=0.006)
         P.sweep([(x, D + 0.032, CORNICE[1] + z + 0.012) for x, z in top], chamfer_rect(0.05, 0.03), BP, "chest", hint=(0, 1, 0))
-        sc = (s * 0.172, D + 0.045, CORNICE[1] + 0.19)
+        sc = (s * 0.172, D + 0.053, CORNICE[1] + 0.19)
         P.band(sc, (0, 1, 0), 0.026, 0.014, 0.034, BP, "chest", n=P.n(12))
         P.ball(sc, 0.019, BP, "chest", (1.0, 0.7, 1.0))
+        P.sweep([(x, D + 0.054, CORNICE[1] + z - 0.026) for x, z in top],
+                [(0, 0.008), (0.007, 0), (0, -0.008), (-0.007, 0)], BRONZE, "chest", hint=(0, 1, 0))
+        for z in (CAB[0] + 0.065, CAB[1] - 0.08):
+            P.bbox((s * (W - 0.047), D + 0.009, z), (0.052, 0.026, 0.052), BRONZE, "chest",
+                   rot=Matrix.Rotation(math.pi / 4, 3, "Y"))
+            P.tube((s * (W - 0.047), D + 0.02, z), (s * (W - 0.047), D + 0.03, z), 0.016, 0.012, BP, "chest", sides=8)
     # Back: a brass-framed panel and the winding key's boss.
     yk = -D - 0.006
     P.sweep([(-0.3, yk, 1.70), (0.3, yk, 1.70), (0.3, yk, 2.34), (-0.3, yk, 2.34), (-0.3, yk, 1.696)], chamfer_rect(0.016, 0.012), BP, "chest", hint=(0, -1, 0))
+    for s in (-1, 1):
+        P.extrude([(s * x, z) for x, z in ((0.015, 1.723), (0.225, 1.723), (0.272, 1.77), (0.272, 2.267),
+                                           (0.225, 2.314), (0.015, 2.314))], xz_frame(-D - 0.003), 0.011, WD, "chest")
+        for side in (-1, 1):
+            P.sweep([(s * x, -D - 0.011, 2.02 + side * z) for x, z in ((0.032, 0.15), (0.083, 0.209), (0.21, 0.265), (0.253, 0.225))],
+                    [(0.004, 0), (0, 0.008), (-0.004, 0), (0, -0.008)], BRONZE, "chest", hint=(0, 1, 0))
     P.lathe(KEY_C, (0, -1, 0), [(0.0, 0.0), (0.06, 0.0), (0.06, 0.012), (0.045, 0.024), (0.0, 0.026)], BP, "chest", sides=14)
 
-    # --- Interior: the furnace disc and its ember surround on the back board, two train gears.
-    fy = -0.149
-    P.lathe((WHEEL_C[0], fy, WHEEL_C[2]), fwd, [(0.0, 0.0), (0.2, 0.0), (0.2, 0.004), (0.0, 0.006)], GL, "chest", sides=P.n(32))
-    P.band((WHEEL_C[0], fy + 0.004, WHEEL_C[2]), fwd, 0.215, 0.05, 0.01, EM, "chest", n=P.n(36))
-    for c, r0, r1, n_ in (((0.17, -0.12, WHEEL_C[2] - 0.24), 0.085, 0.1, 18), ((-0.17, -0.12, WHEEL_C[2] - 0.30), 0.065, 0.078, 14)):
-        P.annulus(gear_outline(r0, r1, n_), circle(0.03, n_ * 5), Matrix.Translation(c) @ face, 0.012, BP, "chest")
+    # Recessed cheeks mask the shoulder pivots behind the glass through the arm stroke.
+    for s in (-1, 1):
+        lip = [(0.332, 1.61), (0.285, 1.686), (0.244, 1.961), (0.224, 2.105),
+               (0.231, 2.213), (0.272, 2.314), (0.34, 2.409)]
+        outline = [(s * x, z) for x, z in lip + [(0.4, 2.41), (0.4, 1.605)]]
+        P.extrude(outline, xz_frame(0.19), 0.085, WD, "chest", bevel=0.007)
+        P.sweep([(s * x, 0.232, z) for x, z in lip], chamfer_rect(0.016, 0.014), BRONZE, "chest", hint=(0, 1, 0))
+        for z in (2.014, 2.182, 2.35):
+            P.tube((s * 0.292, 0.231, z), (s * 0.292, 0.242, z), 0.014, 0.01, GILT, "chest", sides=8)
+    # The dark open centre separates the moving brass spokes from the stationary furnace halo.
+    for radius, width, y, mat in ((0.212, 0.086, -0.141, BLUED), (0.201, 0.078, -0.134, GL),
+                                  (0.248, 0.013, -0.13, BP), (0.105, 0.058, -0.127, GL)):
+        P.shell((0, y, WHEEL_C[2]), fwd, [(radius - width / 2, -0.004), (radius + width / 2, -0.004),
+                                        (radius + width / 2, 0.004), (radius - width / 2, 0.004)], mat, "chest", sides=P.n(52))
+    P.tube((0, -0.151, WHEEL_C[2]), (0, -0.129, WHEEL_C[2]), 0.142, 0.138, BLUED, "chest", sides=P.n(44))
+    for k in range(24):
+        angle = k * math.pi / 12
+        length = 0.049 if k % 2 == 0 else 0.026
+        P.bbox((0.223 * math.sin(angle), -0.124, WHEEL_C[2] + 0.223 * math.cos(angle)),
+               (0.017, 0.013, length), GILT if k % 2 == 0 else BRONZE, "chest",
+               rot=Matrix.Rotation(angle, 3, "Y"), bevel=0.0)
+    for c, r0, r1, teeth in (((0.14, -0.096, 1.83), 0.107, 0.125, 16), ((-0.126, -0.11, 1.785), 0.085, 0.102, 12)):
+        P.annulus(gear_outline(r0, r1, teeth), circle(r0 * 0.71, teeth * 5), Matrix.Translation(c) @ face, 0.016, BP, "chest")
+        for k in range(3):
+            P.bbox(c, (0.015, 0.004 + k * 0.004, 1.65 * r0), BRONZE, "chest", rot=Matrix.Rotation(k * math.pi / 3, 3, "Y"), bevel=0)
+        P.tube(c, _add(c, (0, 0.018, 0)), 0.028, 0.021, BP, "chest", sides=10)
 
-    # --- Escape wheel (wheel bone): hooked teeth, five spokes, hub.
+    for s in (-1, 1):
+        P.sweep([(s * x, -0.11, z) for x, z in ((0.318, 1.691), (0.29, 1.719), (0.29, 2.16), (0.26, 2.255),
+                                                  (0.159, 2.353), (0.04, 2.4))],
+                chamfer_rect(0.022, 0.022), BRONZE, "chest", hint=(0, 1, 0))
+    # Fivefold symmetry must survive the 72-degree idle step, including every spoke and stud.
     m = Matrix.Translation(WHEEL_C) @ face
-    P.annulus(gear_outline(0.13, 0.165, 15, hook=0.12), circle(0.11, 75), m, 0.014, GL, "wheel")  # the escape wheel glows: soft amber through the glazing, blazing once open
-    for k in range(5):  # flat spokes as rotated copies of one outline, so the wheel stays 72-degree symmetric
+    P.annulus(gear_outline(0.166, 0.209, 15, hook=0.115), circle(0.135, 75), m, 0.024, BP, "wheel")
+    P.shell(_add(WHEEL_C, (0, 0.013, 0)), fwd, [(0.138, -0.003), (0.161, -0.003), (0.158, 0.004), (0.141, 0.004)], GL, "wheel", sides=40)
+    for k in range(5):
         a = 2 * math.pi * k / 5 + math.pi / 2
-        spoke = [(0.016, -0.009), (0.115, -0.008), (0.115, 0.008), (0.016, 0.009)]
-        P.extrude([(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in spoke], m, 0.012, BP, "wheel", bevel=0.0)
-    P.lathe(_add(WHEEL_C, (0, -0.014, 0)), fwd, [(0.0, 0.0), (0.032, 0.0), (0.032, 0.028), (0.016, 0.036), (0.0, 0.036)], BP, "wheel", sides=10)  # 10 sides: symmetric under the 72 degree idle step
-    # Corona: a flame-toothed glow ring parked between the back wall and the back board.
-    P.annulus(gear_outline(0.215, 0.34, 12, hook=0.15), circle(0.17, 60), Matrix.Translation(HEAD["corona"]) @ face, 0.01, GL, "corona")
-    # ember flame tips between the glowing ones, a step behind: saturation without raising the glow
-    m = Matrix.Translation(_add(HEAD["corona"], (0, -0.012, 0))) @ face @ Euler((0, 0, math.pi / 12)).to_matrix().to_4x4()
-    P.annulus(gear_outline(0.25, 0.37, 12, hook=0.15), circle(0.2, 60), m, 0.008, EM, "corona")
+        spoke = [(0.041, -0.016), (0.083, -0.011), (0.142, -0.023), (0.142, 0.024), (0.083, 0.011), (0.041, 0.016)]
+        P.extrude(spoke, m @ Matrix.Rotation(a, 4, "Z"), 0.015, GILT, "wheel", bevel=0.003)
+    P.lathe(_add(WHEEL_C, (0, -0.014, 0)), fwd, [(0.05, 0.0), (0.059, 0.026), (0.052, 0.035)], BRONZE, "wheel", sides=15)
+    P.tube(_add(WHEEL_C, (0, 0.02, 0)), _add(WHEEL_C, (0, 0.028, 0)), 0.043, 0.035, GL, "wheel", sides=15)
+    # The opening mechanism advances these nested cut-out sunbursts from behind the back board.
+    for y, root, radius, inner, mat, offset in ((0, 0.242, 0.338, 0.228, GL, 0.0), (-0.012, 0.255, 0.365, 0.235, BP, math.pi / 12)):
+        m = Matrix.Translation(_add(HEAD["corona"], (0, y, 0))) @ face @ Matrix.Rotation(offset, 4, "Z")
+        P.annulus(gear_outline(root, radius, 12, hook=0.11), circle(inner, 60), m, 0.008, mat, "corona")
 
     # --- Pallet anchor, pendulum rod and glowing bob.
     pc = Vector(PALLET_C)
     for s in (1, -1):
-        P.sweep([pc + Vector((s * 0.03, 0.0, -0.015)), pc + Vector((s * 0.1, 0.0, -0.05)), pc + Vector((s * 0.14, 0.0, -0.11)),
+        P.sweep([pc + Vector((s * 0.021, 0.0, -0.012)), pc + Vector((s * 0.1, 0.0, -0.05)), pc + Vector((s * 0.14, 0.0, -0.11)),
                  pc + Vector((s * 0.13, 0.0, -0.165))], chamfer_rect(0.022, 0.018), BP, "pallet", hint=(0, 1, 0))
+    for s in (1, -1):
+        P.tube((s * 0.02, pc.y, PALLET_C[2] - 0.025), (s * 0.02, pc.y, BOB_Z + 0.078), 0.0045, 0.006, BRONZE, "pendulum", sides=6)
     P.lathe(pc + Vector((0, -0.014, 0)), fwd, [(0.0, 0.0), (0.03, 0.0), (0.03, 0.036), (0.0, 0.036)], GM, "pallet", sides=12)
-    P.tube((0, pc.y, PALLET_C[2] - 0.02), (0, pc.y, BOB_Z + 0.09), 0.009, 0.009, BP, "pendulum", sides=8)
+    P.tube((0, pc.y + 0.021, PALLET_C[2]), (0, pc.y + 0.027, PALLET_C[2]), 0.02, 0.014, GILT, "pallet", sides=10)
+    P.tube((0, pc.y, PALLET_C[2] - 0.02), (0, pc.y, BOB_Z + 0.09), 0.01, 0.01, GILT, "pendulum", sides=8)
     P.lathe((0, pc.y - 0.022, BOB_Z), fwd, [(0.0, 0.0), (0.09, 0.0), (0.1, 0.014), (0.09, 0.034), (0.0, 0.038)], BP, "bob", sides=P.n(28))
-    P.lathe((0, pc.y + 0.014, BOB_Z), fwd, [(0.0, 0.0), (0.058, 0.0), (0.05, 0.01), (0.0, 0.014)], GL, "bob", sides=P.n(20))
+    P.lathe((0, pc.y + 0.014, BOB_Z), fwd, [(0.0, 0.0), (0.058, 0.0), (0.057, 0.018), (0.04, 0.034), (0.0, 0.042)], GL, "bob", sides=P.n(20))
+
+    P.annulus(gear_outline(0.082, 0.114, 8), circle(0.065, 40), Matrix.Translation((0, pc.y + 0.018, BOB_Z)) @ face, 0.008, BRONZE, "bob")
+    P.band((0, pc.y + 0.025, BOB_Z), fwd, 0.06, 0.012, 0.01, GILT, "bob", n=P.n(24))
 
     # --- Glazed doors (door bones on their outer hinge): brass frames round glass, knobs, knuckles.
     for s, n_ in ((1, "R"), (-1, "L")):
@@ -612,18 +667,23 @@ def build_parts(P: Parts) -> None:
         y0, y1 = D - 0.034, D - 0.008
         z0, z1 = DOOR_Z
         bone = f"door.{n_}"
-        fw = 0.036
+        fw = 0.028
         box(P, (lo_x, y0, z0), (lo_x + fw, y1, z1), BP, bone, 0.005)
         box(P, (hi_x - fw, y0, z0), (hi_x, y1, z1), BP, bone, 0.005)
         box(P, (lo_x + fw, y0, z0), (hi_x - fw, y1, z0 + fw), BP, bone, 0.005)
         box(P, (lo_x + fw, y0, z1 - fw), (hi_x - fw, y1, z1), BP, bone, 0.005)
         xa, xb, za, zb = lo_x + fw, hi_x - fw, z0 + fw, z1 - fw
-        P.sweep([(xa, y1 + 0.002, za), (xb, y1 + 0.002, za), (xb, y1 + 0.002, zb), (xa, y1 + 0.002, zb), (xa, y1 + 0.002, za - 0.004)],
-                chamfer_rect(0.012, 0.008), GM, bone, hint=(0, 1, 0))
+        P.sweep([(xa, y1 + 0.002, za), (xb, y1 + 0.002, za), (xb, y1 + 0.002, zb), (xa, y1 + 0.002, zb), (xa, y1 + 0.002, za + 0.006)],
+                chamfer_rect(0.009, 0.008), GM, bone, hint=(0, 1, 0))
         box(P, (xa - 0.004, y0 + 0.008, za - 0.004), (xb + 0.004, y0 + 0.014, zb + 0.004), GS, bone, 0.0)
-        knob_x = s * 0.034
-        for z in (2.01, 2.07):
-            P.lathe((knob_x, y1, z), fwd, [(0.0, 0.0), (0.009, 0.0), (0.007, 0.016), (0.017, 0.026), (0.013, 0.038), (0.0, 0.04)], BP, bone, sides=10)
+        for z, dz in ((za, 1), (zb, -1)):
+            x = s * (DOOR_X - fw + 0.007)
+            P.extrude([(x, z), (x, z + dz * 0.128), (x - s * 0.023, z + dz * 0.055),
+                       (x - s * 0.096, z)], xz_frame(y1 + 0.009), 0.016, BRONZE, bone)
+            P.tube((x - s * 0.014, y1 + 0.015, z + dz * 0.022), (x - s * 0.014, y1 + 0.023, z + dz * 0.022),
+                   0.011, 0.008, GILT, bone, sides=8)
+        knob_x = s * 0.025
+        P.lathe((knob_x, y1, 1.965), fwd, [(0.0, 0.0), (0.009, 0.0), (0.007, 0.016), (0.017, 0.026), (0.013, 0.038), (0.0, 0.04)], BP, bone, sides=10)
         for z in (z0 + 0.1, z1 - 0.12):  # hinge knuckles
             P.lathe((s * (DOOR_X + 0.004), D - 0.006, z), up, [(0.0, 0.0), (0.011, 0.0), (0.011, 0.06), (0.0, 0.06)], BP, bone, sides=8)
 
@@ -637,20 +697,27 @@ def build_parts(P: Parts) -> None:
                     chamfer_rect(0.014, 0.012), BP, bone, hint=(sd, 0, 0))
         box(P, (min(xo - s * 0.026, xo - s * 0.03), -D + 0.08, 1.69), (max(xo - s * 0.026, xo - s * 0.03), D - 0.1, 2.33), WD, bone, 0.0)
         P.lathe((xo + s * 0.006, -0.01, 2.01), (s, 0, 0), [(0.0, 0.0), (0.06, 0.0), (0.06, 0.008), (0.0, 0.01)], WD, bone, sides=14)
-        P.band((xo + s * 0.012, -0.01, 2.01), (s, 0, 0), 0.05, 0.016, 0.012, BP, bone, n=P.n(20))
+        P.band((xo + s * 0.017, -0.01, 2.01), (s, 0, 0), 0.05, 0.016, 0.012, BP, bone, n=P.n(20))
         P.lathe((xo + s * 0.01, -0.01, 2.01), (s, 0, 0), [(0.0, 0.0), (0.034, 0.0), (0.026, 0.016), (0.0, 0.022)], JW, bone, sides=12)
         for z in (CAB[0] + 0.1, CAB[1] - 0.16):
-            P.lathe((xo, -D + 0.012, z), up, [(0.0, 0.0), (0.011, 0.0), (0.011, 0.07), (0.0, 0.07)], BP, bone, sides=8)
+            P.lathe((xo, -D + 0.012, z), up, [(0.0, 0.0), (0.011, 0.0), (0.011, 0.07), (0.0, 0.07)], BP, "chest", sides=8)
+
+        for dz in (1, -1):
+            outline = [(-0.01, 2.01 + dz * 0.275), (0.066, 2.01 + dz * 0.089),
+                       (-0.01, 2.01 + dz * 0.032), (-0.086, 2.01 + dz * 0.089)]
+            P.extrude(outline, yz_frame(xo + s * 0.004), 0.012, BRONZE, bone)
+            P.extrude([(y * 0.64, 2.01 + (z - 2.01) * 0.79) for y, z in outline],
+                      yz_frame(xo - s * 0.0355), 0.012, BP, bone)
 
     # --- Winding key on the back (key bone, turning on its arbor): shank, collar, two-lobed bow.
-    kb = _add(KEY_C, (0, -0.2, 0))
+    kb = _add(KEY_C, (0, -0.19, 0))
     P.tube(_add(KEY_C, (0, -0.02, 0)), _add(kb, (0, 0.03, 0)), 0.022, 0.022, BP, "key", sides=10)
     P.lathe(_add(KEY_C, (0, -0.06, 0)), (0, -1, 0), [(0.0, 0.0), (0.04, 0.0), (0.04, 0.02), (0.0, 0.02)], BP, "key", sides=12)
     for dz in (0.085, -0.085):
         P.band(_add(kb, (0, -0.02, dz)), (1, 0, 0), 0.052, 0.034, 0.026, BP, "key", n=P.n(18), rb=0.06)
-    P.bbox(_add(kb, (0, -0.02, 0)), (0.026, 0.05, 0.08), BP, "key", bevel=0.004)
+    P.bbox(_add(kb, (0, -0.02, 0)), (0.034, 0.05, 0.08), BP, "key", bevel=0.004)
 
-    # --- Neck and head: ribbed column, a domed helm with a dark visor band, round glowing eyes, a nose
+    # --- Neck and head: ribbed column, a domed helm with a dark visor band, angular amber slits, a nose
     # ridge, ear bosses and a crest; the bell crown on top.
     hy = HEAD_Y
     P.tube((0, hy - 0.02, 2.44), (0, hy, 2.64), 0.07, 0.064, GM, "neck")
@@ -659,26 +726,43 @@ def build_parts(P: Parts) -> None:
     # broad at the temples, narrowing to a short chin plate
     hs = [(0.0, 0.06, 0.075, 2.2), (0.12, 0.085, 0.11, 2.3), (0.3, 0.12, 0.14, 2.4), (0.5, 0.148, 0.155, 2.6),
           (0.68, 0.156, 0.158, 2.6), (0.84, 0.152, 0.15, 2.6), (0.94, 0.134, 0.13, 2.4), (1.0, 0.075, 0.072, 2.0)]
-    P.loft((0, hy, 2.64), (0, hy, 3.0), [(f, rx, ry, pw, 0, 0) for f, rx, ry, pw in hs], BP, "head")
-    P.sweep([(0, hy + 0.166 * math.cos(a), 2.79 + 0.23 * math.sin(a)) for a in [math.radians(d) for d in range(10, 171, 16)]],
-            chamfer_rect(0.018, 0.03), BP, "head", hint=(1, 0, 0))
-    for s in (1, -1):  # dark eye sockets behind round glowing eyes
-        P.ball((s * 0.056, hy + 0.146, 2.80), 0.05, GM, "head", (1.0, 0.42, 0.82))
-        P.ball((s * 0.054, hy + 0.158, 2.80), 0.03, GL, "head", (1.0, 0.5, 1.0))
-        P.lathe((s * 0.148, hy, 2.79), (s, 0, 0), [(0.0, 0.0), (0.05, 0.0), (0.05, 0.02), (0.036, 0.03), (0.0, 0.03)], BP, "head")
-    P.bbox((0, hy + 0.15, 2.745), (0.034, 0.03, 0.075), BP, "head", bevel=0.006)
-    # brow plate: a crowned band over the eyes, dipping to a point above the nose ridge
-    P.wrap((0, hy, 2.83), (0, hy, 2.875), lambda v: 0.156, -0.95, 0.95, 0.016, BP, "head", sx=0.93, nu=P.n(12), nv=2, crown=0.008,
-           v0=lambda u: -0.9 * max(0.0, 1 - abs(2 * u - 1) * 3), v1=1.0)
-    for sd in (1, -1):  # cheek seams from the outer eye to the jaw corner
-        P.sweep([(sd * 0.1, hy + 0.125, 2.79), (sd * 0.09, hy + 0.13, 2.73), (sd * 0.07, hy + 0.11, 2.68)], chamfer_rect(0.012, 0.01), GM, "head",
-                hint=(sd, 0.6, 0))
-    P.bbox((0, hy + 0.118, 2.685), (0.08, 0.03, 0.012), GM, "head", bevel=0.0)
+    P.loft((0, hy, 2.64), (0, hy, 3.0), [(f, rx, ry, pw, 0, 0.021) for f, rx, ry, pw in hs], BRONZE, "head")
+    P.loft((0, hy + 0.117, 2.655), (0, hy + 0.117, 2.992),
+           [(0, 0.044, 0.043, 2, 0, 0), (0.57, 0.116, 0.09, 2.4, 0, 0), (1, 0.066, 0.058, 2, 0, 0)],
+           BLUED, "head")
+    # The two planes of the mask meet at a projecting keel. Each wraps towards the ear to keep
+    # the luminous aperture visible in profile. The return below the cheek is a separate jaw.
+    for s in (1, -1):
+        mask = xz_frame(hy + 0.211)
+        mask[1][0] = -s * 0.56
+        def facet(points: list[tuple[float, float]], depth: float, thickness: float, mat: int) -> None:
+            P.extrude([(s * x, z) for x, z in points], Matrix.Translation((0, depth, 0)) @ mask,
+                      thickness, mat, "head", bevel=0.003)
+        facet([(0.008, 2.855), (0.138, 2.892), (0.153, 2.805), (0.089, 2.755),
+               (0.058, 2.693), (0.008, 2.712)], -0.025, 0.071, BLUED)
+        facet([(0.012, 2.819), (0.13, 2.851), (0.107, 2.802), (0.044, 2.786)], 0.018, 0.02, GL)
+        facet([(0, 2.815), (0.124, 2.848), (0.147, 2.898), (0.105, 2.972),
+               (0.063, 2.994), (0, 2.959)], 0.009, 0.049, BP)
+        facet([(0, 2.834), (0.145, 2.881), (0.144, 2.855), (0, 2.808)], 0.035, 0.014, GILT)
+        facet([(0.007, 2.787), (0.05, 2.767), (0.14, 2.801), (0.13, 2.756),
+               (0.086, 2.741), (0.05, 2.683), (0.015, 2.71)], 0.01, 0.043, BP)
+        facet([(0, 2.697), (0.052, 2.681), (0.086, 2.725), (0.079, 2.682),
+               (0.043, 2.645), (0, 2.64)], -0.024, 0.05, GILT)
+        facet([(0.005, 2.92), (0.09, 2.978), (0.056, 2.971), (0, 2.944)], 0.038, 0.012, BRONZE)
+        P.sweep([(s * x, hy + y, z) for x, y, z in ((0.16, 0.01, 2.802), (0.147, 0.087, 2.752),
+                                                        (0.103, 0.123, 2.698), (0.059, 0.146, 2.663))],
+                chamfer_rect(0.028, 0.032), BP, "head", hint=(s, 0.3, 0))
+        P.lathe((s * 0.14, hy, 2.8), (s, 0, 0), [(0.068, 0), (0.064, 0.026), (0.05, 0.038)], BP, "head")
+        P.tube((s * 0.177, hy, 2.8), (s * 0.19, hy, 2.8), 0.042, 0.031, BLUED, "head", sides=10)
+        P.tube((s * 0.189, hy, 2.8), (s * 0.194, hy, 2.8), 0.021, 0.018, GILT, "head", sides=8)
+    P.sweep([(0, hy + y, z) for y, z in ((0.15, 2.984), (0.239, 2.942), (0.259, 2.825), (0.249, 2.728))],
+            [(0, 0.019), (-0.019, 0), (0, -0.022), (0.019, 0)], GILT, "head", hint=(1, 0, 0), scales=[0.6, 1, 1.1, 0.23])
     P.lathe((0, hy - 0.01, 2.99), up, [(0.0, 0.0), (0.03, 0.0), (0.03, 0.012), (0.016, 0.022), (0.016, 0.07), (0.0, 0.072)], GM, "head", sides=10)
     k = 1.9
     bell = [(0.0, 0.085), (0.025, 0.084), (0.036, 0.076), (0.04, 0.06), (0.042, 0.04), (0.048, 0.02), (0.058, 0.008), (0.064, 0.0),
             (0.062, -0.004), (0.054, -0.002), (0.044, 0.014), (0.036, 0.04), (0.032, 0.065), (0.0, 0.074)]
     P.shell((0, hy - 0.01, 3.02), up, [(r * k, z * k) for r, z in bell], BP, "bell", sides=P.n(20))
+    P.band((0, hy - 0.01, 3.047), up, 0.102, 0.013, 0.017, BRONZE, "bell", n=P.n(24))
     P.lathe((0, hy - 0.01, 3.178), up, [(0.0, 0.0), (0.012, 0.0), (0.012, 0.012), (0.02, 0.022), (0.0, 0.036)], BP, "bell", sides=8)
     P.tube((0, hy - 0.01, 3.15), (0, hy - 0.01, 3.07), 0.007, 0.007, GM, "clapper", sides=6)
     P.ball((0, hy - 0.01, 3.06), 0.026, GM, "clapper")
@@ -692,21 +776,44 @@ def build_parts(P: Parts) -> None:
         ax = Vector((s * 0.55, 0.0, 0.835)).normalized()
         hood = [(0.0, 0.15), (0.1, 0.14), (0.17, 0.105), (0.208, 0.035), (0.215, -0.09), (0.236, -0.135), (0.22, -0.138),
                 (0.198, -0.095), (0.192, 0.03), (0.155, 0.092), (0.09, 0.126), (0.0, 0.136)]
-        P.shell(cap, ax, [(0.93 * r, 0.84 * z) for r, z in hood], BP, ua, sy=1.02)  # broader and lower than a dome, as on the sheet
+        P.shell(cap, ax, [(0.98 * r, 0.97 * z) for r, z in hood], BRONZE, ua, sy=1.13)  # broader and lower than a dome, as on the sheet
         lame = [(0.17, 0.0), (0.198, -0.02), (0.205, -0.07), (0.19, -0.07), (0.185, -0.02), (0.16, 0.0)]
         P.shell(cap - ax * 0.14, ax, [(0.93 * r, z) for r, z in lame], BP, ua, sy=1.02)
         P.sweep_ring(cap - ax * 0.113, ax, 0.219, 0.219, chamfer_rect(0.012, 0.018), BP, ua, n=P.n(28))
         # two flared lames stepping out below the hood's rim: the sheet's layered pauldron
         flare = [(-0.008, 0.024), (0.004, 0.024), (0.024, -0.024), (0.01, -0.028)]
         for k_, (off, r) in enumerate(((0.148, 0.212), (0.194, 0.222))):
-            P.sweep_ring(cap - ax * off, ax, r, r, flare, BP, ua, n=P.n(28))
-            P.sweep_ring(cap - ax * (off + 0.024), ax, r + 0.012, r + 0.012, chamfer_rect(0.008, 0.006), GM, ua, n=P.n(28))
-        gem = _add(cap, (-s * 0.07, 0.19, 0.0))
-        P.band(gem, (-s * 0.35, 0.94, 0.0), 0.036, 0.016, 0.014, BP, ua, n=P.n(16))
-        P.lathe(gem, (-s * 0.35, 0.94, 0.0), [(0.0, 0.0), (0.034, 0.0), (0.026, 0.016), (0.0, 0.022)], JW, ua, sides=12)
+            P.sweep_ring(cap - ax * off, ax, r, r, flare, BLUED if k_ == 0 else BRONZE, ua, n=P.n(28))
+            P.sweep_ring(cap - ax * (off + 0.024), ax, r + 0.012, r + 0.012, chamfer_rect(0.012, 0.01), GILT, ua, n=P.n(28))
+        # Overlapping fan plates sweep outward from each sapphire pivot. Their separate
+        # rolled hems and inset channels continue the pediment curve down to the arm.
+        for layer in range(3):
+            z = 2.24 + layer * 0.072
+            contour = [(0.472, z + 0.075), (0.493, z + 0.135), (0.56, z + 0.109), (0.657, z + 0.071),
+                       (0.751, z + 0.016), (0.824 - layer * 0.028, z - 0.107),
+                       (0.711, z - 0.085), (0.546, z - 0.028)]
+            plate = xz_frame(0.192 + layer * 0.011)
+            plate[1][0] = -s * 0.255
+            plate[1][3] += 0.14
+            P.extrude([(s * x, h) for x, h in contour], plate, 0.105, (BRONZE, BLUED, BP)[layer], ua, bevel=0.008)
+            if layer == 2:
+                crest = [(s * x, plate[1][3] - 0.255 * x + 0.054, h - 0.02) for x, h in contour[1:5]]
+                P.sweep(crest, chamfer_rect(0.011, 0.016), BRONZE, ua, hint=(0, 1, 0), scales=[0.35, 1, 0.9, 0.4])
+                for j in range(3):
+                    base = Vector((s * (0.575 + 0.051 * j), 0.264 - 0.013 * j, z + 0.055 - j * 0.024))
+                    P.sweep([base, base + Vector((s * 0.02, -0.005, -0.037)), base + Vector((s * 0.062, -0.016, -0.064))],
+                            [(0.005, 0), (0, 0.01), (-0.005, 0), (0, -0.01)], BRONZE, ua,
+                            hint=(0, 1, 0), scales=[0.28, 1.0, 0.35])
+            for offset, mat in ((0.012, GILT), (0.035, BRONZE)):
+                P.sweep([(s * x, plate[1][3] - 0.255 * x + 0.054, h + offset) for x, h in contour[5:] + [(0.478, z + 0.033)]],
+                        [(0, 0.008), (0.007, 0), (0, -0.008), (-0.007, 0)], mat, ua, hint=(0, 1, 0))
+        gem = (s * 0.554, 0.272, 2.298)
+        P.lathe(gem, fwd, [(0.085, -0.04), (0.08, 0.009), (0.066, 0.019)], BRONZE, ua, sides=P.n(24))
+        P.band(_add(gem, (0, 0.021, 0)), fwd, 0.063, 0.015, 0.016, GILT, ua, n=P.n(24))
+        P.lathe(gem, fwd, [(0.055, 0.018), (0.047, 0.032), (0.022, 0.046)], JW, ua, sides=8)
         P.ball(sh, 0.096, GM, ua)
-        P.loft(sh, el, [(0.05, 0.094, 0.09, 2.5, 0, 0), (0.5, 0.09, 0.086, 2.6, 0, 0), (0.95, 0.076, 0.074, 2.3, 0, 0)], GM, ua)
-        for f in (0.38, 0.58, 0.78):
+        P.loft(sh, el, [(0.05, 0.094, 0.09, 2.5, 0, 0), (0.5, 0.09, 0.086, 2.6, 0, 0), (0.95, 0.076, 0.074, 2.3, 0, 0)], BLUED, ua)
+        for f in (0.435, 0.61, 0.79):
             r = 0.094 - 0.018 * f
             P.sweep_ring(lerp(sh, el, f), (s * (EL[0] - SH[0]), 0, EL[2] - SH[2]), r, r + 0.002, chamfer_rect(0.014, 0.016), GM, ua, n=P.n(16))
         # a crowned brass strip down the upper arm's front plate catches the key light
@@ -716,18 +823,24 @@ def build_parts(P: Parts) -> None:
         d = Vector((s * ARM_U[0], 0, ARM_U[2]))
         P.band(Vector(el) + d * 0.02, d, 0.082, 0.02, 0.03, BP, fa, n=P.n(18))
         P.loft(el, wr, [(0.1, 0.084, 0.084, 2.3, 0, 0), (0.19, 0.122, 0.112, 3.0, 0, 0), (0.45, 0.104, 0.096, 3.0, 0, 0), (0.8, 0.08, 0.075, 2.8, 0, 0),
-                        (0.94, 0.064, 0.06, 2.4, 0, 0), (0.96, 0.05, 0.05, 2.0, 0, 0)], BP, fa)
+                        (0.94, 0.064, 0.06, 2.4, 0, 0), (0.96, 0.05, 0.05, 2.0, 0, 0)], BRONZE, fa)
         # elbow cop flaring behind the joint, and a raised ridge down the vambrace's front face
         P.shell(_add(el, (0, -0.05, 0.0)), (0, -1, 0), [(0.0, 0.05), (0.055, 0.042), (0.088, 0.0), (0.08, -0.006), (0.05, 0.028), (0.0, 0.034)],
                 BP, fa, sx=1.0, sy=1.2)
-        P.sweep([Vector(lerp(el, wr, f)) + Vector((0, 0.104 - 0.03 * f, 0)) for f in (0.2, 0.45, 0.7, 0.88)], chamfer_rect(0.016, 0.018), BP, fa, hint=(0, 1, 0))
+        P.wrap(el, wr, lambda v: 0.138 - 0.072 * v, -0.78, 0.78, 0.023, BP, fa,
+               v0=lambda u: 0.05 + 0.18 * math.sin(math.pi * u), v1=lambda u: 0.81 + 0.12 * math.sin(math.pi * u),
+               nu=6, nv=3, crown=0.014)
+        for side in (-1, 1):
+            P.sweep([Vector(lerp(el, wr, f)) + Vector((d.z * side * x, 0.154 - 0.072 * f, -d.x * side * x))
+                     for f, x in ((0.26, 0.038), (0.38, 0.012), (0.63, 0.012), (0.84, 0.002))],
+                    [(0, 0.009), (0.006, 0), (0, -0.009), (-0.006, 0)], BLUED, fa, hint=(0, 1, 0))
         for f in (0.12, 0.8):
             P.sweep_ring(lerp(el, wr, f), d, 0.11 - 0.025 * f, 0.104 - 0.025 * f, chamfer_rect(0.012, 0.016), GM, fa, n=P.n(18))
         # a crowned plate down the outer face catches the key light
         P.wrap(el, wr, lambda v: 0.112 - 0.03 * v, (lambda v: 1.15) if s > 0 else (lambda v: -2.15), (lambda v: 2.15) if s > 0 else (lambda v: -1.15),
-               0.014, BP, fa, v0=0.2, v1=0.78, nu=P.n(8), nv=3, crown=0.01)
+               0.014, BP, fa, v0=0.2, v1=0.745, nu=P.n(8), nv=3, crown=0.01)
         for a in ((1.15, 2.15) if s > 0 else (-2.15, -1.15)):
-            P.seam(el, wr, lambda v: 0.112 - 0.03 * v, a, 0.2, 0.78, GM, fa)
+            P.seam(el, wr, lambda v: 0.112 - 0.03 * v, a, 0.216, 0.725, GM, fa)
         gem2 = Vector(lerp(el, wr, 0.2)) + Vector((0, -0.112, 0))
         P.band(gem2, (0, -1, 0), 0.064, 0.02, 0.016, BP, fa, n=P.n(18))
         P.lathe(gem2, (0, -1, 0), [(0.0, 0.0), (0.06, 0.0), (0.045, 0.022), (0.0, 0.032)], JW, fa, sides=14)
@@ -745,7 +858,7 @@ def build_parts(P: Parts) -> None:
         top = Vector(wr) + da * 0.03
         crown = Vector(HEAD[f"fluke.in.{n_}"])
         P.band(top - da * 0.03, (0, 1, 0), 0.05, 0.018, 0.02, BP, cl, n=P.n(16))
-        P.loft(top, crown, [(0.0, 0.04, 0.038, 2.0, 0, 0), (0.5, 0.046, 0.036, 2.4, 0, 0), (0.86, 0.056, 0.04, 2.4, 0, 0), (1.0, 0.066, 0.044, 2.4, 0, 0)], BP, cl)
+        P.loft(top, crown, [(0.0, 0.04, 0.038, 2.0, 0, 0), (0.5, 0.046, 0.036, 2.4, 0, 0), (0.86, 0.056, 0.04, 2.4, 0, 0), (1.0, 0.066, 0.044, 2.4, 0, 0)], BRONZE, cl)
         perp = Vector((-da.z, 0, da.x))
         P.band(top + da * 0.12, da, 0.05, 0.02, 0.03, BP, cl, n=P.n(14))  # collar (the concept has no stock bar)
         P.ball(crown, 0.05, BP, cl)
@@ -753,6 +866,12 @@ def build_parts(P: Parts) -> None:
         mk = Matrix((perp, da, Vector((0, 1, 0)))).transposed().to_4x4()
         mk.translation = crown
         P.extrude([(-0.1, -0.02), (0.0, 0.15), (0.1, -0.02), (0.0, -0.07)], mk, 0.075, BP, cl, bevel=0.014)
+        P.extrude([(-0.055, -0.019), (0.0, 0.096), (0.055, -0.019), (0.0, -0.052)],
+                  Matrix.Translation((0, 0.046, 0)) @ mk, 0.014, BLUED, cl)
+        P.extrude([(-0.03, -0.013), (0.0, 0.056), (0.03, -0.013), (0.0, -0.035)],
+                  Matrix.Translation((0, 0.054, 0)) @ mk, 0.012, GILT, cl)
+        P.sweep([Vector(lerp(top, crown, f)) + Vector((0, 0.038, 0))
+                 for f in (0.24, 0.85)], chamfer_rect(0.014, 0.022), BP, cl, hint=(0, 1, 0))
         for side, bone in ((-1, f"fluke.in.{n_}"), (1, f"fluke.out.{n_}")):
             sd = perp * (side * s)
             # the sheet's arms: a shallow, nearly straight V from the crown that hooks up at the tips
@@ -788,29 +907,36 @@ def build_parts(P: Parts) -> None:
         P.lathe(hj, (s, 0, 0), [(0.0, 0.0), (0.034, 0.0), (0.026, 0.016), (0.0, 0.022)], JW, th, sides=12)
         tr = lambda v: 0.17 - 0.06 * v  # noqa: E731
         P.loft(hip, knee, [(0.0, 0.13, 0.13, 2.0, 0, 0), (0.1, 0.174, 0.158, 2.4, 0, 0), (0.5, 0.15, 0.14, 2.4, 0, 0), (0.82, 0.106, 0.104, 2.2, 0, 0),
-                           (0.86, 0.086, 0.086, 2.0, 0, 0)], BP, th)
+                           (0.86, 0.086, 0.086, 2.0, 0, 0)], BRONZE, th)
         P.sweep([_add(lerp(hip, knee, f), (0, 0.166 - 0.065 * f, 0)) for f in (0.18, 0.42, 0.66, 0.8)], chamfer_rect(0.018, 0.018), BP, th, hint=(0, 1, 0))
         # narrow crowned plates, so their stepped edges read as armour seams from the front and back
-        P.wrap(hip, knee, lambda v: tr(v) + 0.006, -0.62, 0.62, 0.024, BP, th, v0=0.14, v1=0.84, nu=P.n(7), nv=3, crown=0.012)
+        P.wrap(hip, knee, lambda v: tr(v) + 0.006, -0.62, 0.62, 0.024, GILT, th, v0=0.14, v1=0.84, nu=P.n(7), nv=3, crown=0.012)
         P.wrap(hip, knee, lambda v: tr(v) + 0.004, math.pi - 0.62, math.pi + 0.62, 0.02, BP, th, v0=0.2, v1=0.8, nu=P.n(7), nv=3, crown=0.01)
         for a in (-0.62, 0.62):
             P.seam(hip, knee, lambda v: tr(v) + 0.006, a, 0.14, 0.84, GM, th)
             P.seam(hip, knee, lambda v: tr(v) + 0.004, math.pi + a, 0.2, 0.8, GM, th)
         P.sweep_ring(lerp(hip, knee, 0.1), (s * (KNEE[0] - HIP[0]), KNEE[1] - HIP[1], KNEE[2] - HIP[2]), 0.145, 0.143, chamfer_rect(0.012, 0.016), GM, th, n=P.n(20))
+        for side in (-1, 1):
+            P.sweep([_add(lerp(hip, knee, f), (side * x, y, 0))
+                     for f, x, y in ((0.26, 0.08, 0.147), (0.41, 0.023, 0.166), (0.68, 0.012, 0.15), (0.79, 0.049, 0.126))],
+                    [(0, 0.008), (0.008, 0), (0, -0.008), (-0.008, 0)], BRONZE, th, hint=(0, 1, 0))
         P.ball(knee, 0.1, GM, sn)
         P.shell(_add(knee, (0, 0.07, 0.0)), (0, 1, 0), [(0.0, 0.055), (0.062, 0.047), (0.099, 0.0), (0.091, -0.007), (0.055, 0.031), (0.0, 0.039)],
                 BP, sn, sy=1.3)
+        P.sweep_ring(_add(knee, (0, 0.085, 0.0)), fwd, 0.084, 0.108,
+                     [(0.009, 0), (0, 0.011), (-0.008, 0), (0, -0.009)], BRONZE, sn, n=P.n(24))
         kb = _add(knee, (s * 0.098, 0.0, 0.0))
         P.band(kb, (s, 0, 0), 0.04, 0.016, 0.02, BP, sn, n=P.n(14))
         P.lathe(kb, (s, 0, 0), [(0.0, 0.0), (0.036, 0.0), (0.03, 0.014), (0.0, 0.02)], GM, sn, sides=12)
         P.loft(knee, ank, [(0.13, 0.09, 0.09, 2.0, 0, 0.0), (0.24, 0.136, 0.14, 2.7, 0, -0.02), (0.55, 0.12, 0.126, 2.7, 0, -0.018),
                            (0.8, 0.084, 0.088, 2.4, 0, -0.008), (0.9, 0.082, 0.088, 2.4, 0, -0.004),
-                           (0.97, 0.094, 0.1, 2.6, 0, 0.0), (1.0, 0.09, 0.096, 2.6, 0, 0.0)], BP, sn)
+                           (0.97, 0.094, 0.1, 2.6, 0, 0.0), (1.0, 0.09, 0.096, 2.6, 0, 0.0)], BLUED, sn)
         P.sweep_ring(lerp(knee, ank, 0.16), (s * (ANKLE[0] - KNEE[0]), ANKLE[1] - KNEE[1], ANKLE[2] - KNEE[2]), 0.112, 0.124, chamfer_rect(0.012, 0.016), GM, sn, n=P.n(20))
-        P.sweep([_add(lerp(knee, ank, f), (0, 0.13 - 0.05 * f, 0)) for f in (0.2, 0.45, 0.7, 0.92)], chamfer_rect(0.018, 0.016), BP, sn, hint=(0, 1, 0))
-        gr = lambda v: 0.138 - 0.058 * v  # noqa: E731
+        P.sweep([_add(lerp(knee, ank, f), (0, y, 0)) for f, y in ((0.17, 0.132), (0.255, 0.167), (0.55, 0.147), (0.82, 0.112), (0.94, 0.1))],
+                [(0.019, 0), (0, 0.035), (-0.027, 0), (0, -0.035)], GILT, sn, hint=(0, 1, 0), scales=[0.14, 1, 0.84, 0.57, 0.12])
+        gr = lambda v: 0.181 - 0.089 * v  # noqa: E731
         for a0, a1 in ((0.25, 1.35), (-1.35, -0.25)):  # crowned greave plates either side of the ridge
-            P.wrap(knee, ank, gr, a0, a1, 0.012, BP, sn, v0=0.22, v1=0.82, nu=P.n(6), nv=3, crown=0.01)
+            P.wrap(knee, ank, gr, a0, a1, 0.012, GILT, sn, v0=lambda u: 0.24 - 0.08 * math.sin(math.pi * u), v1=0.82, nu=P.n(10), nv=3, crown=0.01)
             for a in (a0, a1):
                 P.seam(knee, ank, gr, a, 0.22, 0.82, GM, sn)
         P.ball(ank, 0.062, GM, ft)
@@ -818,10 +944,10 @@ def build_parts(P: Parts) -> None:
         m, _ = axis_frame((s * ANKLE[0], ANKLE[1] - 0.12, 0.0), (s * (ANKLE[0] + 0.06), ANKLE[1] + 0.33, 0.0))
         secs = [(0.0, 0.086, 0.074, 3.0, 0, -0.074), (0.12, 0.115, 0.104, 3.4, 0, -0.104), (0.45, 0.126, 0.092, 3.6, 0, -0.092),
                 (0.75, 0.117, 0.058, 3.4, 0, -0.058), (1.0, 0.067, 0.023, 2.8, 0, -0.023)]  # broad, tall instep, tapered toe
-        P.rings([sect(rx, ry, P.n(16), pw, cx, cy) for _, rx, ry, pw, cx, cy in secs], [f * 0.452 for f, *_ in secs], m, BP, ft)
+        P.rings([sect(rx * 1.13, ry, P.n(18), pw, cx, cy) for _, rx, ry, pw, cx, cy in secs], [f * 0.452 for f, *_ in secs], m, BP, ft)
         for f, rx, ry in ((0.56, 0.123, 0.081), (0.7, 0.118, 0.064), (0.84, 0.097, 0.044)):
             z0 = f * 0.452
-            P.rings([sect(rx + 0.002, ry + 0.002, P.n(16), 3.4, 0, -ry - 0.002)] * 2, [z0 - 0.003, z0 + 0.003], m, GM, ft)
+            P.rings([sect(rx * 1.13 + 0.011, ry, P.n(18), 3.4, 0, -ry - 0.011)] * 2, [z0 - 0.003, z0 + 0.003], m, GM, ft)
         P.wrap((s * ANKLE[0], ANKLE[1] - 0.12, 0.09), (s * ANKLE[0], ANKLE[1] + 0.28, 0.09), 0.099, math.pi - 1.3, math.pi + 1.3, 0.012, BP, ft, v0=0.5, v1=0.82,
                nu=P.n(8), nv=2, crown=0.008)
         P.lathe((s * ANKLE[0], ANKLE[1] - 0.05, 0.1), (0, -1, 0), [(0.0, 0.0), (0.07, 0.0), (0.064, 0.055), (0.0, 0.068)], BP, ft, sx=1.1)
@@ -851,13 +977,22 @@ def build_body(bpy, bmesh, scene, detail: str, arm_obj):
                     loop[col] = (*rgb, 1.0)
     shade = {k: (*(lin(c) for c in v), 1.0) for k, v in SHADES.items()}
     for f in P.bm.faces:
-        if f.material_index in shade:
+        if f.material_index == BP or f.material_index in FINISH:
+            finish = FINISH.get(f.material_index, (0.86, 0.73, 0.61))
+            for loop in f.loops:
+                x, y, z = loop.vert.co
+                # Broad, continuous alloy mottling across UV seams. Keep bright cut edges clean.
+                wear = 1.0 if f.material_index == GILT else 0.86 + 0.14 * math.sin(21 * x + 8 * z) * math.sin(31 * z - 14 * y)
+                loop[col] = (*(c * wear for c in finish), 1.0)
+            f.material_index = BP
+        elif f.material_index in shade:
             for loop in f.loops:
                 loop[col] = shade[f.material_index]
             f.material_index = CS
     bmesh.ops.recalc_face_normals(P.bm, faces=P.bm.faces[:])
     # Fixed triangulation here: the exporter's own quad split follows float noise between runs.
     bmesh.ops.triangulate(P.bm, faces=P.bm.faces[:], quad_method="FIXED", ngon_method="EAR_CLIP")
+    bmesh.ops.dissolve_degenerate(P.bm, dist=1e-6, edges=P.bm.edges[:])
     P.bm.normal_update()
     tile_uvs(P.bm)
     me = bpy.data.meshes.new(f"{BODY}-{detail}")
@@ -1055,8 +1190,6 @@ PHASE_KEYS = [
            "upperarm.R": (-6, -22, 0), "upperarm.L": (-6, 22, 0), "forearm.R": (18, 0, 0), "forearm.L": (18, 0, 0),
            "pendulum": (0, 28, 0), "pallet": (0, -8, 0), "clapper": (18, 0, 0),
            "spin": {"wheel": -90, "key": 180, "door.R": -6, "door.L": 6}, "ik": PLANT}),
-    # the side plates stay shut until here and spring open in 0.15 s, so their sweep past the upper
-    # arms lasts a few frames
     (0.85, {"pelvis_loc": (0, -0.01, -0.05), "spine": (0.5, 0, 0), "chest": (1.5, 0, 0), "head": (3, 0, 0),
             "upperarm.R": (1, -29, 0), "upperarm.L": (1, 29, 0), "forearm.R": (21, 0, 0), "forearm.L": (21, 0, 0),
             "pendulum": (0, -4, 0), "pallet": (0, 1, 0), "clapper": (-2, 0, 0),
@@ -1127,7 +1260,15 @@ def sampled(name: str) -> list[tuple[int, dict]]:
         i = max(k for k in range(len(keys) - 1) if keys[k][0] <= t + 1e-9) if t < keys[-1][0] else len(keys) - 2
         (t0, p0), (t1, p1) = keys[i], keys[i + 1]
         u = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
-        out.append((f, blend(p0, p1, 0.5 - 0.5 * math.cos(math.pi * u))))
+        pose = blend(p0, p1, 0.5 - 0.5 * math.cos(math.pi * u))
+        if name == "phase-change" and 18 < f < 30:
+            # Slide each panel through the cabinet's rear pin before turning it. The pin rides
+            # the panel edge back to the original hinge position as the escapement opens.
+            travel = 0.48 * smooth_step((f - 18) / 7) * (1 - smooth_step((f - 27) / 3))
+            for plate in ("plate.L", "plate.R"):
+                a = math.radians(pose["spin"].get(plate, 0.0))
+                pose["loc"][plate] = (travel * math.sin(a), -travel * math.cos(a), 0.0)
+        out.append((f, pose))
     return out
 
 
@@ -1286,7 +1427,7 @@ def _principled(mat, name: str):
             mat.surface_render_method = "BLENDED"
         except (AttributeError, TypeError):
             mat.blend_method = "BLEND"
-    if name == CASE:  # mahogany, dark iron, sapphire and ember from the corner colours (exported as COLOR_0)
+    if name == CASE:  # mahogany, dark iron, sapphire from the corner colours (exported as COLOR_0)
         attr = mat.node_tree.nodes.new("ShaderNodeVertexColor")
         attr.layer_name = "jewel"
         mat.node_tree.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"])
@@ -1322,7 +1463,14 @@ def source_materials(bpy) -> list:
                 tex[role] = nt.nodes.new("ShaderNodeTexImage")
                 tex[role].image = img
                 nt.links.new(uvn.outputs["UV"], tex[role].inputs["Vector"])
-            nt.links.new(tex["basecolor"].outputs["Color"], bsdf.inputs["Base Color"])
+            tint = nt.nodes.new("ShaderNodeVertexColor")
+            tint.layer_name = "jewel"
+            alloy = nt.nodes.new("ShaderNodeMixRGB")
+            alloy.blend_type = "MULTIPLY"
+            alloy.inputs[0].default_value = 1.0
+            nt.links.new(tex["basecolor"].outputs["Color"], alloy.inputs[1])
+            nt.links.new(tint.outputs["Color"], alloy.inputs[2])
+            nt.links.new(alloy.outputs["Color"], bsdf.inputs["Base Color"])
             sep = nt.nodes.new("ShaderNodeSeparateColor")
             nt.links.new(tex["orm"].outputs["Color"], sep.inputs["Color"])
             nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
@@ -1382,7 +1530,7 @@ def export_glb(bpy, keep: list, active, path: Path) -> None:
         filepath=str(path), export_format="GLB", use_selection=True, use_active_scene=True,
         export_texcoords=True, export_normals=True, export_tangents=False,  # three derives tangents
         # ACTIVE, not MATERIAL: Blender 5.2 MATERIAL mode can write a white COLOR_0 placeholder.
-        export_vertex_color="ACTIVE",  # COLOR_0 for the case slot (white on every other corner)
+        export_vertex_color="ACTIVE",  # COLOR_0 for brass finishes and case colours
         export_materials="EXPORT", export_image_format="NONE", export_cameras=False, export_lights=False,
         export_skins=True, export_all_influences=False, export_def_bones=False,
         export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True,
@@ -1554,6 +1702,11 @@ def gate_glb(path: Path) -> dict:
     mats = [m.get("name") for m in g.get("materials", [])]
     if tris > LIMITS["tris"]:
         errors.append(f"{tris} triangles over {LIMITS['tris']}")
+    for prim in prims:
+        if mats[prim["material"]] == "brass-polished":
+            colors = prim["attributes"].get("COLOR_0")
+            if colors is None or np.ptp(acc(colors)[:, :3], axis=0).min() < 0.5:
+                errors.append("brass COLOR_0 is missing or has lost the finish contrast")
     if sorted(mats) != sorted(MATS):
         errors.append(f"materials {mats} != {MATS}")
     if g.get("images") or g.get("textures"):
@@ -1684,7 +1837,7 @@ def build_manifest(gate: dict, cull: dict) -> dict:
         "sockets": gate["sockets"],
         "emissive": {"material": GLOW, "color": "#{:02X}{:02X}{:02X}".format(*GLOW_SRGB), "intensity": GLOW_STRENGTH,
                      "nodes": ["socket-eye", "socket-hit"]},
-        "materialSlots": {name: ({"set": name, "tileMeters": TILE_METERS, "normalScale": SETS[name]} if name in SETS
+        "materialSlots": {name: ({"set": name, "tileMeters": TILE_METERS, "normalScale": SETS[name], "vertexColors": True} if name in SETS
                                  else {"set": None, "factorOnly": True, **({"emissive": True} if name == GLOW else {})}) for name in MATS},
         "budget": {"tris": gate["triangles"], "materials": len(gate["materials"]), "bones": gate["bone_count"], "influences": LIMITS["influences"]},
         "cull": {"center": cull["center"], "radius": cull["radius"]},
@@ -1696,7 +1849,7 @@ def build_manifest(gate: dict, cull: dict) -> dict:
 
 VIEWS = {"front": ((0, 7.6, 1.6), (0, 0, 1.6)), "side": ((7.6, 0, 1.6), (0, 0, 1.6)),
          "back": ((0, -7.6, 1.6), (0, 0, 1.6)), "three-quarter": ((4.8, 6.0, 2.6), (0, 0, 1.55))}
-ANIM_CAMERA = ((4.2, 4.2, 2.4), (0, 0.1, 1.45), 40.0)
+ANIM_CAMERA = ((1.65, 5.8, 1.7), (0, 0.1, 1.45), 40.0)
 ROM = {"rig-rom-reach": {"upperarm.R": (140, 0, 0), "forearm.R": (30, 0, 0), "upperarm.L": (0, 40, 0), "forearm.L": (60, 0, 0),
                          "head": (0, 0, 30), "chest": (0, 0, 10), "fluke.in.R": (0, 25, 0), "fluke.out.R": (0, -25, 0), "ik": PLANT},
        "rig-rom-crouch": {"pelvis_loc": (0, 0, -0.3), "spine": (-8, 0, 0), "upperarm.R": (30, 0, 0), "upperarm.L": (30, 0, 0),
@@ -1861,8 +2014,7 @@ def renders(bpy, low_scene, high_scene, arm, actions: dict, out: Path) -> list[s
 # Review sheet (system Python + Pillow)
 
 ENGINE_SHOTS = ["idle", "attack", "hit", "frozen", "death"]
-APPROVAL_NOTE = ('Concept approval PENDING (Paul). Modeled under Paul\'s standing approval of 2026-11-15: "you have standing approval '
-                 'for all spending / modeling / deployments needed for this project". Model, rig, animation approvals pending.')
+APPROVAL_NOTE = "Concept approved by Paul on 2026-11-16. Revised model, rig and animation review pending."
 TITLE = f"P5-T4 Grand Escapement ({PIECE}) - owner review sheet"
 ENGINE_SHOTS = ENGINE_SHOTS + ["phase-change-mid", "phase-change-end"]
 
@@ -1927,9 +2079,9 @@ def compose_sheet(out: Path) -> Path:
                     note, tw=300, th=420)
     compare.save(out.parent / f"{PIECE}.fidelity-compare.jpg", quality=88)
     sections = [
-        ("REFERENCE - escapement-sheet-1.png (concept; owner approval PENDING; the case follows the sheet's squat cabinet, not the notes' longcase)", [("concept sheet", CONCEPT)]),
+        ("REFERENCE - escapement-sheet-1.png (concept approved 2026-11-16; the case follows the sheet's squat cabinet, not the notes' longcase)", [("concept sheet", CONCEPT)]),
         ("FIDELITY - concept view beside the model at the same angle (orthographic, same framing)", pairs),
-        ("MODEL - textured Blender renders (shared brass-polished set; case colours from COLOR_0, glass and glow factor-only), approval PENDING", [
+        ("MODEL - textured Blender renders (shared brass-polished set, brass tints and case colours from COLOR_0, glass and glow factor-only), approval PENDING", [
             ("low front", r / "model-low-front.png"), ("low side", r / "model-low-side.png"), ("low back", r / "model-low-back.png"),
             ("low 3/4", r / "model-low-three-quarter.png"), ("high source 3/4", r / "model-high-three-quarter.png")]),
         (f"RIG - approval PENDING: {len(BONES)} bones, rigid 1-bone skinning, planar leg solve, door/plate hinge bones closed in phase 1", [
@@ -1940,7 +2092,7 @@ def compose_sheet(out: Path) -> Path:
             ("idle 1.5 s", r / "anim-idle.png"), ("hit 0.12 s", r / "anim-hit.png"), ("frozen (held)", r / "anim-frozen.png"),
             ("death end 2.8 s", r / "anim-death-end.png"), ("phase-change open 1.0 s", r / "anim-phase-mid.png"),
             ("phase-change end 3.0 s (held open)", r / "anim-phase-end.png")]),
-        ("IN ENGINE - three.js 0.186.1, headless Chromium on the GPU, seated player 2.6 m away (64 deg lens for the 3.2 m height)", [
+        ("IN ENGINE - three.js 0.187.0, runtime material bindings and glow, seated player view", [
             (name, eng / f"{name}.jpg") for name in ENGINE_SHOTS]),
     ]
     sheet = _grid(sections, max(6, len(ENGINE_SHOTS)), TITLE, APPROVAL_NOTE + "\n" + note)
@@ -2014,11 +2166,11 @@ def main_blender(args: argparse.Namespace) -> None:
         "generator": f"scripts/assets/build-{PIECE}.py",
         "generator_sha256": sha256(Path(__file__).resolve()),
         "concept": {"file": str(CONCEPT.relative_to(REPO)), "sha256": sha256(CONCEPT),
-                    "status": "owner approval pending; modeled under Paul's standing approval of 2026-11-15"},
+                    "status": "approved by Paul 2026-11-16 (D8)"},
         "source_materials": {n: {role: sha256(MATERIAL_DIR / n / f"{n}.{role}.png") for role in ("basecolor", "normal", "orm")} for n in SETS},
         "triangles": {"low": tris_low, "high": tris_high},
         "bones": len(BONES),
-        "authoringAgent": "Claude Code subagent (claude-opus-5-5), dispatched by the rogue-xr primary session",
+        "authoringAgent": "Codex Blender authoring subagent, updating the original Claude Code model",
     }
 
     export_mats = export_materials(bpy)

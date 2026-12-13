@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { InteriorPlacement } from './interior-furnishings.ts';
+import { shadeStoneSurface, stoneSurfaceDetail } from './stone-surface-detail.ts';
 import { shadeStoneWall, stoneWallDetail } from './stone-wall-detail.ts';
 import { bakedRoomMaterial } from './study-room.ts';
 
@@ -281,6 +282,7 @@ export function lightRoomStyle(
   room.userData.finishLightMap = texture;
   const wallMaterials = new Map<THREE.Material, THREE.Material>();
   const surfaceMaterials = new Map<THREE.Material, THREE.Material>();
+  const cofferMaterials = new Map<THREE.Material, THREE.Material>();
   const doorMaterials = new Map<THREE.Material, THREE.Material>();
   const shade = (source: THREE.Material, mesh: THREE.Mesh): THREE.Material => {
     const stoneShell = mesh.userData.stoneShell === true;
@@ -292,11 +294,14 @@ export function lightRoomStyle(
       return source;
     const conservatoryDoor =
       room.userData.conservatory && mesh.userData.roomStylePiece === 'TimberDoor';
+    const slab = horizontalTile ? stoneSurfaceDetail(mesh.geometry) : undefined;
     const materials = conservatoryDoor
       ? doorMaterials
-      : horizontalTile
-        ? surfaceMaterials
-        : wallMaterials;
+      : slab?.coffer
+        ? cofferMaterials
+        : horizontalTile
+          ? surfaceMaterials
+          : wallMaterials;
     const existing = materials.get(source);
     if (existing) return existing;
     const diffuse =
@@ -324,6 +329,7 @@ export function lightRoomStyle(
     m.lightMap = texture;
     if (m instanceof THREE.MeshStandardMaterial) m.envMapIntensity *= timber ? 0.6 : 0.45;
     m.lightMapIntensity = 1.5 * Math.PI;
+    if (horizontalTile && source.name === 'Stone warm mortar') m.color.multiplyScalar(0.67);
     const detail = stoneShell && !horizontalTile && stoneWallDetail(mesh.geometry);
     const bake = m.onBeforeCompile;
     m.onBeforeCompile = (shader, renderer) => {
@@ -346,9 +352,10 @@ export function lightRoomStyle(
         `#include <begin_vertex>\n${atlasVertex(edge, horizontalTile)}`,
       );
       if (detail) shadeStoneWall(shader, detail, lamps);
+      if (slab) shadeStoneSurface(shader, slab, lamps, edge);
     };
     m.customProgramCacheKey = () =>
-      `room-finish-lighting-${edge}-${!!room.userData.conservatory}-${horizontalTile}-${diffuse}-${!!detail}`;
+      `room-finish-lighting-${edge}-${!!room.userData.conservatory}-${horizontalTile}-${diffuse}-${!!detail}-${!!slab?.grain}-${!!slab?.coffer}`;
     materials.set(source, m);
     return m;
   };

@@ -51,3 +51,9 @@ The [helmet and dungeon comparison](verification/quest-1212-visor.jpg) shows the
 The [service note and map comparison](verification/quest-1212-notes-map.jpg) shows the note, the latch and two stages of a Furnace Mite fight. In Upper Works room 2 follow the room number under the brass circle. Select the note to keep it in the logbook. In Lower Works room 2 watch the red diamonds on the minimap and in the logbook. Each represents one enemy in an entered room and disappears when that enemy dies.
 
 The first four clips on the local [audio audition page](http://localhost:4260/audition.html) are the button press, spring return, dial click and lever throw. To hear them in context, stamp the commission, try a wrong pair on the Dark Circuit, turn a regulator valve and pull the primer. Each clip has its own review controls. These are desktop checks. Headset viewing and listening remain open.
+
+### Dungeon surfaces and Grand Escapement
+
+Compare the [worn paving and coffered ceilings](verification/quest-1212-stone-surfaces.jpg) in Upper Works rooms 3 and 13. Look across the pavers toward the torches and up at the brass inlays. In Conservatory room 9 the skylight should still illuminate the optics puzzle. The relief uses the existing stone surfaces and a shared 512 px carving map. A missing carving map restores the original tiled ceiling.
+
+In Lower Works room 7, compare the [two guardian phases](verification/quest-1212-grand-escapement.jpg). The first two pairs use matching inspection cameras with the HUD hidden. The last pair shows normal desktop framing. The [opening sequence](verification/quest-1212-escapement-opening.jpg) follows the side panels behind the shoulders and shows the brighter wheel behind the doors. Once the case opens, it should stay open through later attacks and freezes. The original clip durations, combat rules and headset tracking are unchanged.

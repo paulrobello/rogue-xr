@@ -2,11 +2,11 @@
   "piece": "grand-escapement",
   "blender": "5.2.2 LTS",
   "generator": "scripts/assets/build-grand-escapement.py",
-  "generator_sha256": "f66c5123b8dfe6931c5fc8d98f80bebf7d68d59178a540897dacc2331c8092a2",
+  "generator_sha256": "3e55b0cdb94121829481ad0f46678cc066d761a6592f2bbbd43e5e7b4b86304f",
   "concept": {
     "file": "assets-source/concepts/escapement-sheet-1.png",
     "sha256": "42f8031f0391d392cbafd30756f7c69fde1a3c0c216f37aef3fc7060c8a61b9f",
-    "status": "owner approval pending; modeled under Paul's standing approval of 2026-11-15"
+    "status": "approved by Paul 2026-11-16 (D8)"
   },
   "source_materials": {
     "brass-polished": {
@@ -16,68 +16,68 @@
     }
   },
   "triangles": {
-    "low": 37296,
-    "high": 74262
+    "low": 36568,
+    "high": 74600
   },
   "bones": 38,
-  "authoringAgent": "Claude Code subagent (claude-opus-5-5), dispatched by the rogue-xr primary session",
+  "authoringAgent": "Codex Blender authoring subagent, updating the original Claude Code model",
   "ground_clamp_death_max_lift_m": [
-    0.2743,
+    0.2747,
     0.0
   ],
   "pose_checks": {
     "idle": {
       "frames": 181,
-      "min_z": 0.0001,
-      "min_z_frame": 60,
+      "min_z": -0.0,
+      "min_z_frame": 46,
       "max_z": 3.2215,
       "final_max_z": 3.2138,
-      "final_min_z": 0.0001,
+      "final_min_z": -0.0,
       "loop_seam_m": 0.0
     },
     "attack": {
       "frames": 49,
-      "min_z": 0.0001,
+      "min_z": -0.0,
       "min_z_frame": 13,
       "max_z": 3.214,
       "final_max_z": 3.214,
-      "final_min_z": 0.0001,
+      "final_min_z": -0.0,
       "loop_seam_m": 0.0
     },
     "hit": {
       "frames": 22,
-      "min_z": 0.0001,
+      "min_z": -0.0,
       "min_z_frame": 9,
       "max_z": 3.214,
       "final_max_z": 3.214,
-      "final_min_z": 0.0001,
+      "final_min_z": -0.0,
       "loop_seam_m": 0.0
     },
     "death": {
       "frames": 85,
       "min_z": 0.004,
       "min_z_frame": 40,
-      "max_z": 3.2179,
-      "final_max_z": 1.1952,
+      "max_z": 3.218,
+      "final_max_z": 1.1906,
       "final_min_z": 0.004,
-      "loop_seam_m": 2.81995
+      "loop_seam_m": 2.8155
     },
     "frozen": {
       "frames": 31,
-      "min_z": 0.0001,
+      "min_z": -0.0,
       "min_z_frame": 0,
       "max_z": 3.1506,
       "final_max_z": 3.1506,
-      "final_min_z": 0.0001,
+      "final_min_z": -0.0,
       "loop_seam_m": 0.0
     },
     "phase-change": {
       "frames": 91,
-      "min_z": 0.0001,
+      "min_z": -0.0,
       "min_z_frame": 83,
       "max_z": 3.214,
       "final_max_z": 3.189,
-      "final_min_z": 0.0001,
+      "final_min_z": 0.0,
       "loop_seam_m": 0.63598
     }
   },
@@ -85,30 +85,30 @@
     "center": [
       0.0,
       1.611,
-      -0.111
+      -0.11
     ],
-    "radius": 2.816,
+    "radius": 2.812,
     "maxDistanceFromSentryCullCentre": 2.844
   },
   "canonicalized_primitives": 4,
   "canonicalized_normals": {
-    "vertices": 41853,
-    "fans": 35535,
-    "zero_area_triangles": 288,
-    "max_dev_deg": 29.9,
-    "over_1deg": 20
+    "vertices": 45814,
+    "fans": 39381,
+    "zero_area_triangles": 0,
+    "max_dev_deg": 0.1,
+    "over_1deg": 0
   },
   "reimport": {
-    "glb_sha256": "a10026672250663c8c340a3623d911e696a28291fa45c0baabf685c6781a22cb",
-    "glb_bytes": 3545328,
-    "triangles": 37296,
+    "glb_sha256": "855da1587a512038d1a52a5ed2f36161d3e811f155833946f8310eb798180583",
+    "glb_bytes": 3778612,
+    "triangles": 36568,
     "materials": [
       "brass-polished",
       "escapement-case",
       "escapement-glass",
       "escapement-glow"
     ],
-    "vertices": 41853,
+    "vertices": 45814,
     "joints": [
       "root",
       "pelvis",
@@ -156,13 +156,13 @@
     "bounds": {
       "min": [
         -1.7682,
-        0.0001,
-        -0.362
+        0.0,
+        -0.375
       ],
       "max": [
         1.7682,
         3.214,
-        0.599
+        0.589
       ]
     },
     "clips": {
@@ -279,13 +279,13 @@
     "compare-side",
     "compare-back"
   ],
-  "render_seconds": 6.7,
+  "render_seconds": 4.0,
   "files": {
-    "assets-source/enemies/grand-escapement/blend/grand-escapement.high.blend": "275f32a694a74828315de4d23ad88d7234bbe900c7d5d555412f3e9c32eec35c",
-    "assets-source/enemies/grand-escapement/blend/grand-escapement.low.blend": "5723b52c819d785e5836d1a4b3c8b73b390149067f9964ed599f82f5134a8215",
-    "assets-source/enemies/grand-escapement/staging/reimport.json": "33b81bf6fe775f8105c77bef36adb96adcf9c70f1f6ae997af38f1e7e25fff1a",
-    "public/assets/enemies/grand-escapement/grand-escapement.glb": "a10026672250663c8c340a3623d911e696a28291fa45c0baabf685c6781a22cb",
-    "public/assets/enemies/grand-escapement/grand-escapement.manifest.json": "d0975847a3dbd83913b7ca844d9f6d0d9880e62bfdefca1ae162f352f2c23c8a"
+    "assets-source/enemies/grand-escapement/blend/grand-escapement.high.blend": "23834b12fc04fadb90c41952a05cfa884ee700c6e1ed3be4373fe80275915e98",
+    "assets-source/enemies/grand-escapement/blend/grand-escapement.low.blend": "91173a2b21ee3471eec8b1ba9a98e0a80d8e4edd333a532e561cbda3017cd35f",
+    "assets-source/enemies/grand-escapement/staging/reimport.json": "860d05ad516d2f1e654d12e92fe73dc3cec9654284e35838e18ef555807cf521",
+    "public/assets/enemies/grand-escapement/grand-escapement.glb": "855da1587a512038d1a52a5ed2f36161d3e811f155833946f8310eb798180583",
+    "public/assets/enemies/grand-escapement/grand-escapement.manifest.json": "385ad4b79eb263595bef8699507faf4d39c9daa66095439e066ca7ddcbae8003"
   },
-  "total_seconds": 14.5
+  "total_seconds": 12.0
 }

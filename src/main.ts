@@ -193,6 +193,7 @@ import type { SpeakingPipes, SpeakingPipesPick } from './world/speaking-pipes.ts
 import { StairFade, StairTransit } from './world/stair-transit.ts';
 import type { StoneReliquary } from './world/stone-reliquary.ts';
 import { type StoneRoomKit, stoneRoomKitFromScene } from './world/stone-rooms.ts';
+import { loadStoneCofferDetail } from './world/stone-surface-detail.ts';
 import { loadStoneWallDetail } from './world/stone-wall-detail.ts';
 import { loadBookBindings } from './world/study-books.ts';
 import {
@@ -779,10 +780,11 @@ function dungeonKit(): Promise<StoneRoomKit | undefined> {
   stoneArt ??= Promise.all([
     new GLTFLoader().loadAsync('/assets/props/stone-dungeon-kit/stone-dungeon-kit.glb'),
     loadStoneWallDetail(),
+    loadStoneCofferDetail(),
   ])
-    .then(([{ scene }, detail]) => {
+    .then(([{ scene }, detail, coffer]) => {
       reflect(scene, 0.34);
-      const kit = stoneRoomKitFromScene(scene, detail);
+      const kit = stoneRoomKitFromScene(scene, detail, coffer);
       dressPlanterFoliage(kit.StonePlanter);
       return kit;
     })
@@ -4644,16 +4646,13 @@ function updateFrame(time: number, frame?: XRFrame): void {
       if (session && (framedSession !== session || framedAspect !== camera.aspect)) {
         framedSession = session;
         framedAspect = camera.aspect;
-        const { must, want, floor: handFloor } = session.framingPoints();
         desktop.refineCombat(
           fitCombatFraming({
             eye,
             headingDeg: pose.yaw,
             aspect: camera.aspect,
             baseFov: desktop.baseFov,
-            must,
-            want,
-            floor: handFloor,
+            ...session.framingPoints(),
           }),
         );
       }

@@ -1,0 +1,11 @@
+{
+  "source": "Original procedural octagonal mouldings and carved lancets, no external inputs",
+  "generator": "scripts/assets/build-stone-coffer.py",
+  "generatorSha256": "ecf0ddc35d4c8d312622885927bd6d49768079c55756e8de67f53984c87d3539",
+  "runtime": "public/assets/props/stone-dungeon-kit/coffer-relief.png",
+  "sha256": "fa1e906ee521f0e29cbda4a7b6e1d3b8508d218d540bb74b04ab67f27865dcf4",
+  "tileMetres": 2.0,
+  "size": 512,
+  "channels": "Linear RGBA8. R brass inlay, GB encoded tangent normal XY (+Y up), A cavity and tint.",
+  "ownerApproval": "pending"
+}

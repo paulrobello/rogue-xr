@@ -766,8 +766,9 @@ ENEMY_META = {
                                         "[0.8, 0.55, 0.75] (linear multiplier); gunmetal, warden-glow and warden-jewel "
                                         "(ruby, sapphire and emerald from COLOR_0) are factor-only"},
     GUARDIAN: {**_P5_META, "reference_note": _P5_META["reference_note"].replace("P5-T3", "P5-T4"),
-               "materials_used": "approved P4-T3 brass-polished set bound by slot name at runtime; escapement-case (mahogany, dark iron, "
-                                 "sapphire and ember from COLOR_0), escapement-glass (alpha-blended) and escapement-glow are factor-only"},
+               "author": {"harness": "Codex Blender author", "model": "gpt-6.3-astra (high)"},
+               "materials_used": "The shared brass-polished finish is modulated by COLOR_0. The case uses vertex colours for "
+                                 "mahogany, iron and sapphire, with separate blended glass and emissive clockwork."},
 }
 
 
@@ -977,7 +978,7 @@ def assemble_enemy(enemy: str) -> None:
         "version": 1,
         "route": "scripted (procedural Blender geometry, rig and keyed clips; no provider generation)",
         "generator": {"path": gen, "sha256": sha256(ROOT / gen)},
-        "authoringAgent": {"harness": "claude-code (dispatched sub-agent)", "model": "claude-opus-5-5"},
+        "authoringAgent": meta.get("author", {"harness": "claude-code (dispatched sub-agent)", "model": "claude-opus-5-5"}),
         "blender": report["blender"],
         "toolVersions": {"gltfExporter": "Blender 5.2.2 bundled io_scene_gltf2"},
         "blendFiles": {"store": f"assets-source/enemies/{enemy}/blend (storage ruling pending, docs/blender-kit-project.md ruling 5)"},

@@ -108,6 +108,31 @@ describe('the guardian case', () => {
     expect(actor.state).toBe('idle');
   });
 
+  it('retains the amber core under rime and restores its full intensity after the turn', async () => {
+    const { actor, asset } = await spawn('grand-escapement');
+    const glow: THREE.MeshStandardMaterial[] = [];
+    actor.object.traverse((node) => {
+      if (node instanceof THREE.Mesh && node.material.name === asset.manifest.emissive.material)
+        glow.push(node.material);
+    });
+    expect(glow).toHaveLength(1);
+    const [core] = glow;
+    if (!core) throw new Error('Missing guardian core');
+    const active = core.emissiveIntensity;
+    actor.freeze();
+    expect(core.emissiveIntensity).toBeGreaterThan(active / 2);
+    expect(core.emissiveIntensity).toBeLessThan(active);
+    actor.unfreeze();
+    expect(core.emissiveIntensity).toBe(active);
+    actor.openCase();
+    advance(actor, 3.5);
+    actor.freeze();
+    expect(core.emissiveIntensity).toBe(active);
+    actor.reset();
+    actor.freeze();
+    expect(core.emissiveIntensity).toBeLessThan(active);
+  });
+
   it('plays the phase-change clip once, then stays open on idle', async () => {
     const { actor } = await spawn('grand-escapement');
     advance(actor, 0.5);

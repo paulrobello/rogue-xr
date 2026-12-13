@@ -5,6 +5,7 @@ import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
 import type { RoomStyleDoor } from './room-styles.ts';
+import { prepareStoneSurface } from './stone-surface-detail.ts';
 import { prepareStoneWall } from './stone-wall-detail.ts';
 
 export const STONE_ROOM_PARTS = [
@@ -22,7 +23,29 @@ export const STONE_ROOM_PARTS = [
 type StonePart = (typeof STONE_ROOM_PARTS)[number];
 export type StoneRoomKit = Readonly<Record<StonePart, THREE.Object3D>>;
 
-export function stoneRoomKitFromScene(scene: THREE.Object3D, detail?: THREE.Texture): StoneRoomKit {
+/** The original ceiling is a continuous backing behind sixteen grouted stones.
+ * Seat its uninterrupted face at the stones' datum so the carving spans a whole bay. */
+function cofferPanel(ceiling: THREE.Object3D): THREE.Object3D {
+  const parts = ceiling
+    .getObjectsByProperty('isMesh', true)
+    .filter((node) => node instanceof THREE.Mesh);
+  const backing = parts.find((node) => node.material.name === 'Stone warm mortar');
+  const stones = parts.find((node) => node.material.name === 'Stone limestone');
+  if (!backing || !stones) return ceiling;
+  const panel = new THREE.Mesh(backing.geometry, stones.material);
+  panel.name = stones.name;
+  panel.geometry.computeBoundingBox();
+  panel.position.y = -panel.geometry.boundingBox.min.y;
+  const bay = new THREE.Group();
+  bay.name = ceiling.name;
+  return bay.add(panel);
+}
+
+export function stoneRoomKitFromScene(
+  scene: THREE.Object3D,
+  detail?: THREE.Texture,
+  coffer?: THREE.Texture,
+): StoneRoomKit {
   const kit = {} as Record<StonePart, THREE.Object3D>;
   for (const name of STONE_ROOM_PARTS) {
     const piece = scene.getObjectByName(name);
@@ -40,7 +63,12 @@ export function stoneRoomKitFromScene(scene: THREE.Object3D, detail?: THREE.Text
   if (detail) {
     for (const wall of [kit.StoneBay, kit.StoneDoor, kit.StoneNicheBay])
       prepareStoneWall(wall, detail);
+    prepareStoneSurface(kit.StoneFloor, { grain: detail });
   }
+  if (coffer) kit.StoneCeiling = cofferPanel(kit.StoneCeiling);
+  if (detail || coffer)
+    for (const ceiling of [kit.StoneCeiling, kit.StoneSkylight])
+      prepareStoneSurface(ceiling, { grain: detail, coffer });
   return kit;
 }
 

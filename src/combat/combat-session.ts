@@ -1259,19 +1259,31 @@ export class CombatSession {
     return out;
   }
 
-  /**
-   * What the desktop framing fits: `must` (the dice tray and the sigil plate, which sit in the
-   * world), `want` (each automaton's aim point) and `floor`, the lowest view y the `must` points may
-   * take, which keeps the tray above the hand strip. The buttons, status panel and readouts are
-   * not here because `fitHudToView` moves them into whatever view results.
-   */
-  framingPoints(): { must: THREE.Vector3[]; want: THREE.Vector3[]; floor: number } {
+  /** The tray and sigil plate must stay above the hand strip. The guardian's
+   * readout needs its own space above the bell even when the HUD is clamped. */
+  framingPoints(): {
+    must: THREE.Vector3[];
+    want: THREE.Vector3[];
+    floor: number;
+    maxFov?: number;
+  } {
     this.deps.root.updateWorldMatrix(true, true);
     const want = this.enemies.map(({ id, body }) => this.aimOf(id, body));
+    const guardian = this.deps.tier === 'guardian';
+    if (guardian) {
+      for (const anchor of this.anchors) {
+        if (anchor.kind !== 'readout' || !(anchor.object.geometry instanceof THREE.PlaneGeometry))
+          continue;
+        const top = anchor.home.clone();
+        top.y += anchor.object.geometry.parameters.height / 2;
+        want.push(top);
+      }
+    }
     return {
       must: [...worldCorners(this.trayHit), ...this.plateCorners()],
       want,
       floor: DESKTOP_HAND_TOP + HUD_GAP,
+      ...(guardian ? { maxFov: 110 } : {}),
     };
   }
 

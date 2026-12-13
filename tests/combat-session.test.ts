@@ -1090,15 +1090,12 @@ describe('desktop HUD fit', () => {
       pose.height + 0.75,
       pose.z + Math.cos(yaw) * distance,
     );
-    const { must, want, floor } = rig.session.framingPoints();
     const fit = fitCombatFraming({
       eye: camera.position,
       headingDeg: pose.yaw,
       aspect: 1.6,
       baseFov: 70,
-      must,
-      want,
-      floor,
+      ...rig.session.framingPoints(),
     });
     camera.aspect = 1.6;
     camera.fov = fit.fov;

@@ -243,6 +243,25 @@ describe('per-slot tint on the shared brass sets', () => {
     expect(got.b).toBeCloseTo(want.b, 6);
   };
 
+  it('only uses baked vertex colours on shared metal when the slot requests it', async () => {
+    const raw = JSON.parse(sentryManifest);
+    const set = fakeSet();
+    raw.materialSlots['brass-polished'].vertexColors = true;
+    const asset = await parseEnemyAsset(bytes(), parseEnemyManifest(raw), set);
+    const actor = asset.spawn();
+    const colors = new Map<string, boolean>();
+    actor.object.traverse((mesh) => {
+      if (mesh instanceof THREE.Mesh) colors.set(mesh.material.name, mesh.material.vertexColors);
+    });
+    expect(colors.get('brass-polished')).toBe(true);
+    expect(colors.get('brass-aged')).toBe(false);
+    expect(set.materials.get('brass-polished')?.vertexColors).toBe(false);
+    actor.dispose();
+    asset.dispose();
+    raw.materialSlots['brass-polished'].vertexColors = 'false';
+    expect(() => parseEnemyManifest(raw)).toThrow(/vertexColors/);
+  });
+
   it('leaves the bound clone at the shared colour when the slot has no tint', async () => {
     const set = fakeSet();
     const asset = await parseEnemyAsset(bytes(), sentryWith(), set);

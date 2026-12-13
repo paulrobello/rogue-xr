@@ -1,5 +1,5 @@
-"""In-engine stills of this folder's automaton through the running dev server (make dev-start, port
-4260), without touching src/: a same-origin page served through Playwright's request routing
+"""In-engine stills through a running Vite development server (VITE_ORIGIN, default port 4260).
+A same-origin page served through Playwright's request routing
 imports engine-proof.ts from this folder through Vite, loads the shipped GLB, manifest and shared
 material sets, and poses each clip at the seated player's play distance (2.6 m, eye height 1.2 m).
 
@@ -11,6 +11,7 @@ draw calls and mean colour, so a black frame or a software renderer is caught.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -21,8 +22,9 @@ ID = HERE.name
 REPO = HERE.parents[2]
 OUT = HERE / "staging/engine"
 PROOF = f"/assets-source/enemies/{ID}/engine-proof.ts"
-ORIGIN = "http://localhost:4260"
-W, H = 960, 720
+ORIGIN = os.environ.get("VITE_ORIGIN", "http://localhost:4260")
+# Include both extended arms during the clamp and the held-open phase.
+W, H = 1280, 720
 SHOTS = {"idle": 0.5, "attack": None, "hit": 0.1, "frozen": 0.0, "death": None}  # None: the clip's event time
 PAGE = """<!doctype html><html><body style="margin:0;background:#000">
 <script type="module">
@@ -72,7 +74,10 @@ def main() -> int:
         if err:
             print(f"ERROR {err}")
             return 1
-        print(f"gpu: {page.evaluate('window.__gpu')}")
+        gpu = page.evaluate("window.__gpu")
+        print(f"gpu: {gpu}")
+        if gpu == "unknown" or "swiftshader" in gpu.lower():
+            return 1
         failed = False
         for name, t in shots.items():
             t = times[name] if t is None else t

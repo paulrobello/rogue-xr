@@ -4,11 +4,11 @@
   "route": "scripted (procedural Blender geometry, rig and keyed clips; no provider generation)",
   "generator": {
     "path": "scripts/assets/build-grand-escapement.py",
-    "sha256": "f66c5123b8dfe6931c5fc8d98f80bebf7d68d59178a540897dacc2331c8092a2"
+    "sha256": "3e55b0cdb94121829481ad0f46678cc066d761a6592f2bbbd43e5e7b4b86304f"
   },
   "authoringAgent": {
-    "harness": "claude-code (dispatched sub-agent)",
-    "model": "claude-opus-5-5"
+    "harness": "Codex Blender author",
+    "model": "gpt-6.3-astra (high)"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
@@ -18,26 +18,26 @@
     "store": "assets-source/enemies/grand-escapement/blend (storage ruling pending, docs/blender-kit-project.md ruling 5)"
   },
   "budgets": {
-    "triangles": 37296,
-    "highTriangles": 74262,
+    "triangles": 36568,
+    "highTriangles": 74600,
     "materials": 4,
     "bones": 38,
     "maxInfluences": 1,
-    "glbBytes": 3545328
+    "glbBytes": 3778612
   },
   "skin": {
     "policy": "rigid: one bone per vertex at weight 1.0",
-    "maxWeightSumError": 0.0,
+    "maxWeightSumError": 0,
     "unweightedVertices": 0
   },
   "clips": {
     "idle": {
-      "duration": 6.0,
+      "duration": 6,
       "loop": "repeat",
       "events": {},
       "measured": {
-        "duration": 6.0,
-        "start": 0.0,
+        "duration": 6,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
@@ -50,7 +50,7 @@
       },
       "measured": {
         "duration": 1.6,
-        "start": 0.0,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
@@ -61,7 +61,7 @@
       "events": {},
       "measured": {
         "duration": 0.7,
-        "start": 0.0,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
@@ -70,37 +70,37 @@
       "duration": 2.8,
       "loop": "once",
       "events": {
-        "down": 2.0
+        "down": 2
       },
       "endsOnFloor": true,
       "measured": {
         "duration": 2.8,
-        "start": 0.0,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
     },
     "frozen": {
-      "duration": 1.0,
+      "duration": 1,
       "loop": "repeat",
       "events": {},
       "held": true,
       "measured": {
-        "duration": 1.0,
-        "start": 0.0,
+        "duration": 1,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
     },
     "phase-change": {
-      "duration": 3.0,
+      "duration": 3,
       "loop": "once",
       "events": {
-        "open": 1.0
+        "open": 1
       },
       "measured": {
-        "duration": 3.0,
-        "start": 0.0,
+        "duration": 3,
+        "start": 0,
         "channels": 114,
         "rootAnimated": []
       }
@@ -109,56 +109,56 @@
   "poseChecks": {
     "idle": {
       "frames": 181,
-      "min_z": 0.0001,
-      "min_z_frame": 60,
+      "min_z": 0,
+      "min_z_frame": 46,
       "max_z": 3.2215,
       "final_max_z": 3.2138,
-      "final_min_z": 0.0001,
-      "loop_seam_m": 0.0
+      "final_min_z": 0,
+      "loop_seam_m": 0
     },
     "attack": {
       "frames": 49,
-      "min_z": 0.0001,
+      "min_z": 0,
       "min_z_frame": 13,
       "max_z": 3.214,
       "final_max_z": 3.214,
-      "final_min_z": 0.0001,
-      "loop_seam_m": 0.0
+      "final_min_z": 0,
+      "loop_seam_m": 0
     },
     "hit": {
       "frames": 22,
-      "min_z": 0.0001,
+      "min_z": 0,
       "min_z_frame": 9,
       "max_z": 3.214,
       "final_max_z": 3.214,
-      "final_min_z": 0.0001,
-      "loop_seam_m": 0.0
+      "final_min_z": 0,
+      "loop_seam_m": 0
     },
     "death": {
       "frames": 85,
       "min_z": 0.004,
       "min_z_frame": 40,
-      "max_z": 3.2179,
-      "final_max_z": 1.1952,
+      "max_z": 3.218,
+      "final_max_z": 1.1906,
       "final_min_z": 0.004,
-      "loop_seam_m": 2.81995
+      "loop_seam_m": 2.8155
     },
     "frozen": {
       "frames": 31,
-      "min_z": 0.0001,
+      "min_z": 0,
       "min_z_frame": 0,
       "max_z": 3.1506,
       "final_max_z": 3.1506,
-      "final_min_z": 0.0001,
-      "loop_seam_m": 0.0
+      "final_min_z": 0,
+      "loop_seam_m": 0
     },
     "phase-change": {
       "frames": 91,
-      "min_z": 0.0001,
+      "min_z": 0,
       "min_z_frame": 83,
       "max_z": 3.214,
       "final_max_z": 3.189,
-      "final_min_z": 0.0001,
+      "final_min_z": 0,
       "loop_seam_m": 0.63598
     }
   },
@@ -175,8 +175,8 @@
       "bone": "chest",
       "parent": "chest",
       "position": [
-        0.0,
-        2.0,
+        0,
+        2,
         -0.38
       ]
     },
@@ -184,7 +184,7 @@
       "bone": "head",
       "parent": "head",
       "position": [
-        0.0,
+        0,
         2.81,
         -0.22
       ]
@@ -195,94 +195,104 @@
       "position": [
         1.456,
         0.54,
-        0.0
+        0
       ]
     }
   },
   "derivedFiles": [
     {
       "path": "public/assets/enemies/grand-escapement/grand-escapement.glb",
-      "sha256": "a10026672250663c8c340a3623d911e696a28291fa45c0baabf685c6781a22cb",
-      "bytes": 3545328
+      "sha256": "855da1587a512038d1a52a5ed2f36161d3e811f155833946f8310eb798180583",
+      "bytes": 3778612
     },
     {
       "path": "public/assets/enemies/grand-escapement/grand-escapement.manifest.json",
-      "sha256": "d0975847a3dbd83913b7ca844d9f6d0d9880e62bfdefca1ae162f352f2c23c8a",
-      "bytes": 3253
+      "sha256": "385ad4b79eb263595bef8699507faf4d39c9daa66095439e066ca7ddcbae8003",
+      "bytes": 3277
     }
   ],
   "sourceFiles": [
     {
       "path": "assets-source/enemies/grand-escapement/blend/grand-escapement.high.blend",
-      "sha256": "275f32a694a74828315de4d23ad88d7234bbe900c7d5d555412f3e9c32eec35c",
-      "bytes": 2204501
+      "sha256": "23834b12fc04fadb90c41952a05cfa884ee700c6e1ed3be4373fe80275915e98",
+      "bytes": 2836063
     },
     {
       "path": "assets-source/enemies/grand-escapement/blend/grand-escapement.low.blend",
-      "sha256": "5723b52c819d785e5836d1a4b3c8b73b390149067f9964ed599f82f5134a8215",
-      "bytes": 1523422
+      "sha256": "91173a2b21ee3471eec8b1ba9a98e0a80d8e4edd333a532e561cbda3017cd35f",
+      "bytes": 1801753
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/report.json",
-      "sha256": "964431c7b5ff61fd20c7a29f5f685b856a35b14ab3fc3be9e8ec55dd5fb79e60",
-      "bytes": 6808
+      "sha256": "807986dab37e61c426496dbe51e1c5467e3e8e9692b3cb4e5872d0861b3d9281",
+      "bytes": 6724
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/reimport.json",
-      "sha256": "33b81bf6fe775f8105c77bef36adb96adcf9c70f1f6ae997af38f1e7e25fff1a",
-      "bytes": 2703
+      "sha256": "860d05ad516d2f1e654d12e92fe73dc3cec9654284e35838e18ef555807cf521",
+      "bytes": 2700
     },
     {
       "path": "assets-source/enemies/grand-escapement/engine_shot.py",
-      "sha256": "f32c5034e45490872261e0f651c176ff75c1627ab7bf364312e952114b959c72",
-      "bytes": 4394
+      "sha256": "cca1591f0e50156534cc11fed1f422b1d169ef72486115680d4f91d724c7f1f4",
+      "bytes": 4573
     },
     {
       "path": "assets-source/enemies/grand-escapement/engine-proof.ts",
-      "sha256": "0ef5cd4607e02b023d6d1ec7d4fe30250061a3d65ed412fac84ddd9a57a806e7",
-      "bytes": 5016
+      "sha256": "07793700d8205d8c0e6c6cacb0bc68f62343b281511e8b223ba7df371643b251",
+      "bytes": 3121
     }
   ],
   "reviewEvidence": [
     {
       "path": "assets-source/enemies/grand-escapement/grand-escapement.review-sheet.jpg",
-      "sha256": "f84bd062cac54be69ec0bc0cb17d4940dae2d4d9bc2300828c55dddb3a4e9b10",
-      "bytes": 581122
+      "sha256": "47528a8dbd8ff2754deda92d43269ae177674671d742cf06808f90b4ac3e164e",
+      "bytes": 538248
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/attack.jpg",
-      "sha256": "a752e5dc32faaff3149597b66bf4a252f2fbc477be5403ae71727fa49cc74ae0",
-      "bytes": 74163
+      "sha256": "07bf6a1b3e558ca081c74de1eb0b7533596f8bab2052c4035dfb3368d423a25b",
+      "bytes": 82230
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/death.jpg",
-      "sha256": "2972db4d7ef0f55ed80b6b902ac5b577907671f60568b659213ea200524cb9f4",
-      "bytes": 30968
+      "sha256": "75c57e1a3e33da3065d0a0f0e266d43295e67d512a78393a4fc17aae936e2395",
+      "bytes": 32201
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/frozen.jpg",
-      "sha256": "9903f80e11bc087b77241f2fc601541dbf16819dfa03f24a9553d09b2eee7064",
-      "bytes": 65291
+      "sha256": "03e0e5d2926bec912454fc661a8e463f5b508e5db5c60baba3d6ee18eb3b57ad",
+      "bytes": 75252
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/hit.jpg",
-      "sha256": "28f79e33f4a386f77d555fac7e9de81f802675a1aead15ac4946364c851abd0f",
-      "bytes": 61256
+      "sha256": "17d2637c4e46d14160c7deef88503d030c7e15ed17b865ed46d0ed306000ba0d",
+      "bytes": 62583
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/idle.jpg",
-      "sha256": "23eb251591f6a2a51ee0fb87b3963ef268e626d6419894db48d00dde27e69ef4",
-      "bytes": 63569
+      "sha256": "3015ea548828a0f73ff36041d90d20494b117f33784600e055aa3cbfcc615ded",
+      "bytes": 66011
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/phase-change-end.jpg",
-      "sha256": "429af1bbfc49c6c03d9bf1df816c6bd5ba6ed4a4b1a3b84fef15bb67cbd75980",
-      "bytes": 65848
+      "sha256": "12bb9887d501e01d5d9bf1c6004364316235d100d7148eca54a8ac3f3ca69273",
+      "bytes": 72274
     },
     {
       "path": "assets-source/enemies/grand-escapement/staging/engine/phase-change-mid.jpg",
-      "sha256": "bf4a007a53b742400394a32678902717d807081c0cec33e9146fbe80dad77543",
-      "bytes": 64392
+      "sha256": "049b2796d8d7a5da8810a23207d621534fd1f0c2ed1d12a4491ce3cfccec95f5",
+      "bytes": 74701
+    },
+    {
+      "path": "docs/verification/quest-1212-grand-escapement.jpg",
+      "sha256": "34a875469ab24052986754af848f02d64e99d3471711947136c668a4a67b1114",
+      "bytes": 1559226
+    },
+    {
+      "path": "docs/verification/quest-1212-escapement-opening.jpg",
+      "sha256": "90be4246facbbddab175bf42c13386ee43e85f5f0d9b0b307745e00ea2826214",
+      "bytes": 238134
     }
   ],
   "references": [
@@ -293,11 +303,11 @@
       "note": "P5-T4 concept sheet (Higgsfield nano_banana_pro); concept approved by Paul 2026-11-16 (D8)"
     }
   ],
-  "materialsUsed": "approved P4-T3 brass-polished set bound by slot name at runtime; escapement-case (mahogany, dark iron, sapphire and ember from COLOR_0), escapement-glass (alpha-blended) and escapement-glow are factor-only",
+  "materialsUsed": "The shared brass-polished finish is modulated by COLOR_0. The case uses vertex colours for mahogany, iron and sapphire, with separate blended glass and emissive clockwork.",
   "license": "Original work generated in Blender from a checked-in script; concept reference from Paul's paid Higgsfield plan (Terms of Use 4.4)",
   "validation": {
     "pass": true,
-    "date": "2026-11-16",
+    "date": "2026-12-12",
     "checks": [
       "presence",
       "hashes",
@@ -307,7 +317,8 @@
       "clip set",
       "manifest consistency",
       "reimport gate (weights, influences, clips, root motion, bounds, sockets)",
-      "evaluated pose checks (floor, death on the floor, loop seams)"
+      "evaluated pose checks (floor, death on the floor, loop seams)",
+      "Reimported panel travel at 41 samples per side across frames 25 to 30. No front arm, forearm, key or door crossings. Mechanical contacts remain at the rear sockets."
     ]
   },
   "approvals": [
@@ -335,124 +346,90 @@
     },
     {
       "gate": "independent visual score",
-      "status": "cleared: 80/100 (bar 80), scored 2026-11-16",
+      "status": "cleared: 86/100 (bar 80), scored 2026-12-12",
       "notes": "create-rigged-character-assets requires an independent >= 80/100 score; unscored means unaccepted"
     }
   ],
   "authorSelfScore": {
-    "score": 78,
+    "score": 87,
     "scale": "0-100 visual fidelity to the concept",
     "scorer": "author self-score (the authoring agent; not the independent score create-rigged-character-assets requires)",
-    "date": "2026-11-16",
+    "date": "2026-12-12",
     "gaps": [
-      "The case is still lighter than the sheet's near-black mahogany (about sRGB 99, 60, 43 against 66, 38, 29 on the back panels), because the dielectric wood's specular adds grey under the shared light rig.",
-      "The glazed doors read as an even amber pane over a faint glowing disc; the sheet's frosted glass has a bright orange core glow. The interior glow stays peach at the project's GLOW_STRENGTH 0.7 convention for F08C2C, and the phase-2 corona reads as glowing gear teeth without bloom, short of the sheet's blazing escapement.",
-      "Limb armour (layered pauldrons, gunmetal upper arms with brass strips, squared vambraces, narrow thigh plates, greaves, knee bosses, sabatons with lames) carries gunmetal edge piping, but at the compare's scale the plates read smooth; the brass is uniform polished, without the sheet's engraving.",
-      "From the side the head reads as a smooth helm with no visible face-plate profile or eye glow; the arms hang in the frontal plane, so the anchors sit edge-on behind the legs where the sheet shows them angled forward.",
-      "The sabatons are smaller and darker from the front than the sheet's broad brass sabatons.",
-      "Phase change: the side plates stay shut until 0.85 s and spring open by 1.0 s; during those 0.15 s they sweep through the upper arms before settling behind them. The end pose is clear."
+      "The cabinet glass keeps the mechanism readable when closed. It is clearer than the concept's frosted pane, and the open wheel has a defined amber rim without the painted bloom.",
+      "The layered shoulders are strongest from the front. In profile the anchor arms hang straighter than the forward-angled concept, and the bell can sit behind the mask from a low seat.",
+      "The rear panel guides now carry the doors behind the shoulders during opening. Interior surfaces still overlap at the shoulder sockets."
     ],
-    "method": "Author self-score from grand-escapement.fidelity-compare.jpg: orthographic EEVEE renders (AgX, the fixed shared light rig, not tuned to the score) of the low-poly model at the concept sheet's front, side and back angles, framed at the sheet's own scale (3.2 m over 808 sheet pixels), judged side by side and in zoomed crops of the head and bell, pediment, glazed doors, pauldrons, arms and anchors, legs and sabatons, plus the seven in-engine clip shots in staging/engine (three.js 0.186.1, ANGLE Metal on Apple M4). Case width and depth, pediment and roof heights, door and apron heights, head and bell sizes, hip, knee and ankle positions, the head's forward offset (side view: head bounding-box centre 0.067 m ahead of the case centre on the sheet, about 0.06 m on the model), and anchor spans were measured on the sheet's front and side views at the same framing. The case follows the sheet's squat cabinet rather than the design notes' longcase, because the sheet is the concept under review. Case colour was matched by sampling: the sheet's back panels read about sRGB (66, 38, 29); the model's back panels read about (135, 88, 65) before this pass and about (99, 60, 43) after it (darker, more saturated mahogany albedo and wood roughness 0.85, checked in both the Blender compare and the engine shots).",
+    "method": "Author assessment of the revised guardian against the approved concept and art bible. Compared front, side and back in the fixed orthographic EEVEE rig, both three-quarter source renders, posed clips and the in-engine idle and phase-change views. Silhouette 26/30, signature features 23/25, surface detail 17/20, colour and value 12/15, combat readability 9/10. The angular amber slits follow the art bible. The open brass wheel, layered pauldrons, crown and cabinet follow the reference sheet. Checked the revised opening in close-up at intermediate frames and compared deformed panel and limb meshes in chest space.",
     "evidence": {
       "path": "assets-source/enemies/grand-escapement/grand-escapement.fidelity-compare.jpg",
-      "sha256": "8673cd12d331b49bfb75447cc4081c601a10f54c4f522fff89661c5da318e395"
-    }
+      "sha256": "44df3149e5159ba72a20ec519840c7aa73fc7fa9ed2235dc0f09daff097fc98a"
+    },
+    "independentScore": "See independentScore"
   },
   "independentScore": {
-    "score": 80,
+    "score": 86,
     "scale": "0-100 visual fidelity to the concept",
-    "scorer": "independent reviewer agent (separate from the authoring agent; did not build the model)",
-    "date": "2026-11-16",
+    "scorer": "Independent Astra visual review",
+    "date": "2026-12-12",
     "acceptanceBar": 80,
     "clearsBar": true,
+    "glbSha256": "855da1587a512038d1a52a5ed2f36161d3e811f155833946f8310eb798180583",
     "rubric": [
       {
         "criterion": "silhouette and proportions",
-        "points": 25,
         "max": 30,
-        "note": "Geometry is unchanged since the score of 77, so this holds at 25. The boxy case and pediment on long brass legs, the long arms with anchors and the bell crown match the sheet. The shoulders are bulbous spheres rather than layered pauldrons, the case reads slightly tall and narrow, and in the side view the arms hang in the frontal plane with the anchors edge-on behind the legs where the sheet angles them forward."
+        "points": 27,
+        "note": "The cabinet and long articulated limbs retain the silhouette. The visor and shoulder plates give the head a sharper outline."
       },
       {
         "criterion": "signature features",
-        "points": 22,
         "max": 25,
-        "note": "Up 1. In phase 1 the escapement wheel and pendulum bob now read as an amber light source through the glass instead of a flat pane, and the eyes glow amber (about sRGB 229, 163, 67). Phase 2 now plays in the game: the guardian-vault log shows 'opens its case: phase 2' and the doors and side plates open on the same skeleton. Still short: the eyes are round goggle rings rather than the art bible's slits, the glass is clear rather than frosted, and the wheel is a flat emissive disc with thin spokes laid over it rather than the sheet's brass toothed wheel with a blazing rim."
+        "points": 22,
+        "note": "The wheel, pendulum and glazed case distinguish the phases. The doors look narrow when fully open."
       },
       {
         "criterion": "surface detail and material read",
-        "points": 13,
         "max": 20,
-        "note": "Unchanged at 13, since the geometry and materials are the same. The case mouldings, door frames and brass trims read well, and the glass is transparent in the engine. The brass limbs are smooth with no engraving, and the case wood has little painted value variation."
+        "points": 15,
+        "note": "Layered armour and dark shin inserts break up the brass. The cabinet wood grain remains subtle."
       },
       {
         "criterion": "colour and value",
-        "points": 11,
         "max": 15,
-        "note": "Up 1. With the case open, the core measures about sRGB (246, 183, 66), hue 35-39 and saturation 0.70, against the sheet's blazing wheel at (243, 159, 65), hue 32 and saturation 0.72. That is slightly yellower than the sheet but matches the art bible's candle amber F3BE65. Still off in three ways. Through the closed doors the core washes to about (230, 175, 100) at saturation 0.56, against the sheet's (234, 154, 65) at 0.73. A salmon corona ring around the disc, about (215, 142, 102) at hue 22, still covers roughly a third of the glow area (about 3,100 px against 6,300 amber px), and the sheet has almost no pixels in that band. The case wood reads about (89-114, 63-73, 51-55) against the sheet's near-black mahogany at (64-71, 36-41, 30-31)."
+        "points": 13,
+        "note": "The exposed mechanism is brighter than it appears behind the closed glass."
       },
       {
         "criterion": "readability at play distance",
-        "points": 9,
         "max": 10,
-        "note": "Up 1. In the engine shots at the seated 2.6 m distance, the amber core is now the brightest and most saturated element of the case in both phases, and the open case, anchors and silhouette are unmistakable. The closed-door core is still small and washed out behind the glass. The desktop game camera crops the head and most of the case off the top of the frame, which is camera framing, not the model, and is not scored."
+        "points": 9,
+        "note": "The exposed wheel and pendulum remain distinct from the seat. The panels retract behind the arms."
       }
     ],
-    "topFixes": [
-      "Finish the glow pass: recolour the salmon corona ring around the escapement disc to the same amber, and frost or tint the door glass so the closed-door core reads as saturated orange (sheet about sRGB 234, 154, 65) rather than a pale (230, 175, 100) wash. Make the wheel itself a brass toothed rim lit from behind, not a flat emissive disc.",
-      "Replace the round goggle eyes with amber eye slits on a face plate that reads from the front and the side.",
-      "Darken the case toward the sheet's near-black mahogany (about sRGB 66, 38, 29), and replace the sphere shoulders with layered, engraved pauldrons."
-    ],
-    "method": "Independent visual review against assets-source/concepts/escapement-sheet-1.png and docs/art-bible.md by a separate reviewer agent, using the same rubric as the previous score of 77 (silhouette and proportions 30, signature features 25, surface detail and material read 20, colour and value 15, readability at play distance 10). The new in-engine shots after the glow fix ab14b81 were judged: p6-glow-grand-escapement.jpg (closed), p6-glow-grand-escapement-open.jpg (phase-2 open) and the grand-escapement row of p6-glow-before-after.jpg. Glow colour was measured with Pillow as sRGB medians over HSV masks (amber core: hue 30-50, saturation above 0.6, value above 0.85; salmon ring: hue 8-28, saturation 0.3-0.62) and compared with the same masks on the sheet's panel 1, panel 3 and front doors. The game shots p6-guardian-phase-opening.jpg and p6-guardian-phase-open.jpg were committed in 2990e46, before the glow fix, and measure peach (about 202, 128, 90, hue 20), so they were used only as evidence that phase 2 plays in the game, not for colour. Geometry was judged from the unchanged fidelity compare, review sheet and model-low front and three-quarter renders, and pose readability from the older engine phase-change-end clip. Silhouette and surface were held at their previous points because the geometry is unchanged. This object replaces the previous score of 77, which had been written nested inside authorSelfScore and is now at top level, matching bellows-golem.",
+    "method": "Compared the approved sheet with the Blender renders, runtime poses, matching in-game views of both phases, and the panel opening sequence. Physical Quest review remains pending.",
     "evidence": [
       {
         "path": "assets-source/concepts/escapement-sheet-1.png",
         "sha256": "42f8031f0391d392cbafd30756f7c69fde1a3c0c216f37aef3fc7060c8a61b9f"
       },
       {
-        "path": "docs/art-bible.md",
-        "sha256": "11da71b45f24eeb258ef77d328ef1aa009297a9231608cb80bb429aa3ff2ad6a"
-      },
-      {
-        "path": "docs/verification/p6-glow-grand-escapement.jpg",
-        "sha256": "faf339da7cac54bfea62b2eb9c3225e94e102729ce041aad424d73a514ff2500"
-      },
-      {
-        "path": "docs/verification/p6-glow-grand-escapement-open.jpg",
-        "sha256": "2253bc18bd81de5407845b3dda444ff1d725fcc4b31c0249e66ee9c6044e45ef"
-      },
-      {
-        "path": "docs/verification/p6-glow-before-after.jpg",
-        "sha256": "969dcdf4814240af1f08f34da968232c875c70526148378a0c9b2ad6e3366d6d"
-      },
-      {
-        "path": "docs/verification/p6-guardian-phase-opening.jpg",
-        "sha256": "d693cf36d99f45b5fa82fb1a293f031c0271db077f31e636e0457d14c2b59733"
-      },
-      {
-        "path": "docs/verification/p6-guardian-phase-open.jpg",
-        "sha256": "e18aed80fd44787a658046e42bb5681a05505eae7e3e49d659fce0f8c3753e50"
-      },
-      {
         "path": "assets-source/enemies/grand-escapement/grand-escapement.fidelity-compare.jpg",
-        "sha256": "8673cd12d331b49bfb75447cc4081c601a10f54c4f522fff89661c5da318e395"
+        "sha256": "44df3149e5159ba72a20ec519840c7aa73fc7fa9ed2235dc0f09daff097fc98a"
       },
       {
         "path": "assets-source/enemies/grand-escapement/grand-escapement.review-sheet.jpg",
-        "sha256": "f84bd062cac54be69ec0bc0cb17d4940dae2d4d9bc2300828c55dddb3a4e9b10"
+        "sha256": "47528a8dbd8ff2754deda92d43269ae177674671d742cf06808f90b4ac3e164e"
       },
       {
-        "path": "assets-source/enemies/grand-escapement/staging/renders/model-low-front.png",
-        "sha256": "3967a6892ff96a786264ac4e8e85d95c0b0c262215dff2adbeca9c4a9b7de18d"
+        "path": "docs/verification/quest-1212-grand-escapement.jpg",
+        "sha256": "34a875469ab24052986754af848f02d64e99d3471711947136c668a4a67b1114"
       },
       {
-        "path": "assets-source/enemies/grand-escapement/staging/renders/model-low-three-quarter.png",
-        "sha256": "846b0b5dfb378d1565e03d4ce496953f4a7d1103712fa657932cd61ae9b4e0ec"
-      },
-      {
-        "path": "assets-source/enemies/grand-escapement/staging/engine/phase-change-end.jpg",
-        "sha256": "429af1bbfc49c6c03d9bf1df816c6bd5ba6ed4a4b1a3b84fef15bb67cbd75980"
+        "path": "docs/verification/quest-1212-escapement-opening.jpg",
+        "sha256": "90be4246facbbddab175bf42c13386ee43e85f5f0d9b0b307745e00ea2826214"
       }
     ],
-    "previousScore": 77
+    "previousScore": 80
   }
 }

@@ -84,6 +84,8 @@ export interface EnemyMaterialSlot {
   emissive?: boolean;
   tileMeters?: number;
   normalScale?: number;
+  /** Multiply the shared finish by the model's baked colour attribute. */
+  vertexColors?: boolean;
   /**
    * Linear-RGB multiplier (each component 0..1) on a bound clone's `color`: the shared set's
    * material for a set slot, the GLB's own factor material for a factor-only slot. The shared set
@@ -173,6 +175,8 @@ export function parseEnemyManifest(raw: unknown, id?: string): EnemyManifest {
   if (!m.materialSlots || !m.emissive?.material)
     throw new Error(`${who} manifest: materialSlots or emissive missing`);
   for (const [name, slot] of Object.entries(m.materialSlots)) {
+    if (slot?.vertexColors !== undefined && typeof slot.vertexColors !== 'boolean')
+      throw new Error(`${who} manifest: slot ${name} vertexColors must be a boolean`);
     const tint: unknown = slot?.tint;
     if (tint === undefined) continue;
     if (
@@ -337,6 +341,7 @@ export async function parseEnemyAsset(
       const clone = shared.clone();
       const s = slot?.normalScale ?? 1;
       clone.normalScale.set(s, s);
+      if (slot?.vertexColors) clone.vertexColors = source.vertexColors;
       if (tint) clone.color.multiply(tint);
       clone.name = source.name;
       material = clone;
@@ -866,9 +871,12 @@ export class EnemyActor {
   }
 
   private applyGlow(): void {
+    // Keep the exposed escapement bright between turns so the phase change
+    // remains legible even when the clock stops moving.
+    const frozenGlow = this.kind === 'grand-escapement' ? (this.caseOpen ? 1 : 0.55) : RIME_GLOW;
     for (const m of this.materials) {
       if (!m.glow) continue;
-      const base = m.emissiveIntensity * (this.frozenFlag ? RIME_GLOW : 1);
+      const base = m.emissiveIntensity * (this.frozenFlag ? frozenGlow : 1);
       m.material.emissiveIntensity = base + this.flash * HIT_FLASH;
     }
   }
