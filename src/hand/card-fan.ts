@@ -498,12 +498,8 @@ export class CardFan {
     );
   }
 
-  /** Hovers the frontmost card whose face is directly touched by a world-space point. */
-  touchHover(tip: THREE.Vector3 | null): number | null {
-    if (!tip) {
-      this.hover(null);
-      return null;
-    }
+  /** The frontmost card touched by the fingertip, before resolving pinch motion. */
+  touchedCard(tip: THREE.Vector3): number | null {
     this.root.updateWorldMatrix(true, false);
     const localTip = this.contact
       .copy(tip)
@@ -522,8 +518,7 @@ export class CardFan {
       this.fanPose(this.hoverIndex, tmpPose, 0);
       if (this.touches(localTip, tmpPose) && best === null) best = this.hoverIndex;
     }
-    this.hover(best);
-    return this.hoverIndex;
+    return best;
   }
 
   /** Detaches the card to follow the main-hand grip. Null when it cannot be grabbed. */

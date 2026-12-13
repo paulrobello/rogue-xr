@@ -612,6 +612,8 @@ export class CombatSession {
   private platePose: PlatePose;
   private touched: number | null = null;
   private touchedAt = 0;
+  private fingerGap = 0;
+  private readonly touchPoint = new THREE.Vector3();
   private handTarget: string | null = null;
   private readonly targetRing = new THREE.Mesh(
     new THREE.RingGeometry(0.19, 0.215, 48),
@@ -1841,6 +1843,37 @@ export class CombatSession {
     }
   }
 
+  private updateCardTouch(tip: THREE.Vector3 | null, pinch: XrHands['pinch']): void {
+    if (!tip || !pinch) {
+      this.touched = null;
+      this.fan.hover(null);
+      return;
+    }
+
+    const index = this.fan.touchedCard(tip);
+    // The pinch anchor is halfway between the thumb and index tips. Closing moves the
+    // index sideways before WebXR reports selectstart, sometimes across a whole card.
+    const gap = 2 * tip.distanceTo(pinch.getWorldPosition(this.handPoint));
+    const age = this.clock - this.touchedAt;
+    const closing = gap < this.fingerGap - 0.008;
+    const nearby = this.touchPoint.distanceToSquared(tip) < 0.075 ** 2;
+    if (
+      this.touched !== null &&
+      nearby &&
+      index !== this.touched &&
+      age < (closing ? 0.4 : index === null ? 0.12 : 0.075)
+    )
+      return;
+
+    if (index !== null) {
+      this.fingerGap = index === this.touched ? Math.max(this.fingerGap, gap) : gap;
+      this.touchPoint.copy(tip);
+      this.touchedAt = this.clock;
+    }
+    this.touched = index;
+    this.fan.hover(index);
+  }
+
   private updateHandContact(xr: XrHands): void {
     if (this.holding === 'xr' && !xr.pinch) this.cancelPinch();
     const tip = xr.indexTip ?? null;
@@ -1864,12 +1897,7 @@ export class CombatSession {
     );
     if (touch.pressed === 'end-turn') this.endTurn();
     if (touch.pressed === 'flee' && this.flee()) return;
-    const index = this.fan.touchHover(canTouch ? tip : null);
-    // Closing the pinch can pull the tip off the raised card before selectstart arrives.
-    if (index !== null) {
-      this.touched = index;
-      this.touchedAt = this.clock;
-    } else if (!canTouch || !tip || this.clock - this.touchedAt > 0.12) this.touched = null;
+    this.updateCardTouch(canTouch ? tip : null, xr.pinch);
 
     const held = this.fling.holding;
     this.handTarget = null;
@@ -3562,10 +3590,10 @@ export class CombatSession {
       const yaw = -this.pose.yaw * DEG;
       const up = new THREE.Vector3(0, 1, 0);
       // Place once in the seat frame so a reach or glance never moves the target.
-      this.floatingFan.position.set(-0.155, -0.15, -0.465).applyAxisAngle(up, yaw).add(eye);
+      this.floatingFan.position.set(-0.19, -0.15, -0.48).applyAxisAngle(up, yaw).add(eye);
       this.floatingFan.rotation.set(-0.14, yaw + 0.25, 0, 'YXZ');
       this.fan.attachFloating(this.floatingFan);
-      this.endButton.position.set(0.18, -0.125, -0.402).applyAxisAngle(up, yaw).add(eye);
+      this.endButton.position.set(0.22, -0.125, -0.445).applyAxisAngle(up, yaw).add(eye);
       this.endButton.scale.setScalar(0.53);
     } else if (was?.trackedHand && !next?.trackedHand) {
       this.hudMoved = true;

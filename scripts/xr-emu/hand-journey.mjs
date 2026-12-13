@@ -149,8 +149,30 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   });
   record('pinch-hover', hoveredUid === card.uid, { hoveredUid, card });
   await shot('hand-fan');
-  await pinch(1);
-  record('pinch-grab', await ev(() => window.__combat.session.holdingCard), card);
+  // Closing the fingers can carry the index onto the neighbouring face before selectstart.
+  const drift = await ev(async () => {
+    const p = window.__xrEmu;
+    const { rig } = p.ctx();
+    const session = window.__combat.session;
+    const hand = session.controller.state.piles.hand;
+    const adjacent = hand[session.fan.hovered + 1] ?? hand[session.fan.hovered - 1];
+    const point = session.worldOf('card', adjacent.uid);
+    const target = rig.worldToLocal(point.clone());
+    const right = p.device.hands.right;
+    right.updatePinchValue(0.65);
+    right.setPin({ anchor: 'index-tip', target: [target.x + 0.008, target.y, target.z] });
+    await p.frames(3);
+    const highlighted = hand[session.fan.hovered]?.uid;
+    const actual = hand[session.fan.touchedCard(session.xr.indexTip)]?.uid;
+    right.updatePinchValue(1);
+    await p.frames(6);
+    return { adjacent: adjacent.uid, actual, highlighted, grabbed: session.fling.holding?.uid };
+  });
+  record(
+    'pinch-grab',
+    drift.actual === drift.adjacent && drift.highlighted === card.uid && drift.grabbed === card.uid,
+    drift,
+  );
   await pinIndexTip(heldPoint);
   await ev(() => window.__xrEmu.frames(18));
   await pinch(0);

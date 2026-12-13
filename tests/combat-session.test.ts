@@ -485,6 +485,42 @@ describe('combat session', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps the raised card through pinch drift, but allows an open hand to change cards', async () => {
+    const rig = await openFight('SPIRE002', { deck: Array(10).fill('defend') });
+    const { session } = rig;
+    const xr = xrHands(rig, true);
+    xr.step();
+    const cards = session.controller.state.piles.hand;
+    const touch = (index: number, gap: number, seconds = DT) => {
+      const point = at(session, 'card', cards[index]?.uid as number);
+      xr.indexTip.copy(point);
+      xr.hands.pinch.position.copy(point);
+      xr.hands.pinch.position.y -= gap / 2;
+      xr.step(seconds);
+    };
+    touch(0, 0.09, 0.2);
+    expect(session.fan.hovered).toBe(0);
+    touch(1, 0.09, 0.2);
+    expect(session.fan.hovered).toBe(1);
+    touch(2, 0.088);
+    touch(2, 0.065, 0.1);
+    touch(2, 0.035, 0.1);
+    expect(session.fan.hovered).toBe(1);
+    xr.hand('trigger', true);
+    expect(session.fling.holding?.uid).toBe(cards[1]?.uid);
+    xr.hand('trigger', false);
+    xr.step(0.6);
+    touch(0, 0.09, 0.2);
+    touch(1, 0.05, 0.08);
+    touch(1, 0.09, 0.2);
+    expect(session.fan.hovered).toBe(1);
+    xr.indexTip.set(0, 0, 0);
+    xr.step(0.3);
+    xr.hand('trigger', true);
+    expect(session.holdingCard).toBe(false);
+    rig.hook.dispose();
+  });
+
   it('lights End Turn only when Steam runs out and clears it on a fingertip press', async () => {
     const rig = await openFight('SPIRE002', { deck: Array(10).fill('defend') });
     const { session } = rig;

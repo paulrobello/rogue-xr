@@ -327,10 +327,11 @@ describe('CardFan tracked hand input', () => {
     scene.updateMatrixWorld(true);
     const slot = fan.layout[1]!;
     const tip = fan.root.localToWorld(new THREE.Vector3(...slot.position));
-    expect(fan.touchHover(tip)).toBe(1);
+    expect(fan.touchedCard(tip)).toBe(1);
+    fan.hover(1);
     fan.update(0.25);
-    expect(fan.touchHover(tip)).toBe(1);
-    expect(fan.touchHover(null)).toBeNull();
+    expect(fan.touchedCard(tip)).toBe(1);
+    expect(fan.touchedCard(tip.addScalar(0.3))).toBeNull();
   });
 
   it('places the held card bottom-right corner exactly on the pinch grip', () => {

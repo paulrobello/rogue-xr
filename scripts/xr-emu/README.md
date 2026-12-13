@@ -69,7 +69,8 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
 
 The tracked-hand journey drives the right index fingertip with IWER's pinned `setPin` API. It
 converts each world-space card point into the player rig's tracking space and applies the 8 mm
-inward contact offset. The journey verifies Strike hover, a pinch pickup, a stationary pinch
+inward contact offset. The journey moves the fingertip onto an adjacent card while closing a pinch,
+checks that Strike stays highlighted and is picked up, then checks a stationary pinch
 release that springs the card back, then a second pickup and a downward throw at 1 m/s.
 The final release must show the target ring, measure at least 0.45 m/s and play the card
 on an enemy. The test enables the minimap, checks that it hides during combat, verifies the
