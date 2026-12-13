@@ -208,14 +208,17 @@ import { floorTextures, runVeil } from './world/veil.ts';
 import { ComfortVignette } from './xr/comfort-vignette.ts';
 import { createHandMapDrag } from './xr/hand-map-drag.ts';
 import { createHandMenuGlyph } from './xr/hand-menu-glyph.ts';
+import { HAND_HORIZONTAL_OFFSET } from './xr/hand-offset.ts';
 import { createLaserSurfacePicker } from './xr/laser.ts';
-import { Locomotion, locomotionSettingsFrom } from './xr/locomotion.ts';
+import { Locomotion, locomotionSettingsFrom, yawFromMatrix } from './xr/locomotion.ts';
 import { LocomotionDrive } from './xr/locomotion-drive.ts';
 import { ButtonEdge, MAP_BUTTON, MENU_BUTTON } from './xr/menu-button.ts';
 import { createMenuTouch } from './xr/menu-touch.ts';
 import { Minimap } from './xr/minimap.ts';
+import { PalmRoom } from './xr/palm-room.ts';
 import { createXrRig } from './xr/session.ts';
 import { TeleportView } from './xr/teleport-view.ts';
+import { TravelRing } from './xr/travel-ring.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Missing #app root');
@@ -417,6 +420,18 @@ const locomotion = new Locomotion(
   locomotionSettingsFrom(settings ?? DEFAULT_SETTINGS),
 );
 const drive = new LocomotionDrive(locomotion);
+const leftRing = new TravelRing('left');
+const rightRing = new TravelRing('right');
+const palmRoom = new PalmRoom();
+const travelEye = new THREE.Vector3();
+const ringOffset = params.get('handOffset') === '0' ? 0 : HAND_HORIZONTAL_OFFSET;
+rig.add(leftRing.root, rightRing.root);
+scene.add(palmRoom.root);
+function stopTravel(): void {
+  leftRing.reset();
+  rightRing.reset();
+  palmRoom.hide();
+}
 const standingAt = new THREE.Vector3();
 // Comfort cues: the teleport arc lives in the world (walls hide it), the vignette is a camera-locked
 // pass drawn after the boards and before the red hit flash.
@@ -4572,6 +4587,7 @@ actions.on('enter-xr', () => {
   recenterPending = true;
 });
 actions.on('exit-xr', () => {
+  stopTravel();
   enterButton.style.display = '';
   syncTraceButton(false);
   camera.position.set(0, 1.6, 0);
@@ -4641,14 +4657,10 @@ function updateFrame(time: number, frame?: XRFrame): void {
   }
   const inputStage = questPerfStageStart('input.update');
   if (xr.presenting) {
-    xr.update(deltaSeconds, frame);
-    if (floor)
-      locomotion.setWorld(
-        floor.world.nearbyColliders(),
-        floor.world.nearbyWalkable(),
-        0,
-        floor.world.teleportSurfaceHeight,
-      );
+    xr.updateViewer(frame);
+    const colliders = floor?.world.nearbyColliders() ?? [];
+    const walkable = floor?.world.nearbyWalkable() ?? [];
+    if (floor) locomotion.setWorld(colliders, walkable, 0, floor.world.teleportSurfaceHeight);
     if (recenterPending && frame) {
       locomotion.recenter();
       recenterPending = false;
@@ -4658,7 +4670,29 @@ function updateFrame(time: number, frame?: XRFrame): void {
     }
     if (mapEdge.step(xr.buttonPressed(MAP_BUTTON.side, MAP_BUTTON.index))) ui?.openMap(camera);
     if (menuEdge.step(xr.buttonPressed(MENU_BUTTON.side, MENU_BUTTON.index))) toggleMenu();
-    const { left, right } = xr.sticks();
+    const sticks = xr.sticks();
+    const { right } = sticks;
+    const mode = (settings ?? DEFAULT_SETTINGS).handMovement;
+    if (
+      floor &&
+      flow.phase === 'explore' &&
+      !floor.locked &&
+      !ui?.visible &&
+      !busy() &&
+      !fieldTraceInput &&
+      !pullMark &&
+      xr.handTrackingActive()
+    ) {
+      camera.updateMatrix();
+      const yaw = -THREE.MathUtils.degToRad(yawFromMatrix(camera.matrix.elements));
+      const left = leftRing.sample(xr.trackedHand('left'), mode, yaw, ringOffset);
+      if (leftRing.active) sticks.left = left;
+      if (mode === 'miniature' && leftRing.active) rightRing.reset();
+      else {
+        const turn = rightRing.sample(xr.trackedHand('right'), mode, yaw, -ringOffset);
+        if (rightRing.active) sticks.right = turn;
+      }
+    } else stopTravel();
     // Locomotion reports +Y forward; the shared radial uses WebXR's raw -Y for up.
     menuStick.update('right', { x: right[0], y: -right[1], pressed: xr.buttonPressed('right', 3) });
     const panningMap = ui?.panLogbookStick(right[0], right[1], deltaSeconds);
@@ -4668,8 +4702,8 @@ function updateFrame(time: number, frame?: XRFrame): void {
     const aimRay = aimSource ? controllerRay(aimSource) : null;
     drive.step({
       dt: deltaSeconds,
-      left,
-      right: releaseMenuStick ? [0, 0] : right,
+      left: sticks.left,
+      right: releaseMenuStick ? [0, 0] : sticks.right,
       rightRay: aimRay
         ? {
             origin: [aimRay.origin.x, aimRay.origin.y, aimRay.origin.z],
@@ -4679,6 +4713,26 @@ function updateFrame(time: number, frame?: XRFrame): void {
       locked: stairTransit.phase !== 'idle' || (floor?.locked ?? false),
       boardVisible: ui?.visible ?? false,
     });
+    // The skinned hands use world-space poses, so sample after the rig has moved.
+    xr.updateHands(deltaSeconds, frame);
+    const palm = mode === 'miniature' && leftRing.active ? xr.trackedPalm('left') : null;
+    if (palm) {
+      camera.getWorldPosition(travelEye);
+      const at = palmRoom.update(
+        palm.position,
+        travelEye,
+        yawFromMatrix(camera.matrixWorld.elements),
+        xr.indexFingertips().right,
+        walkable,
+        colliders,
+        (x, z) => locomotion.miniatureLanding(travelEye, x, z) !== null,
+      );
+      if (at) {
+        locomotion.jumpFromMiniature(travelEye, at);
+        xr.updateHands(0);
+        palmRoom.hide();
+      }
+    } else palmRoom.hide();
   } else {
     const pose = floor?.encounter.tablePose;
     const encounter = floor?.encounter;
@@ -4763,7 +4817,9 @@ function updateFrame(time: number, frame?: XRFrame): void {
   ui?.setHandTracking(xr.presenting && xr.handTrackingActive(), camera);
   const hands = xr.presenting && !busy() ? xr.indexFingertips() : null;
   const glyphPalm =
-    hands && (flow.phase === 'explore' || flow.phase === 'combat') ? xr.trackedPalm('left') : null;
+    hands && !palmRoom.root.visible && (flow.phase === 'explore' || flow.phase === 'combat')
+      ? xr.trackedPalm('left')
+      : null;
   if (glyphPalm) camera.getWorldPosition(handMenuEye);
   if (handMenu.update(glyphPalm, hands?.right ?? null, handMenuEye)) {
     const ray = xr.rays().right;

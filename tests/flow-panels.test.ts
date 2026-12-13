@@ -403,19 +403,29 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
     for (const level of ['off', 'low', 'medium', 'high']) {
       expect(ids).toContain(`settings-foveation-${level}`);
     }
+    for (const movement of ['stick', 'tilt', 'point', 'miniature']) {
+      expect(ids).toContain(`settings-handMovement-${movement}`);
+    }
     expect(tableDistanceCell(1.1)).toBe('tableDistance-11');
     expect(selected()).toEqual(
       expect.arrayContaining(['settings-tableDistance-11', 'settings-foveation-medium']),
     );
+    expect(selected()).toContain('settings-handMovement-stick');
 
     expect(ui.activate('settings-tableDistance-13')).toBe(true);
     expect(stored.tableDistance).toBe(1.3);
     expect(ui.activate('settings-foveation-high')).toBe(true);
     expect(stored.foveation).toBe('high');
+    expect(ui.activate('settings-handMovement-point')).toBe(true);
+    expect(stored.handMovement).toBe('point');
     expect(stored.tableDistance).toBe(1.3);
     expect(stored.masterVolume).toBe(DEFAULT_SETTINGS.masterVolume);
     expect(selected()).toEqual(
-      expect.arrayContaining(['settings-tableDistance-13', 'settings-foveation-high']),
+      expect.arrayContaining([
+        'settings-tableDistance-13',
+        'settings-foveation-high',
+        'settings-handMovement-point',
+      ]),
     );
     expect(selected()).not.toContain('settings-tableDistance-11');
     ui.dispose();

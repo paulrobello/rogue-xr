@@ -37,6 +37,96 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     ))
   )
     return;
+  const travel = await ev(async () => {
+    const p = window.__xrEmu;
+    const { rig, world } = p.ctx();
+    const { left, right } = p.device.hands;
+    const y = p.device.position.y;
+    const pin = (hand, x, z) =>
+      hand.setPin({ anchor: 'wrist', target: [x, y - 0.16, z], wristRotation: [0, 0, 0, 1] });
+    left.poseId = right.poseId = 'open';
+    pin(left, -0.12, -0.32);
+    pin(right, 0.12, -0.32);
+    await p.frames(8);
+    const visible = ['left', 'right'].every(
+      (side) => world.getObjectByName(`travel-ring-${side}`)?.visible,
+    );
+    const start = rig.position.clone();
+    const yaw = rig.rotation.y;
+    left.poseId = right.poseId = 'pinch-middle';
+    await p.frames(5);
+    pin(left, -0.12, -0.4);
+    pin(right, 0.2, -0.32);
+    await p.frames(8);
+    return { visible, distance: start.distanceTo(rig.position), turn: yaw - rig.rotation.y };
+  });
+  record(
+    'travel-rings',
+    travel.visible && travel.distance > 0.01 && Math.abs(travel.turn - Math.PI / 6) < 0.01,
+    travel,
+  );
+  await shot('travel-rings');
+  const ringDrift = await ev(async () => {
+    const p = window.__xrEmu;
+    const { rig } = p.ctx();
+    for (const hand of Object.values(p.device.hands)) {
+      hand.poseId = 'default';
+      hand.setPin(null);
+    }
+    await p.frames(4);
+    const start = rig.position.clone();
+    await p.frames(6);
+    return start.distanceTo(rig.position);
+  });
+  record('ring-release', ringDrift < 0.001, ringDrift);
+  for (const mode of ['tilt', 'point', 'miniature']) {
+    const result = await ev(async (choice) => {
+      const p = window.__xrEmu;
+      const { ui, camera, rig, world } = p.ctx();
+      const { left, right } = p.device.hands;
+      ui.openMenu(camera);
+      ui.activate('menu-settings');
+      if (!ui.activate(`settings-handMovement-${choice}`)) throw Error(choice);
+      await p.frames(3);
+      const hidden = !world.getObjectByName('travel-ring-left').visible;
+      ui.closeMenu();
+      left.poseId = 'open';
+      const angle = choice === 'tilt' ? -0.35 : 0;
+      left.setPin({
+        anchor: 'wrist',
+        target: [-0.08, p.device.position.y - 0.22, -0.31],
+        wristRotation: [Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)],
+      });
+      await p.frames(5);
+      const start = rig.position.clone();
+      left.poseId = 'pinch-middle';
+      if (choice === 'point') left.setFingerPose('index', 'point');
+      await p.frames(5);
+      if (choice === 'miniature') {
+        const room = world.getObjectByName('palm-room');
+        if (!room.visible) throw Error('missing palm map');
+        const target = rig.worldToLocal(room.position.clone());
+        for (const height of [0.06, 0.003]) {
+          right.setPin({
+            anchor: 'index-tip',
+            target: [target.x + 0.008, target.y + height, target.z + 0.018],
+          });
+          await p.frames(5);
+        }
+      }
+      return { hidden, distance: rig.position.distanceTo(start) };
+    }, mode);
+    record(`ring-${mode}`, result.hidden && result.distance > 0.01, result);
+    if (mode === 'miniature') await shot('palm-room');
+    await ev(async () => {
+      const p = window.__xrEmu;
+      for (const hand of Object.values(p.device.hands)) {
+        hand.poseId = 'default';
+        hand.setPin(null);
+      }
+      await p.frames(4);
+    });
+  }
   const glyphVisible = await ev(async () => {
     const p = window.__xrEmu;
     const { rig, world } = p.ctx();
@@ -49,6 +139,8 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
       target: [-0.16, y - 0.23, -0.36],
       wristRotation: [Math.SQRT1_2, 0, 0, Math.SQRT1_2],
     });
+    // The glyph can still be visible at the previous pose until the next XR frame.
+    await p.frames(4);
     for (let i = 0; i < 120 && !glyph.visible; i++) await p.frames(1);
     if (!glyph.visible) throw Error('Wrist glyph is hidden');
     for (const depth of [0.05, 0.002, 0.06]) {

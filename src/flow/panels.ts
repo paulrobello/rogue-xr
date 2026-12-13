@@ -30,6 +30,8 @@ import { questPerfStageEnd, questPerfStageStart } from '../perf/stages.ts';
 import {
   FOVEATION_CHOICES,
   type FoveationChoice,
+  HAND_MOVEMENT_CHOICES,
+  type HandMovement,
   MINIMAP_PLACEMENT_LIMIT,
   MINIMAP_ZOOMS,
   type Settings,
@@ -175,6 +177,12 @@ const FOVEATION_LABEL: Readonly<Record<FoveationChoice, string>> = {
   low: 'Low',
   medium: 'Medium',
   high: 'High',
+};
+const HAND_MOVEMENT_LABEL: Readonly<Record<HandMovement, string>> = {
+  stick: 'Stick',
+  tilt: 'Tilt',
+  point: 'Point',
+  miniature: 'Map',
 };
 
 const ROW = 0.07;
@@ -1651,6 +1659,7 @@ export class FlowUi {
           teleportEnabled: !cur.teleportEnabled,
         })),
         ...this.choiceRows(),
+        { id: 'rings-hint', label: 'Thumb + middle finger · Left to move · Right to turn' },
         ...(inRun && this.deps.perfTrace ? [this.perfTraceToggle(this.deps.perfTrace)] : []),
         {
           id: 'minimap',
@@ -1808,8 +1817,9 @@ export class FlowUi {
   }
 
   /**
-   * The rows of choices the settings and the in-run menu share: table distance, foveation and the
-   * frame-rate counter. The chosen one is drawn selected; picking another saves it at once.
+   * The rows of choices the settings and the in-run menu share: table distance, foveation, hand
+   * movement and the frame-rate counter. The chosen one is drawn selected; picking another saves it
+   * at once.
    */
   private choiceRows(): MenuRow[] {
     const choose = (change: Partial<Settings>): void => {
@@ -1846,6 +1856,14 @@ export class FlowUi {
         })),
       ],
       [
+        { id: 'handMovement-label', label: 'Travel rings', weight: 2 },
+        ...HAND_MOVEMENT_CHOICES.map((movement) => ({
+          id: `handMovement-${movement}`,
+          label: HAND_MOVEMENT_LABEL[movement],
+          onSelect: () => choose({ handMovement: movement }),
+        })),
+      ],
+      [
         { id: 'fpsCounter-label', label: 'FPS counter', weight: 2 },
         { id: 'fpsCounter-off', label: 'Off', onSelect: () => choose({ fpsCounter: false }) },
         { id: 'fpsCounter-on', label: 'On', onSelect: () => choose({ fpsCounter: true }) },
@@ -1859,6 +1877,7 @@ export class FlowUi {
     return [
       tableDistanceCell(s.tableDistance),
       `foveation-${s.foveation}`,
+      `handMovement-${s.handMovement}`,
       `fpsCounter-${s.fpsCounter ? 'on' : 'off'}`,
     ];
   }

@@ -1,0 +1,132 @@
+import * as THREE from 'three';
+import { PALETTE } from '../palette.ts';
+import type { HandMovement } from '../persist/db.ts';
+import type { Vec2 } from './locomotion.ts';
+
+type Side = 'left' | 'right';
+const idle: Vec2 = [0, 0];
+const axis = new THREE.Vector3(0, 0, 1);
+const up = new THREE.Vector3(0, 1, 0);
+
+export class TravelRing {
+  readonly root = new THREE.Group();
+  private readonly gem = new THREE.MeshBasicMaterial({ toneMapped: false });
+  private readonly seal = new THREE.Group();
+  private readonly center = new THREE.Vector3();
+  private readonly direction = new THREE.Vector3();
+  private readonly normal = new THREE.Vector3();
+  private readonly inverse = new THREE.Quaternion();
+  private armed = false;
+  active = false;
+
+  constructor(private readonly side: Side) {
+    this.root.name = `travel-ring-${side}`;
+    this.root.visible = false;
+    const brass = new THREE.MeshStandardMaterial({
+      color: PALETTE.brass,
+      metalness: 0.62,
+      roughness: 0.28,
+      emissive: PALETTE.brassDark,
+      emissiveIntensity: 0.45,
+    });
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0023, 8, 28), brass);
+    const inlay = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0008, 6, 28), this.gem);
+    const stone = new THREE.Mesh(new THREE.OctahedronGeometry(0.006), this.gem);
+    stone.position.y = 0.014;
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0013, 6, 8), brass);
+    bezel.position.y = 0.014;
+    bezel.rotation.x = Math.PI / 2;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.001, 6, 32), this.gem);
+    const glyph = new THREE.Mesh(new THREE.RingGeometry(0.006, 0.009, 4), this.gem);
+    const ticks = new THREE.Mesh(new THREE.RingGeometry(0.016, 0.018, 8), brass);
+    this.seal.add(rim, glyph, ticks);
+    this.root.add(band, inlay, bezel, stone, this.seal);
+  }
+
+  reset(): void {
+    this.active = this.armed = this.root.visible = false;
+  }
+
+  // Joint positions are rig-local so walking and turning never displace a held stick.
+  sample(
+    hand: THREE.XRHandSpace | null,
+    mode: HandMovement,
+    headYaw: number,
+    offset: number,
+  ): Vec2 {
+    const j = hand?.joints;
+    const thumb = j?.['thumb-tip'];
+    const middle = j?.['middle-finger-tip'];
+    const index = j?.['index-finger-tip'];
+    const base = j?.['middle-finger-phalanx-proximal'];
+    const next = j?.['middle-finger-phalanx-intermediate'];
+    const knuckle = j?.['index-finger-phalanx-proximal'];
+    const wrist = j?.wrist;
+    if (
+      !thumb?.visible ||
+      !middle?.visible ||
+      !index?.visible ||
+      !base?.visible ||
+      !next?.visible ||
+      !knuckle?.visible ||
+      !wrist?.visible
+    ) {
+      this.reset();
+      return idle;
+    }
+    this.root.visible = true;
+    this.root.position.lerpVectors(base.position, next.position, 0.4);
+    this.root.position.x += offset;
+    this.direction.subVectors(next.position, base.position).normalize();
+    this.root.quaternion.setFromUnitVectors(axis, this.direction);
+    this.normal.copy(up).applyQuaternion(wrist.quaternion);
+    const local = this.direction
+      .copy(this.normal)
+      .applyQuaternion(this.inverse.copy(this.root.quaternion).invert());
+    this.root.rotateZ(Math.atan2(-local.x, local.y));
+
+    const gap = middle.position.distanceTo(thumb.position);
+    if (gap > 0.035) {
+      this.active = false;
+      this.armed = true;
+    } else if (index.position.distanceTo(thumb.position) < 0.029) {
+      this.active = this.armed = false;
+    } else if (this.armed && gap < 0.022) {
+      this.center.copy(wrist.position);
+      this.armed = false;
+      this.active = true;
+    }
+    this.gem.color.set(
+      this.active
+        ? this.side === 'left'
+          ? '#63fff1'
+          : '#ffce55'
+        : this.side === 'left'
+          ? '#197a80'
+          : PALETTE.ruby,
+    );
+    this.seal.visible = this.active;
+    if (!this.active) return idle;
+    // The band disappears behind the knuckle when the middle finger curls.
+    this.inverse.copy(this.root.quaternion).invert();
+    this.seal.position.subVectors(base.position, this.root.position);
+    this.seal.position.x += offset;
+    this.seal.position.addScaledVector(this.normal, 0.036).applyQuaternion(this.inverse);
+    this.seal.quaternion.copy(this.inverse).multiply(wrist.quaternion);
+    this.seal.rotateX(-Math.PI / 3);
+    const v = this.direction;
+    if (this.side === 'right' || mode === 'stick') {
+      v.subVectors(wrist.position, this.center).multiplyScalar(1 / 0.09);
+    } else if (mode === 'tilt') {
+      if (this.normal.y < 0.5) return idle;
+      v.copy(this.normal).multiplyScalar(2);
+    } else if (mode === 'point') {
+      v.subVectors(index.position, knuckle.position).normalize();
+      if (Math.abs(v.y) > 0.94) return idle;
+      v.y = 0;
+      v.normalize();
+    } else return idle;
+    v.applyAxisAngle(up, -headYaw);
+    return [v.x, this.side === 'right' ? 0 : -v.z];
+  }
+}

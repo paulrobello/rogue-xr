@@ -31,6 +31,7 @@ interface TrackedSource {
   aim(hit: number | null, visible: boolean): void;
   readonly input: XRInputSource | null;
   readonly visual: StandardHand;
+  readonly hand: THREE.XRHandSpace;
   readonly indexFingertip: THREE.Vector3 | null;
   readonly palm: TrackedPalm | null;
   readonly grip: THREE.Object3D | null;
@@ -58,7 +59,8 @@ export interface XrRig {
   exit(): Promise<void>;
   readonly presenting: boolean;
   handTrackingActive(side?: Side): boolean;
-  update(deltaSeconds: number, frame?: XRFrame): void;
+  updateViewer(frame?: XRFrame): void;
+  updateHands(deltaSeconds: number, frame?: XRFrame): void;
   sticks(): XrSticks;
   /** Whether gamepad button `index` of the `side` controller is down (false while untracked). */
   buttonPressed(side: Side, index: number): boolean;
@@ -69,6 +71,7 @@ export interface XrRig {
   /** Tracked index fingertips in world space. A controller has no physical fingertip. */
   indexFingertips(): HandPair<THREE.Vector3>;
   pinchGrip(side: Side): THREE.Object3D | null;
+  trackedHand(side: Side): THREE.XRHandSpace | null;
   trackedPalm(side: Side): TrackedPalm | null;
   /** Draws in-world boards against nearer hands in the same pass. */
   renderBoards(boards: THREE.Scene): void;
@@ -240,6 +243,7 @@ export function createXrRig(
         palm.position.copy(visual.palmPosition).add(offset.world);
         return palm;
       },
+      hand,
       assetReady: visual.assetReady,
       visual,
       get pinch() {
@@ -273,10 +277,12 @@ export function createXrRig(
     },
     handTrackingActive: (side) =>
       sources.some(({ input }) => input?.hand && (!side || input.handedness === side)),
-    update(deltaSeconds, frame) {
+    updateViewer(frame) {
       if (!session.presenting) return;
       const pose = session.update(frame);
       if (pose) applyViewerPose(camera, pose);
+    },
+    updateHands(deltaSeconds, frame) {
       for (const source of sources) source.update(deltaSeconds);
       if (calibration && frame) {
         const reference = renderer.xr.getReferenceSpace();
@@ -301,6 +307,10 @@ export function createXrRig(
       byHand(sources, (source) => (source.input?.hand && !source.grip ? null : source.ray)),
     indexFingertips: () => byHand<THREE.Vector3>(sources, (source) => source.indexFingertip),
     pinchGrip: (side) => sources.find((source) => source.input?.handedness === side)?.pinch ?? null,
+    trackedHand: (side) =>
+      sources.find(
+        (s) => s.input?.handedness === side && s.input.hand && s.hand.visible && s.ray.visible,
+      )?.hand ?? null,
     trackedPalm: (side) =>
       sources.find((source) => source.input?.handedness === side)?.palm ?? null,
     async warmBoardShaders(boards) {

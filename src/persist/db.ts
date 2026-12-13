@@ -5,6 +5,13 @@ export const DB_NAME = 'rogue-xr';
 
 export type TurnMode = 'snap' | 'smooth';
 
+export const HAND_MOVEMENT_CHOICES = ['stick', 'tilt', 'point', 'miniature'] as const;
+export type HandMovement = (typeof HAND_MOVEMENT_CHOICES)[number];
+
+export function isHandMovement(value: unknown): value is HandMovement {
+  return (HAND_MOVEMENT_CHOICES as readonly unknown[]).includes(value);
+}
+
 export const MINIMAP_ZOOMS = [0.25, 0.5, 0.75, 1] as const;
 export type MinimapZoom = (typeof MINIMAP_ZOOMS)[number];
 export const MINIMAP_PLACEMENT_LIMIT = 1.8;
@@ -34,6 +41,7 @@ function tableDistanceChoice(value: unknown): number | null {
 
 export interface Settings {
   turnMode: TurnMode;
+  handMovement: HandMovement;
   snapDegrees: number;
   vignette: boolean;
   vignetteStrength: number;
@@ -59,6 +67,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   turnMode: 'snap',
+  handMovement: 'stick',
   snapDegrees: 30,
   vignette: true,
   vignetteStrength: 0.6,
@@ -137,6 +146,7 @@ export function validateSettings(raw: unknown): Settings {
   const r = isRecord(raw) ? raw : {};
   return {
     turnMode: r.turnMode === 'snap' || r.turnMode === 'smooth' ? r.turnMode : d.turnMode,
+    handMovement: isHandMovement(r.handMovement) ? r.handMovement : d.handMovement,
     snapDegrees: pickNum(r.snapDegrees, d.snapDegrees, 5, 180),
     vignette: pickBool(r.vignette, d.vignette),
     vignetteStrength: pickNum(r.vignetteStrength, d.vignetteStrength, 0, 1),

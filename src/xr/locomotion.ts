@@ -708,6 +708,29 @@ export class Locomotion {
     this.rig.updateMatrixWorld(true);
   }
 
+  miniatureLanding(eye: THREE.Vector3, x: number, z: number): Vec3 | null {
+    if (Math.hypot(x - eye.x, z - eye.z) > DEFAULT_TELEPORT.maxRange) return null;
+    if (
+      validateLanding([x, z], {
+        walkable: this.walkable,
+        colliders: this.colliders,
+        floorY: this.floorY,
+        surfaceHeight: this.surfaceHeight,
+      }) !== 'ok'
+    )
+      return null;
+    const y = this.surfaceHeight?.(x, z) ?? this.floorY;
+    const from: Vec3 = [eye.x, eye.y, eye.z];
+    const to: Vec3 = [x, y + 0.1, z];
+    if (this.colliders.some((box) => segmentBoxHit(from, to, box) !== null)) return null;
+    return [x, y, z];
+  }
+
+  jumpFromMiniature(eye: THREE.Vector3, point: Vec2): void {
+    const landing = this.miniatureLanding(eye, ...point);
+    if (landing) this.land(landing, [eye.x, eye.z]);
+  }
+
   /** Holds or commits the teleport aim. Returns true on the frame a jump lands. */
   private updateTeleport(aim: TeleportAim | null, headXZ: Vec2): boolean {
     if (aim) {
@@ -726,17 +749,20 @@ export class Locomotion {
     }
     const landing = this.preview?.valid ? this.preview.landing : null;
     this.preview = null;
-    if (landing) {
-      this.rig.position.x += landing[0] - headXZ[0];
-      this.rig.position.z += landing[2] - headXZ[1];
-      this.setGroundOffset(landing[1] - this.floorY);
-      if (this.surfaceHeight?.(landing[0], landing[2]) != null) {
-        this.landedOn = [landing[0], this.groundOffset, landing[2]];
-      }
-      // The jump shows as a vignette pulse that fades on the normal release ramp.
-      this.strength = DEFAULT_VIGNETTE.maxStrength;
-      return true;
+    if (!landing) return false;
+    this.land(landing, headXZ);
+    return true;
+  }
+
+  private land(landing: Vec3, headXZ: Vec2): void {
+    this.rig.position.x += landing[0] - headXZ[0];
+    this.rig.position.z += landing[2] - headXZ[1];
+    this.setGroundOffset(landing[1] - this.floorY);
+    if (this.surfaceHeight?.(landing[0], landing[2]) != null) {
+      this.landedOn = [landing[0], this.groundOffset, landing[2]];
     }
-    return false;
+    // The jump shows as a vignette pulse that fades on the normal release ramp.
+    this.strength = DEFAULT_VIGNETTE.maxStrength;
+    this.rig.updateMatrixWorld(true);
   }
 }

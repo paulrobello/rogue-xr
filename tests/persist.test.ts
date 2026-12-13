@@ -9,6 +9,7 @@ import {
   FOVEATION_CHOICES,
   getRun,
   getWorkshop,
+  HAND_MOVEMENT_CHOICES,
   loadSettings,
   MIGRATIONS,
   type Migration,
@@ -289,6 +290,32 @@ describe('table distance and foveation settings (F3, F4)', () => {
     const stored = await loadSettings(second);
     expect(stored.tableDistance).toBe(1.3);
     expect(stored.foveation).toBe('high');
+    closeDb(second);
+  });
+});
+
+describe('hand movement setting', () => {
+  it('defaults to stick and accepts each offered movement mode', () => {
+    expect(DEFAULT_SETTINGS.handMovement).toBe('stick');
+    expect(HAND_MOVEMENT_CHOICES).toEqual(['stick', 'tilt', 'point', 'miniature']);
+    for (const handMovement of HAND_MOVEMENT_CHOICES) {
+      expect(validateSettings({ handMovement }).handMovement).toBe(handMovement);
+    }
+  });
+
+  it('repairs an invalid hand movement mode to stick', () => {
+    for (const handMovement of ['thumbstick', '', 1, null, true]) {
+      expect(validateSettings({ handMovement }).handMovement).toBe('stick');
+    }
+  });
+
+  it('persists a selected hand movement mode across a reopen', async () => {
+    const factory = new IDBFactory();
+    const first = await openDb(factory);
+    await saveSettings(first, { ...DEFAULT_SETTINGS, handMovement: 'miniature' });
+    closeDb(first);
+    const second = await openDb(factory);
+    expect((await loadSettings(second)).handMovement).toBe('miniature');
     closeDb(second);
   });
 });
