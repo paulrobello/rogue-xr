@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { FloorPlan, PlacedRoom } from '../floor/generate.ts';
 import { stoneRoomsFor } from '../floor/stone-rooms.ts';
 import { wallSpanIsExposed } from '../floor/wall-exposure.ts';
+import { fitLancetFrame, type LancetProfile, SINGLE_LANCETS } from './lancet-frame.ts';
 import { roomStyleFor } from './room-styles.ts';
 import type { WindowKeySite } from './window-light.ts';
 
@@ -11,24 +12,19 @@ export interface WindowBay {
   readonly z: number;
 }
 
-interface Bay extends WindowBay {
-  readonly halfWidth: number;
-  readonly sill: number;
-  readonly spring: number;
-  readonly apex: number;
-}
+type Bay = WindowBay & LancetProfile;
 
 function bays(room: PlacedRoom): Bay[] {
-  const definitions =
-    room.templateId === 'hall'
-      ? { xs: [2.6], z: -5, halfWidth: 0.6, sill: 1.4, spring: 2.55 }
-      : room.templateId === 'study'
-        ? { xs: [0], z: -4, halfWidth: 0.6, sill: 1.4, spring: 2.55 }
-        : room.templateId === 'guardian-vault'
-          ? { xs: [-2.6, 0, 2.6], z: -6, halfWidth: 0.55, sill: 1.7, spring: 3.1 }
-          : null;
-  if (!definitions) return [];
-  const { xs, z, halfWidth, sill, spring } = definitions;
+  if (room.templateId === 'study' || room.templateId === 'hall') {
+    const frame = SINGLE_LANCETS[room.templateId];
+    return [{ room: room.index, ...frame, apex: frame.spring + Math.sqrt(3) * frame.halfWidth }];
+  }
+  if (room.templateId !== 'guardian-vault') return [];
+  const xs = [-2.6, 0, 2.6],
+    z = -6,
+    halfWidth = 0.55,
+    sill = 1.7,
+    spring = 3.1;
   return xs.map((x) => ({
     room: room.index,
     x,
@@ -233,6 +229,8 @@ export function dressWindowBays(
       const part = geometry.clone();
       part.setIndex(indices);
       part.clearGroups();
+      if (placed.templateId !== 'guardian-vault' && node.material.name.endsWith('_walnut'))
+        fitLancetFrame(part, allBays[i]);
       const mesh = new THREE.Mesh(part, node.material);
       mesh.name = `window-part-${node.name}`;
       mesh.matrixAutoUpdate = false;

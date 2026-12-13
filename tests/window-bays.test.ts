@@ -1,7 +1,10 @@
+// @vitest-environment node
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { FloorPlan, PlacedRoom } from '../src/floor/generate.ts';
 import { dressWindowBays, exposedWindowBays } from '../src/world/window-bays.ts';
+import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
 function room(
   index: number,
@@ -26,6 +29,49 @@ function plan(rooms: PlacedRoom[]): FloorPlan {
 }
 
 describe('window bays', () => {
+  it.each([
+    ['study', 0, -4],
+    ['hall', 2.6, -5],
+  ] as const)(
+    'fits the %s walnut frame to both curves of the shipped glass',
+    async (id, center, wall) => {
+      const bytes = Uint8Array.from(await readFile(`public/assets/rooms/${id}/${id}.glb`));
+      const { scene } = await nodeGeometryLoader().parseAsync(bytes.buffer, '');
+      const model = scene.clone(true);
+      const cleanup = dressWindowBays(
+        model,
+        { ...plan([room(0, id, [0, 0])]), seed: 'DNGS80EC' },
+        0,
+        1,
+      );
+      const bay = model.getObjectByName('window-bay-0');
+      if (!bay) throw new Error(`Missing ${id} window`);
+      model.updateMatrixWorld(true);
+      const ray = new THREE.Raycaster();
+      const hit = (x: number, y: number) => {
+        ray.set(new THREE.Vector3(center + x, y, wall + 0.5), new THREE.Vector3(0, 0, -1));
+        return ray.intersectObject(bay, true)[0];
+      };
+      for (const side of [-1, 1]) {
+        for (const y of [1.8, 2.53, 2.68, 2.94, 3.12, 3.36, 3.52]) {
+          const rise = Math.max(0, y - 2.55);
+          const edge = Math.sqrt(1.2 ** 2 - rise ** 2) - 0.6;
+          const wood = hit(side * (edge + 0.05), y);
+          expect(wood?.point.z, `frame at height ${y}`).toBeCloseTo(wall + 0.08, 4);
+          expect(wood?.uv?.toArray().every(Number.isFinite)).toBe(true);
+          expect(wood?.uv1?.toArray().every(Number.isFinite)).toBe(true);
+          expect(hit(side * (edge - 0.025), y)?.point.z).toBeCloseTo(wall + 0.01, 4);
+        }
+        expect(hit(side * 0.49, 3.65)).toBeUndefined();
+        expect(hit(side * 0.66, 3.4)?.point.z).not.toBeCloseTo(wall + 0.08, 4);
+      }
+      expect(hit(0.01, 3.64)?.point.z).toBeCloseTo(wall + 0.08, 4);
+      expect(hit(0.2, 1.35)?.point.z).toBeCloseTo(wall + 0.26, 4);
+      cleanup();
+      expect(model.getObjectByName('window-bay-0')).toBeUndefined();
+    },
+  );
+
   it('blocks partial shared wall overlaps without a doorway, including rotated rooms', () => {
     const north = plan([room(0, 'hall', [0, 0]), room(1, 'corridor', [3, -9])]);
     expect(exposedWindowBays(north, 1)).toEqual([]);

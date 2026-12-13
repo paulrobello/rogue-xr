@@ -9,6 +9,7 @@ import {
   HALL_CANDLE_NICHES,
   removeHallCandleNiches,
 } from './fireplace.ts';
+import { JAMB_WIDTH, SINGLE_LANCETS } from './lancet-frame.ts';
 import { closeLanternRoofs } from './lantern-roofs.ts';
 import {
   configureLightmapTexture,
@@ -284,25 +285,34 @@ function seatBakedWalls(scene: THREE.Object3D, template: RoomTemplate): void {
     scene.getObjectByName(`door-plug-${door.id}`)?.traverse(seatWall);
 }
 
-/** Baked wallpaper underneath a removed niche retains its enclosure shadow in UV1. */
-function repairHallNicheIrradiance(scene: THREE.Object3D, material: THREE.MeshStandardMaterial) {
+/** Interpolate nearby wall light over the baked shadows of removed niches and square headers. */
+function repairWallpaperIrradiance(
+  scene: THREE.Object3D,
+  material: THREE.MeshStandardMaterial,
+  id: 'hall' | 'study',
+  glazed: boolean,
+) {
   const wallpaper: THREE.Mesh[] = [];
-  scene.getObjectByName('hall')?.traverse((node) => {
+  scene.getObjectByName(id)?.traverse((node) => {
     if (node instanceof THREE.Mesh && node.material === material) wallpaper.push(node);
   });
   scene.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
   const number = (value: number) => value.toFixed(6);
-  // The removed enclosure occluded the adjacent torchere beyond the physical niche bounds.
-  const sampleLow = 1.24;
-  const sampleHigh = 3.48;
-  const patches = HALL_CANDLE_NICHES.flatMap(([x, z]) => {
-    const northSouth = Math.abs(z) === 5;
+  const frame = SINGLE_LANCETS[id];
+  const sites: { x: number; z: number; arch: boolean }[] =
+    id === 'hall' ? HALL_CANDLE_NICHES.map(([x, z]) => ({ x, z, arch: false })) : [];
+  if (glazed) sites.push({ x: frame.x, z: frame.z, arch: true });
+  const patches = sites.flatMap(({ x, z, arch }) => {
+    const sampleLow = arch ? frame.spring : 1.24;
+    // The hall frieze shades the wallpaper behind it from 3.44 m up.
+    const sampleHigh = arch && id === 'hall' ? 3.32 : 3.48;
+    const northSouth = arch || Math.abs(z) === 5;
     // The north niche is between the central doorway and stained glass. Wider rays hit
     // their openings instead of a continuous wallpaper island, dropping the patch.
     const betweenOpenings = northSouth && z < 0;
-    const sampleSpan = betweenOpenings ? 0.76 : 1.14;
-    const fullBlend = betweenOpenings ? 0.57 : 0.73;
+    const sampleSpan = arch ? 0.93 : betweenOpenings ? 0.76 : 1.14;
+    const fullBlend = arch ? 0.79 : betweenOpenings ? 0.57 : 0.73;
     const inward = new THREE.Vector3(
       northSouth ? 0 : -Math.sign(x),
       0,
@@ -325,21 +335,30 @@ function repairHallNicheIrradiance(scene: THREE.Object3D, material: THREE.MeshSt
     const [leftLow, leftHigh, rightLow, rightHigh] = corners.map(
       (uv) => `vec2(${number(uv.x)}, ${number(uv.y)})`,
     );
+    const vertical = arch
+      ? `smoothstep(${number(frame.spring)}, 2.90, y) * (1.0 - smoothstep(3.74, 3.91, y))`
+      : 'smoothstep(1.24, 1.44, y) * (1.0 - smoothstep(3.12, 3.48, y))';
+    // Leave a narrow contact shadow around the new curved outer edge.
+    const contact = arch
+      ? `
+        float radius = length(vec2(abs(along) + ${number(frame.halfWidth)}, y - ${number(frame.spring)}));
+        wallLight *= mix(0.52, 1.0, smoothstep(0.0, 0.085, radius - ${number(2 * frame.halfWidth + JAMB_WIDTH)}));`
+      : '';
     const horizontal = northSouth ? 'x' : 'z';
     const depth = northSouth ? 'z' : 'x';
     return [
       `{
-      float along = vNichePosition.${horizontal} - (${number(along)});
-      float edge = abs(vNichePosition.${depth} - (${number(fixed)}));
-      float y = vNichePosition.y;
+      float along = vWallPosition.${horizontal} - (${number(along)});
+      float edge = abs(vWallPosition.${depth} - (${number(fixed)}));
+      float y = vWallPosition.y;
       float blend = (1.0 - smoothstep(${number(fullBlend)}, ${number(sampleSpan)}, abs(along)))
-        * smoothstep(${number(sampleLow)}, 1.44, y) * (1.0 - smoothstep(3.12, ${number(sampleHigh)}, y));
+        * ${vertical};
       blend *= 1.0 - smoothstep(0.0, 0.06, edge);
       if (blend > 0.0) {
         float height = clamp((y - ${number(sampleLow)}) / ${number(sampleHigh - sampleLow)}, 0.0, 1.0);
         vec3 leftLight = texture2D(lightMap, mix(${leftLow}, ${leftHigh}, height)).rgb;
         vec3 rightLight = texture2D(lightMap, mix(${rightLow}, ${rightHigh}, height)).rgb;
-        vec3 wallLight = mix(leftLight, rightLight, clamp((along + ${number(sampleSpan)}) / ${number(sampleSpan * 2)}, 0.0, 1.0));
+        vec3 wallLight = mix(leftLight, rightLight, clamp((along + ${number(sampleSpan)}) / ${number(sampleSpan * 2)}, 0.0, 1.0));${contact}
         lightMapIrradiance = mix(lightMapIrradiance, wallLight * lightMapIntensity, blend);
       }
     }`,
@@ -347,14 +366,14 @@ function repairHallNicheIrradiance(scene: THREE.Object3D, material: THREE.MeshSt
   });
   if (!patches.length) return;
   const baked = material.onBeforeCompile;
-  material.customProgramCacheKey = () => `baked-hall-niche:${patches.join('')}`;
+  material.customProgramCacheKey = () => `baked-wall-repair:${patches.join('')}`;
   material.onBeforeCompile = (shader, renderer) => {
     baked(shader, renderer);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vNichePosition;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNichePosition = position;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWallPosition;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWallPosition = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vNichePosition;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWallPosition;')
       .replace(
         '#include <lights_fragment_maps>',
         THREE.ShaderChunk.lights_fragment_maps.replace(
@@ -457,10 +476,11 @@ export async function loadStudyAsset(options: {
     });
   }
   // After the lightmap binding, which wants uv1 on every mesh: the fire is unlit.
-  if (id === 'hall') {
-    removeHallCandleNiches(gltf.scene);
-    const wallpaper = slots.get('hall_wallpaper');
-    if (wallpaper) repairHallNicheIrradiance(gltf.scene, wallpaper);
+  if (id === 'hall') removeHallCandleNiches(gltf.scene);
+  if (id === 'hall' || id === 'study') {
+    const wallpaper = slots.get(`${id}_wallpaper`);
+    if (wallpaper)
+      repairWallpaperIrradiance(gltf.scene, wallpaper, id, slots.has(`${id}_stained-glass`));
   }
   const fire = dressFireplace(id, gltf.scene, flameSlot, options.reducedMotion ?? false);
   const candles =

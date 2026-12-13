@@ -57,3 +57,7 @@ The first four clips on the local [audio audition page](http://localhost:4260/au
 Compare the [worn paving and coffered ceilings](verification/quest-1212-stone-surfaces.jpg) in Upper Works rooms 3 and 13. Look across the pavers toward the torches and up at the brass inlays. In Conservatory room 9 the skylight should still illuminate the optics puzzle. The relief uses the existing stone surfaces and a shared 512 px carving map. A missing carving map restores the original tiled ceiling.
 
 In Lower Works room 7, compare the [two guardian phases](verification/quest-1212-grand-escapement.jpg). The first two pairs use matching inspection cameras with the HUD hidden. The last pair shows normal desktop framing. The [opening sequence](verification/quest-1212-escapement-opening.jpg) follows the side panels behind the shoulders and shows the brighter wheel behind the doors. Once the case opens, it should stay open through later attacks and freezes. The original clip durations, combat rules and headset tracking are unchanged.
+
+### Pointed window frames
+
+The [window comparisons](verification/quest-1212-lancets.jpg) show the walnut trim following the stained glass in Lower Works rooms 6, 13 and 18. Check the upper corners from the side as well as through the curtains. The wallpaper should meet the curved frame without a dark rectangular outline. On `MAPTEST2`, the shared wall in room 0 stays closed and the window in room 12 still casts the key clue.
