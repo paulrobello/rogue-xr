@@ -3590,10 +3590,10 @@ export class CombatSession {
       const yaw = -this.pose.yaw * DEG;
       const up = new THREE.Vector3(0, 1, 0);
       // Place once in the seat frame so a reach or glance never moves the target.
-      this.floatingFan.position.set(-0.19, -0.15, -0.48).applyAxisAngle(up, yaw).add(eye);
+      this.floatingFan.position.set(-0.33, -0.15, -0.48).applyAxisAngle(up, yaw).add(eye);
       this.floatingFan.rotation.set(-0.14, yaw + 0.25, 0, 'YXZ');
       this.fan.attachFloating(this.floatingFan);
-      this.endButton.position.set(0.22, -0.125, -0.445).applyAxisAngle(up, yaw).add(eye);
+      this.endButton.position.set(0.38, -0.125, -0.445).applyAxisAngle(up, yaw).add(eye);
       this.endButton.scale.setScalar(0.53);
     } else if (was?.trackedHand && !next?.trackedHand) {
       this.hudMoved = true;

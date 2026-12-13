@@ -149,6 +149,14 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   });
   record('pinch-hover', hoveredUid === card.uid, { hoveredUid, card });
   await shot('hand-fan');
+  for (const degrees of [20, -20, 0]) {
+    await ev(async (yaw) => {
+      const p = window.__xrEmu;
+      p.setHead(p.device.position.y, 0, (yaw * Math.PI) / 180);
+      await p.frames(5);
+    }, degrees);
+    if (degrees) await shot(degrees > 0 ? 'hand-look-left' : 'hand-look-right');
+  }
   // Closing the fingers can carry the index onto the neighbouring face before selectstart.
   const drift = await ev(async () => {
     const p = window.__xrEmu;
@@ -260,7 +268,8 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         near: centre.clone().addScaledVector(front, 0.055),
       };
     }, kind);
-    record(`reachable-${kind}`, point.distance < 0.53, point.distance);
+    const expected = Math.hypot(0.38, 0.125, 0.445, kind === 'flee' ? 0.13 * 0.53 : 0);
+    record(`seated-distance-${kind}`, Math.abs(point.distance - expected) < 0.001, point.distance);
     const near = await trackingPoint(point.near);
     await pinIndexTip(near);
     await pinIndexTip(await trackingPoint(point.centre));

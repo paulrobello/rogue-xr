@@ -446,7 +446,7 @@ describe('combat session', () => {
     expect(session.controller.state.player.block).toBeGreaterThan(blockAfterFirst);
   }, 60_000);
 
-  it('keeps the floating fan steady and both fingertip controls in reach without a left hand', async () => {
+  it('keeps the wide seated layout steady and tappable without a left hand', async () => {
     stubCanvas2d();
     const rig = await openFight('SPIRE002', { cogs: 3 });
     const { session } = rig;
@@ -463,8 +463,17 @@ describe('combat session', () => {
     xr.indexTip.copy(point);
     step();
     expect(session.fan.hovered).toBe(0);
-    for (const kind of ['end-turn', 'flee'] as const)
-      expect(at(session, kind).distanceTo(eye)).toBeLessThan(0.53);
+    const pose = rig.view.encounter.tablePose;
+    const stand = session.fan.root.parent;
+    if (!pose || !stand) throw new Error('Missing seated layout');
+    const seat = (p: THREE.Vector3) =>
+      p.sub(eye).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(pose.yaw));
+    const fan = seat(stand.getWorldPosition(new THREE.Vector3()));
+    const end = seat(at(session, 'end-turn'));
+    expect(fan.x).toBeCloseTo(-0.155 - 5 * 0.035, 6);
+    expect(fan.z).toBeCloseTo(-0.48, 6);
+    expect(end.x).toBeCloseTo(0.18 + 5 * 0.04, 6);
+    expect(end.z).toBeCloseTo(-0.445, 6);
     const flee = at(session, 'flee');
     const tap = () => {
       xr.indexTip.copy(flee).lerp(eye, 0.12);
