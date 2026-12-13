@@ -5,10 +5,10 @@
   "generator": "scripts/assets/build-interior-furnishings.py",
   "output": "public/assets/props/interior-furnishings/interior-furnishings.glb",
   "blender": "5.2.2 LTS",
-  "glb_sha256": "73f2b2bc258dbdc5bd08847f2ac8b196df5c4bfdd7a4cb82317680875a693006",
-  "blend_sha256": "99d201044c2ae43d79c4de94dcb13ede49820fa207785bf0f2f07e1b83598c94",
-  "generator_sha256": "8a954a10c7d3ae35fa5af50dea02aa6dd39b71684af37ee12e2da428d9d3f805",
-  "approval": "Revised geometry passed reimport and independent desktop visual review. Owner Quest acceptance is pending.",
+  "glb_sha256": "7a07588c02285b3fc07cbe64aa0e2b670ecb453e1019db5e872d494e59f266d0",
+  "blend_sha256": "03b72aa2aaa01be4616b4736430b31988d97a6b8b8621183b579a47ad72ef011",
+  "generator_sha256": "6e1a978d7db34f7cc641f364372c3aa3f8effb0194127409b862e03ad27f0bb4",
+  "approval": "Blender reimport and independent desktop review passed. Owner Quest review pending.",
   "historicalReview": {
     "glb_sha256": "81a51c5c6e78a9da9d1a8832aed1d62fa2705c87d6f08a55e266c737ce981bb9",
     "score": 85,
@@ -136,6 +136,52 @@
       "score": 91,
       "outOf": 100,
       "notes": "Continuous silver through the elbows in both oblique views of each display. The existing gold edging on the shoulders remains slightly uneven."
+    }
+  },
+  "visor_fit": {
+    "baseline_glb_sha256": "73f2b2bc258dbdc5bd08847f2ac8b196df5c4bfdd7a4cb82317680875a693006",
+    "glb_sha256": "7a07588c02285b3fc07cbe64aa0e2b670ecb453e1019db5e872d494e59f266d0",
+    "geometry": {
+      "dimensions_m": [
+        0.873,
+        1.845,
+        0.536
+      ],
+      "bounds_min": [
+        -0.436,
+        0,
+        -0.268
+      ],
+      "bounds_max": [
+        0.436,
+        1.845,
+        0.268
+      ],
+      "mesh_count": 14,
+      "triangles": 11172
+    },
+    "method": "Continuous steel, recessed sight and brass edge loops pivot about the brass hinges. Eight charcoal-lined vents cut into the curved plate. Original embedded planished steel maps retained.",
+    "inputs_sha256": {
+      "scripts/assets/display_armor.py": "a98750f6d85543a0418793f96a344203aeb901fada7eeb2a24a4a86b7e82a812",
+      "scripts/assets/build-armor-steel.py": "c5f745aa68ab00819dc5fbea2231f33f51885ee34d82e48b7b98e8631a646c52",
+      "assets-source/props/interior-furnishings/textures/armor-steel.basecolor.png": "e5bac85d23000f7f6ebaabd38f4de83b446d1bc075b6fc882f7a948882ff454e",
+      "assets-source/props/interior-furnishings/textures/armor-steel.normal.png": "d46c5a7cbf3b3c1f319118f61e2d2378a7be0d34aed9536f44b0ca56bce73265",
+      "assets-source/props/interior-furnishings/textures/armor-steel.orm.png": "7b402b0ecc921b7f5878a30ffa5a0969ef7acfcb0ff82b2321be5910e3a3ea76"
+    },
+    "reimport": "Closed consistently wound visor, 13 cheek, sight and trim sections, 23 samples per vent.",
+    "comparison": {
+      "non_visor_nodes": "All 98 matched transforms, materials and oriented triangle attributes within 1e-6 in compare-interior-roots.py.",
+      "cheeks": "Of 2706 radial cheek probes, 1895 exposed lining before the repair and zero after.",
+      "vents": "Of 184 front-facing vent probes, 29 hit steel before the repair and zero after.",
+      "motion": "Both hinge centers stayed fixed within one micrometre at ten game poses spanning 0 to -0.55 radians.",
+      "renders": "Blender EEVEE reimport inspected from the front, both obliques, profile, combat rest and maximum lift."
+    },
+    "visual_review": {
+      "reviewer": "Independent Astra visual review",
+      "score": 92,
+      "outOf": 100,
+      "image": "docs/verification/quest-1212-visor.jpg",
+      "notes": "The dark cheek patch is gone in both side views. Four distinct vents per side are visible. The outer vents flare slightly at the bottom."
     }
   }
 }

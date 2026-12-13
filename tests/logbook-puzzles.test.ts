@@ -22,6 +22,27 @@ function fakeFlow(run: Record<string, unknown>, views: Record<string, unknown>):
 }
 
 describe('active puzzle logbook pages', () => {
+  it('retains a collected service-door note across Continue without leaking the answer before discovery', () => {
+    const make = () =>
+      new RunFlow({ workshop: createWorkshop(), starterDeck: ['strike'], rewardPool: ['strike'] });
+    const flow = make();
+    flow.newRun('MAPTEST2');
+    flow.travelToFloor(2, 0);
+    expect(activePuzzlePages(flow).some((page) => page.puzzle === 'Service door')).toBe(false);
+    const entry = {
+      id: 'plaque-service-door',
+      title: 'Service door',
+      body: 'Knock 4 times on the brass circle.',
+      origin: 'Upper Works',
+    } as const;
+    expect(flow.saveWorldClue(entry)).toBe('added');
+    const next = make();
+    next.continueRun(flow.snapshot()!);
+    expect(next.saveWorldClue(entry)).toBe('present');
+    expect(activePuzzlePages(next).find((page) => page.puzzle === 'Service door')?.text).toBe(
+      entry.body,
+    );
+  });
   it('does not reveal seed-derived clues before discovery', () => {
     const flow = fakeFlow(
       { seed: 'PZZLE001' },

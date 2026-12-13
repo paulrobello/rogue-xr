@@ -324,7 +324,7 @@ export class AuditionApp {
         el('div', { class: 'prompt' }, [
           el('p', {
             class: 'field-label',
-            text: item.kind === 'sfx' ? 'ElevenLabs prompt' : 'Suno prompt',
+            text: item.kind === 'sfx' ? 'Sound description' : 'Suno prompt',
           }),
           el('p', { class: 'prompt-text', text: item.prompt }),
         ]),

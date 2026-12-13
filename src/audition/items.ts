@@ -15,6 +15,8 @@ export interface ReportEntry {
 
 export interface SfxPrompt {
   id: string;
+  title?: string;
+  when?: string;
   class?: string;
   duration_seconds?: number;
   prompt_influence?: number;
@@ -114,8 +116,8 @@ export function buildSfxItems(
       key: `sfx:${id}`,
       kind: 'sfx' as const,
       id,
-      title: id,
-      when: null,
+      title: spec?.title ?? id,
+      when: spec?.when ?? null,
       loop: spec?.loop === true,
       url: fileIds.has(id) ? `${SFX_DIR}${id}.ogg` : null,
       prompt: spec?.text ?? null,

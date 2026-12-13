@@ -7,6 +7,7 @@ import {
 } from '../floor/generate.ts';
 import type { StairEntry } from '../floor/stairs.ts';
 import type { LogbookDiscovery } from './logbook-discoveries.ts';
+import type { EnemyMapMarker } from './map-enemies.ts';
 import { MAP_MARKER_ICONS, type MapMarker, type MapMarkerIcon } from './map-markers.ts';
 import type { MapPuzzleProgress } from './map-puzzle-progress.ts';
 
@@ -43,6 +44,7 @@ export interface LogbookMap {
   readonly discoveries?: readonly LogbookDiscovery[];
   readonly puzzleProgress?: MapPuzzleProgress;
   readonly personalMarkers?: readonly MapMarker[];
+  readonly enemyMarkers?: readonly EnemyMapMarker[];
   /** The explored staircase enclosure, including its far landing. */
   readonly stair?: { readonly room: number; readonly bounds: Rect; readonly position: MapPoint };
   readonly player?: { readonly room: number; readonly label: string; readonly position: MapPoint };
@@ -439,6 +441,23 @@ export function paintMapMarker(
   ctx.restore();
 }
 
+export function paintEnemyMarker(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#c32924';
+  ctx.strokeStyle = '#fff0ca';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(12, 0);
+  ctx.lineTo(0, 12);
+  ctx.lineTo(-12, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function paintMarkerTools(ctx: CanvasRenderingContext2D, tool: MapMarkerTool | null): void {
   ctx.fillStyle = INK;
   ctx.font = 'bold 29px Georgia, serif';
@@ -527,6 +546,8 @@ export function paintMapPage(
     context.fillText('Hearth', 437, 693);
     discoveryIcon(context, 'puzzle', 94, 733);
     context.fillText('Puzzle', 117, 743);
+    paintEnemyMarker(context, 254, 733);
+    context.fillText('Enemy', 277, 743);
     transportIcon(context, 'stairs', 94, 783);
     transportIcon(context, 'lift', 254, 783);
     context.fillStyle = INK;
@@ -615,6 +636,10 @@ export function paintMapPage(
       discoveryIcon(context, kind, projectX(x), projectZ(z));
     }
   }
+  for (const {
+    position: [x, z],
+  } of map.enemyMarkers ?? [])
+    paintEnemyMarker(context, projectX(x), projectZ(z));
   for (const {
     kind,
     position: [x, z],

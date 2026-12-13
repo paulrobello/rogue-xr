@@ -106,6 +106,10 @@ export const SFX = {
   'drum-grille-open': sfx('drum-grille-open', 'positional', 0.2),
   'trellis-brace': sfx('trellis-brace', 'positional', 0.12),
   'trellis-double-cut': sfx('trellis-double-cut', 'positional', 0.12),
+  'brass-button-press': sfx('brass-button-press', 'positional', 0.08),
+  'brass-button-release': sfx('brass-button-release', 'positional', 0.08),
+  'rotary-dial-detent': sfx('rotary-dial-detent', 'positional', 0.12),
+  'weighted-lever-throw': sfx('weighted-lever-throw', 'positional', 0.12),
 } as const satisfies Record<string, SfxDef>;
 
 export type SfxId = keyof typeof SFX;

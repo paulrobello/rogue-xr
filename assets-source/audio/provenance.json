@@ -2217,6 +2217,86 @@
         }
       },
       "approval": "Original project synthesis. Owner listening review pending."
+    },
+    "brass-button-press": {
+      "source_file": "assets-source/audio/sfx/procedural/brass-button-press.wav",
+      "source_sha256": "170bf4b5b63c22b897bd65051cc323ece7742913314411d6e58cbf04ea504924",
+      "runtime_file": "public/assets/audio/sfx/brass-button-press.ogg",
+      "runtime_sha256": "f3910c51e1d0ccaede188c5ca555f9e23981d940646cec678dc667acbcc65a8f",
+      "runtime_bytes": 2238,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 19 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "brass-button-press",
+          "seed": 13001,
+          "duration_seconds": 0.24
+        }
+      }
+    },
+    "brass-button-release": {
+      "source_file": "assets-source/audio/sfx/procedural/brass-button-release.wav",
+      "source_sha256": "a9d7ac271df1ccd778fa200ef70dea80c7b1396ec6e175a56df421264e43acad",
+      "runtime_file": "public/assets/audio/sfx/brass-button-release.ogg",
+      "runtime_sha256": "674dd29ce7e2af97328ee7b6ac7e0ff800e97fe15b5717ef51dfcbc8afee1041",
+      "runtime_bytes": 2611,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 20 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "brass-button-release",
+          "seed": 13002,
+          "duration_seconds": 0.24
+        }
+      }
+    },
+    "rotary-dial-detent": {
+      "source_file": "assets-source/audio/sfx/procedural/rotary-dial-detent.wav",
+      "source_sha256": "61e9ba072dbd9e5ad3fdcdd9ac722913828e97ca6c385cc1f0ef62a24765ea6f",
+      "runtime_file": "public/assets/audio/sfx/rotary-dial-detent.ogg",
+      "runtime_sha256": "1b16ab18bded6568bb8ca48fd0cb2ac8f3c172762766fc3e668b56e972b80714",
+      "runtime_bytes": 2332,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 16 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "rotary-dial-detent",
+          "seed": 13003,
+          "duration_seconds": 0.16
+        }
+      }
+    },
+    "weighted-lever-throw": {
+      "source_file": "assets-source/audio/sfx/procedural/weighted-lever-throw.wav",
+      "source_sha256": "10917f435f6556faf354f028a3d64c2b97a4dd31f0bc38ea13966d8d4b0cbb6b",
+      "runtime_file": "public/assets/audio/sfx/weighted-lever-throw.ogg",
+      "runtime_sha256": "e6de20b4629cff816ba6d61cc8859be8629ae8b466f3bba3516b5e3b945b3e77",
+      "runtime_bytes": 5050,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "weighted-lever-throw",
+          "seed": 13004,
+          "duration_seconds": 0.58
+        }
+      }
     }
   },
   "music": {

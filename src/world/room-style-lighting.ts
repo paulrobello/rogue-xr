@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { InteriorPlacement } from './interior-furnishings.ts';
+import { shadeStoneWall, stoneWallDetail } from './stone-wall-detail.ts';
 import { bakedRoomMaterial } from './study-room.ts';
 
 const TILE = 128;
@@ -323,6 +324,7 @@ export function lightRoomStyle(
     m.lightMap = texture;
     if (m instanceof THREE.MeshStandardMaterial) m.envMapIntensity *= timber ? 0.6 : 0.45;
     m.lightMapIntensity = 1.5 * Math.PI;
+    const detail = stoneShell && !horizontalTile && stoneWallDetail(mesh.geometry);
     const bake = m.onBeforeCompile;
     m.onBeforeCompile = (shader, renderer) => {
       bake.call(m, shader, renderer);
@@ -343,9 +345,10 @@ export function lightRoomStyle(
         '#include <begin_vertex>',
         `#include <begin_vertex>\n${atlasVertex(edge, horizontalTile)}`,
       );
+      if (detail) shadeStoneWall(shader, detail, lamps);
     };
     m.customProgramCacheKey = () =>
-      `room-finish-lighting-${edge}-${!!room.userData.conservatory}-${horizontalTile}-${diffuse}`;
+      `room-finish-lighting-${edge}-${!!room.userData.conservatory}-${horizontalTile}-${diffuse}-${!!detail}`;
     materials.set(source, m);
     return m;
   };

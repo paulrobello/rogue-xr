@@ -9,6 +9,7 @@ import { validateSnapshot } from '../src/persist/saves.ts';
 import { createWorkshop } from '../src/rules/workshop.ts';
 import { playableFloorPlan } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
+import { serviceNoteRooms } from '../src/world/service-note.ts';
 import { ServicePanels } from '../src/world/service-panels.ts';
 import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
@@ -21,6 +22,10 @@ it('reserves the original staircase, with an optional seeded, connected and stoc
     expect(next.rooms.slice(0, base.rooms.length)).toEqual(base.rooms);
     expect(placeStairEntry(next)).toEqual(placeStairEntry(base));
     if (!next.hiddenPassage) continue;
+    const candidates = serviceNoteRooms(next);
+    expect(candidates.length).toBeGreaterThan(0);
+    expect(candidates).not.toContain(next.hiddenPassage.source.room);
+    expect(candidates).not.toContain(next.hiddenPassage.treasureRoom);
     count++;
     const edge = next.connections.find((e) => e.puzzleGate === 'panel')!;
     const r = worldRooms(next);
@@ -58,7 +63,7 @@ it('restores the sprung latch and the open passage without repeating discovery',
     }),
   ).toThrow();
 });
-it('accepts three knocks inside the circle and stows the opened leaf past the hinge', async () => {
+it('accepts the seeded knock sequence inside the circle and stows the opened leaf past the hinge', async () => {
   const plan = playableFloorPlan('MAPTEST3', 6, 2),
     world = buildFloorWorld(plan);
   const bytes = await readFile('public/assets/props/panel-kit/panel-kit.glb');
@@ -92,15 +97,19 @@ it('accepts three knocks inside the circle and stows the opened leaf past the hi
   });
   flow.newRun('MAPTEST2');
   flow.travelToFloor(2, p.room);
-  for (let count = 1; count <= 3; count++) {
+  for (let count = 1; count <= panels.requiredKnocks; count++) {
     expect(aim(center)?.action).toBe('knock');
-    const struck = panels.knock();
+    const struck = panels.knock(count * 500);
     expect(struck?.count).toBe(count);
-    if (struck?.count === 3) flow.discoverHiddenPanel();
+    if (struck?.count === panels.requiredKnocks) {
+      expect(panels.checkKnocks(count * 500 + 2999)).toBe(false);
+      expect(panels.checkKnocks(count * 500 + 3000)).toBe(true);
+      flow.discoverHiddenPanel();
+    }
     panels.sync(flow.hiddenPanel, true);
-    expect(flow.hiddenPanel.discovered).toBe(count === 3);
+    expect(flow.hiddenPanel.discovered).toBe(count === panels.requiredKnocks);
     const handle = aim(latch.getWorldPosition(new THREE.Vector3()));
-    expect(handle?.action ?? null).toBe(count === 3 ? 'unlatch' : null);
+    expect(handle?.action ?? null).toBe(count === panels.requiredKnocks ? 'unlatch' : null);
   }
   expect(panels.knock()).toBeNull();
   expect(aim(center)).toBeNull();

@@ -114,6 +114,7 @@ export interface FlowUiDeps {
   /** A newer deployed build: the title offers the reload while one is available. */
   update?: TitleUpdate;
   onNoteOpened?: (position: THREE.Vector3) => void;
+  onControlPressed?: () => void;
   reducedMotion?: boolean;
   logbookMaps?: () => readonly LogbookMap[];
   logbookHeading?: () => number;
@@ -560,6 +561,7 @@ export class FlowUi {
       minimapVertical: s.minimapVertical,
     };
     this.dragMinimapSlider(ray);
+    this.deps.onControlPressed?.();
     return true;
   }
 
@@ -2025,11 +2027,15 @@ export class FlowUi {
   }
 
   selectLogbookMarkerTool(ray: THREE.Ray): boolean {
-    return this.logbook?.selectMarkerTool(ray) ?? false;
+    if (!this.logbook?.selectMarkerTool(ray)) return false;
+    this.deps.onControlPressed?.();
+    return true;
   }
 
   applyLogbookMarker(ray: THREE.Ray): boolean {
-    return this.logbook?.applyMapMarker(ray) ?? false;
+    if (!this.logbook?.applyMapMarker(ray)) return false;
+    this.deps.onControlPressed?.();
+    return true;
   }
 
   adjustLogbookMap(dx: number, dy: number, multiplier = 1, anchor?: MapPoint): void {

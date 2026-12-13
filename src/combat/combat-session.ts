@@ -1923,6 +1923,7 @@ export class CombatSession {
       if (this.dice.waiting) this.dice.clear();
       else this.dice.markReroll(null);
       perfMark('dice-reroll-kept');
+      this.sfx('ui-tick');
       this.releaseHeld(false);
       return;
     }

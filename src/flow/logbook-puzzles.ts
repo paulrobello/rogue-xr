@@ -68,6 +68,15 @@ export function activePuzzlePages(
 
   const pressureIds = new Set(flow.explorationOnFloor(1)?.pressure?.notes ?? flow.pressure.notes);
   for (const entry of run.logbook ?? []) {
+    if (entry.id === 'plaque-service-door') {
+      pages.push({
+        puzzle: 'Service door',
+        title: entry.title,
+        text: entry.body,
+        origin: entry.origin,
+        resolved: flow.hiddenPanel.opened,
+      });
+    }
     if (isPressureNoteId(entry.id) && pressureIds.has(entry.id)) {
       pages.push({
         puzzle: 'Pressure Regulator',

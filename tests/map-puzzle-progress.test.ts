@@ -107,6 +107,7 @@ it('separates the left-page marker instruction, door legend and room key', () =>
     paintMapPage(context, map, false, undefined, false, 0, { tool, markers: [] });
     const help = baselines.get(hint) ?? -1;
     const legend = baselines.get('Locked') ?? -1;
+    expect(baselines.get('Enemy')).toBe(baselines.get('Puzzle'));
     expect(help).toBeGreaterThan(0);
     expect(legend - help).toBeGreaterThanOrEqual(26);
     expect((baselines.get('Explored room') ?? -1) - legend).toBeGreaterThanOrEqual(34);

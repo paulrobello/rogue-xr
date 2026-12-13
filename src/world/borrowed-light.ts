@@ -422,9 +422,12 @@ export class BorrowedLight {
     return true;
   }
 
-  relaySoundPosition(control: 'install-relay' | 'align', out: THREE.Vector3): THREE.Vector3 {
-    const part = control === 'install-relay' ? this.relay?.socket : this.relay?.dial;
-    return (part ?? this.object).getWorldPosition(out);
+  controlPosition(action: BorrowedLightControl, out: THREE.Vector3): THREE.Vector3 {
+    for (const [mesh, control] of this.controls) {
+      if (control.action === action && control.room === this.world.current)
+        return mesh.getWorldPosition(out);
+    }
+    return this.object.getWorldPosition(out);
   }
 
   private buildRemotePart(

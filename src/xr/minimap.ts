@@ -3,6 +3,7 @@ import {
   discoveryIcon,
   type LogbookMap,
   MAP_DOOR_COLORS,
+  paintEnemyMarker,
   paintMapMarker,
   transportIcon,
 } from '../flow/logbook-map.ts';
@@ -129,6 +130,11 @@ export class Minimap {
         map.personalMarkers?.some(({ icon, position: [x, z] }, index) => {
           const marker = previous.personalMarkers?.[index];
           return marker?.icon !== icon || marker.position[0] !== x || marker.position[1] !== z;
+        }) ||
+        map.enemyMarkers?.length !== previous.enemyMarkers?.length ||
+        map.enemyMarkers?.some(({ id, position: [x, z] }, index) => {
+          const marker = previous.enemyMarkers?.[index];
+          return marker?.id !== id || marker.position[0] !== x || marker.position[1] !== z;
         })
       ) {
         this.paint(map, zoom, northUp, heading);
@@ -264,6 +270,16 @@ export class Minimap {
       ctx.translate(x, y);
       ctx.scale(0.42, 0.42);
       discoveryIcon(ctx, discovery.kind, 0, 0);
+      ctx.restore();
+    }
+    for (const {
+      position: [worldX, worldZ],
+    } of map.enemyMarkers ?? []) {
+      const [x, y] = project(worldX, worldZ);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(0.65 * zoom, 0.65 * zoom);
+      paintEnemyMarker(ctx, 0, 0);
       ctx.restore();
     }
     for (const {

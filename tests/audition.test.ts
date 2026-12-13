@@ -61,6 +61,21 @@ describe('sfx items', () => {
     }
   });
 
+  it('leads with playable mechanical controls and their in-game uses', () => {
+    const items = buildSfxItems(files, prompts, report).slice(0, 4);
+    expect(items.map((item) => item.id)).toEqual([
+      'brass-button-press',
+      'brass-button-release',
+      'rotary-dial-detent',
+      'weighted-lever-throw',
+    ]);
+    for (const item of items) {
+      expect(item.when).toBeTruthy();
+      expect(item.title).not.toBe(item.id);
+      expect(item.url).toBe(`assets/audio/sfx/${item.id}.ogg`);
+    }
+  });
+
   it('keeps a spec whose file is missing and a file with no spec', () => {
     const items = buildSfxItems(['extra.ogg'], [{ id: 'ghost', text: 'x' }], null);
     expect(items.find((i) => i.id === 'ghost')?.url).toBeNull();

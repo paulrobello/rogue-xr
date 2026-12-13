@@ -5,6 +5,7 @@ import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
 import type { RoomStyleDoor } from './room-styles.ts';
+import { prepareStoneWall } from './stone-wall-detail.ts';
 
 export const STONE_ROOM_PARTS = [
   'StoneBay',
@@ -21,7 +22,7 @@ export const STONE_ROOM_PARTS = [
 type StonePart = (typeof STONE_ROOM_PARTS)[number];
 export type StoneRoomKit = Readonly<Record<StonePart, THREE.Object3D>>;
 
-export function stoneRoomKitFromScene(scene: THREE.Object3D): StoneRoomKit {
+export function stoneRoomKitFromScene(scene: THREE.Object3D, detail?: THREE.Texture): StoneRoomKit {
   const kit = {} as Record<StonePart, THREE.Object3D>;
   for (const name of STONE_ROOM_PARTS) {
     const piece = scene.getObjectByName(name);
@@ -35,6 +36,10 @@ export function stoneRoomKitFromScene(scene: THREE.Object3D): StoneRoomKit {
     [kit.StoneShelf, 'SocketShelfPlant'],
   ] as const) {
     if (!root.getObjectByName(name)) throw Error(`Missing stone socket ${name}`);
+  }
+  if (detail) {
+    for (const wall of [kit.StoneBay, kit.StoneDoor, kit.StoneNicheBay])
+      prepareStoneWall(wall, detail);
   }
   return kit;
 }

@@ -43,3 +43,11 @@ The [before and after views](verification/quest-1212-auditor.jpg) use the same d
 | Lower Works room 15 and Upper Works room 13 | Look at each upper arm from the opposite side. The lining stays inside the steel plates. Wind the second suit and start its challenge. |
 | Lower Works room 6 | The Null-Crown Auditor has a split crown, a lit mask and spine, a bound ledger, an abacus and a jointed seal press. Watch the raised press drop on Levy. |
 | Combat | Patch Kit and Field Dressing play a rising three-note chime once. Last Reserve plays it on a successful roll and keeps the usual card sound on a miss. |
+
+### Evening Quest follow-up
+
+The [helmet and dungeon comparison](verification/quest-1212-visor.jpg) shows the cheek plates, open visor, weathered masonry and both oblique views of the pears and pitcher. Check the display in Lower Works room 15, then wind the armor in Upper Works room 13. Walk past the picture in Upper Works room 0 while looking across its face.
+
+The [service note and map comparison](verification/quest-1212-notes-map.jpg) shows the note, the latch and two stages of a Furnace Mite fight. In Upper Works room 2 follow the room number under the brass circle. Select the note to keep it in the logbook. In Lower Works room 2 watch the red diamonds on the minimap and in the logbook. Each represents one enemy in an entered room and disappears when that enemy dies.
+
+The first four clips on the local [audio audition page](http://localhost:4260/audition.html) are the button press, spring return, dial click and lever throw. To hear them in context, stamp the commission, try a wrong pair on the Dark Circuit, turn a regulator valve and pull the primer. Each clip has its own review controls. These are desktop checks. Headset viewing and listening remain open.

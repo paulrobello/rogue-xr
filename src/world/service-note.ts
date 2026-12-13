@@ -1,0 +1,95 @@
+import * as THREE from 'three';
+import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import type { FloorPlan } from '../floor/generate.ts';
+import type { FloorWorld } from './floor-world.ts';
+import type { InteriorPlacement } from './interior-furnishings.ts';
+import { findPuzzleMount, wallSeat } from './puzzle-placement.ts';
+
+/** A service note must be readable without unlocking the passage or solving another puzzle. */
+export function serviceNoteRooms(plan: FloorPlan, entry = 0): number[] {
+  const reachable = new Set([entry]);
+  for (const room of reachable) {
+    for (const edge of plan.connections) {
+      if (edge.puzzleGate) continue;
+      const [a, b] = edge;
+      if (a.room === room) reachable.add(b.room);
+      if (b.room === room) reachable.add(a.room);
+    }
+  }
+  return [...reachable].filter(
+    (room) =>
+      room !== plan.hiddenPassage?.source.room &&
+      room !== plan.guardianRoom &&
+      !plan.rooms[room].decorOnly,
+  );
+}
+
+function noteMount(world: FloorWorld, props: readonly InteriorPlacement[]) {
+  const rooms = serviceNoteRooms(world.plan, world.stairEntry?.room);
+  for (const room of rooms) {
+    const parent = world.roomGroups[room];
+    parent.updateWorldMatrix(true, true);
+    const inverse = parent.matrixWorld.clone().invert();
+    // Shallow wall fixtures, including the loose gears, can sit behind the
+    // walking collider probe. Reserve their whole footprint, even after pickup.
+    const fixtures = parent.children
+      .filter((child) => child.position.y > 0 && child instanceof THREE.Group)
+      .map((child) =>
+        new THREE.Box3().setFromObject(child).applyMatrix4(inverse).expandByScalar(0.22),
+      );
+    const mount = findPuzzleMount(world, [room], props, undefined, 0.49, 0.88, undefined, fixtures);
+    if (mount) return mount;
+  }
+  return wallSeat(world, rooms[0], 'S');
+}
+
+export function mountServiceNote(
+  world: FloorWorld,
+  props: readonly InteriorPlacement[],
+  count: number,
+) {
+  if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
+    return null;
+  const mount = noteMount(world, props);
+  const label = new CanvasLabel(960, 476, 0.87, false);
+  const lines = [
+    'Service door',
+    `Knock ${count} times on the brass circle.`,
+    'Leave at most 1 second between knocks.',
+    'Wait 3 seconds in silence, then pull.',
+  ];
+  label.mesh.name = 'service-knock-note';
+  label.mesh.userData.labelText = lines.join('\n');
+  label.mesh.position.copy(mount.wallSurface);
+  label.mesh.rotation.y = mount.yaw;
+  label.mesh.translateZ(0.016);
+  label.draw((ctx, w, h) => {
+    ctx.fillStyle = '#392217';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#eddaaf';
+    ctx.fillRect(12, 12, w - 24, h - 24);
+    ctx.strokeStyle = '#82512a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(29, 29, w - 58, h - 58);
+    ctx.fillStyle = '#6c2319';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 62px Georgia, serif';
+    ctx.fillText(lines[0], w / 2, 113);
+    ctx.fillRect(340, 141, 280, 4);
+    ctx.fillStyle = '#392217';
+    ctx.font = 'bold 49px Georgia, serif';
+    ctx.fillText(lines[1], w / 2, 226, w - 92);
+    ctx.font = '44px Georgia, serif';
+    ctx.fillText(lines[2], w / 2, 308, w - 92);
+    ctx.fillText(lines[3], w / 2, 381, w - 92);
+  });
+  world.roomGroups[mount.room].add(label.mesh);
+  return {
+    room: mount.room,
+    object: label.mesh,
+    dispose() {
+      label.mesh.removeFromParent();
+      label.dispose();
+    },
+  };
+}

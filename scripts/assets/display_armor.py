@@ -497,19 +497,11 @@ def build_display_armor(
         n=16,
         slope=0.016,
     )
-    visor = empty("ClockworkArmor_Visor", head, (-0.14, -0.08, 0.17))
-    # Lower and upper shell terminate on separate bevels. The recessed black sight line remains
-    # visible from both the front and side when the visor is shut.
-    c = (0.14, 0.044, -0.17)
-    shell(
-        visor,
-        "Sight recess",
-        c,
-        [(0.035, 0.143, 0.142), (0.085, 0.148, 0.15), (0.118, 0.139, 0.144)],
-        lining,
-        24,
-        keel=0.02,
-    )
+    visor = empty("ClockworkArmor_Visor", head, (0, -0.019, 0.085))
+    # The cheek, sight, brow and brass roll share edge loops so the dark lining
+    # cannot cross the cheek or leave gaps at the hinges.
+    c = (0, -0.017, -0.085)
+    segments = 24
     faceplate = shell(
         visor,
         "Visor prow",
@@ -520,35 +512,29 @@ def build_display_armor(
             (0.036, 0.135, 0.153),
             (0.074, 0.147, 0.159),
             (0.082, 0.145, 0.157),
-        ],
-        n=24,
-        keel=0.033,
-        slope=0.025,
-    )
-    shell(
-        visor,
-        "Visor peak",
-        c,
-        [
+            (0.084, 0.139, 0.151),
+            (0.103, 0.139, 0.151),
             (0.105, 0.148, 0.161),
-            (0.113, 0.15, 0.163),
+            (0.109, 0.15, 0.163),
+            (0.112, 0.152, 0.165),
+            (0.117, 0.151, 0.164),
+            (0.12, 0.147, 0.159),
             (0.132, 0.142, 0.15),
             (0.165, 0.128, 0.129),
         ],
-        n=24,
+        n=segments,
         keel=0.027,
         slope=0.025,
     )
-    shell(
-        visor,
-        "Peak bead",
-        c,
-        [(0.109, 0.151, 0.164), (0.115, 0.151, 0.164), (0.12, 0.148, 0.16)],
-        brass,
-        32,
-        keel=0.027,
-        slope=0.025,
-    )
+    faceplate.data.materials.append(lining)
+    faceplate.data.materials.append(brass)
+    for face in faceplate.data.polygons:
+        band = face.index // segments
+        if band in (4, 5, 6):
+            face.material_index = 1
+        elif band in (8, 9, 10):
+            face.material_index = 2
+    cut_breaths(faceplate, c)
     for s in (-1, 1):
         cyl(
             head,
@@ -560,22 +546,105 @@ def build_display_armor(
             "X",
             16,
         )
-        slits = []
-        for i in range(4):
-            x = 0.14 + s * (0.042 + 0.017 * i)
-            z = -0.17 + 0.025 + i * 0.004
-            slits.append(
-                [
-                    (x - 0.0038, z + 0.012),
-                    (x + 0.002, z + 0.014),
-                    (x + 0.0044, z + 0.01),
-                    (x + 0.002, z - 0.012),
-                    (x - 0.003, z - 0.013),
-                    (x - 0.004, z - 0.008),
-                ]
-            )
-        applique(visor, faceplate, "Visor breaths", slits, lining, 0.0009)
     return root
+
+
+def cut_breaths(plate: Obj, center: Point3) -> None:
+    """Cut eight blind, charcoal-lined vents into the curved steel."""
+    # Triangulate the curved plate before cutting so each vent wall intersects
+    # an unambiguous surface, even across non-planar loft quads.
+    bpy.context.view_layer.objects.active = plate
+    triangulate = plate.modifiers.new("Plate facets", "TRIANGULATE")
+    bpy.ops.object.modifier_apply(modifier=triangulate.name)
+    # Preserve the smooth plate normals across the new edges around the slots.
+    surface = plate.copy()
+    surface.data = plate.data.copy()
+    bpy.context.collection.objects.link(surface)
+    vertices: list[Point3] = []
+    faces: list[tuple[int, ...]] = []
+    for side in (-1, 1):
+        for i in range(4):
+            x = center[0] + side * (0.042 + 0.017 * i)
+            z = center[2] + 0.025 + i * 0.004
+            start = len(vertices)
+            for j in range(8):
+                angle = (j + 0.5) * tau / 8
+                px = x + 0.0044 * cos(angle)
+                pz = z + 0.0044 * sin(angle) + (0.009 if j < 4 else -0.009)
+                hit, point, _, _ = plate.ray_cast(Vector((px, -1, pz)), Vector((0, 1, 0)))
+                if not hit:
+                    raise ValueError(f"Vent missed faceplate at {(px, pz)}")
+                vertices.extend([(px, point.y - 0.01, pz), (px, point.y + 0.004, pz)])
+            front = tuple(range(start, start + 16, 2))
+            faces.extend([front, tuple(v + 1 for v in reversed(front))])
+            for a, b in zip(front, front[1:] + front[:1]):
+                faces.append((a, a + 1, b + 1, b))
+    mesh = bpy.data.meshes.new("Vent punches")
+    mesh.from_pydata(vertices, [], faces)
+    for material in plate.data.materials:
+        mesh.materials.append(material)
+    for face in mesh.polygons:
+        face.material_index = 1
+    punch = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.collection.objects.link(punch)
+    punch.parent = plate.parent
+    cut = plate.modifiers.new("Recessed breaths", "BOOLEAN")
+    cut.operation = "DIFFERENCE"
+    cut.solver = "EXACT"
+    cut.object = punch
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    bpy.data.objects.remove(punch, do_unlink=True)
+    bpy.data.meshes.remove(mesh)
+    normals = plate.modifiers.new("Unbroken steel highlights", "DATA_TRANSFER")
+    cheek = plate.vertex_groups.new(name="Cheeks")
+    cheek.add([v.index for v in plate.data.vertices if -0.115 < v.co.z < -0.02], 1, "REPLACE")
+    normals.vertex_group = cheek.name
+    normals.object = surface
+    normals.use_loop_data = True
+    normals.data_types_loops = {"CUSTOM_NORMAL"}
+    normals.loop_mapping = "POLYINTERP_NEAREST"
+    bpy.ops.object.modifier_apply(modifier=normals.name)
+    plate.vertex_groups.remove(plate.vertex_groups["Cheeks"])
+    source = surface.data
+    bpy.data.objects.remove(surface, do_unlink=True)
+    bpy.data.meshes.remove(source)
+
+
+def check_visor() -> None:
+    """Probe the reimported sight, metal cheeks and all eight vent interiors."""
+    import bmesh
+
+    (plate,) = bpy.data.objects["ClockworkArmor_Visor"].children
+    mesh = bmesh.new()
+    mesh.from_mesh(plate.data)
+    bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=1e-6)
+    if any(not edge.is_contiguous for edge in mesh.edges):
+        raise ValueError("Visor is open or inconsistently wound at a material seam")
+    mesh.free()
+
+    def check(origin: Vector, direction: Vector, expected: str) -> None:
+        hit, _, _, index = plate.ray_cast(origin, direction)
+        if not hit:
+            raise ValueError(f"Visor missed from {origin}")
+        material = plate.data.materials[plate.data.polygons[index].material_index]
+        if not material.name.startswith(expected):
+            raise ValueError(f"Visor expected {expected} from {origin}")
+
+    steel, lining = "Burnished harness steel", "Charcoal arming leather"
+    for section in range(-6, 7):
+        angle = section * tau / 24
+        front = cos(angle)
+        radial = Vector((0.145 * sin(angle), -0.157 * front - 0.027 * front**9, 0))
+        for height, material in ((0.074, steel), (0.094, lining), (0.114, "AntiqueBrass")):
+            center = Vector((0, -0.017, -0.085 + height - 0.025 * front**4))
+            check(center + radial * 2, -radial, material)
+    for side in (-1, 1):
+        for i in range(4):
+            x = side * (0.042 + 0.017 * i)
+            z = -0.085 + 0.025 + i * 0.004
+            for dz in range(-11, 12):
+                check(Vector((x, -1, z + dz * 0.001)), Vector((0, 1, 0)), lining)
+    print("Visor closed, 13 cheek/sight/trim sections and eight vents checked")
 
 
 def check_sleeves() -> None:

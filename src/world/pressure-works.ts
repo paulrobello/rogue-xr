@@ -768,6 +768,14 @@ export class PressureWorks {
     return this.actionFor(first.object, first.distance);
   }
 
+  soundPosition(hit: PressureAction, out: THREE.Vector3): THREE.Vector3 {
+    const target =
+      hit.action === 'turn'
+        ? this.targets[hit.valve]
+        : this.compartmentTargets[hit.action === 'prime' ? 0 : hit.action === 'open' ? 1 : 2];
+    return target.getWorldPosition(out);
+  }
+
   private actionFor(object: THREE.Object3D, distance: number): PressureAction {
     const i = this.targets.indexOf(object as THREE.Mesh);
     if (i >= 0) return { action: 'turn', valve: i as Valve, distance };

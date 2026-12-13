@@ -631,7 +631,7 @@ export class InteriorFurnishings {
         texture.repeat.set(1, 1);
         texture.offset.set(0, 0);
       }
-      return new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false });
+      return new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
     });
     const stream = Stream.fromKey(`${world.plan.seed}:interior-furnishings`);
     const decorativePalette = this.paintingMaterials.slice(2).map((_, index) => index + 2);
@@ -895,27 +895,27 @@ export class InteriorFurnishings {
     }
   }
   private setPainting(object: THREE.Object3D, index: number): void {
-    const canvas =
-      object.getObjectByName('Canvas') ?? object.getObjectByName('FramedPainting_Canvas');
-    if (!canvas || !(canvas as THREE.Mesh).isMesh || !this.paintingMaterials[index]) return;
-    let plane = object.getObjectByName('FramedPainting_Image') as THREE.Mesh | undefined;
-    if (!plane) {
-      plane = new THREE.Mesh(this.paintingGeometry, this.paintingMaterials[index]);
-      plane.name = 'FramedPainting_Image';
-      const geometry = (canvas as THREE.Mesh).geometry;
-      geometry.computeBoundingBox();
-      const canvasBounds = geometry.boundingBox;
-      const front = canvasBounds?.max.z ?? 0.088;
-      if (canvasBounds) {
-        plane.scale.set(
-          (canvasBounds.max.x - canvasBounds.min.x + 0.02) / 0.78,
-          (canvasBounds.max.y - canvasBounds.min.y + 0.02) / 0.8,
-          1,
-        );
-      }
-      plane.position.set(0, 0, front + 0.003);
-      canvas.add(plane);
-    } else plane.material = this.paintingMaterials[index];
+    const material = this.paintingMaterials[index];
+    if (!material) return;
+    const image = object.getObjectByName('FramedPainting_Image');
+    if (image instanceof THREE.Mesh) {
+      image.material = material;
+    } else {
+      const canvas =
+        object.getObjectByName('Canvas') ?? object.getObjectByName('FramedPainting_Canvas');
+      if (!(canvas instanceof THREE.Mesh)) return;
+      // Replace the cloned canvas. A second face 3 mm behind the picture competes
+      // for depth at grazing angles on the headset.
+      const bounds = new THREE.Box3().setFromBufferAttribute(canvas.geometry.attributes.position);
+      const size = bounds.getSize(new THREE.Vector3());
+      const { width, height } = this.paintingGeometry.parameters;
+      canvas.translateZ((bounds.max.z + 0.003) * canvas.scale.z);
+      canvas.scale.x *= (size.x + 0.02) / width;
+      canvas.scale.y *= (size.y + 0.02) / height;
+      canvas.geometry = this.paintingGeometry;
+      canvas.material = material;
+      canvas.name = 'FramedPainting_Image';
+    }
     object.userData.paintingIndex = index;
   }
   update(dt: number, reducedMotion = false, cameras: readonly THREE.Camera[] = []): void {

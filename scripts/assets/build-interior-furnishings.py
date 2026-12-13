@@ -458,7 +458,7 @@ for name,length,width,ang in [('WallClock_HourHand',.10,.018,-.7),('WallClock_Mi
 sh=empty('WallClock_Shutter',clock,(-.26,-.14,.42))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from display_armor import build_display_armor, check_sleeves
+from display_armor import build_display_armor, check_sleeves, check_visor
 steel = dining_pbr('Burnished harness steel', 'armor-steel')
 lining = material('Charcoal arming leather',(.024,.017,.016),.06,.74)
 MATS.extend([steel,lining])
@@ -534,6 +534,7 @@ pivots=['DoorSingle_Leaf','DoorDouble_LeftLeaf','DoorDouble_RightLeaf','DoorArch
 missing=[n for n in required+pivots+['Canvas'] if not bpy.data.objects.get(n)]
 if missing: raise RuntimeError('Missing nodes: '+str(missing))
 check_sleeves()
+check_visor()
 book_nodes=[bpy.data.objects[n] for n in ('Bookcase','Bookcase_PullBook','Bookcase_Slider')]
 for node in book_nodes:
     meshes=[o for o in node.children if o.type=='MESH']
@@ -567,7 +568,7 @@ report['sha256']=hashlib.sha256((PUB/'interior-furnishings.glb').read_bytes()).h
 provenance_path=SRC/'provenance.json'
 previous=json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
 provenance={'author':'Original procedural Blender modeling','license':'MIT','source':'interior-furnishings.blend','generator':'scripts/assets/build-interior-furnishings.py','output':'public/assets/props/interior-furnishings/interior-furnishings.glb','blender':bpy.app.version_string,'glb_sha256':report['sha256'],'blend_sha256':hashlib.sha256((SRC/'interior-furnishings.blend').read_bytes()).hexdigest(),'generator_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'approval':'Revised geometry reimported and checked. Final independent review and owner visual acceptance pending.'}
-for key in ('historicalReview', 'previousVerification', 'verification', 'dining_revision', 'visor_revision', 'candelabrum_revision'):
+for key in ('historicalReview', 'previousVerification', 'verification', 'dining_revision', 'visor_revision', 'candelabrum_revision', 'armor_revision'):
     if key in previous:
         provenance[key] = previous[key]
 dep_paths = [
@@ -576,13 +577,13 @@ dep_paths = [
       for channel in ('basecolor','normal','orm')],
 ]
 project = Path(__file__).resolve().parents[2]
-provenance['armor_revision'] = {
-    'baseline_glb_sha256': '5d3b4f5b96ae9228f05a316d3a8ebba50df9694578ef2268fef3d572ee4e8b8f',
+provenance['visor_fit'] = {
+    'baseline_glb_sha256': '73f2b2bc258dbdc5bd08847f2ac8b196df5c4bfdd7a4cb82317680875a693006',
     'glb_sha256': report['sha256'],
     'geometry': report['roots']['ClockworkArmor'],
-    'method': 'Original die-shaped plate lofts, embossed laurel and sunburst, separate sallet, visor and gauntlet lames. Embedded 256 px planished steel base color, tangent normal and metallic-roughness maps.',
+    'method': 'Continuous steel, recessed sight and brass edge loops pivot about the brass hinges. Eight charcoal-lined vents cut into the curved plate. Original embedded planished steel maps retained.',
     'inputs_sha256': {path: hashlib.sha256((project/path).read_bytes()).hexdigest() for path in dep_paths},
-    'review_image': 'assets-source/props/interior-furnishings/armor-review.jpg',
+    'reimport': 'Closed consistently wound visor, 13 cheek, sight and trim sections, 23 samples per vent.',
 }
 provenance_path.write_text(json.dumps(provenance,indent=2)+'\n')
 print('KIT_REPORT',json.dumps(report))

@@ -84,6 +84,7 @@ import {
   type MapPoint,
   type MapTransport,
 } from './flow/logbook-map.ts';
+import { activeEnemyMarkers, archivedEnemyMarkers } from './flow/map-enemies.ts';
 import { mapPuzzleProgress } from './flow/map-puzzle-progress.ts';
 import { FlowUi, RUN_MENU_ITEMS, rewardCardTexture } from './flow/panels.ts';
 import { bindFlowPersistence } from './flow/persist.ts';
@@ -187,11 +188,12 @@ import { dressPumpMaterials } from './world/pump-materials.ts';
 import { mountRoomAssetProof } from './world/room-asset-proof.ts';
 import { lightRoomStyle } from './world/room-style-lighting.ts';
 import { type RoomStyleKit, roomStyleFor, roomStyleKitFromScene } from './world/room-styles.ts';
-import { type PanelHit, SERVICE_KNOCKS } from './world/service-panels.ts';
+import type { PanelHit } from './world/service-panels.ts';
 import type { SpeakingPipes, SpeakingPipesPick } from './world/speaking-pipes.ts';
 import { StairFade, StairTransit } from './world/stair-transit.ts';
 import type { StoneReliquary } from './world/stone-reliquary.ts';
 import { type StoneRoomKit, stoneRoomKitFromScene } from './world/stone-rooms.ts';
+import { loadStoneWallDetail } from './world/stone-wall-detail.ts';
 import { loadBookBindings } from './world/study-books.ts';
 import {
   fetchStudyManifest,
@@ -774,11 +776,13 @@ function architecturalFinishes(): Promise<RoomStyleKit> {
 }
 let stoneArt: Promise<StoneRoomKit | undefined> | undefined;
 function dungeonKit(): Promise<StoneRoomKit | undefined> {
-  stoneArt ??= new GLTFLoader()
-    .loadAsync('/assets/props/stone-dungeon-kit/stone-dungeon-kit.glb')
-    .then(({ scene }) => {
+  stoneArt ??= Promise.all([
+    new GLTFLoader().loadAsync('/assets/props/stone-dungeon-kit/stone-dungeon-kit.glb'),
+    loadStoneWallDetail(),
+  ])
+    .then(([{ scene }, detail]) => {
       reflect(scene, 0.34);
-      const kit = stoneRoomKitFromScene(scene);
+      const kit = stoneRoomKitFromScene(scene, detail);
       dressPlanterFoliage(kit.StonePlanter);
       return kit;
     })
@@ -1314,6 +1318,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (stone) target.dressStoneFurnishings(stone);
     if (stone) target.dressThemedFurnishings(stone);
     if (stone) target.dressRoomTorches(hitFx.reducedMotion);
+    target.panels?.mountNote(target.furnishings?.placements ?? []);
     const candles = new Set<THREE.MeshStandardMaterial>();
     for (const group of target.world.roomGroups)
       group.traverse((node) => {
@@ -1687,9 +1692,6 @@ flow.onChange((event) => {
       if (event.note) ui?.readNote(event.note, camera);
     } else {
       floor?.pressure?.sync(event, !hitFx.reducedMotion, event.action);
-      const at = floor?.pressure?.pump.getWorldPosition(new THREE.Vector3());
-      const cue = event.action === 'claim' ? 'cog-pickup' : 'gear-clank';
-      audio?.playSfx(cue, at);
     }
     return;
   }
@@ -2056,6 +2058,43 @@ function mapDoorProgress(
   };
 }
 
+function readMapEnemies(
+  current: FloorView,
+  number: LogbookMap['floor'],
+  explored: NonNullable<ReturnType<RunFlow['explorationOnFloor']>>,
+  archivedPlan = current.world.plan,
+  archivedRooms = current.world.rooms,
+): NonNullable<LogbookMap['enemyMarkers']> {
+  if (current.floorNumber !== number) {
+    return archivedEnemyMarkers({
+      plan: archivedPlan,
+      rooms: archivedRooms,
+      reachedRooms: explored.reachedRooms,
+      clearedEncounters: explored.clearedEncounters,
+      armoryAwakened: flow.run?.armoryAwakened === true,
+    });
+  }
+  const defeatedIds = new Set(
+    (combat?.session?.controller.state.enemies ?? [])
+      .filter((enemy) => enemy.hp <= 0)
+      .map((enemy) => enemy.id),
+  );
+  const sessionBodies = combat?.session?.enemies ?? [];
+  const deadBodies = new Set(
+    sessionBodies.filter(({ id }) => defeatedIds.has(id)).map(({ body }) => body.uuid),
+  );
+  return activeEnemyMarkers({
+    enemies: current.world.enemies,
+    reachedRooms: explored.reachedRooms,
+    clearedEncounters: explored.clearedEncounters,
+    armoryRoom: current.world.plan.armoryAlcove?.room,
+    armoryAwakened: flow.run?.armoryAwakened === true,
+    patrol: current.patrolBody,
+    patrolDefeated: flow.run?.patrolDefeated === true,
+    defeatedIds: deadBodies,
+  });
+}
+
 function readMinimap(): LogbookMap | null {
   const current = floor;
   if (!current || current.floorNumber !== flow.floorNumber) return null;
@@ -2076,6 +2115,7 @@ function readMinimap(): LogbookMap | null {
   return {
     ...chart,
     discoveries: readMapDiscoveries(current, floorNumber, world.plan, world.rooms, explored),
+    enemyMarkers: readMapEnemies(current, floorNumber, explored),
     personalMarkers: flow.mapMarkersOnFloor(floorNumber),
   };
 }
@@ -2100,6 +2140,7 @@ const ui = floor
           depth = footprint.max[1] - footprint.min[1];
         return `${name} · Room ${index} · ${template.id.replaceAll('-', ' ')} · ${width} × ${depth} m`;
       },
+      onControlPressed: () => audio?.playSfx('ui-tick'),
       onNoteOpened: (at) => audio?.playSfx('paper-unfold', at),
       reducedMotion,
       logbookHeading: () => {
@@ -2138,6 +2179,7 @@ const ui = floor
             mapDoorProgress(explored),
           );
           const discoveries = readMapDiscoveries(current, number, plan, rooms, explored);
+          const enemyMarkers = readMapEnemies(current, number, explored, plan, rooms);
           const puzzleProgress =
             flow.run &&
             mapPuzzleProgress(
@@ -2147,7 +2189,9 @@ const ui = floor
               current.contentVersion,
               flow.mapFixturesOnFloor(number),
             );
-          return [{ ...chart, discoveries, ...(puzzleProgress && { puzzleProgress }) }];
+          return [
+            { ...chart, discoveries, enemyMarkers, ...(puzzleProgress && { puzzleProgress }) },
+          ];
         });
       },
       puzzlePressureNotes: () =>
@@ -2195,7 +2239,9 @@ let rewardHand: THREE.Object3D | null = null;
 const toggleMenu = (): boolean => {
   if (!ui || busy()) return false;
   if (!ui.menuOpen && flow.phase === 'combat') actions.emit({ type: 'combat-cancel' });
-  return ui.toggleMenu(camera);
+  if (!ui.toggleMenu(camera)) return false;
+  audio?.playSfx('ui-tick');
+  return true;
 };
 const menuEdge = new ButtonEdge();
 const mapEdge = new ButtonEdge();
@@ -2214,7 +2260,9 @@ const menuStick = createStickRadialNavigation<(typeof RUN_MENU_ITEMS)[number]['i
   items: RUN_MENU_ITEMS.map((item) => item.id),
   isBusy: () => busy() || Boolean(ui?.visible),
   onOpen: toggleMenu,
-  onClose: () => ui?.closeMenu(),
+  onClose: () => {
+    if (ui?.closeMenu()) audio?.playSfx('ui-tick');
+  },
 });
 let releaseMenuStick = false;
 renderer.xr.addEventListener('sessionend', () => {
@@ -2234,7 +2282,7 @@ ui?.sync(camera);
 const heroReady = floor ? prepareFloor(floor, true) : Promise.resolve();
 actions.on('select', ({ controlId }) => {
   if (busy()) return;
-  ui?.activate(controlId);
+  if (ui?.activate(controlId)) audio?.playSfx('ui-tick');
 });
 const uiPointer = createPointer({ far: 6 });
 const uiLaserSurfaces = createLaserSurfacePicker();
@@ -2473,6 +2521,18 @@ function operateMachine(hit: PressureAction, hand?: XRHandedness): boolean {
         : hit.action === 'open'
           ? flow.openPressureDrawer(room)
           : flow.claimPressureReward(room);
+  if (floor.pressure) {
+    const at = floor.pressure.soundPosition(hit, chimePosition);
+    const cue =
+      hit.action === 'turn'
+        ? 'rotary-dial-detent'
+        : hit.action === 'prime'
+          ? 'weighted-lever-throw'
+          : hit.action === 'claim' && result
+            ? 'cog-pickup'
+            : 'gear-clank';
+    audio?.playSfx(cue, at);
+  }
   if (!result && hit.action === 'prime') floor.pressure?.primeMiss(!hitFx.reducedMotion);
   if (hand) {
     const inputs = Array.from(renderer.xr.getSession()?.inputSources ?? []).filter(
@@ -2596,7 +2656,7 @@ function operateCommission(input: CommissionAction): boolean {
   if (input.action === 'accept') {
     if (!flow.acceptCommission()) return false;
     floor.showBookSecret({ text: 'Order filed', caption: COMMISSION_TITLES[job.kind] }, camera);
-    audio?.playSfx('gear-clank');
+    audio?.playSfx('brass-button-press', floor.office.object.getWorldPosition(chimePosition));
     return true;
   }
   if (!flow.claimCommission()) return false;
@@ -2673,9 +2733,10 @@ function takeCalibrationGear({ id }: CalibrationGearPick): boolean {
 function operateCalibration(hit: CalibrationAction): boolean {
   const bench = floor?.calibrationBench;
   if (!bench) return false;
+  const at = bench.object.getWorldPosition(chimePosition);
   if (hit.action === 'insert-key') {
+    audio?.playSfx('gear-clank', at);
     if (flow.insertCalibrationKey()) {
-      audio?.playSfx('gear-clank');
       floor?.showBookSecret(
         { text: 'Winding key seated', caption: 'Turn it once the three bodies match the chart.' },
         camera,
@@ -2689,8 +2750,8 @@ function operateCalibration(hit: CalibrationAction): boolean {
     return true;
   }
   if (hit.action === 'repair') {
+    audio?.playSfx('gear-clank', at);
     if (flow.repairCalibrationDrive()) {
-      audio?.playSfx('gear-clank');
       floor?.showBookSecret(
         { text: 'Drive restored', caption: 'The rings now move on the shaft.' },
         camera,
@@ -2704,6 +2765,7 @@ function operateCalibration(hit: CalibrationAction): boolean {
     return true;
   }
   if (hit.action === 'wind') {
+    audio?.playSfx('spring-wind', at);
     const state = flow.calibration;
     if (state.kind === 'gears' && state.found.length < GEAR_TEETH.length) {
       floor?.showBookSecret(
@@ -2718,7 +2780,6 @@ function operateCalibration(hit: CalibrationAction): boolean {
     const outcome = flow.windCalibration();
     if (outcome) {
       bench.drive(outcome);
-      audio?.playSfx('gear-clank');
     } else if (!flow.calibration.chart)
       floor?.showBookSecret(
         flow.calibration.kind === 'orrery'
@@ -2742,13 +2803,23 @@ function operateCalibration(hit: CalibrationAction): boolean {
       : hit.action === 'seat'
         ? flow.seatCalibrationGear(hit.id)
         : hit.action === 'ring' && flow.turnCalibrationRing(hit.id);
-  if (changed) audio?.playSfx('gear-clank', undefined, 0.48);
+  audio?.playSfx(
+    hit.action === 'ring' ? 'rotary-dial-detent' : 'gear-clank',
+    at,
+    changed ? 1 : 0.5,
+  );
   return changed;
 }
+function checkServiceKnocks(): void {
+  const panels = floor?.panels;
+  if (panels?.checkKnocks() && flow.discoverHiddenPanel())
+    audio?.playSfx('spring-catch', panels.handlePosition());
+}
+
 function operatePanel(hit: PanelHit, side?: XRHandedness): boolean {
   if (!floor?.panels || !canOpenLoot()) return false;
   const panels = floor.panels;
-  let strong = hit.action === 'unlatch';
+  const strong = hit.action === 'unlatch';
   if (hit.action === 'unlatch') {
     const at = panels.handlePosition();
     if (!flow.openHiddenPanel()) return false;
@@ -2756,9 +2827,7 @@ function operatePanel(hit: PanelHit, side?: XRHandedness): boolean {
   } else {
     const knock = panels.knock();
     if (!knock) return false;
-    strong = knock.count === SERVICE_KNOCKS;
-    audio?.playSfx('panel-hollow', knock.at, strong ? 1 : 0.7);
-    if (strong && flow.discoverHiddenPanel()) audio?.playSfx('gear-clank', knock.at, 0.5);
+    audio?.playSfx('panel-hollow', knock.at);
   }
   if (side) {
     const inputs = Array.from(renderer.xr.getSession()?.inputSources ?? []).filter(
@@ -2806,6 +2875,7 @@ function operateArchive(
   const formula = flow.conservatoryFormula;
   if (!formula.brewed || formula.revealed) return false;
   if (!formula.carried) {
+    audio?.playSfx('brass-button-release');
     floor?.showBookSecret(
       { text: brewNames[formula.recipe], caption: 'Collect the vial from the brew bench.' },
       camera,
@@ -2859,6 +2929,7 @@ function operateAlchemy(
     const alchemy = floor?.alchemy;
     if (!alchemy || flow.alchemy.opened || !flow.alchemy.brewed) return false;
     if (!flow.alchemy.carried) {
+      audio?.playSfx('brass-button-release');
       floor?.showBookSecret(
         { text: 'Thornwake Draught', caption: 'Collect the vial from the brew bench.' },
         camera,
@@ -2874,7 +2945,8 @@ function operateAlchemy(
   const result = flow.alchemy.opened
     ? flow.addFormulaIngredient(hit.ingredient, floor?.alchemy?.inStillInterval ?? false)
     : flow.addIngredient(hit.ingredient);
-  if (result === 'waiting')
+  if (result === 'waiting') {
+    audio?.playSfx('brass-button-release');
     floor?.showBookSecret(
       {
         text: 'The draft stirs the mixture',
@@ -2882,6 +2954,7 @@ function operateAlchemy(
       },
       camera,
     );
+  }
   if (result === 'correct' || result === 'mistake') {
     floor?.alchemy?.animateIngredient(hit.ingredient);
     audio?.playSfx('steam-vent');
@@ -2890,11 +2963,14 @@ function operateAlchemy(
 }
 function operatePrism(hit: NonNullable<PrismPick>): boolean {
   if (hit.action === 'clue') {
-    return Boolean(floor?.prismAnnex && flow.saveLogbookEntry(floor.prismAnnex.clueEntry()));
+    if (!floor?.prismAnnex || !flow.saveLogbookEntry(floor.prismAnnex.clueEntry())) return false;
+    audio?.playSfx('paper-unfold');
+    return true;
   }
   const prism = floor?.prismAnnex;
   if (!prism) return false;
   if (hit.action === 'exhibit') {
+    audio?.playSfx('rotary-dial-detent');
     floor?.showBookSecret(
       { text: prism.cycleDisplay(), caption: 'The prism separates one mark at a time.' },
       camera,
@@ -2904,11 +2980,12 @@ function operatePrism(hit: NonNullable<PrismPick>): boolean {
   const at = prism.object.getWorldPosition(chimePosition);
   if (hit.action === 'turn') {
     if (!flow.turnPrism()) return false;
-    audio?.playSfx('gear-clank', at, 0.55);
+    audio?.playSfx('rotary-dial-detent', at);
     return true;
   }
   const result = flow.latchPrismReceiver(hit.channel);
   if (!result) return false;
+  audio?.playSfx('brass-button-press', at);
   if (result === 'solved') {
     audio?.playSfx(PUZZLE_GATE_OPEN_SFX.prism, prism.openingPosition(chimePosition));
   } else {
@@ -2927,11 +3004,12 @@ function operateDispatch(hit: DispatchPick): boolean {
   const at = station.object.getWorldPosition(chimePosition);
   if (hit.action === 'turn') {
     if (!flow.turnDispatch()) return false;
-    audio?.playSfx('gear-clank', at, 0.6);
+    audio?.playSfx('rotary-dial-detent', at);
     return true;
   }
   const result = flow.sendDispatch();
   if (!result) return false;
+  audio?.playSfx('brass-button-press', at);
   station.sendFeedback(result === 'misrouted');
   audio?.playSfx(result === 'misrouted' ? 'gear-clank' : 'steam-vent', at);
   return true;
@@ -2951,18 +3029,20 @@ function operateSpeakingPipes(hit: SpeakingPipesPick): boolean {
   if (hit.action === 'send') {
     if (!flow.primeSpeakingPipes()) return false;
     const at = pipes.senderPosition(chimePosition);
-    audio?.playSfx('gear-clank', at, 0.65);
+    audio?.playSfx('brass-button-press', at);
     audio?.playSfx('cistern-pipe-send', at);
     return true;
   }
   if (hit.action === 'replay') {
     if (flow.speakingPipes !== 'primed') return false;
+    audio?.playSfx('brass-button-press', pipes.signalPosition(chimePosition));
     playPipeReply(pipes);
     return true;
   }
   if (hit.action !== 'select') return false;
   const result = flow.selectSpeakingPipe(hit.channel);
   if (result === 'ignored') return false;
+  audio?.playSfx('brass-button-press', pipes.signalPosition(chimePosition));
   if (result === 'opened') {
     audio?.playSfx(PUZZLE_GATE_OPEN_SFX.cistern, pipes.openingPosition(chimePosition));
   } else {
@@ -2985,11 +3065,16 @@ function operateValvehouse(hit: ValvehousePick): boolean {
     return true;
   }
   if (hit.action === 'seat') {
-    if (flow.seatValvehouseGasket())
-      audio?.playSfx('gear-clank', station.joint.getWorldPosition(chimePosition), 0.55);
+    const seated = flow.seatValvehouseGasket();
+    audio?.playSfx(
+      seated ? 'spring-catch' : 'gear-clank',
+      station.joint.getWorldPosition(chimePosition),
+    );
     return true;
   }
   const tested = flow.testValvehousePressure();
+  if (tested !== 'ignored')
+    audio?.playSfx('weighted-lever-throw', station.controls.getWorldPosition(chimePosition));
   if (tested === 'leak') {
     station.vent();
     audio?.playSfx('steam-vent', station.joint.getWorldPosition(chimePosition));
@@ -3041,7 +3126,9 @@ function operateShadowStencil(action: ShadowStencilControl): boolean {
     return true;
   }
   if (floor.world.current !== station.room) return false;
+  const at = station.soundPosition(action, chimePosition);
   if (state.plate !== 'installed' && !(action.kind === 'insert-plate' && state.plate === 'held')) {
+    audio?.playSfx('gear-clank', at);
     floor.showBookSecret(
       state.plate === 'held'
         ? { text: 'Plate on hand', caption: 'Select the brass slot above the shutter.' }
@@ -3051,6 +3138,7 @@ function operateShadowStencil(action: ShadowStencilControl): boolean {
     return true;
   }
   if (action.kind === 'tile' && !station.aligned) {
+    audio?.playSfx('brass-button-release', at);
     floor.showBookSecret(
       { text: 'Projection out of line', caption: 'Center it with the shutter and lamp pitch.' },
       camera,
@@ -3059,17 +3147,20 @@ function operateShadowStencil(action: ShadowStencilControl): boolean {
   }
   const result = flow.operateShadowStencil(action);
   if (action.kind === 'tile' && action.tile !== station.target.code[state.entry?.length ?? 0]) {
+    audio?.playSfx('brass-button-release', at);
     floor.showBookSecret(
       { text: 'Sequence reset', caption: 'Read the projected symbols from left to right.' },
       camera,
     );
     return true;
   }
-  if (result === 'ignored') return false;
-  audio?.playSfx(
-    result === 'released' ? 'stencil-release' : 'stencil-slide',
-    station.soundPosition(action, chimePosition),
-  );
+  if (result === 'ignored') {
+    audio?.playSfx('brass-button-release', at);
+    return false;
+  }
+  if (action.kind === 'tile') audio?.playSfx('brass-button-press', at);
+  else audio?.playSfx(action.kind === 'pitch' ? 'rotary-dial-detent' : 'stencil-slide', at);
+  if (result === 'released') audio?.playSfx('stencil-release', at);
   return true;
 }
 
@@ -3077,6 +3168,7 @@ function operateSpringTension(action: SpringTensionControl): boolean {
   const station = floor?.springTension;
   if (!floor || !station) return false;
   if (action === 'release' && station.sampledTension > 0 && !station.falling) {
+    audio?.playSfx('weighted-lever-throw', station.soundPosition(action, false, chimePosition));
     floor.showBookSecret(
       {
         text: 'Wait for the needle to fall',
@@ -3089,7 +3181,10 @@ function operateSpringTension(action: SpringTensionControl): boolean {
   const result = flow.operateSpringTension(action, station.sampledTension);
   if (result === 'ignored') return false;
   floor.dismissPuzzleToast();
-  if (action === 'release') station.testCatch(result === 'partial');
+  if (action === 'release') {
+    audio?.playSfx('weighted-lever-throw', station.soundPosition(action, false, chimePosition));
+    station.testCatch(result === 'partial');
+  }
   if (result === 'opened') {
     audio?.playSfx('spring-catch', station.soundPosition(action, false, chimePosition));
     floor.showBookSecret(
@@ -3145,18 +3240,21 @@ function operateBorrowedLight(action: BorrowedLightAction, origin: THREE.Vector3
 function applyBorrowedLight(action: BorrowedLightControl): boolean {
   const station = floor?.borrowedLight;
   if (!station) return false;
+  const at = station.controlPosition(action, chimePosition);
   const result = flow.operateBorrowedLight(action);
   if (result === 'ignored') return false;
-  if (action === 'install-relay' || action === 'align') {
-    audio?.playSfx(
-      action === 'install-relay' ? 'spring-catch' : 'drum-index',
-      station.relaySoundPosition(action, chimePosition),
-    );
-  }
+  const cue =
+    typeof action === 'number' || action === 'align'
+      ? 'rotary-dial-detent'
+      : action === 'install-relay' || action === 'install'
+        ? 'spring-catch'
+        : action === 'reset'
+          ? 'brass-button-release'
+          : 'cog-pickup';
+  audio?.playSfx(cue, at);
   if (result === 'revealed') {
     audio?.playSfx('borrowed-light-receiver', station.receiverPosition(chimePosition));
   } else {
-    if (action !== 'install-relay' && action !== 'align') audio?.playSfx('ui-tick');
     if (action === 'take-reflector')
       floor?.showBookSecret(
         {
@@ -3180,6 +3278,7 @@ function operateDarkCircuit(socket: CircuitSocket): boolean {
   const result = flow.toggleCircuitBridge(socket);
   if (result === 'ignored') return false;
   if (result === 'no-bridge') {
+    audio?.playSfx('gear-clank', station.soundPoint(socket));
     floor.showBookSecret(
       { text: 'Both bridges are seated', caption: 'Lift one to try another socket.' },
       camera,
@@ -3194,7 +3293,7 @@ function operateDarkCircuit(socket: CircuitSocket): boolean {
       },
       camera,
     );
-    audio?.playSfx('ui-tick');
+    audio?.playSfx('brass-button-release', station.soundPoint(socket));
     return true;
   }
   if (result === 'primed') {
@@ -3216,23 +3315,30 @@ function operateDrumGallery(action: DrumControl): boolean {
   const station = floor?.drumGallery;
   if (!floor || !station || station.playing || !flow.operateDrumGallery(action)) return false;
   floor.dismissPuzzleToast();
-  if (action.kind === 'wind') station.play();
-  else audio?.playSfx('drum-pin', station.soundPoint(action));
+  if (action.kind === 'wind') {
+    audio?.playSfx('spring-wind', station.soundPoint(action));
+    station.play();
+  } else audio?.playSfx('drum-pin', station.soundPoint(action));
   return true;
 }
 
 function operatePendulum(hit: PendulumPick): boolean {
   const gallery = floor?.pendulumGallery;
   if (!gallery) return false;
-  if (hit.action === 'release') return gallery.start();
+  const at = gallery.controlPosition(hit.action, chimePosition);
+  if (hit.action === 'release') {
+    if (!gallery.start()) return false;
+    audio?.playSfx('weighted-lever-throw', at);
+    return true;
+  }
   if (hit.action.startsWith('weight-')) {
     const weight = Number(hit.action.slice(-1)) as 0 | 1 | 2;
     if (!flow.setPendulumWeight(weight)) return false;
-    audio?.playSfx('ui-tick');
+    audio?.playSfx('spring-catch', at);
     return true;
   }
   if (!flow.advancePendulumDetent()) return false;
-  audio?.playSfx('ui-tick');
+  audio?.playSfx('rotary-dial-detent', at);
   return true;
 }
 
@@ -3240,6 +3346,7 @@ function operateArmory(): boolean {
   const station = floor?.armoryAlcove;
   if (!floor || !station) return false;
   if (station.canChallenge) {
+    audio?.playSfx('brass-button-press', station.windPosition(chimePosition));
     floor.challengeArmor(camera);
     return true;
   }
@@ -3339,6 +3446,12 @@ function inspectInstructionalPlaque(
   const { current, plan, colliders } = floor.world;
   const candidates = [
     [
+      'plaque-service-door',
+      floor.panels?.note?.object,
+      floor.panels?.note?.room,
+      /^service-knock-note$/,
+    ],
+    [
       'plaque-dispatch',
       floor.dispatchRoom?.object,
       plan.dispatchRoom?.source.room,
@@ -3421,6 +3534,7 @@ const activatePickup = (
   hand?: XRHandedness,
 ): boolean => {
   if (!canOpenLoot()) return false;
+  checkServiceKnocks();
   const pick = fieldHit(origin, direction);
   if (!pick) return false;
   const activated = (() => {
@@ -3435,7 +3549,8 @@ const activatePickup = (
           },
           camera,
         );
-        if (saved === 'added') {
+        if (saved === 'present') audio?.playSfx('ui-tick');
+        else {
           audio?.playSfx(
             'paper-unfold',
             origin.clone().addScaledVector(direction, pick.hit.distance),
@@ -3612,12 +3727,14 @@ function beginFieldTrace(
     if (!station?.begin(origin, direction)) return false;
     fieldTraceInput = { kind: 'borrowed-light', station, source };
   } else return false;
+  audio?.startLoop('sigil-trace', origin.clone().addScaledVector(direction, pick.hit.distance));
   return recordPuzzleInteraction(fieldTraceInput.kind, true);
 }
 function endFieldTrace(submit: boolean): void {
   const input = fieldTraceInput;
   if (!input) return;
   fieldTraceInput = null;
+  audio?.stopLoop('sigil-trace');
   const { station } = input;
   if (!submit || !traceAvailable(input)) {
     station.cancel();
@@ -3645,6 +3762,7 @@ function endFieldTrace(submit: boolean): void {
 }
 function closeFpsGauge(origin: THREE.Vector3, direction: THREE.Vector3): boolean {
   if (!perf.closeGauge(origin, direction)) return false;
+  audio?.playSfx('ui-tick');
   settings = { ...(settings ?? DEFAULT_SETTINGS), fpsCounter: false };
   ui?.refresh();
   if (settingsDb) void saveSettings(settingsDb, settings);
@@ -3940,6 +4058,7 @@ for (const index of [0, 1]) {
     const hand = xr.grips()[side];
     if (!hand) return;
     if (!input?.hand && !fieldTraceInput && perf.grabGauge(controller, hand)) {
+      audio?.playSfx('ui-tick');
       gaugeGrip = hand;
       return;
     }
@@ -3966,6 +4085,7 @@ for (const index of [0, 1]) {
       floor.chartCabinet?.near(position, GRAB_REACH) ??
       floor.calibrationKey?.near(position, GRAB_REACH);
     if (folio && recordPuzzleInteraction('folio', readFolio(folio))) return;
+    checkServiceKnocks();
     const panel = floor.panels?.near(position, GRAB_REACH);
     if (panel && recordPuzzleInteraction('hidden-panel', operatePanel(panel, side))) return;
     const archive = floor.archive?.near(position, GRAB_REACH);
@@ -4046,6 +4166,7 @@ for (const index of [0, 1]) {
     const machine = floor.pressure?.near(position, GRAB_REACH);
     if (floor.pressure && machine?.action === 'open') {
       // A nearby grip can physically pull the badge; the laser offers the same action at a distance.
+      audio?.playSfx('brass-button-press', position);
       pullMark = { side, hand, start: floor.pressure.pump.worldToLocal(position) };
       return;
     }
@@ -4572,6 +4693,7 @@ function updateFrame(time: number, frame?: XRFrame): void {
       flow.discoverLift(lift.room, [liftPositionOnMap.x, liftPositionOnMap.z]);
     }
     flow.enterRoom(floor.world.current);
+    checkServiceKnocks();
     perfRoom(floor.world);
     if (encounterStartsFight(floor.encounter.phase, flow.phase)) {
       const room = floor.encounter.activeRoom;

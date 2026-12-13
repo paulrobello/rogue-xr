@@ -421,7 +421,18 @@ describe('interior furnishings', () => {
       }
       for (const placement of furnishings.placements) {
         if (placement.root === 'Curtain') curtainCount++;
-        if (placement.root === 'FramedPainting') portraitCount++;
+        if (placement.root === 'FramedPainting') {
+          portraitCount++;
+          const image = placement.object.getObjectByName(
+            'FramedPainting_Image',
+          ) as THREE.Mesh<THREE.PlaneGeometry>;
+          expect(image.material).toMatchObject({ transparent: false, depthWrite: true });
+          expect(image.geometry).toBeInstanceOf(THREE.PlaneGeometry);
+          expect(placement.object.getObjectByName('Canvas')).toBeUndefined();
+          expect(image.position.z).toBeCloseTo(0.0745, 4);
+          expect(image.scale.x * image.geometry.parameters.width).toBeCloseTo(0.8);
+          expect(image.scale.y * image.geometry.parameters.height).toBeCloseTo(0.82);
+        }
         const group = world.roomGroups[placement.room];
         if (!group) throw new Error(`missing room group ${placement.room}`);
         const inverse = group.matrixWorld.clone().invert();

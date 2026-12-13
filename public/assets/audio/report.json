@@ -4333,6 +4333,250 @@
           ]
         }
       }
+    },
+    "brass-button-press": {
+      "intermediate_wav": "assets-source/audio/derived/brass-button-press.wav",
+      "intermediate_sha256": "a324f0189e7511e38f685f6408a452bc3d9135cc646e383ab929085e00f889bb",
+      "pre_gain": {
+        "integrated_lufs": -23.4,
+        "true_peak_dbtp": -5.6,
+        "momentary_max_lufs": -20.6
+      },
+      "gain_db": 4.6,
+      "encode_attempts": 1,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -18.8,
+        "true_peak_dbtp": -1.5,
+        "momentary_max_lufs": -16.1
+      },
+      "target_lufs": -16,
+      "deviation_lu": -2.8,
+      "loudness_status": "deviation",
+      "limited_by_true_peak": true,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 9262,
+      "decoded_duration_s": 0.193,
+      "decoded_pcm_sha256": "123b9442edbb110a91c3fdad9cf64d85546b01d987de4f7550e05d36279800fa",
+      "id": "brass-button-press",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/brass-button-press.wav",
+      "source_sha256": "170bf4b5b63c22b897bd65051cc323ece7742913314411d6e58cbf04ea504924",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.24
+      },
+      "trim": {
+        "trimmed_head_ms": 7,
+        "trimmed_tail_ms": 40
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 19 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/brass-button-press.ogg",
+      "runtime_sha256": "f3910c51e1d0ccaede188c5ca555f9e23981d940646cec678dc667acbcc65a8f",
+      "runtime_bytes": 2238,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.1995
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "brass-button-press",
+          "seed": 13001,
+          "duration_seconds": 0.24
+        }
+      }
+    },
+    "brass-button-release": {
+      "intermediate_wav": "assets-source/audio/derived/brass-button-release.wav",
+      "intermediate_sha256": "ab280d88f16d7961a455a3f1bdcae8fcce3b55321c246ca0279a250f8d38d9be",
+      "pre_gain": {
+        "integrated_lufs": -24.1,
+        "true_peak_dbtp": -5.8,
+        "momentary_max_lufs": -21.3
+      },
+      "gain_db": 4.55,
+      "encode_attempts": 2,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -19.6,
+        "true_peak_dbtp": -1.1,
+        "momentary_max_lufs": -16.9
+      },
+      "target_lufs": -16,
+      "deviation_lu": -3.6,
+      "loudness_status": "deviation",
+      "limited_by_true_peak": true,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 9839,
+      "decoded_duration_s": 0.205,
+      "decoded_pcm_sha256": "21c592ca2d58fe639a19584f75f4aa4b1aae3bf529268e5fab2e8748a7a9559e",
+      "id": "brass-button-release",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/brass-button-release.wav",
+      "source_sha256": "a9d7ac271df1ccd778fa200ef70dea80c7b1396ec6e175a56df421264e43acad",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.24
+      },
+      "trim": {
+        "trimmed_head_ms": 9,
+        "trimmed_tail_ms": 26
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 20 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/brass-button-release.ogg",
+      "runtime_sha256": "674dd29ce7e2af97328ee7b6ac7e0ff800e97fe15b5717ef51dfcbc8afee1041",
+      "runtime_bytes": 2611,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.2115
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "brass-button-release",
+          "seed": 13002,
+          "duration_seconds": 0.24
+        }
+      }
+    },
+    "rotary-dial-detent": {
+      "intermediate_wav": "assets-source/audio/derived/rotary-dial-detent.wav",
+      "intermediate_sha256": "75cd41b4320c5207cb5d24b59d9862bad613a9f76c0e25d278c4ad93918f85c8",
+      "pre_gain": {
+        "integrated_lufs": -23.2,
+        "true_peak_dbtp": -5.9,
+        "momentary_max_lufs": -23.2
+      },
+      "gain_db": 4.9,
+      "encode_attempts": 1,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -18.3,
+        "true_peak_dbtp": -1.7,
+        "momentary_max_lufs": -18.3
+      },
+      "target_lufs": -16,
+      "deviation_lu": -2.3,
+      "loudness_status": "deviation",
+      "limited_by_true_peak": true,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 7535,
+      "decoded_duration_s": 0.157,
+      "decoded_pcm_sha256": "34f590a0d85dbf946b5bd9290ad618c73485e8335972f009921595047e46a456",
+      "id": "rotary-dial-detent",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/rotary-dial-detent.wav",
+      "source_sha256": "61e9ba072dbd9e5ad3fdcdd9ac722913828e97ca6c385cc1f0ef62a24765ea6f",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.16
+      },
+      "trim": {
+        "trimmed_head_ms": 3,
+        "trimmed_tail_ms": 0
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 16 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/rotary-dial-detent.ogg",
+      "runtime_sha256": "1b16ab18bded6568bb8ca48fd0cb2ac8f3c172762766fc3e668b56e972b80714",
+      "runtime_bytes": 2332,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.1635
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "rotary-dial-detent",
+          "seed": 13003,
+          "duration_seconds": 0.16
+        }
+      }
+    },
+    "weighted-lever-throw": {
+      "intermediate_wav": "assets-source/audio/derived/weighted-lever-throw.wav",
+      "intermediate_sha256": "818408bc3d088091abb35cf8171db23f0390299125fd034746b737954362a675",
+      "pre_gain": {
+        "integrated_lufs": -17.6,
+        "true_peak_dbtp": -5.3,
+        "momentary_max_lufs": -14.7
+      },
+      "gain_db": 1.6,
+      "encode_attempts": 1,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -16,
+        "true_peak_dbtp": -4,
+        "momentary_max_lufs": -13.1
+      },
+      "target_lufs": -16,
+      "deviation_lu": 0,
+      "loudness_status": "met",
+      "limited_by_true_peak": false,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 26302,
+      "decoded_duration_s": 0.548,
+      "decoded_pcm_sha256": "fc92c55f54a35025b99236893f79f2c7aa0884d24b4ad639f9796e7cb829cfea",
+      "id": "weighted-lever-throw",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/weighted-lever-throw.wav",
+      "source_sha256": "10917f435f6556faf354f028a3d64c2b97a4dd31f0bc38ea13966d8d4b0cbb6b",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.58
+      },
+      "trim": {
+        "trimmed_head_ms": 7,
+        "trimmed_tail_ms": 25
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/weighted-lever-throw.ogg",
+      "runtime_sha256": "e6de20b4629cff816ba6d61cc8859be8629ae8b466f3bba3516b5e3b945b3e77",
+      "runtime_bytes": 5050,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.5545
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "weighted-lever-throw",
+          "seed": 13004,
+          "duration_seconds": 0.58
+        }
+      }
     }
   },
   "music": {

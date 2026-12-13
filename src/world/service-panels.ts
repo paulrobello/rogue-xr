@@ -1,12 +1,39 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { Stream } from '../core/rng.ts';
 import type { DoorRef } from '../floor/generate.ts';
 import type { StoredHiddenPanelState } from '../rules/types.ts';
 import type { FloorWorld } from './floor-world.ts';
+import type { InteriorPlacement } from './interior-furnishings.ts';
 import { kitPart } from './puzzle-placement.ts';
+import { mountServiceNote } from './service-note.ts';
 
-export const SERVICE_KNOCKS = 3;
+export const SERVICE_KNOCK_MIN = 2;
+export const SERVICE_KNOCK_MAX = 5;
+export const SERVICE_KNOCK_GAP_MS = 1000;
+export const SERVICE_KNOCK_QUIET_MS = 3000;
 const KNOCK_RADIUS = 0.15;
+
+/** Overshooting keeps counting until a pause, so a rapid burst cannot win by its suffix. */
+export class KnockSequence {
+  count = 0;
+  private lastAt = -Infinity;
+
+  constructor(readonly requiredKnocks: number) {}
+
+  knock(at = performance.now()): number | null {
+    if (this.check(at)) return null;
+    this.lastAt = at;
+    return ++this.count;
+  }
+
+  check(at = performance.now()): boolean {
+    const gap = at - this.lastAt;
+    if (this.count === this.requiredKnocks) return gap >= SERVICE_KNOCK_QUIET_MS;
+    if (gap > SERVICE_KNOCK_GAP_MS) this.count = 0;
+    return false;
+  }
+}
 
 export interface PanelHit {
   action: 'knock' | 'unlatch';
@@ -67,7 +94,9 @@ export class ServicePanels {
   private readonly rest: THREE.Vector3;
   private readonly prompt: CanvasLabel | null;
   private state: StoredHiddenPanelState = { discovered: false, opened: false };
-  private count = 0;
+  readonly requiredKnocks: number;
+  private readonly sequence: KnockSequence;
+  note: ReturnType<typeof mountServiceNote> = null;
   private vibration = 0;
 
   constructor(
@@ -77,6 +106,11 @@ export class ServicePanels {
   ) {
     const plan = world.plan.hiddenPassage;
     if (!plan) throw Error('No service-panel passage on this floor');
+    this.requiredKnocks = Stream.fromKey(`${world.plan.seed}:service-panel-knocks`).int(
+      SERVICE_KNOCK_MIN,
+      SERVICE_KNOCK_MAX,
+    );
+    this.sequence = new KnockSequence(this.requiredKnocks);
     const source = this.mount(art, plan.source);
     this.panel = source;
     const socket = kitPart(source.leaf, 'PanelCatch');
@@ -121,9 +155,11 @@ export class ServicePanels {
   private drawPrompt() {
     const text = this.state.discovered
       ? 'PULL HANDLE'
-      : this.count === 0
-        ? `KNOCK ${SERVICE_KNOCKS} TIMES`
-        : `${this.count} OF ${SERVICE_KNOCKS}`;
+      : this.sequence.count === 0
+        ? !this.note
+          ? 'FIND THE SERVICE NOTE'
+          : `SERVICE NOTE · ROOM ${this.note.room}`
+        : `${this.sequence.count} KNOCK${this.sequence.count === 1 ? '' : 'S'}`;
     this.draw(this.prompt, text, '#dfceaa');
   }
 
@@ -190,12 +226,25 @@ export class ServicePanels {
       : null;
   }
 
-  knock(): { at: THREE.Vector3; count: number } | null {
-    if (this.state.discovered || this.count >= SERVICE_KNOCKS) return null;
-    this.count++;
+  knock(now = performance.now()): { at: THREE.Vector3; count: number } | null {
+    if (this.state.discovered) return null;
+    const count = this.sequence.knock(now);
+    if (count === null) return null;
     this.vibration = 0.42;
     this.drawPrompt();
-    return { at: this.knockTarget.getWorldPosition(new THREE.Vector3()), count: this.count };
+    return { at: this.knockTarget.getWorldPosition(new THREE.Vector3()), count };
+  }
+
+  checkKnocks(now = performance.now()): boolean {
+    const count = this.sequence.count;
+    const ready = !this.state.discovered && this.sequence.check(now);
+    if (count !== this.sequence.count) this.drawPrompt();
+    return ready;
+  }
+
+  mountNote(props: readonly InteriorPlacement[]): void {
+    this.note ??= mountServiceNote(this.world, props, this.requiredKnocks);
+    this.drawPrompt();
   }
 
   handlePosition(): THREE.Vector3 {
@@ -245,5 +294,6 @@ export class ServicePanels {
     this.brass.dispose();
     this.strikeFace.dispose();
     this.prompt?.dispose();
+    this.note?.dispose();
   }
 }

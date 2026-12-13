@@ -460,6 +460,7 @@ export const WORLD_LOGBOOK_CLUES = [
   'plaque-reservoir',
   'plaque-shadow-stencil',
   'plaque-drum-gallery',
+  'plaque-service-door',
   'borrowed-light-glyph',
 ] as const;
 

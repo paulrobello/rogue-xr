@@ -210,8 +210,8 @@
         1.845,
         0.268
       ],
-      "mesh_count": 16,
-      "triangles": 10996
+      "mesh_count": 14,
+      "triangles": 11172
     },
     "FramedPainting": {
       "dimensions_m": [
@@ -260,8 +260,8 @@
     "LibraryBindingAtlas requires the shared runtime book texture; canvas UVs are texture-ready.",
     "No authored colliders or LODs."
   ],
-  "triangles": 60342,
-  "size_bytes": 7344088,
+  "triangles": 60518,
+  "size_bytes": 7349580,
   "candelabrum_extra_triangles": 726,
-  "sha256": "73f2b2bc258dbdc5bd08847f2ac8b196df5c4bfdd7a4cb82317680875a693006"
+  "sha256": "7a07588c02285b3fc07cbe64aa0e2b670ecb453e1019db5e872d494e59f266d0"
 }

@@ -1,0 +1,12 @@
+{
+  "source": "Original procedural limestone, no external inputs",
+  "generator": "scripts/assets/build-stone-wall-detail.py",
+  "generatorSha256": "2d82f6f6d8062f7bc5148d3f0bc10ece0ee03840d5d2a4d1e6626f051d91d999",
+  "seed": 81317,
+  "runtime": "public/assets/props/stone-dungeon-kit/limestone-detail.png",
+  "sha256": "2884466de0f4f977234b4915da34ee747efddeba1838ec276ddbe078990ba90b",
+  "tileMetres": 1.25,
+  "size": 512,
+  "channels": "Linear RGB. R is half the tint and cavity multiplier, GB are encoded tangent normal XY (+Y up).",
+  "ownerApproval": "pending"
+}

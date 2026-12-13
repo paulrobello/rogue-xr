@@ -749,6 +749,11 @@ export class ShadowStencil {
     if (action.kind === 'take-plate') return this.loosePlate.getWorldPosition(out);
     if (action.kind === 'insert-plate') return this.object.getWorldPosition(out);
     if (action.kind === 'slide') return this.slider.getWorldPosition(out);
+    if (action.kind === 'pitch') {
+      for (const [mesh, target] of this.targets)
+        if (target.kind === 'pitch' && target.pitch === action.pitch)
+          return mesh.getWorldPosition(out);
+    }
     return (
       this.coffer.object.getObjectByName('coffer-padlock') ?? this.coffer.object
     ).getWorldPosition(out);

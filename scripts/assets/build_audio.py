@@ -835,6 +835,51 @@ def procedural_stencil(cue: dict, path: Path) -> None:
     write_wav_f32(path, (y / peak * 0.72).astype(np.float32)[:, None])
 
 
+def procedural_control_foley(cue: dict, path: Path) -> None:
+    """Create close, dry brass control contacts with positive mechanical resonances."""
+    settings = cue["procedural"]
+    rng = np.random.default_rng(int(settings["seed"]))
+    n = round(float(settings["duration_seconds"]) * SR)
+    y = np.zeros(n, dtype=np.float64)
+
+    def hit(at: float, length: float, hz: float, level: float, decay: float, noise_level: float = 0.0) -> None:
+        start = round(at * SR)
+        count = min(round(length * SR), n - start)
+        if count <= 0:
+            return
+        local = np.arange(count, dtype=np.float64) / SR
+        env = np.minimum(1.0, local / 0.0007) * np.exp(-local / decay)
+        phase = 2 * np.pi * (hz * local + 0.08 * hz * local * local / max(length, 1e-6))
+        body = np.sin(phase) * level
+        if noise_level:
+            body += rng.standard_normal(count) * noise_level
+        y[start:start + count] += body * env
+
+    kind = settings["kind"]
+    if kind == "brass-button-press":
+        hit(0.012, 0.09, 1780, 0.24, 0.018, 0.12)
+        hit(0.022, 0.16, 420, 0.40, 0.065)
+        hit(0.070, 0.12, 2360, 0.18, 0.025, 0.05)
+    elif kind == "brass-button-release":
+        hit(0.014, 0.10, 2240, 0.25, 0.019, 0.10)
+        hit(0.024, 0.18, 510, 0.34, 0.072)
+        hit(0.082, 0.10, 1510, 0.15, 0.022, 0.04)
+    elif kind == "rotary-dial-detent":
+        hit(0.008, 0.08, 2820, 0.22, 0.014, 0.11)
+        hit(0.020, 0.16, 920, 0.22, 0.040)
+        hit(0.047, 0.08, 1880, 0.16, 0.017, 0.04)
+    elif kind == "weighted-lever-throw":
+        hit(0.012, 0.12, 980, 0.22, 0.030, 0.10)
+        hit(0.060, 0.34, 128, 0.48, 0.20, 0.018)
+        hit(0.185, 0.17, 720, 0.24, 0.060, 0.05)
+        hit(0.305, 0.24, 380, 0.38, 0.12)
+    else:
+        raise ValueError(f"unknown control foley cue kind: {kind}")
+    y = 0.68 * np.tanh(y / 0.68)
+    peak = max(np.max(np.abs(y)), 1e-9)
+    write_wav_f32(path, (y / peak * 0.72).astype(np.float32)[:, None])
+
+
 def encode_opus(src_wav: Path, dest: Path, kbps: int) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     proc = run([FFMPEG, "-nostdin", "-v", "error", "-y", "-i", str(src_wav), "-c:a", "libopus",
@@ -1125,6 +1170,8 @@ def build_sfx(spec: dict, only: set[str], derived: Path, out: Path) -> dict[str,
                 procedural_spring_workshop(cue, src)
             elif cue["procedural"].get("kind", "").startswith("stencil-"):
                 procedural_stencil(cue, src)
+            elif cue["procedural"].get("kind", "").startswith(("brass-button-", "rotary-dial-", "weighted-lever-")):
+                procedural_control_foley(cue, src)
             elif cue["procedural"].get("kind", "").startswith(("torch-", "chain-", "scarab-", "valvehouse-leak")):
                 procedural_dungeon(cue, src)
             elif cue["procedural"].get("kind"):

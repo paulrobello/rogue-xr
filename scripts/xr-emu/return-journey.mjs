@@ -167,7 +167,7 @@ async function approach(anchor, name, away = 1.5, offset = [0, 0, 0]) {
 }
 async function click(name, offset = [0, 0, 0], button) {
   const fixture =
-    /^(Commission|ReturnSpring|instrument-chart|calibration-|pressure-door-panel|counterweight-|orrery-|service-leaf-|service-catch-|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
+    /^(Commission|ReturnSpring|instrument-chart|calibration-|pressure-door-panel|counterweight-|orrery-|service-leaf-|service-catch-|service-knock-note|service-knock-target|brass-cache-key|coffer-|BrewedPotion|ThornWardSeal|ArchiveInk(?:Left|Latch)|ArchiveWindRotor|ArchiveMirrorSilver)/;
   if (controller && fixture.test(name)) {
     const mode = await useFieldController(page, name, offset, button);
     assert.equal(mode, 'immersive-vr');
@@ -547,6 +547,20 @@ async function exercisePanels() {
   await stair(2);
   const layout = await ev(() => window.__combat.floor.world.plan.hiddenPassage);
   assert(layout, 'fixture needs a working service panel');
+  const { room, instructions } = await ev(() => {
+    const note = window.__combat.floor.panels.note;
+    return { room: note.room, instructions: note.object.userData.labelText };
+  });
+  assert.notEqual(room, layout.source.room);
+  assert.notEqual(room, layout.treasureRoom);
+  const requiredKnocks = Number(/Knock (\d+) times/.exec(instructions)?.[1]);
+  assert(requiredKnocks >= 2 && requiredKnocks <= 5);
+  await approach('service-knock-note', 'service-knock-note', 1.25);
+  await shot('service-note');
+  await click('service-knock-note');
+  assert(
+    await ev(() => window.__flow.flow.logbookEntries.some((e) => e.id === 'plaque-service-door')),
+  );
   await crossing('panel', false);
   await ev(() => {
     const a = window.__combat.audio,
@@ -574,15 +588,33 @@ async function exercisePanels() {
   await click(leaf, [0.55, 1.24, 0.04]);
   await click(catchName);
   assert.deepEqual(await ev(() => window.knocks), []);
-  for (let knock = 1; knock <= 3; knock++) {
-    await click('service-knock-target');
-    assert.equal(await ev(() => window.__flow.flow.hiddenPanel.discovered), knock === 3);
-    await shot('knock-' + knock);
-  }
-  assert.deepEqual(await ev(() => window.knocks), ['panel-hollow', 'panel-hollow', 'panel-hollow']);
+  // Entering XR between knocks would count session startup as part of the rhythm.
+  const knock = async (count) => {
+    if (controller) {
+      await useFieldController(page, 'service-knock-target', [0, 0, 0], 'trigger', count);
+    } else {
+      for (let i = 0; i < count; i++) await click('service-knock-target');
+    }
+  };
+  await knock(requiredKnocks + 1);
+  await page.waitForTimeout(3100);
+  assert.equal(await ev(() => window.__flow.flow.hiddenPanel.discovered), false);
+  assert.deepEqual(await ev(() => window.knocks), Array(requiredKnocks + 1).fill('panel-hollow'));
+  await ev(() => {
+    window.knocks = [];
+  });
+  await knock(requiredKnocks);
+  assert.equal(await ev(() => window.__flow.flow.hiddenPanel.discovered), false);
+  await shot('knocks-complete');
+  assert.deepEqual(await ev(() => window.knocks), Array(requiredKnocks).fill('panel-hollow'));
+  await page.waitForTimeout(3100);
+  assert(await ev(() => window.__flow.flow.hiddenPanel.discovered));
   await shot('sprung-catch');
   await resumeAt(2);
   assert(await ev(() => window.__flow.flow.hiddenPanel.discovered));
+  assert(
+    await ev(() => window.__flow.flow.logbookEntries.some((e) => e.id === 'plaque-service-door')),
+  );
   await approach('hollow-service-panel', catchName, 1.5);
   await click(catchName);
   assert(await ev(() => window.__flow.flow.hiddenPanel.opened));

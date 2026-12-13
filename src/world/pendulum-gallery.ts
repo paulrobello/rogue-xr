@@ -581,6 +581,11 @@ export class PendulumGallery {
     if (immediate || this.reducedMotion) this.moveGate(DOOR_SECONDS);
   }
 
+  controlPosition(action: Action, out: THREE.Vector3): THREE.Vector3 {
+    const node = this.controls().find(([id]) => id === action)?.[1] ?? this.station;
+    return node.getWorldPosition(out);
+  }
+
   start(): boolean {
     if (this.controls().length === 0) return false;
     this.trial = 0;
