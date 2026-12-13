@@ -472,6 +472,10 @@ describe('combat session', () => {
     const end = seat(at(session, 'end-turn'));
     expect(fan.x).toBeCloseTo(-0.155 - 5 * 0.035, 6);
     expect(fan.z).toBeCloseTo(-0.48, 6);
+    const facing = stand.getWorldDirection(new THREE.Vector3());
+    const toEye = eye.clone().sub(stand.getWorldPosition(new THREE.Vector3()));
+    expect(facing.y).toBeCloseTo(Math.sin(0.14), 6);
+    expect(facing.setY(0).angleTo(toEye.setY(0))).toBeLessThan(1e-6);
     expect(end.x).toBeCloseTo(0.18 + 5 * 0.04, 6);
     expect(end.z).toBeCloseTo(-0.445, 6);
     const flee = at(session, 'flee');
