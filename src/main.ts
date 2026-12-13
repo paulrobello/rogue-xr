@@ -3948,6 +3948,7 @@ for (const index of [0, 1]) {
   const controller = renderer.xr.getController(index);
   let gaugeGrip: THREE.Object3D | null = null;
   let combatPinch = false;
+  let pinchCompleted = false;
   const bind = (
     type: 'squeezestart' | 'squeezeend' | 'selectstart' | 'selectend',
     control: 'squeeze' | 'trigger',
@@ -3972,6 +3973,10 @@ for (const index of [0, 1]) {
           !controller.visible)
       )
         return;
+      if (input?.hand && !pressed && side === MAIN_HAND && !pinchCompleted) {
+        combat?.session?.cancelPinch();
+        return;
+      }
       actions.emit({
         type: 'combat-hand',
         hand: side === MAIN_HAND ? 'main' : 'off',
@@ -3984,6 +3989,7 @@ for (const index of [0, 1]) {
     const input = (event as unknown as { data?: XRInputSource }).data;
     const side = input?.handedness;
     // The fight may end and show rewards before the pinch is released.
+    pinchCompleted = false;
     combatPinch = !!input?.hand && !!combat?.session && !ui?.visible;
     consumedPinches.delete(controller);
     if (
@@ -4039,6 +4045,7 @@ for (const index of [0, 1]) {
       endFieldTrace(false);
   });
   controller.addEventListener('select', (event) => {
+    pinchCompleted = true;
     if (
       gaugeGrip ||
       gaugeCloseSelects.has(controller) ||
@@ -4234,6 +4241,8 @@ const xrHands = (): XrHands => {
     mainRay: xr.rays()[MAIN_HAND],
     off: grips[OFF_HAND],
     trackedHand: xr.handTrackingActive(MAIN_HAND),
+    indexTip: xr.indexFingertips()[MAIN_HAND],
+    pinch: xr.pinchGrip(MAIN_HAND),
   };
 };
 

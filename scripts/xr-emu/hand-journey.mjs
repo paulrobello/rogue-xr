@@ -1,4 +1,4 @@
-export async function handJourney({ ev, enterVr, press, waitFor, record, shot, aim, pullTrigger }) {
+export async function handJourney({ ev, enterVr, press, waitFor, record, shot }) {
   await ev(() => {
     window.__xrEmu.device.primaryInputMode = 'hand';
   });
@@ -71,7 +71,14 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot, a
   )
     return;
   await ev(() => window.__xrEmu.frames(30));
-  await aim('right', await ev(() => window.__xrEmu.worldOf('player-rig', [0, 0, -5])));
+  await ev(() => {
+    const { device } = window.__xrEmu;
+    device.hands.left.setPin({
+      anchor: 'wrist',
+      target: [-0.13, device.position.y - 0.31, -0.31],
+      wristRotation: [0, 0, Math.SQRT1_2, Math.SQRT1_2],
+    });
+  });
   await ev(() => window.__xrEmu.frames(8));
   record(
     'palm-fan',
@@ -85,7 +92,28 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot, a
     const at = s.worldOf('card', c.uid);
     return { at, uid: c.uid, id: c.def.id };
   });
-  await ev((at) => window.__xrEmu.aimAt('right', at, [0.08, -0.18, -0.09]), card.at);
+  const trackingPoint = (point) =>
+    ev((at) => {
+      const { rig } = window.__xrEmu.ctx();
+      const target = rig.worldToLocal(rig.position.clone().copy(at));
+      target.x += 0.008;
+      return target.toArray();
+    }, point);
+  const cardPoint = await trackingPoint(card.at);
+  const pinIndexTip = (target) =>
+    ev(async (point) => {
+      const p = window.__xrEmu;
+      p.device.hands.right.setPin({ anchor: 'index-tip', target: point });
+      await p.frames(8);
+    }, target);
+  const pinch = (value) =>
+    ev(async (v) => {
+      const p = window.__xrEmu;
+      p.device.hands.right.updatePinchValue(v);
+      await p.frames(6);
+    }, value);
+  const heldPoint = [0.08, cardPoint[1] - 0.025, -0.36];
+  await pinIndexTip(cardPoint);
   await ev(() => window.__xrEmu.frames(8));
   const hoveredUid = await ev(() => {
     const s = window.__combat.session;
@@ -93,27 +121,138 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot, a
   });
   record('pinch-hover', hoveredUid === card.uid, { hoveredUid, card });
   await shot('hand-fan');
-  await pullTrigger('right');
+  await pinch(1);
   record('pinch-grab', await ev(() => window.__combat.session.holdingCard), card);
-  await pullTrigger('left');
-  record('left-pinch-return', await ev(() => !window.__combat.session.holdingCard));
-  await ev(() => window.__xrEmu.frames(30));
-  await pullTrigger('right');
-  const foe = await ev(() => {
+  await pinIndexTip(heldPoint);
+  await ev(() => window.__xrEmu.frames(18));
+  await pinch(0);
+  record(
+    'pinch-stationary-return',
+    await ev(() => {
+      const s = window.__combat.session;
+      return !s.holdingCard && s.fling.lastDecision?.outcome === 'sprung-back';
+    }),
+    await ev(() => window.__combat.session.fling.lastDecision),
+  );
+  await ev(() => window.__xrEmu.frames(36));
+  await pinIndexTip(cardPoint);
+  await ev(() => window.__xrEmu.frames(8));
+  await pinch(1);
+  record('pinch-grab-again', await ev(() => window.__combat.session.holdingCard));
+  await pinIndexTip(heldPoint);
+  await ev(() => window.__xrEmu.frames(8));
+  await shot('hand-held');
+  const cornerError = await ev(() => {
     const s = window.__combat.session;
-    return s.worldOf('enemy', s.controller.state.enemies[0].id);
+    const body = s.fan.root.getObjectByName('card-fan-bodies');
+    if (!s.fling.holding) return null;
+    const matrix = body.matrix.clone();
+    body.getMatrixAt(s.fling.holding.index, matrix);
+    const corner = body.position
+      .clone()
+      .set(0.5, -0.5, 0)
+      .applyMatrix4(matrix)
+      .applyMatrix4(body.matrixWorld);
+    const anchor = window.__xrEmu
+      .ctx()
+      .rig.children.find((o) => o.name === 'tracked-pinch' && o.visible && o.position.x > 0);
+    return anchor ? corner.distanceTo(anchor.getWorldPosition(body.position.clone())) : null;
   });
-  await aim('right', foe);
-  await ev(() => window.__xrEmu.frames(5));
-  await pullTrigger('right');
+  record('pinch-corner', cornerError !== null && cornerError < 0.001, cornerError);
+  const throwDown = () =>
+    ev(async ([x, y, z]) => {
+      const p = window.__xrEmu;
+      const right = p.device.hands.right;
+      const start = performance.now();
+      for (let step = 0; step < 40; step++) {
+        const elapsed = (performance.now() - start) / 1000;
+        right.setPin({ anchor: 'index-tip', target: [x, y - elapsed, z] });
+        await p.frames(1);
+        if (elapsed >= 0.24 && step >= 4) break;
+      }
+      const visible = p.ctx().world.getObjectByName('hand-throw-target')?.visible;
+      right.updatePinchValue(0);
+      await p.frames(6);
+      return visible;
+    }, heldPoint);
+  const throwTargetVisible = await throwDown();
   const decision = await ev(() => window.__combat.session.fling.lastDecision);
   record(
-    'pinch-play',
+    'pinch-throw-play',
     decision?.uid === card.uid &&
       decision.outcome === 'played' &&
-      decision.via === 'aim' &&
-      !!decision.targetId,
-    decision,
+      !!decision.targetId &&
+      throwTargetVisible &&
+      decision.speed >= 0.45,
+    { decision, throwTargetVisible },
   );
   await shot('hand-play');
+  const pressControl = async (kind) => {
+    await ev(async (key) => {
+      const p = window.__xrEmu;
+      p.device.hands.right.setPin(null);
+      p.aimAt('right', window.__combat.session.worldOf(key), [0.14, -0.19, -0.18]);
+      await p.frames(6);
+    }, kind);
+    await pinch(1);
+    await pinch(0);
+  };
+  await ev(() => window.__xrEmu.frames(45));
+  await pressControl('end-turn');
+  if (
+    !(await waitFor('next-hand', () => {
+      const s = window.__combat.session;
+      return !s.enemyPhase && s.controller.state.piles.hand.some((c) => c.def.type === 'sigil');
+    }))
+  )
+    return;
+  await ev(() => window.__xrEmu.frames(20));
+  const glyphCard = await ev(() => {
+    const s = window.__combat.session;
+    const c = s.controller.state.piles.hand.find((c) => c.def.type === 'sigil');
+    return s.worldOf('card', c.uid);
+  });
+  await pinIndexTip(await trackingPoint(glyphCard));
+  await pinch(1);
+  await pinIndexTip(heldPoint);
+  await throwDown();
+  if (!(await waitFor('finger-plate', () => window.__combat.session.plate.phase === 'ready')))
+    return;
+  await ev(() => window.__xrEmu.frames(18));
+  const trace = await ev(async () => {
+    const { SIGIL_TEMPLATES } = await import('/src/sigil/templates.ts');
+    const p = window.__xrEmu;
+    const { rig, camera } = p.ctx();
+    const s = window.__combat.session;
+    const pose = s.platePoseNow;
+    const center = rig.position.clone().copy(pose.center);
+    const depth = center.distanceTo(camera.getWorldPosition(rig.position.clone()));
+    for (const stroke of SIGIL_TEMPLATES[s.plate.sigilId].strokes) {
+      for (const pt of stroke) {
+        const world = center
+          .clone()
+          .addScaledVector(pose.right, (pt.x - 0.5) * pose.halfWidth * 1.6)
+          .addScaledVector(pose.up, (pt.y - 0.5) * pose.halfHeight * 1.6);
+        const tip = rig.worldToLocal(world);
+        p.device.hands.right.setPin({ anchor: 'index-tip', target: [tip.x + 0.008, tip.y, tip.z] });
+        await p.frames(1);
+      }
+      p.device.hands.right.setPin({
+        anchor: 'index-tip',
+        target: [0.25, p.device.position.y - 0.2, -0.18],
+      });
+      await p.frames(4);
+    }
+    return {
+      depth,
+      points: s.plate.pointCount,
+      strokes: s.plate.strokes.length,
+      phase: s.plate.phase,
+    };
+  });
+  record('finger-trace', trace.depth < 0.5 && trace.points >= 8 && trace.phase === 'ready', trace);
+  await shot('hand-glyph');
+  await pressControl('sigil-cast');
+  const cast = await ev(() => window.__combat.session.plate.labelText);
+  record('finger-cast', !!cast && !/fizzle|too short/i.test(cast), cast);
 }

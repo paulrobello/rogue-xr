@@ -196,8 +196,10 @@ function xrHands(rig: Rig, trackedHand = false) {
   const off = new THREE.Group();
   off.position.copy(head).add(new THREE.Vector3(-0.18, -0.3, -0.3));
   scene.add(main, mainRay, off);
-  const hands = { main, mainRay, off, trackedHand };
+  const indexTip = new THREE.Vector3();
+  const hands = { main, mainRay, off, trackedHand, indexTip, pinch: main };
   return {
+    indexTip,
     rest: head.clone().add(new THREE.Vector3(0.18, -0.3, -0.3)),
     pose(from: THREE.Vector3, target: THREE.Vector3) {
       for (const o of [main, mainRay]) {
@@ -446,22 +448,25 @@ describe('combat session', () => {
       const rig = await openFight('SPIRE002', { deck: Array(10).fill(id) });
       const { session } = rig;
       const xr = xrHands(rig, true);
-      const pinch = () => {
-        xr.hand('trigger', true);
-        xr.hand('trigger', false);
-        xr.step(0.1);
-      };
       xr.step();
       const uid = session.controller.state.piles.hand[0]?.uid as number;
       const pick = () => {
-        xr.pose(xr.rest, at(session, 'card', uid));
+        const card = at(session, 'card', uid);
+        xr.pose(xr.rest, card);
         xr.step();
-        pinch();
+        expect(session.fan.hovered).toBeNull();
+        xr.indexTip.copy(card);
+        xr.step(0.2);
+        expect(session.fan.hovered).toBe(0);
+        xr.hand('trigger', true);
+        xr.indexTip.set(0, 0, 0);
+        xr.step(0.2);
         expect(session.holdingCard).toBe(true);
-        expect(session.hint).toContain('Left pinch');
+        expect(session.hint).toContain('Throw');
       };
       pick();
-      rig.actions.emit({ type: 'combat-hand', hand: 'off', control: 'trigger', pressed: true });
+      xr.hand('trigger', false);
+      expect(session.fling.lastDecision?.outcome).toBe('sprung-back');
       xr.step(0.5);
       expect(session.holdingCard).toBe(false);
       pick();
@@ -471,16 +476,54 @@ describe('combat session', () => {
       pick();
       const enemy = session.controller.state.enemies[0];
       if (!enemy) throw new Error('no enemy');
-      xr.pose(xr.rest, at(session, 'enemy', enemy.id));
-      xr.step();
-      pinch();
-      expect(session.holdingCard).toBe(false);
-      if (id === 'warding-glyph') {
-        expect(session.plate.hintText).toMatch(/pinch/i);
-        xr.hand('trigger', true);
+      const foe = at(session, 'enemy', enemy.id);
+      const ring = rig.camera.parent?.getObjectByName('hand-throw-target');
+      if (id === 'strike') expect(ring?.visible).toBe(true);
+      const motion =
+        id === 'defend'
+          ? at(session, 'table')
+              .sub(rig.camera.getWorldPosition(new THREE.Vector3()))
+              .setY(0)
+              .normalize()
+          : new THREE.Vector3(0, -1, 0);
+      for (let i = 1; i <= 12; i++) {
+        xr.pose(xr.rest.clone().addScaledVector(motion, i * DT), foe);
         xr.step();
-        session.paused = true;
-        expect(session.plate.phase).toBe('ready');
+      }
+      xr.hand('trigger', false);
+      xr.step(0.4);
+      expect(session.holdingCard).toBe(false);
+      expect(ring?.visible).toBe(false);
+      if (id === 'warding-glyph') {
+        expect(session.plate.hintText).toMatch(/index finger/i);
+        const p = session.platePoseNow;
+        const center = new THREE.Vector3().copy(p.center);
+        expect(center.distanceTo(rig.camera.getWorldPosition(new THREE.Vector3()))).toBeLessThan(
+          0.5,
+        );
+        xr.pose(xr.rest, center);
+        xr.step();
+        expect(session.plate.pointCount).toBe(0);
+        for (const stroke of SIGIL_TEMPLATES.ward.strokes) {
+          for (const pt of stroke) {
+            xr.indexTip
+              .copy(center)
+              .addScaledVector(new THREE.Vector3().copy(p.right), (pt.x - 0.5) * 0.25)
+              .addScaledVector(new THREE.Vector3().copy(p.up), (pt.y - 0.5) * 0.25);
+            xr.step();
+          }
+          expect(session.plate.phase).toBe('drawing');
+          xr.indexTip.set(0, 0, 0);
+          xr.step();
+          expect(session.plate.phase).toBe('ready');
+        }
+        xr.pose(xr.rest, at(session, 'sigil-cast'));
+        xr.step();
+        xr.hand('trigger', true);
+        xr.hand('trigger', false);
+        xr.step();
+        expect(session.plate.phase).toBe('done');
+        expect(session.controller.state.player.block).toBeGreaterThan(0);
       } else {
         expect(session.fling.lastDecision?.outcome).toBe('played');
         if (id === 'cog-toss') {
@@ -498,6 +541,52 @@ describe('combat session', () => {
     },
     60_000,
   );
+
+  it('switches the throw marker between enemies and uses the marked target on release', async () => {
+    const rig = await openFight('SPIRE002', { deck: Array(10).fill('strike') });
+    const { session } = rig;
+    const xr = xrHands(rig, true);
+    xr.step();
+    const uid = session.controller.state.piles.hand[0]?.uid as number;
+    const card = at(session, 'card', uid);
+    xr.pose(xr.rest, card);
+    xr.step();
+    xr.hand('trigger', true);
+    expect(session.holdingCard).toBe(false);
+    xr.hand('trigger', false);
+    xr.indexTip.copy(card);
+    xr.step();
+    xr.hand('trigger', true);
+    const eye = rig.camera.getWorldPosition(new THREE.Vector3());
+    const forward = at(session, 'table').sub(eye).setY(0).normalize();
+    const right = new THREE.Vector3(-forward.z, 0, forward.x);
+    const ring = rig.camera.parent?.getObjectByName('hand-throw-target');
+    const targets = session.controller.state.enemies
+      .map((e) => ({ id: e.id, point: at(session, 'enemy', e.id) }))
+      .sort((a, b) => a.point.dot(right) - b.point.dot(right));
+    expect(targets.length).toBeGreaterThan(1);
+    const hand = eye.clone().addScaledVector(forward, 0.4);
+    hand.y -= 0.25;
+    for (const side of [-1, 1]) {
+      xr.pose(hand.clone().addScaledVector(right, side * 0.38), card);
+      xr.step(0.2);
+      const target = side < 0 ? targets[0] : targets.at(-1);
+      expect(ring?.position.distanceTo(target?.point as THREE.Vector3)).toBeLessThan(0.001);
+    }
+    for (let i = 1; i <= 10; i++) {
+      xr.pose(
+        hand
+          .clone()
+          .addScaledVector(right, 0.38)
+          .addScaledVector(forward, i * DT),
+        card,
+      );
+      xr.step();
+    }
+    xr.hand('trigger', false);
+    expect(session.fling.lastDecision?.targetId).toBe(targets.at(-1)?.id);
+    rig.hook.dispose();
+  });
 
   // Card verbs (Quest 3 playtest 2026-11-17): "if you are holding a card and you release it it goes
   // back to your hand, trigger while holding the card should be activator". The trigger does nothing

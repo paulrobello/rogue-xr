@@ -252,6 +252,8 @@ export class CardFan {
   private text: TextLayout = DEFAULT_TEXT;
   private art: CardFaceArt | null = null;
   private mainGrip: THREE.Object3D | undefined;
+  private readonly contact = new THREE.Vector3();
+  private pinchGrip: THREE.Object3D | null = null;
 
   private readonly body: THREE.InstancedMesh;
   private readonly gems: THREE.InstancedMesh;
@@ -336,6 +338,15 @@ export class CardFan {
   attach(parent: THREE.Object3D, origin: Vec3 = this.options.origin): void {
     const o = this.options.origin;
     this.root.position.set(origin[0] - o[0], origin[1] - o[1], origin[2] - o[2]);
+    this.root.rotation.set(0, 0, 0);
+    parent.add(this.root);
+  }
+
+  /** Attaches to a tracked palm. The palm's +Z points toward the player's eyes. */
+  attachTracked(parent: THREE.Object3D): void {
+    this.root.rotation.set(this.options.tilt, 0, 0);
+    const origin = tmpVec.set(...this.options.origin).applyQuaternion(this.root.quaternion);
+    this.root.position.set(0.018, 0.105, -0.012).sub(origin);
     parent.add(this.root);
   }
 
@@ -349,6 +360,10 @@ export class CardFan {
 
   setMainGrip(grip: THREE.Object3D | undefined): void {
     this.mainGrip = grip;
+  }
+
+  setPinchGrip(grip: THREE.Object3D | null): void {
+    this.pinchGrip = grip;
   }
 
   on(listener: (intent: CardFanIntent) => void): () => void {
@@ -454,6 +469,43 @@ export class CardFan {
     );
     const index = hit?.index ?? null;
     this.hover(index);
+    return this.hoverIndex;
+  }
+
+  private touches(tip: THREE.Vector3, pose: Pose): boolean {
+    tmpVec.copy(tip).sub(pose.position).applyQuaternion(tmpQuat.copy(pose.quaternion).invert());
+    return (
+      Math.abs(tmpVec.z) <= 0.014 &&
+      Math.abs(tmpVec.x) <= (this.options.cardWidth * pose.scale) / 2 &&
+      Math.abs(tmpVec.y) <= (this.options.cardHeight * pose.scale) / 2
+    );
+  }
+
+  /** Hovers the frontmost card whose face is directly touched by a world-space point. */
+  touchHover(tip: THREE.Vector3 | null): number | null {
+    if (!tip) {
+      this.hover(null);
+      return null;
+    }
+    this.root.updateWorldMatrix(true, false);
+    const localTip = this.contact
+      .copy(tip)
+      .applyMatrix4(tmpMatrix.copy(this.root.matrixWorld).invert());
+    let best: number | null = null;
+    // Later slots cover earlier ones. Preserve the original contact as a card rises away.
+    for (let i = this.cards.length - 1; i >= 0; i--) {
+      if (this.states[i] !== 'fan') continue;
+      const pose = this.poses[i] as Pose;
+      if (this.touches(localTip, pose)) {
+        best = i;
+        break;
+      }
+    }
+    if (this.hoverIndex !== null && best !== this.hoverIndex) {
+      this.fanPose(this.hoverIndex, tmpPose, 0);
+      if (this.touches(localTip, tmpPose) && best === null) best = this.hoverIndex;
+    }
+    this.hover(best);
     return this.hoverIndex;
   }
 
@@ -671,6 +723,17 @@ export class CardFan {
 
   /** Pose of a held card in fan-root space, from the main grip's current world transform. */
   private heldPose(grip: THREE.Object3D, out: Pose): void {
+    if (this.pinchGrip) {
+      this.pinchGrip.updateWorldMatrix(true, false);
+      tmpMatrix.copy(this.root.matrixWorld).invert().multiply(this.pinchGrip.matrixWorld);
+      tmpMatrix.decompose(out.position, out.quaternion, tmpScale);
+      tmpVec
+        .set(-this.options.cardWidth / 2, this.options.cardHeight / 2, 0)
+        .applyQuaternion(out.quaternion);
+      out.position.add(tmpVec);
+      out.scale = 1;
+      return;
+    }
     euler.set(HOLD_PITCH, 0, 0, 'YXZ');
     tmpQuat.setFromEuler(euler);
     tmpLocal.compose(HOLD_POSITION, tmpQuat, tmpScale.set(1, 1, 1));

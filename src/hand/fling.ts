@@ -83,6 +83,11 @@ export interface FlingDecision {
   readonly reason: string | null;
 }
 
+interface HandThrow {
+  target: string | null;
+  velocity: Vec3;
+}
+
 const HISTORY = 20;
 
 const tmpPos = new THREE.Vector3();
@@ -213,6 +218,23 @@ export class FlingController {
    * is held.
    */
   release(onTable = false): FlingDecision | null {
+    return this.releaseCard(onTable);
+  }
+
+  releaseHand(yaw: number, target: string | null): FlingDecision | null {
+    // Keep three samples when hand frames arrive more than 60 ms apart.
+    const velocity =
+      releaseVelocity(this.window, { windowSeconds: 0.12 }) ??
+      releaseVelocity(this.window, { windowSeconds: 0.2 });
+    const heading = (yaw * Math.PI) / 180;
+    const forward = velocity && velocity[0] * Math.sin(heading) - velocity[2] * Math.cos(heading);
+    if (!velocity || forward === null || Math.max(forward, -velocity[1]) < 0.45) {
+      return this.putBack() ? this.lastDecision : null;
+    }
+    return this.releaseCard(false, { target, velocity });
+  }
+
+  private releaseCard(onTable: boolean, hand?: HandThrow): FlingDecision | null {
     const held = this.held;
     if (!held) return null;
     this.held = null;
@@ -220,7 +242,7 @@ export class FlingController {
     if (!released) return null;
     // Snapshot before resolving: a played card changes the rules' state the targets are read from.
     const trace = flingTraceLog.enabled ? this.snapshot(released) : null;
-    const decision = this.resolve(held, released, onTable);
+    const decision = this.resolve(held, released, onTable, hand);
     if (trace) {
       flingTraceLog.add({
         ...trace,
@@ -262,8 +284,13 @@ export class FlingController {
     };
   }
 
-  private resolve(held: GrabbedCard, released: ReleasedCard, onTable: boolean): FlingDecision {
-    const velocity = releaseVelocity(this.window, this.tuning);
+  private resolve(
+    held: GrabbedCard,
+    released: ReleasedCard,
+    onTable: boolean,
+    hand?: HandThrow,
+  ): FlingDecision {
+    const velocity = hand?.velocity ?? releaseVelocity(this.window, this.tuning);
     const speed = velocity ? speedOf(velocity) : 0;
     const flick = velocity !== null && speed >= this.tuning.minSpeed;
     const origin: Vec3 = [released.position.x, released.position.y, released.position.z];
@@ -283,7 +310,10 @@ export class FlingController {
       let via: FlingVia = 'flick';
       let angleDeg: number | null = null;
       let id: string | null = null;
-      if (flick) {
+      if (hand) {
+        id = targets.find((t) => t.valid && t.id === hand.target)?.id ?? null;
+        if (!id) return springBack('none', 'No enemy selected');
+      } else if (flick) {
         const pick = pickFlingTarget(origin, velocity, targets, this.tuning);
         if (pick) {
           id = pick.id;
@@ -305,17 +335,25 @@ export class FlingController {
     const table = this.tableOf();
     const extents = table?.halfExtents ?? DEFAULT_TABLE_HALF_EXTENTS;
     const overTable =
-      table !== null &&
-      (onTable ||
-        isOverTable(origin, table.pose, extents, { margin: 0.3 }) ||
-        (flick && throwCrossesTable(origin, velocity, table.pose, extents)));
+      !!hand ||
+      (table !== null &&
+        (onTable ||
+          isOverTable(origin, table.pose, extents, { margin: 0.3 }) ||
+          (flick && throwCrossesTable(origin, velocity, table.pose, extents))));
     if (!overTable) return springBack('none', 'Drop the card on the table');
     // A sigil card is already waiting on the plate; `table()` would refuse it.
     if (this.combat.stage !== 'sigil') {
       const result = this.combat.table();
       if (!result.ok) return springBack('drop', result.reason);
     }
-    return this.settle(held, onTable ? 'press' : flick ? 'flick' : 'drop', null, speed, null, null);
+    return this.settle(
+      held,
+      onTable ? 'press' : hand || flick ? 'flick' : 'drop',
+      null,
+      speed,
+      null,
+      null,
+    );
   }
 
   /**

@@ -14,12 +14,14 @@ import { CastGlyph } from './cast-glyph.ts';
 import { castPower } from './glyph-timing.ts';
 import {
   formatMultiplier,
+  insidePlate,
   MAX_TRACE_POINTS,
   makePlatePose,
   mouseToPlate,
   type PlatePose,
   penToPlate,
   projectTip,
+  projectToPlate,
   type RayCamera,
   rayToPlate,
   type SigilQuality,
@@ -46,6 +48,11 @@ const TRAIL_WIDTH = 0.009;
 const HINT_HEIGHT = 0.05;
 const HINT_CANVAS = { width: 1024, height: 112 } as const;
 const GUIDE_Z = 0.002;
+/** Fingertip contact envelope, deliberately tighter than the controller pen tolerance. */
+const TOUCH_ENTER_DEPTH = 0.014;
+const TOUCH_EXIT_DEPTH = 0.026;
+const TOUCH_ENTER_MARGIN = 0;
+const TOUCH_EXIT_MARGIN = 0.012;
 const LABEL_CANVAS = { width: 256, height: 128 } as const;
 const LABEL_PIXEL_SCALE = 2;
 
@@ -146,6 +153,7 @@ export class SigilPlate extends THREE.Group {
   private appear = 0;
   private labelAge = Number.POSITIVE_INFINITY;
   private text = '';
+  private touchContact = false;
   /** Softens the cast glyph (no spin, swell or pulse). Set by the owner from the OS preference. */
   reducedMotion = false;
 
@@ -373,6 +381,31 @@ export class SigilPlate extends THREE.Group {
   }
 
   /**
+   * Feeds a tracked index-fingertip sample. Contact starts a stroke on the visible plate, and lift
+   * or a null sample ends it. The tighter hysteresis prevents hand-tracking jitter from toggling
+   * strokes at the face while preserving the existing trigger and ray paths.
+   */
+  touchTrace(tip: THREE.Vector3 | null): boolean {
+    if (
+      !this.visible ||
+      !this.platePose ||
+      (this.currentPhase !== 'ready' && this.currentPhase !== 'drawing')
+    )
+      return false;
+    const hit = tip ? projectToPlate(this.platePose, tip) : null;
+    const margin = this.touchContact ? TOUCH_EXIT_MARGIN : TOUCH_ENTER_MARGIN;
+    const depth = this.touchContact ? TOUCH_EXIT_DEPTH : TOUCH_ENTER_DEPTH;
+    if (!hit || Math.abs(hit.depth) > depth || !insidePlate(this.platePose, hit.x, hit.y, margin)) {
+      if (this.touchContact) this.endStroke();
+      return false;
+    }
+    if (!this.touchContact) this.beginStroke();
+    this.touchContact = true;
+    this.addPoint({ x: hit.x, y: hit.y });
+    return true;
+  }
+
+  /**
    * Feeds one controller sample per frame while the trigger is held: the tip when it touches the
    * plate, else where `ray` meets it (`penToPlate`). Returns true when a point was stored.
    */
@@ -396,6 +429,7 @@ export class SigilPlate extends THREE.Group {
   /** Trigger or mouse button up. The stroke is kept; the player may start another. */
   endStroke(): void {
     if (this.currentPhase !== 'drawing') return;
+    this.touchContact = false;
     this.builder.endStroke();
     this.sparks.clearContact();
     this.currentPhase = 'ready';
@@ -563,6 +597,7 @@ export class SigilPlate extends THREE.Group {
     this.trailSegments = 0;
     this.trailHeat.clear();
     this.trail.geometry.setDrawRange(0, 0);
+    this.touchContact = false;
   }
 
   private writeGuide(sigilId: SigilId, pose: PlatePose): void {

@@ -34,6 +34,7 @@ interface TrackedSource {
   readonly indexFingertip: THREE.Vector3 | null;
   readonly palm: TrackedPalm | null;
   readonly grip: THREE.Object3D | null;
+  readonly pinch: THREE.Object3D | null;
   /** The WebXR target-ray space: its -Z axis is where the controller points. */
   readonly ray: THREE.Object3D;
 }
@@ -67,6 +68,7 @@ export interface XrRig {
   rays(): HandPair<THREE.Object3D>;
   /** Tracked index fingertips in world space. A controller has no physical fingertip. */
   indexFingertips(): HandPair<THREE.Vector3>;
+  pinchGrip(side: Side): THREE.Object3D | null;
   trackedPalm(side: Side): TrackedPalm | null;
   /** Draws in-world boards against nearer hands in the same pass. */
   renderBoards(boards: THREE.Scene): void;
@@ -126,7 +128,10 @@ export function createXrRig(
     const palmGrip = new THREE.Group();
     palmGrip.visible = false;
     palmGrip.name = 'tracked-palm-grip';
-    rig.add(palmGrip);
+    const pinch = new THREE.Group();
+    pinch.name = 'tracked-pinch';
+    const eye = new THREE.Vector3();
+    rig.add(palmGrip, pinch);
     const visual = createStandardHand({
       handColor: WORKSPACE_COLORS.handColor,
       armColor: WORKSPACE_COLORS.armColor,
@@ -195,8 +200,16 @@ export function createXrRig(
             controller.visible;
           if (palmGrip.visible) {
             rig.worldToLocal(palmGrip.position.copy(visual.palmPosition).add(offset.world));
-            palmGrip.quaternion.copy(controller.quaternion);
-            palmGrip.updateMatrixWorld(true);
+            camera.getWorldPosition(eye);
+            palmGrip.lookAt(eye);
+            pinch.visible =
+              !!hand.joints['index-finger-tip']?.visible && !!hand.joints['thumb-tip']?.visible;
+            if (pinch.visible) {
+              rig.worldToLocal(
+                pinch.position.lerpVectors(visual.indexTip, visual.thumbTip, 0.5).add(offset.world),
+              );
+              pinch.lookAt(eye);
+            }
           }
         } else {
           visual.updateController(grip, camera, side, input.gamepad, deltaSeconds);
@@ -229,6 +242,9 @@ export function createXrRig(
       },
       assetReady: visual.assetReady,
       visual,
+      get pinch() {
+        return input?.hand && palmGrip.visible && pinch.visible ? pinch : null;
+      },
       get grip() {
         return input?.hand ? (palmGrip.visible ? palmGrip : null) : grip;
       },
@@ -284,6 +300,7 @@ export function createXrRig(
     rays: () =>
       byHand(sources, (source) => (source.input?.hand && !source.grip ? null : source.ray)),
     indexFingertips: () => byHand<THREE.Vector3>(sources, (source) => source.indexFingertip),
+    pinchGrip: (side) => sources.find((source) => source.input?.handedness === side)?.pinch ?? null,
     trackedPalm: (side) =>
       sources.find((source) => source.input?.handedness === side)?.palm ?? null,
     async warmBoardShaders(boards) {

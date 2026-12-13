@@ -102,6 +102,7 @@ import {
   castPower,
   GLYPH_LAUNCH_SECONDS,
   MIN_CAST_POINTS,
+  makePlatePose,
   type PlatePose,
   plateLabelCorners,
   platePoseAboveTable,
@@ -140,7 +141,7 @@ const SHIELD_DROP = 0.04;
 const DRAG_LIFT = 0.12;
 const DRAG_REACH = 3;
 const TIP_OFFSET = 0.06;
-const HAND_SIGIL_HINT = 'Pinch to trace · Release between strokes · Pinch Cast';
+const HAND_SIGIL_HINT = 'Trace with index finger · Lift · Pinch Cast';
 /** How to trace a glyph with controllers, shown above the plate and as the staged-card message. */
 export const XR_SIGIL_HINT = 'Trigger to trace · Lift between strokes · Grip or select Cast';
 /** The table hint while a rolled die waits for its throw, in XR and on the desktop. */
@@ -271,6 +272,8 @@ export interface XrHands {
   main: THREE.Object3D | null;
   mainRay: THREE.Object3D | null;
   trackedHand?: boolean;
+  indexTip?: THREE.Vector3 | null;
+  pinch?: THREE.Object3D | null;
   off: THREE.Object3D | null;
 }
 
@@ -594,7 +597,22 @@ export class CombatSession {
   /** The card whose keyword tip shows, by id, or null. For tests and the HUD. */
   cardTipShown: { id: string; titles: string[] } | null = null;
   private readonly eye = new THREE.Vector3();
+  private readonly tableCastY: number;
+  private readonly tablePlate: PlatePose;
   private platePose: PlatePose;
+  private touched: number | null = null;
+  private touchedAt = 0;
+  private handTarget: string | null = null;
+  private readonly targetRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.19, 0.215, 48),
+    new THREE.MeshBasicMaterial({
+      color: PALETTE.candle,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
   private scryPanel: ScryPanel | null = null;
   private handKey = '';
   private lastDice: CombatController['lastDice'] = null;
@@ -738,6 +756,10 @@ export class CombatSession {
       body.visible = false;
     }
 
+    this.targetRing.name = 'hand-throw-target';
+    this.targetRing.visible = false;
+    this.targetRing.renderOrder = 20;
+    this.group.add(this.targetRing);
     this.group.name = 'combat-session';
     deps.root.add(this.group);
     const yawRad = -this.pose.yaw * DEG;
@@ -924,6 +946,7 @@ export class CombatSession {
     this.platePose = deps.sockets.sigilPlate
       ? platePoseFromNode(deps.sockets.sigilPlate)
       : platePoseAboveTable(this.pose);
+    this.tablePlate = this.platePose;
     this.plate.hide();
     this.castButton = button('sigil-cast', PALETTE.emerald);
     const castDepth = 0.045;
@@ -933,7 +956,8 @@ export class CombatSession {
     const idealY = -halfHeight - buttonHalfHeight - 0.016;
     const clearY =
       (tableClearance - center.y - castDepth * normal.y) / Math.max(0.01, up.y) + buttonHalfHeight;
-    this.castButton.position.set(0, Math.max(idealY, clearY), castDepth);
+    this.tableCastY = Math.max(idealY, clearY);
+    this.castButton.position.set(0, this.tableCastY, castDepth);
     this.castLabel = buttonLabel(this.castButton, 'CAST');
     this.castButton.visible = false;
     this.plate.add(this.castButton);
@@ -1027,7 +1051,7 @@ export class CombatSession {
     return this.pausedValue;
   }
   set paused(value: boolean) {
-    if (value && this.xr?.trackedHand) this.interruptPinch();
+    if (value && !this.pausedValue && this.xr?.trackedHand) this.cancelPinch();
     this.pausedValue = value;
   }
 
@@ -1613,13 +1637,13 @@ export class CombatSession {
       }
     }
     this.stepHitFeedback(dt);
+    if (this.xr?.trackedHand) this.updateHandContact(this.xr);
     if (this.xr && this.holding === null && this.xr.mainRay) {
       const r = rayFromObject(this.xr.mainRay);
       const ray = new THREE.Ray(new THREE.Vector3(...r.origin), new THREE.Vector3(...r.direction));
       if (this.scryPanel) this.scryPanel.hover(this.scryPanel.pick(ray)?.choice);
       else {
-        // At the shallow angle across two palms, a padded neighbour can cover the aimed face.
-        this.fan.pointerHover(ray, this.xr.trackedHand ? 0 : undefined);
+        if (!this.xr.trackedHand) this.fan.pointerHover(ray);
         this.setCastHover(ray);
         this.pointStatus(this.drawing || this.holdingDie ? null : ray);
       }
@@ -1635,7 +1659,7 @@ export class CombatSession {
     this.mechanismRack?.update(dt);
     this.showHint(this.tableHint());
     this.showCardTip();
-    if (this.drawing === 'xr' && this.xr?.main) {
+    if (this.drawing === 'xr' && this.xr?.main && !this.xr.trackedHand) {
       const tip = this.tipOf(this.xr.main);
       const ray = this.xr.mainRay ? rayFromObject(this.xr.mainRay) : null;
       const added = this.plate.addPen(
@@ -1661,6 +1685,7 @@ export class CombatSession {
     questPerfStageEnd(effectsStage);
     this.stepFlight();
     this.syncScry();
+    this.fan.root.visible = !this.scryPanel && !(this.xr?.trackedHand && this.plateLive());
     this.stepKnocks(dt);
     this.plate.update(dt);
     if (this.plate.phase === 'done') {
@@ -1719,6 +1744,8 @@ export class CombatSession {
     this.numbers.dispose();
     this.mechanismRack?.dispose();
     for (const off of this.disposers.splice(0)) off();
+    this.targetRing.geometry.dispose();
+    this.targetRing.material.dispose();
     this.fan.dispose();
     this.fan.detach();
     this.dice.dispose();
@@ -1800,8 +1827,61 @@ export class CombatSession {
     }
   }
 
-  private interruptPinch(): void {
-    if (this.drawing === 'xr') this.liftPen();
+  private updateHandContact(xr: XrHands): void {
+    if (this.holding === 'xr' && !xr.pinch) this.cancelPinch();
+    const tip = xr.indexTip ?? null;
+    if (this.plateLive()) {
+      const tracing = this.plate.touchTrace(tip);
+      if (tracing && !this.drawing) {
+        this.drawing = 'xr';
+        this.deps.audio?.startLoop('sigil-trace', this.platePose.center);
+      } else if (!tracing && this.drawing === 'xr') this.liftPen();
+    }
+    const canTouch =
+      !!xr.off && !this.holding && !this.plateLive() && !this.scryPanel && !this.diceFirst();
+    const index = this.fan.touchHover(canTouch ? tip : null);
+    // Closing the pinch can pull the tip off the raised card before selectstart arrives.
+    if (index !== null) {
+      this.touched = index;
+      this.touchedAt = this.clock;
+    } else if (!canTouch || !tip || this.clock - this.touchedAt > 0.12) this.touched = null;
+
+    const held = this.fling.holding;
+    this.handTarget = null;
+    if (held && xr.pinch && this.controller.cardTarget(held.uid) === 'enemy') {
+      const eye = this.deps.camera.getWorldPosition(this.eye);
+      const hand = xr.pinch.getWorldPosition(this.handPoint);
+      const yaw = this.pose.yaw * DEG;
+      const rightX = Math.cos(yaw);
+      const rightZ = Math.sin(yaw);
+      const lateral = (hand.x - eye.x) * rightX + (hand.z - eye.z) * rightZ;
+      let best = Infinity;
+      for (const enemy of this.controller.state.enemies) {
+        if (enemy.hp <= 0) continue;
+        const at = this.aimOfId(enemy.id);
+        if (!at) continue;
+        const depth = (at.x - eye.x) * rightZ - (at.z - eye.z) * rightX;
+        const offset = (at.x - eye.x) * rightX + (at.z - eye.z) * rightZ;
+        const distance = Math.abs(lateral - (0.45 * offset) / Math.max(0.1, depth));
+        if (distance >= best) continue;
+        best = distance;
+        this.handTarget = enemy.id;
+        this.targetRing.position.copy(at);
+      }
+      this.targetRing.lookAt(eye);
+    }
+    this.targetRing.visible = this.handTarget !== null;
+  }
+
+  cancelPinch(): void {
+    this.touched = null;
+    this.handTarget = null;
+    this.targetRing.visible = false;
+    if (this.holding === 'xr') this.putBack();
+    if (this.drawing === 'xr') {
+      this.plate.touchTrace(null);
+      this.liftPen();
+    }
     if (this.holdingDie) {
       this.holdingDie = false;
       this.dice.holdWaiting(null);
@@ -1810,18 +1890,6 @@ export class CombatSession {
 
   private hand(action: Extract<GameAction, { type: 'combat-hand' }>): void {
     const xr = this.xr;
-    if (
-      xr?.trackedHand &&
-      action.hand === 'off' &&
-      action.control === 'trigger' &&
-      action.pressed &&
-      !this.pausedValue &&
-      !this.disposed &&
-      this.holding === 'xr'
-    ) {
-      this.putBack();
-      return;
-    }
     if (action.hand === 'main' && action.control === 'squeeze') this.mainSqueezed = action.pressed;
     if (!xr || action.hand !== 'main' || this.disposed || this.pausedValue) return;
     if (this.controller.state.scry) {
@@ -1834,6 +1902,18 @@ export class CombatSession {
       return;
     }
     if (action.pressed && this.busy()) return;
+    if (xr.trackedHand && action.control === 'trigger') {
+      if (this.holding === 'xr') {
+        if (!action.pressed) this.use(true);
+        return;
+      }
+      if (action.pressed && this.touched !== null && xr.pinch && !this.plateLive()) {
+        this.grab(this.touched, 'xr');
+        this.touched = null;
+        return;
+      }
+      if (!action.pressed && !this.holdingDie) return;
+    }
     const pinchDie =
       xr.trackedHand &&
       (action.pressed
@@ -1874,7 +1954,7 @@ export class CombatSession {
       if (this.drawing === 'xr') this.liftPen();
       return;
     }
-    // A tracked pinch latches a fan card until the next pinch. Controllers use the grip.
+    // A controller uses the held card on trigger down.
     if (this.holding === 'xr') {
       this.use();
       return;
@@ -1896,6 +1976,7 @@ export class CombatSession {
       }
     }
     if (this.plateLive()) {
+      if (xr.trackedHand) return;
       this.disarmFlee();
       this.plate.beginStroke();
       this.drawing = 'xr';
@@ -1910,7 +1991,6 @@ export class CombatSession {
       if (hit === 'end-turn') this.endTurn();
       else if (hit === 'flee') this.flee();
       else if (hit === 'tray') this.throwDice();
-      else if (xr.trackedHand && typeof hit === 'number') this.grab(hit, 'xr');
     }
   }
 
@@ -1924,17 +2004,21 @@ export class CombatSession {
     return true;
   }
 
-  /**
-   * Uses the held card (the trigger, or the desktop's second click). A targeted card plays at the
-   * aimed enemy, an untargeted one plays, a sigil card is laid down and its plate opens (the next
-   * trigger presses draw), and a dice card hands its die to a main hand still gripping. A card with
-   * no target in reach stays held, with the reason as the message.
-   */
-  private use(): void {
+  /** A rejected throw returns to the fan. A rejected controller or mouse play stays held. */
+  private use(throwing = false): void {
     this.disarmFlee();
-    const grip = this.holding === 'xr' ? this.xr?.main : this.mouseGrip;
+    const grip = throwing ? this.xr?.pinch : this.holding === 'xr' ? this.xr?.main : this.mouseGrip;
     const dice = this.fling.holding?.card.dice !== undefined;
-    const decision = this.fling.activate();
+    const decision = throwing
+      ? this.fling.releaseHand(this.pose.yaw, this.handTarget)
+      : this.fling.activate();
+    this.targetRing.visible = false;
+    this.handTarget = null;
+    if (decision?.outcome === 'sprung-back') {
+      this.holding = null;
+      this.message = decision.reason ?? '';
+      return;
+    }
     if (!decision) return;
     if (decision.outcome === 'held') {
       if (decision.reason) this.message = decision.reason;
@@ -2203,8 +2287,8 @@ export class CombatSession {
     const held = this.holding ? this.fling.holding : null;
     if (held && this.xr?.trackedHand) {
       return this.controller.cardTarget(held.uid) === 'enemy'
-        ? 'Pinch an enemy to play · Left pinch to return'
-        : 'Pinch to play · Left pinch to return';
+        ? 'Move sideways to aim · Throw forward or down'
+        : 'Throw forward or down · Release still to return';
     }
     if (held?.card.mechanism) {
       const devices = this.controller.state.mechanisms;
@@ -2228,7 +2312,7 @@ export class CombatSession {
       const card = hovered === null ? null : this.handCard(hovered);
       if (card?.echoSigil && !this.controller.state.lastSuccessfulSigil)
         return 'Cast a sigil first';
-      if (card && this.xr.trackedHand) return `Pinch to pick up ${card.name}`;
+      if (card && this.xr.trackedHand) return `Pinch and hold ${card.name}`;
       const entry = hovered === null ? undefined : this.controller.state.piles.hand[hovered];
       if (card && entry && this.controller.cardTarget(entry.uid) === 'none')
         return untargetedHint(card.name, 'pointed-xr');
@@ -2468,8 +2552,7 @@ export class CombatSession {
         : control === this.fleeButton || control.parent === this.fleeButton
           ? 'flee'
           : 'end-turn';
-    const card = this.fan.pointerHover(ray, this.xr?.trackedHand ? 0 : undefined);
-    return card;
+    return this.xr?.trackedHand ? null : this.fan.pointerHover(ray);
   }
 
   private plateLive(): boolean {
@@ -2510,14 +2593,12 @@ export class CombatSession {
       this.group.add(panel.object);
       panel.object.lookAt(this.deps.camera.getWorldPosition(this.eye));
       this.fan.hover(null);
-      this.fan.root.visible = false;
       this.endButton.visible = false;
       this.pointStatus(null);
       this.scryPanel = panel;
     } else if (!state.scry && this.scryPanel) {
       this.scryPanel.dispose();
       this.scryPanel = null;
-      this.fan.root.visible = true;
       this.endButton.visible = true;
     }
   }
@@ -2591,6 +2672,7 @@ export class CombatSession {
     const key = hand.map((c) => c.uid).join(',');
     if (key !== this.handKey) {
       this.handKey = key;
+      this.touched = null;
       this.fan.setHand(
         hand.map((c) => getCard(c.def.id)),
         hand.map((c) => c.uid),
@@ -2610,10 +2692,22 @@ export class CombatSession {
       }
     }
     const awaited = this.controller.awaitedSigil;
-    // A held sigil card is selected but not used yet: its plate opens once the trigger lays it down.
-    if (awaited && this.plate.phase === 'hidden' && this.holding === null)
+    if (awaited && this.plate.phase === 'hidden' && this.holding === null) {
+      this.platePose = this.tablePlate;
+      if (this.xr?.trackedHand) {
+        // Freeze the surface in reach for the entire trace, even as the head moves.
+        const eye = this.deps.camera.getWorldPosition(this.eye);
+        const yaw = this.pose.yaw * DEG;
+        const center = new THREE.Vector3(0.045, -0.1, -0.43)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw)
+          .add(eye);
+        this.platePose = makePlatePose(center, eye.clone().sub(center), 0.16);
+      }
+      this.castButton.scale.setScalar(this.xr?.trackedHand ? 0.55 : 1);
+      this.castButton.position.y = this.xr?.trackedHand ? -0.2 : this.tableCastY;
+      this.castButton.position.z = this.xr?.trackedHand ? 0.012 : 0.045;
       this.plate.show(awaited, this.platePose);
-    else if (!awaited && (this.plate.phase === 'ready' || this.plate.phase === 'drawing'))
+    } else if (!awaited && (this.plate.phase === 'ready' || this.plate.phase === 'drawing'))
       this.plate.hide();
     this.showBodies();
     this.paint();
@@ -3413,12 +3507,15 @@ export class CombatSession {
     const was = this.xr;
     if (was && was.main !== next?.main && (was.trackedHand || next?.trackedHand)) {
       this.mainSqueezed = false;
-      this.interruptPinch();
-      if (this.holding === 'xr') this.putBack();
+      this.cancelPinch();
     }
     this.xr = next;
+    this.fan.setPinchGrip(next?.trackedHand ? (next.pinch ?? null) : null);
     if (next) {
-      if (next.off && this.fan.root.parent !== next.off) this.fan.attach(next.off, GRIP_FAN_ORIGIN);
+      if (next.off && this.fan.root.parent !== next.off) {
+        if (next.trackedHand) this.fan.attachTracked(next.off);
+        else this.fan.attach(next.off, GRIP_FAN_ORIGIN);
+      }
       if (!next.off && this.fan.root.parent !== this.handAnchor) this.fan.attach(this.handAnchor);
       if (was?.main !== next.main) {
         this.fling.setMainGrip(next.main ?? undefined);

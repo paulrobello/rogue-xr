@@ -306,3 +306,44 @@ describe('CardFan grab lifecycle', () => {
     expect(fan.grab(0)).not.toBeNull();
   });
 });
+
+describe('CardFan tracked hand input', () => {
+  it('attaches with a camera-facing tracked palm pose and clears prior rotation', () => {
+    const parent = new THREE.Group();
+    const fan = new CardFan({ syncLabels: false });
+    fan.root.rotation.set(0.4, 0.2, -0.1);
+    fan.attachTracked(parent);
+    expect(fan.root.parent).toBe(parent);
+    expect(fan.root.rotation.y).toBe(0);
+    expect(fan.root.rotation.z).toBe(0);
+    expect(fan.root.position.y).toBeGreaterThan(0);
+    fan.attach(parent);
+    expect(fan.root.rotation.x).toBe(0);
+  });
+
+  it('touch-hover selects the frontmost card and clears on withdrawal', () => {
+    const { scene, fan } = makeFan(4);
+    scene.updateMatrixWorld(true);
+    const slot = fan.layout[1]!;
+    const tip = fan.root.localToWorld(new THREE.Vector3(...slot.position));
+    expect(fan.touchHover(tip)).toBe(1);
+    fan.update(0.25);
+    expect(fan.touchHover(tip)).toBe(1);
+    expect(fan.touchHover(null)).toBeNull();
+  });
+
+  it('places the held card bottom-right corner exactly on the pinch grip', () => {
+    const { scene, fan, mainGrip } = makeFan(2);
+    fan.setPinchGrip(mainGrip);
+    fan.grab(0);
+    fan.update(0.016);
+    scene.updateMatrixWorld(true);
+    const body = fan.root.getObjectByName('card-fan-bodies') as THREE.InstancedMesh;
+    const matrix = new THREE.Matrix4();
+    body.getMatrixAt(0, matrix);
+    const corner = new THREE.Vector3(0.5, -0.5, 0)
+      .applyMatrix4(matrix)
+      .applyMatrix4(fan.root.matrixWorld);
+    expect(corner.distanceTo(mainGrip.position)).toBeLessThan(1e-6);
+  });
+});

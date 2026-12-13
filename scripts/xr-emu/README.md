@@ -20,7 +20,7 @@ Start the dev server first (`make dev-start`, port 4260), then:
 make xr-emu                                     # node scripts/xr-emu/walk.mjs
 node scripts/xr-emu/walk.mjs --out /tmp/xr-emu  # keep screenshots out of the repo
 PW_GPU=swiftshader node scripts/xr-emu/walk.mjs # software GL, only when no GPU is available
-node scripts/xr-emu/walk.mjs --hands          # tracked hands: settings, wrist menu, resume, card pickup, return and play
+node scripts/xr-emu/walk.mjs --hands          # tracked hands: settings, wrist menu, resume, card hover, pickup, return and throw
 node scripts/xr-emu/walk.mjs --focus          # New Run, one fight: only the fan and sigil checks
 node scripts/xr-emu/walk.mjs --turns          # a two-automaton fight (SPIRE002): only the enemy-phase and hit-flash checks
 node scripts/xr-emu/walk.mjs --recenter       # Enter VR facing away from the title: only the board re-placement check (XO5)
@@ -66,6 +66,15 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
 - Fights are ended with the debug `K` key (win) and `?cheat`-style `__flow.setCheat('lose')` plus
   `E` (end turn) for the death; the reward, death and title boards are always used with the ray.
 - The head sits at a seated 1.2 m, so the recenter's height lift is visible in the checks.
+
+The tracked-hand journey drives the right index fingertip with IWER's pinned `setPin` API. It
+converts each world-space card point into the player rig's tracking space and applies the 8 mm
+inward contact offset. The journey verifies Strike hover, a pinch pickup, a stationary pinch
+release that springs the card back, then a second pickup and a downward throw at 1 m/s.
+The final release must show the target ring, measure at least 0.45 m/s and play the card
+on an enemy. After ending the turn, the journey throws a glyph card, traces the plate with
+the index fingertip and selects Cast.
+
 - The locomotion checks (`locomotionCheck`, run inside the walk and alone with `--loco`) use both
   sticks and the right controller: the left stick smooth moves, the right stick x snap turns and the right
   stick forward aims the teleport (teleport defaults on since 8cd86ac, H6; F1 swapped the sticks). Smooth move and snap turn come first. The comfort vignette is then read
