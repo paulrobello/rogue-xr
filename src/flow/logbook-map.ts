@@ -554,7 +554,7 @@ export function paintMapPage(
     context.fillText('Stairs', 117, 793);
     context.fillText('Lift', 277, 793);
     context.fillText('Desktop · Drag and scroll', 79, 842);
-    context.fillText('VR · Pan with the right stick', 79, 881);
+    context.fillText('VR · Pinch-drag or right stick', 79, 881);
     return;
   }
 

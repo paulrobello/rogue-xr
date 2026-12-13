@@ -20,6 +20,7 @@ Start the dev server first (`make dev-start`, port 4260), then:
 make xr-emu                                     # node scripts/xr-emu/walk.mjs
 node scripts/xr-emu/walk.mjs --out /tmp/xr-emu  # keep screenshots out of the repo
 PW_GPU=swiftshader node scripts/xr-emu/walk.mjs # software GL, only when no GPU is available
+node scripts/xr-emu/walk.mjs --hands          # tracked hands: settings, wrist menu, resume, card pickup, return and play
 node scripts/xr-emu/walk.mjs --focus          # New Run, one fight: only the fan and sigil checks
 node scripts/xr-emu/walk.mjs --turns          # a two-automaton fight (SPIRE002): only the enemy-phase and hit-flash checks
 node scripts/xr-emu/walk.mjs --recenter       # Enter VR facing away from the title: only the board re-placement check (XO5)

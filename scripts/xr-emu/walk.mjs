@@ -11,6 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
+import { handJourney } from './hand-journey.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -22,6 +23,7 @@ const { values: opts } = parseArgs({
     notice: { type: 'string' },
     headed: { type: 'boolean', default: false },
     // Only the card fan and sigil checks: New Run, one fight, then stop.
+    hands: { type: 'boolean', default: false },
     focus: { type: 'boolean', default: false },
     controls: { type: 'boolean', default: false },
     workshop: { type: 'boolean', default: false },
@@ -123,6 +125,20 @@ try {
       { hand, target, offsets: HAND_OFFSET },
     );
   const pullTrigger = async (hand) => {
+    if (opts.hands) {
+      for (const value of [1, 0]) {
+        await ev(
+          async ({ hand, value }) => {
+            const p = window.__xrEmu;
+            p.device.hands[hand].updatePinchValue(value);
+            await p.frames(6);
+          },
+          { hand, value },
+        );
+      }
+      await settle(250);
+      return;
+    }
     await ev((h) => window.__xrEmu.device.controllers[h].updateButtonValue('trigger', 1), hand);
     await settle(150);
     await ev((h) => window.__xrEmu.device.controllers[h].updateButtonValue('trigger', 0), hand);
@@ -1198,7 +1214,7 @@ try {
   } else if (opts.guardian) {
     await guardianPhaseCheck();
     await guardianPhaseTwoCheck();
-  } else if (opts.loco) {
+  } else if (opts.loco || opts.hands) {
     await walk();
   } else {
     await walk();
@@ -2167,6 +2183,8 @@ try {
     record('desktop-boot', desk.phase === 'title', desk);
     await shot('0-desktop-title');
 
+    if (opts.hands)
+      return handJourney({ ev, enterVr, press, waitFor, record, shot, aim, pullTrigger });
     if (opts.focus) {
       await enterVr();
       await press('title-new-run');

@@ -131,7 +131,8 @@
     const local = rig.worldToLocal(new Vector3(target.x, target.y, target.z));
     const m = new Matrix4().lookAt(from, local, new Vector3(0, 1, 0));
     const q = new Quaternion().setFromRotationMatrix(m);
-    const controller = device.controllers[hand];
+    const controller =
+      device.primaryInputMode === 'hand' ? device.hands[hand] : device.controllers[hand];
     controller.position.set(from.x, from.y, from.z);
     controller.quaternion.set(q.x, q.y, q.z, q.w);
     return { from: from.toArray(), target: local.toArray() };

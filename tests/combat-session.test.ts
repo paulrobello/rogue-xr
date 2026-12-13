@@ -187,7 +187,7 @@ function at(
 }
 
 /** Stand-in tracked hands for an XR fight: main grip and ray posed together, the fan on `off`. */
-function xrHands(rig: Rig) {
+function xrHands(rig: Rig, trackedHand = false) {
   const { camera } = rig;
   const scene = camera.parent as THREE.Scene;
   const head = camera.getWorldPosition(new THREE.Vector3());
@@ -196,7 +196,7 @@ function xrHands(rig: Rig) {
   const off = new THREE.Group();
   off.position.copy(head).add(new THREE.Vector3(-0.18, -0.3, -0.3));
   scene.add(main, mainRay, off);
-  const hands = { main, mainRay, off };
+  const hands = { main, mainRay, off, trackedHand };
   return {
     rest: head.clone().add(new THREE.Vector3(0.18, -0.3, -0.3)),
     pose(from: THREE.Vector3, target: THREE.Vector3) {
@@ -439,6 +439,65 @@ describe('combat session', () => {
     expect(session.controller.stage).toBe('idle');
     expect(session.controller.state.player.block).toBeGreaterThan(blockAfterFirst);
   }, 60_000);
+
+  it.each(['strike', 'defend', 'cog-toss', 'warding-glyph'])(
+    'uses tracked pinches for %s without squeezing',
+    async (id) => {
+      const rig = await openFight('SPIRE002', { deck: Array(10).fill(id) });
+      const { session } = rig;
+      const xr = xrHands(rig, true);
+      const pinch = () => {
+        xr.hand('trigger', true);
+        xr.hand('trigger', false);
+        xr.step(0.1);
+      };
+      xr.step();
+      const uid = session.controller.state.piles.hand[0]?.uid as number;
+      const pick = () => {
+        xr.pose(xr.rest, at(session, 'card', uid));
+        xr.step();
+        pinch();
+        expect(session.holdingCard).toBe(true);
+        expect(session.hint).toContain('Left pinch');
+      };
+      pick();
+      rig.actions.emit({ type: 'combat-hand', hand: 'off', control: 'trigger', pressed: true });
+      xr.step(0.5);
+      expect(session.holdingCard).toBe(false);
+      pick();
+      rig.hook.update(DT, { main: null, mainRay: null, off: null, trackedHand: true });
+      expect(session.holdingCard).toBe(false);
+      xr.step(0.5);
+      pick();
+      const enemy = session.controller.state.enemies[0];
+      if (!enemy) throw new Error('no enemy');
+      xr.pose(xr.rest, at(session, 'enemy', enemy.id));
+      xr.step();
+      pinch();
+      expect(session.holdingCard).toBe(false);
+      if (id === 'warding-glyph') {
+        expect(session.plate.hintText).toMatch(/pinch/i);
+        xr.hand('trigger', true);
+        xr.step();
+        session.paused = true;
+        expect(session.plate.phase).toBe('ready');
+      } else {
+        expect(session.fling.lastDecision?.outcome).toBe('played');
+        if (id === 'cog-toss') {
+          expect(session.awaitingThrow).toBe(true);
+          xr.hand('trigger', true);
+          xr.step();
+          expect(session.hint).toBe('Release to throw');
+          expect(session.awaitingThrow).toBe(true);
+          xr.hand('trigger', false);
+          xr.step();
+          expect(session.awaitingThrow).toBe(false);
+        }
+      }
+      rig.hook.dispose();
+    },
+    60_000,
+  );
 
   // Card verbs (Quest 3 playtest 2026-11-17): "if you are holding a card and you release it it goes
   // back to your hand, trigger while holding the card should be activator". The trigger does nothing

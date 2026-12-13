@@ -140,6 +140,7 @@ const SHIELD_DROP = 0.04;
 const DRAG_LIFT = 0.12;
 const DRAG_REACH = 3;
 const TIP_OFFSET = 0.06;
+const HAND_SIGIL_HINT = 'Pinch to trace · Release between strokes · Pinch Cast';
 /** How to trace a glyph with controllers, shown above the plate and as the staged-card message. */
 export const XR_SIGIL_HINT = 'Trigger to trace · Lift between strokes · Grip or select Cast';
 /** The table hint while a rolled die waits for its throw, in XR and on the desktop. */
@@ -269,6 +270,7 @@ export interface CombatAudio {
 export interface XrHands {
   main: THREE.Object3D | null;
   mainRay: THREE.Object3D | null;
+  trackedHand?: boolean;
   off: THREE.Object3D | null;
 }
 
@@ -1025,6 +1027,7 @@ export class CombatSession {
     return this.pausedValue;
   }
   set paused(value: boolean) {
+    if (value && this.xr?.trackedHand) this.interruptPinch();
     this.pausedValue = value;
   }
 
@@ -1615,12 +1618,19 @@ export class CombatSession {
       const ray = new THREE.Ray(new THREE.Vector3(...r.origin), new THREE.Vector3(...r.direction));
       if (this.scryPanel) this.scryPanel.hover(this.scryPanel.pick(ray)?.choice);
       else {
-        this.fan.pointerHover(ray);
+        // At the shallow angle across two palms, a padded neighbour can cover the aimed face.
+        this.fan.pointerHover(ray, this.xr.trackedHand ? 0 : undefined);
         this.setCastHover(ray);
         this.pointStatus(this.drawing || this.holdingDie ? null : ray);
       }
     } else if (this.xr) this.pointStatus(null);
-    this.plate.setHint(this.xr ? XR_SIGIL_HINT : 'Drag to trace · Click Cast when ready');
+    this.plate.setHint(
+      this.xr?.trackedHand
+        ? HAND_SIGIL_HINT
+        : this.xr
+          ? XR_SIGIL_HINT
+          : 'Drag to trace · Click Cast when ready',
+    );
     this.stepHeldDie();
     this.mechanismRack?.update(dt);
     this.showHint(this.tableHint());
@@ -1790,8 +1800,28 @@ export class CombatSession {
     }
   }
 
+  private interruptPinch(): void {
+    if (this.drawing === 'xr') this.liftPen();
+    if (this.holdingDie) {
+      this.holdingDie = false;
+      this.dice.holdWaiting(null);
+    }
+  }
+
   private hand(action: Extract<GameAction, { type: 'combat-hand' }>): void {
     const xr = this.xr;
+    if (
+      xr?.trackedHand &&
+      action.hand === 'off' &&
+      action.control === 'trigger' &&
+      action.pressed &&
+      !this.pausedValue &&
+      !this.disposed &&
+      this.holding === 'xr'
+    ) {
+      this.putBack();
+      return;
+    }
     if (action.hand === 'main' && action.control === 'squeeze') this.mainSqueezed = action.pressed;
     if (!xr || action.hand !== 'main' || this.disposed || this.pausedValue) return;
     if (this.controller.state.scry) {
@@ -1804,7 +1834,12 @@ export class CombatSession {
       return;
     }
     if (action.pressed && this.busy()) return;
-    if (action.control === 'squeeze') {
+    const pinchDie =
+      xr.trackedHand &&
+      (action.pressed
+        ? this.pendingThrow || (this.rerollChoice && this.pointsAtReroll())
+        : this.holdingDie);
+    if (action.control === 'squeeze' || pinchDie) {
       if (action.pressed) this.disarmFlee();
       if (action.pressed && this.rerollChoice) {
         const id = this.keptDieId;
@@ -1839,7 +1874,7 @@ export class CombatSession {
       if (this.drawing === 'xr') this.liftPen();
       return;
     }
-    // The trigger uses the held card; a card still in the fan must be grabbed first.
+    // A tracked pinch latches a fan card until the next pinch. Controllers use the grip.
     if (this.holding === 'xr') {
       this.use();
       return;
@@ -1875,6 +1910,7 @@ export class CombatSession {
       if (hit === 'end-turn') this.endTurn();
       else if (hit === 'flee') this.flee();
       else if (hit === 'tray') this.throwDice();
+      else if (xr.trackedHand && typeof hit === 'number') this.grab(hit, 'xr');
     }
   }
 
@@ -1914,7 +1950,11 @@ export class CombatSession {
       };
     }
     if (decision.outcome === 'staged')
-      this.message = this.xr ? XR_SIGIL_HINT : 'Draw the sigil on the plate';
+      this.message = this.xr?.trackedHand
+        ? HAND_SIGIL_HINT
+        : this.xr
+          ? XR_SIGIL_HINT
+          : 'Draw the sigil on the plate';
     this.takeDie = dice && this.xr !== null;
     this.dirty = true;
   }
@@ -2140,11 +2180,12 @@ export class CombatSession {
     if (this.mechanismBeat)
       return `${getCard(this.mechanismBeat.segment.trigger.cardId).name} activates`;
     if (this.rerollChoice) {
-      if (this.holdingDie) return XR_HELD_DICE_HINT;
+      if (this.holdingDie) return this.xr?.trackedHand ? 'Release to reroll' : XR_HELD_DICE_HINT;
       const roll = this.controller.lastDice;
       const result = roll?.keptRolls
         ? `${roll.keptRolls.join(' + ')} = ${roll.value}`
         : `Rolled ${roll?.value}`;
+      if (this.xr?.trackedHand) return `${result} · Pinch lit die or Keep Roll`;
       if (roll?.keptRolls)
         return this.xr
           ? `${result} · Grip lit die or Keep Roll`
@@ -2155,9 +2196,16 @@ export class CombatSession {
     }
     if (this.pendingThrow) {
       if (!this.xr) return DESKTOP_DICE_HINT;
+      if (this.xr.trackedHand)
+        return this.holdingDie ? 'Release to throw' : 'Pinch and release to throw';
       return this.holdingDie ? XR_HELD_DICE_HINT : XR_DICE_HINT;
     }
     const held = this.holding ? this.fling.holding : null;
+    if (held && this.xr?.trackedHand) {
+      return this.controller.cardTarget(held.uid) === 'enemy'
+        ? 'Pinch an enemy to play · Left pinch to return'
+        : 'Pinch to play · Left pinch to return';
+    }
     if (held?.card.mechanism) {
       const devices = this.controller.state.mechanisms;
       return devices?.length === 3
@@ -2180,6 +2228,7 @@ export class CombatSession {
       const card = hovered === null ? null : this.handCard(hovered);
       if (card?.echoSigil && !this.controller.state.lastSuccessfulSigil)
         return 'Cast a sigil first';
+      if (card && this.xr.trackedHand) return `Pinch to pick up ${card.name}`;
       const entry = hovered === null ? undefined : this.controller.state.piles.hand[hovered];
       if (card && entry && this.controller.cardTarget(entry.uid) === 'none')
         return untargetedHint(card.name, 'pointed-xr');
@@ -2419,7 +2468,7 @@ export class CombatSession {
         : control === this.fleeButton || control.parent === this.fleeButton
           ? 'flee'
           : 'end-turn';
-    const card = this.fan.pointerHover(ray);
+    const card = this.fan.pointerHover(ray, this.xr?.trackedHand ? 0 : undefined);
     return card;
   }
 
@@ -3360,12 +3409,17 @@ export class CombatSession {
   }
 
   private setXr(xr: XrHands | null): void {
-    const next = xr?.off && xr.main ? xr : null;
+    const next = xr?.main && (xr.off || xr.trackedHand) ? xr : null;
     const was = this.xr;
+    if (was && was.main !== next?.main && (was.trackedHand || next?.trackedHand)) {
+      this.mainSqueezed = false;
+      this.interruptPinch();
+      if (this.holding === 'xr') this.putBack();
+    }
     this.xr = next;
     if (next) {
-      if (this.fan.root.parent !== next.off)
-        this.fan.attach(next.off as THREE.Object3D, GRIP_FAN_ORIGIN);
+      if (next.off && this.fan.root.parent !== next.off) this.fan.attach(next.off, GRIP_FAN_ORIGIN);
+      if (!next.off && this.fan.root.parent !== this.handAnchor) this.fan.attach(this.handAnchor);
       if (was?.main !== next.main) {
         this.fling.setMainGrip(next.main ?? undefined);
         this.fan.setMainGrip(next.main ?? undefined);

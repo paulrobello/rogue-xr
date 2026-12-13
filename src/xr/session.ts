@@ -33,7 +33,7 @@ interface TrackedSource {
   readonly visual: StandardHand;
   readonly indexFingertip: THREE.Vector3 | null;
   readonly palm: TrackedPalm | null;
-  readonly grip: THREE.Object3D;
+  readonly grip: THREE.Object3D | null;
   /** The WebXR target-ray space: its -Z axis is where the controller points. */
   readonly ray: THREE.Object3D;
 }
@@ -56,17 +56,15 @@ export interface XrRig {
   enter(): Promise<void>;
   exit(): Promise<void>;
   readonly presenting: boolean;
-  handTrackingActive(): boolean;
+  handTrackingActive(side?: Side): boolean;
   update(deltaSeconds: number, frame?: XRFrame): void;
   sticks(): XrSticks;
   /** Whether gamepad button `index` of the `side` controller is down (false while untracked). */
   buttonPressed(side: Side, index: number): boolean;
-  /** Controller grip objects by handedness, null while that hand is not tracked. */
+  /** Controller grips or tracked palms by handedness, null while that hand is not tracked. */
   grips(): HandPair<THREE.Object3D>;
-  /** Controller target-ray objects (pointing, -Z) by handedness. */
+  /** WebXR target-ray objects (pointing, -Z) by handedness. */
   rays(): HandPair<THREE.Object3D>;
-  /** Ray sources whose beams can be drawn. Tracked hands aim without controller beams. */
-  controllerRays(): HandPair<THREE.Object3D>;
   /** Tracked index fingertips in world space. A controller has no physical fingertip. */
   indexFingertips(): HandPair<THREE.Vector3>;
   trackedPalm(side: Side): TrackedPalm | null;
@@ -124,6 +122,11 @@ export function createXrRig(
     const controller = renderer.xr.getController(index);
     const grip = renderer.xr.getControllerGrip(index);
     const hand = renderer.xr.getHand(index);
+    // three.js leaves controller grip space unposed for XRHand sources.
+    const palmGrip = new THREE.Group();
+    palmGrip.visible = false;
+    palmGrip.name = 'tracked-palm-grip';
+    rig.add(palmGrip);
     const visual = createStandardHand({
       handColor: WORKSPACE_COLORS.handColor,
       armColor: WORKSPACE_COLORS.armColor,
@@ -167,6 +170,7 @@ export function createXrRig(
     });
     controller.addEventListener('disconnected', () => {
       input = null;
+      palmGrip.visible = false;
       offset.reset();
       visual.hide();
     });
@@ -184,6 +188,16 @@ export function createXrRig(
         if (input.hand) {
           visual.update(hand, camera, side, deltaSeconds);
           offset.apply(side);
+          palmGrip.visible =
+            hand.visible &&
+            visual.root.visible &&
+            !!hand.joints.wrist?.visible &&
+            controller.visible;
+          if (palmGrip.visible) {
+            rig.worldToLocal(palmGrip.position.copy(visual.palmPosition).add(offset.world));
+            palmGrip.quaternion.copy(controller.quaternion);
+            palmGrip.updateMatrixWorld(true);
+          }
         } else {
           visual.updateController(grip, camera, side, input.gamepad, deltaSeconds);
         }
@@ -194,6 +208,7 @@ export function createXrRig(
       },
       aim(hit: number | null, visible: boolean) {
         laser.follow(controller, hit, visible);
+        if (input?.hand) laser.beam.visible = false;
       },
       get input() {
         return input;
@@ -214,7 +229,9 @@ export function createXrRig(
       },
       assetReady: visual.assetReady,
       visual,
-      grip,
+      get grip() {
+        return input?.hand ? (palmGrip.visible ? palmGrip : null) : grip;
+      },
       ray: controller,
     };
   });
@@ -238,7 +255,8 @@ export function createXrRig(
     get presenting() {
       return session.presenting;
     },
-    handTrackingActive: () => sources.some((source) => Boolean(source.input?.hand)),
+    handTrackingActive: (side) =>
+      sources.some(({ input }) => input?.hand && (!side || input.handedness === side)),
     update(deltaSeconds, frame) {
       if (!session.presenting) return;
       const pose = session.update(frame);
@@ -260,12 +278,11 @@ export function createXrRig(
     },
     buttonPressed(side, index) {
       const source = sources.find((s) => s.input?.handedness === side);
-      return Boolean(source?.input?.gamepad?.buttons[index]?.pressed);
+      return !source?.input?.hand && Boolean(source?.input?.gamepad?.buttons[index]?.pressed);
     },
     grips: () => byHand(sources, (source) => source.grip),
-    rays: () => byHand(sources, (source) => source.ray),
-    controllerRays: () =>
-      byHand<THREE.Object3D>(sources, (source) => (source.input?.hand ? null : source.ray)),
+    rays: () =>
+      byHand(sources, (source) => (source.input?.hand && !source.grip ? null : source.ray)),
     indexFingertips: () => byHand<THREE.Vector3>(sources, (source) => source.indexFingertip),
     trackedPalm: (side) =>
       sources.find((source) => source.input?.handedness === side)?.palm ?? null,
@@ -280,9 +297,8 @@ export function createXrRig(
     updateLasers(hits) {
       for (const source of sources) {
         const side = source.input?.handedness;
-        const isController = !!source.input && !source.input.hand;
         if (side === 'left' || side === 'right') {
-          source.aim(hits[side], session.presenting && isController);
+          source.aim(hits[side], session.presenting && !!source.grip);
         } else source.aim(null, false);
       }
       return laserScene;

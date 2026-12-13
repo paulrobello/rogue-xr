@@ -440,7 +440,7 @@ export class CardFan {
   }
 
   /** Hover from a world-space pointer ray. Returns the card under it and applies the highlight. */
-  pointerHover(ray: THREE.Ray): number | null {
+  pointerHover(ray: THREE.Ray, margin = HIT_MARGIN): number | null {
     this.root.updateWorldMatrix(true, false);
     const local = ray.clone().applyMatrix4(tmpMatrix.copy(this.root.matrixWorld).invert());
     const dir = local.direction.normalize();
@@ -450,7 +450,7 @@ export class CardFan {
       this.options.cardHeight,
       [local.origin.x, local.origin.y, local.origin.z],
       [dir.x, dir.y, dir.z],
-      HIT_MARGIN,
+      margin,
     );
     const index = hit?.index ?? null;
     this.hover(index);
