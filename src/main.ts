@@ -3974,8 +3974,8 @@ for (const index of [0, 1]) {
           !controller.visible)
       )
         return;
-      if (input?.hand && !pressed && side === MAIN_HAND && !pinchCompleted) {
-        combat?.session?.cancelPinch();
+      if (input?.hand && !pressed && !pinchCompleted) {
+        combat?.session?.cancelPinch(side === MAIN_HAND ? 'main' : 'off');
         return;
       }
       actions.emit({
@@ -4237,12 +4237,16 @@ for (const index of [0, 1]) {
 }
 const xrHands = (): XrHands => {
   const grips = xr.grips();
+  const tips = xr.indexFingertips();
   return {
     main: grips[MAIN_HAND],
     mainRay: xr.rays()[MAIN_HAND],
     off: grips[OFF_HAND],
-    trackedHand: xr.handTrackingActive(MAIN_HAND),
-    indexTip: xr.indexFingertips()[MAIN_HAND],
+    trackedHand:
+      xr.handTrackingActive(MAIN_HAND) || (!grips[MAIN_HAND] && xr.handTrackingActive(OFF_HAND)),
+    indexTip: tips[MAIN_HAND],
+    offIndexTip: tips[OFF_HAND],
+    offPinch: xr.pinchGrip(OFF_HAND),
     pinch: xr.pinchGrip(MAIN_HAND),
   };
 };

@@ -255,6 +255,7 @@ export class CardFan {
   private mainGrip: THREE.Object3D | undefined;
   private readonly contact = new THREE.Vector3();
   private pinchGrip: THREE.Object3D | null = null;
+  private pinchSide: 'left' | 'right' = 'right';
 
   private readonly body: THREE.InstancedMesh;
   private readonly gems: THREE.InstancedMesh;
@@ -371,8 +372,9 @@ export class CardFan {
     this.mainGrip = grip;
   }
 
-  setPinchGrip(grip: THREE.Object3D | null): void {
+  setPinchGrip(grip: THREE.Object3D | null, side: 'left' | 'right' = 'right'): void {
     this.pinchGrip = grip;
+    this.pinchSide = side;
   }
 
   on(listener: (intent: CardFanIntent) => void): () => void {
@@ -740,7 +742,11 @@ export class CardFan {
       tmpMatrix.copy(this.root.matrixWorld).invert().multiply(this.pinchGrip.matrixWorld);
       tmpMatrix.decompose(out.position, out.quaternion, tmpScale);
       tmpVec
-        .set(-this.options.cardWidth / 2, this.options.cardHeight / 2, 0)
+        .set(
+          this.options.cardWidth * (this.pinchSide === 'left' ? 0.5 : -0.5),
+          this.options.cardHeight / 2,
+          0,
+        )
         .applyQuaternion(out.quaternion);
       out.position.add(tmpVec);
       out.scale = 1;

@@ -120,26 +120,35 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     const at = s.worldOf('card', c.uid);
     return { at, uid: c.uid, id: c.def.id };
   });
-  const trackingPoint = (point) =>
-    ev((at) => {
-      const { rig } = window.__xrEmu.ctx();
-      const target = rig.worldToLocal(rig.position.clone().copy(at));
-      target.x += 0.008;
-      return target.toArray();
-    }, point);
+  const trackingPoint = (point, side = 'right') =>
+    ev(
+      ({ at, side }) => {
+        const { rig } = window.__xrEmu.ctx();
+        const target = rig.worldToLocal(rig.position.clone().copy(at));
+        target.x += side === 'right' ? 0.008 : -0.008;
+        return target.toArray();
+      },
+      { at: point, side },
+    );
   const cardPoint = await trackingPoint(card.at);
-  const pinIndexTip = (target) =>
-    ev(async (point) => {
-      const p = window.__xrEmu;
-      p.device.hands.right.setPin({ anchor: 'index-tip', target: point });
-      await p.frames(8);
-    }, target);
-  const pinch = (value) =>
-    ev(async (v) => {
-      const p = window.__xrEmu;
-      p.device.hands.right.updatePinchValue(v);
-      await p.frames(6);
-    }, value);
+  const pinIndexTip = (target, side = 'right') =>
+    ev(
+      async ({ target, side }) => {
+        const p = window.__xrEmu;
+        p.device.hands[side].setPin({ anchor: 'index-tip', target });
+        await p.frames(8);
+      },
+      { target, side },
+    );
+  const pinch = (value, side = 'right') =>
+    ev(
+      async ({ value, side }) => {
+        const p = window.__xrEmu;
+        p.device.hands[side].updatePinchValue(value);
+        await p.frames(6);
+      },
+      { value, side },
+    );
   const heldPoint = [0.08, cardPoint[1] - 0.025, -0.36];
   await pinIndexTip(cardPoint);
   await ev(() => window.__xrEmu.frames(8));
@@ -217,22 +226,28 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     return anchor ? corner.distanceTo(anchor.getWorldPosition(body.position.clone())) : null;
   });
   record('pinch-corner', cornerError !== null && cornerError < 0.001, cornerError);
-  const throwDown = () =>
-    ev(async ([x, y, z]) => {
-      const p = window.__xrEmu;
-      const right = p.device.hands.right;
-      const start = performance.now();
-      for (let step = 0; step < 40; step++) {
-        const elapsed = (performance.now() - start) / 1000;
-        right.setPin({ anchor: 'index-tip', target: [x, y - elapsed, z] });
+  const throwDown = (side = 'right', from = heldPoint) =>
+    ev(
+      async ({ side, from: [x, y, z] }) => {
+        const p = window.__xrEmu;
+        const hand = p.device.hands[side];
+        // Match the session clock used to sample palm motion, including after screenshots.
+        const frameTime = () =>
+          new Promise((resolve) => p.session.session.requestAnimationFrame(resolve));
+        const start = await frameTime();
+        for (let step = 0; step < 40; step++) {
+          const elapsed = ((await frameTime()) - start) / 1000;
+          hand.setPin({ anchor: 'index-tip', target: [x, y - elapsed, z] });
+          if (elapsed >= 0.24 && step >= 4) break;
+        }
         await p.frames(1);
-        if (elapsed >= 0.24 && step >= 4) break;
-      }
-      const visible = p.ctx().world.getObjectByName('hand-throw-target')?.visible;
-      right.updatePinchValue(0);
-      await p.frames(6);
-      return visible;
-    }, heldPoint);
+        const visible = p.ctx().world.getObjectByName('hand-throw-target')?.visible;
+        hand.updatePinchValue(0);
+        await p.frames(6);
+        return visible;
+      },
+      { side, from },
+    );
   const throwTargetVisible = await throwDown();
   const decision = await ev(() => window.__combat.session.fling.lastDecision);
   record(
@@ -275,19 +290,38 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     await pinIndexTip(await trackingPoint(point.centre));
     await pinIndexTip(near);
   };
-  const play = async (id) => {
+  const playLeft = async (id) => {
     const pos = await ev((name) => {
       const s = window.__combat.session;
       const c = s.controller.state.piles.hand.find((c) => c.def.id === name);
       return c && s.worldOf('card', c.uid);
     }, id);
     if (!pos) throw Error(`Missing ${id}`);
-    await pinIndexTip(await trackingPoint(pos));
+    const leftPoint = [-0.12, heldPoint[1], heldPoint[2]];
+    await pinIndexTip(await trackingPoint(pos, 'left'), 'left');
+    await pinch(1, 'left');
+    await pinIndexTip(leftPoint, 'left');
     await pinch(1);
-    await pinIndexTip(heldPoint);
-    await throwDown();
+    await pinch(0);
+    record(
+      `left-hold-${id}`,
+      await ev((name) => {
+        const s = window.__combat.session;
+        return s.fling.holding?.card.id === name && (name !== 'cog-toss' || !s.cardTipShown);
+      }, id),
+    );
+    await shot(`hand-left-${id}`);
+    const marker = await throwDown('left', leftPoint);
+    const result = await ev(() => window.__combat.session.fling.lastDecision);
+    record(
+      `left-throw-${id}`,
+      result?.cardId === id &&
+        result.outcome === 'played' &&
+        (id !== 'cog-toss' || (marker && !!result.targetId)),
+      result,
+    );
   };
-  await play('cog-toss');
+  await playLeft('cog-toss');
   if (!(await waitFor('waiting-die', () => window.__combat.session.awaitingThrow))) return;
   await pinIndexTip(heldPoint);
   await pinch(1);
@@ -312,7 +346,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   await pinch(0);
   if (!(await waitFor('die-settled', () => window.__combat.session.stage === 'idle'))) return;
   await ev(() => window.__xrEmu.frames(35));
-  await play('defend');
+  await playLeft('defend');
   await ev(() => window.__xrEmu.frames(35));
   const steam = await ev(() => ({
     remaining: window.__combat.session.controller.state.player.steam,

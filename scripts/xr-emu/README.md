@@ -67,13 +67,14 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
   `E` (end turn) for the death; the reward, death and title boards are always used with the ray.
 - The head sits at a seated 1.2 m, so the recenter's height lift is visible in the checks.
 
-The tracked-hand journey drives the right index fingertip with IWER's pinned `setPin` API. It
+The tracked-hand journey drives both index fingertips with IWER's pinned `setPin` API. It
 converts each world-space card point into the player rig's tracking space and applies the 8 mm
 inward contact offset. The journey moves the fingertip onto an adjacent card while closing a pinch,
 checks that Strike stays highlighted and is picked up, then checks a stationary pinch
 release that springs the card back, then a second pickup and a downward throw at 1 m/s.
 The final release must show the target ring, measure at least 0.45 m/s and play the card
-on an enemy. The test enables the minimap, checks that it hides during combat, verifies the
+on an enemy. The left hand then throws Cog Toss and Brass Guard, with an intervening right pinch
+that must leave the held card alone. The test enables the minimap, checks that it hides during combat, verifies the
 floating fan stays put as the left hand moves, checks the held die against the pinch, and
 spends the remaining Steam to check the End Turn highlight. It taps End Turn, throws a
 glyph card, traces the plate, selects Cast, taps Flee twice and checks the minimap returns.

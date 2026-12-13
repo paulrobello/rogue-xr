@@ -334,18 +334,21 @@ describe('CardFan tracked hand input', () => {
     expect(fan.touchedCard(tip.addScalar(0.3))).toBeNull();
   });
 
-  it('places the held card bottom-right corner exactly on the pinch grip', () => {
-    const { scene, fan, mainGrip } = makeFan(2);
-    fan.setPinchGrip(mainGrip);
-    fan.grab(0);
-    fan.update(0.016);
-    scene.updateMatrixWorld(true);
-    const body = fan.root.getObjectByName('card-fan-bodies') as THREE.InstancedMesh;
-    const matrix = new THREE.Matrix4();
-    body.getMatrixAt(0, matrix);
-    const corner = new THREE.Vector3(0.5, -0.5, 0)
-      .applyMatrix4(matrix)
-      .applyMatrix4(fan.root.matrixWorld);
-    expect(corner.distanceTo(mainGrip.position)).toBeLessThan(1e-6);
-  });
+  it.each(['left', 'right'] as const)(
+    'places the held card bottom-%s corner exactly on the pinch grip',
+    (side) => {
+      const { scene, fan, mainGrip } = makeFan(2);
+      fan.setPinchGrip(mainGrip, side);
+      fan.grab(0);
+      fan.update(0.016);
+      scene.updateMatrixWorld(true);
+      const body = fan.root.getObjectByName('card-fan-bodies') as THREE.InstancedMesh;
+      const matrix = new THREE.Matrix4();
+      body.getMatrixAt(0, matrix);
+      const corner = new THREE.Vector3(side === 'left' ? -0.5 : 0.5, -0.5, 0)
+        .applyMatrix4(matrix)
+        .applyMatrix4(fan.root.matrixWorld);
+      expect(corner.distanceTo(mainGrip.position)).toBeLessThan(1e-6);
+    },
+  );
 });

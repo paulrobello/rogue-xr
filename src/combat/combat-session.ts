@@ -269,7 +269,9 @@ export interface CombatAudio {
   stopLoop(id: SfxId): void;
 }
 
-/** XR inputs for one frame: the main-hand grip and target ray, and the off-hand grip that holds the fan. */
+type CardHand = 'main' | 'off';
+
+/** Per-frame controller grips and optional tracked fingertips and pinch anchors. */
 export interface XrHands {
   main: THREE.Object3D | null;
   mainRay: THREE.Object3D | null;
@@ -277,6 +279,8 @@ export interface XrHands {
   indexTip?: THREE.Vector3 | null;
   pinch?: THREE.Object3D | null;
   off: THREE.Object3D | null;
+  offIndexTip?: THREE.Vector3 | null;
+  offPinch?: THREE.Object3D | null;
 }
 
 function safeLabel(px: number, py: number, width: number): CanvasLabel | null {
@@ -610,6 +614,7 @@ export class CombatSession {
   private readonly tableCastY: number;
   private readonly tablePlate: PlatePose;
   private platePose: PlatePose;
+  private cardHand: CardHand = 'main';
   private touched: number | null = null;
   private touchedAt = 0;
   private fingerGap = 0;
@@ -1843,7 +1848,9 @@ export class CombatSession {
     }
   }
 
-  private updateCardTouch(tip: THREE.Vector3 | null, pinch: XrHands['pinch']): void {
+  private updateCardTouch(xr: XrHands | null, hand: CardHand): void {
+    const tip = hand === 'off' ? xr?.offIndexTip : xr?.indexTip;
+    const pinch = hand === 'off' ? xr?.offPinch : xr?.pinch;
     if (!tip || !pinch) {
       this.touched = null;
       this.fan.hover(null);
@@ -1866,6 +1873,7 @@ export class CombatSession {
       return;
 
     if (index !== null) {
+      this.cardHand = hand;
       this.fingerGap = index === this.touched ? Math.max(this.fingerGap, gap) : gap;
       this.touchPoint.copy(tip);
       this.touchedAt = this.clock;
@@ -1874,8 +1882,12 @@ export class CombatSession {
     this.fan.hover(index);
   }
 
+  private cardPinch(xr: XrHands): XrHands['pinch'] {
+    return this.cardHand === 'off' ? xr.offPinch : xr.pinch;
+  }
+
   private updateHandContact(xr: XrHands): void {
-    if (this.holding === 'xr' && !xr.pinch) this.cancelPinch();
+    if (this.holding === 'xr' && !this.cardPinch(xr)) this.cancelPinch();
     const tip = xr.indexTip ?? null;
     if (this.plateLive()) {
       const tracing = this.plate.touchTrace(tip);
@@ -1897,13 +1909,17 @@ export class CombatSession {
     );
     if (touch.pressed === 'end-turn') this.endTurn();
     if (touch.pressed === 'flee' && this.flee()) return;
-    this.updateCardTouch(canTouch ? tip : null, xr.pinch);
+    // Keep the raised card with the same hand through pinch closure.
+    this.updateCardTouch(canTouch ? xr : null, this.cardHand);
+    if (canTouch && this.touched === null)
+      this.updateCardTouch(xr, this.cardHand === 'off' ? 'main' : 'off');
 
     const held = this.fling.holding;
     this.handTarget = null;
-    if (held && xr.pinch && this.controller.cardTarget(held.uid) === 'enemy') {
+    const pinch = this.cardPinch(xr);
+    if (held && pinch && this.controller.cardTarget(held.uid) === 'enemy') {
       const eye = this.deps.camera.getWorldPosition(this.eye);
-      const hand = xr.pinch.getWorldPosition(this.handPoint);
+      const hand = pinch.getWorldPosition(this.handPoint);
       const yaw = this.pose.yaw * DEG;
       const rightX = Math.cos(yaw);
       const rightZ = Math.sin(yaw);
@@ -1926,7 +1942,12 @@ export class CombatSession {
     this.targetRing.visible = this.handTarget !== null;
   }
 
-  cancelPinch(): void {
+  private get pinchOwner(): CardHand {
+    return this.holding === 'xr' || this.touched !== null ? this.cardHand : 'main';
+  }
+
+  cancelPinch(hand?: CardHand): void {
+    if (hand && hand !== this.pinchOwner) return;
     this.touched = null;
     this.handTarget = null;
     this.targetRing.visible = false;
@@ -1944,7 +1965,24 @@ export class CombatSession {
   private hand(action: Extract<GameAction, { type: 'combat-hand' }>): void {
     const xr = this.xr;
     if (action.hand === 'main' && action.control === 'squeeze') this.mainSqueezed = action.pressed;
-    if (!xr || action.hand !== 'main' || this.disposed || this.pausedValue) return;
+    if (!xr || this.disposed || this.pausedValue) return;
+    if (xr.trackedHand && action.hand === 'main' && action.pressed && this.turnTouch.held) return;
+    if (xr.trackedHand && action.control === 'trigger' && this.holding === 'xr') {
+      if (action.hand === this.cardHand && !action.pressed) this.use(true);
+      return;
+    }
+    if (xr.trackedHand && action.pressed && action.control === 'trigger' && this.touched !== null) {
+      const grip = xr[this.cardHand];
+      const pinch = this.cardPinch(xr);
+      if (action.hand === this.cardHand && grip && pinch && !this.plateLive()) {
+        this.fling.setMainGrip(grip);
+        this.fan.setPinchGrip(pinch, this.cardHand === 'off' ? 'left' : 'right');
+        this.grab(this.touched, 'xr');
+        this.touched = null;
+      }
+      return;
+    }
+    if (action.hand !== 'main') return;
     if (this.controller.state.scry) {
       if (action.pressed && action.control === 'trigger' && xr.mainRay) {
         const ray = rayFromObject(xr.mainRay);
@@ -1955,19 +1993,8 @@ export class CombatSession {
       return;
     }
     if (action.pressed && this.busy()) return;
-    if (xr.trackedHand && action.control === 'trigger') {
-      if (action.pressed && this.turnTouch.held) return;
-      if (this.holding === 'xr') {
-        if (!action.pressed) this.use(true);
-        return;
-      }
-      if (action.pressed && this.touched !== null && xr.pinch && !this.plateLive()) {
-        this.grab(this.touched, 'xr');
-        this.touched = null;
-        return;
-      }
-      if (!action.pressed && !this.holdingDie) return;
-    }
+    if (xr.trackedHand && action.control === 'trigger' && !action.pressed && !this.holdingDie)
+      return;
     const pinchDie =
       xr.trackedHand &&
       (action.pressed
@@ -2061,7 +2088,12 @@ export class CombatSession {
   /** A rejected throw returns to the fan. A rejected controller or mouse play stays held. */
   private use(throwing = false): void {
     this.disarmFlee();
-    const grip = throwing ? this.xr?.pinch : this.holding === 'xr' ? this.xr?.main : this.mouseGrip;
+    const grip =
+      throwing && this.xr
+        ? this.cardPinch(this.xr)
+        : this.holding === 'xr'
+          ? this.xr?.main
+          : this.mouseGrip;
     const dice = this.fling.holding?.card.dice !== undefined;
     const decision = throwing
       ? this.fling.releaseHand(this.pose.yaw, this.handTarget)
@@ -2216,7 +2248,7 @@ export class CombatSession {
 
   /**
    * Playtest 2026-11-17: the card the laser or mouse is on in the fan, or the card in hand, shows
-   * the explanation of each keyword it uses beside it (statuses in the badge tooltip's wording).
+   * the explanation of each keyword beside it. A tracked throw needs the target ring unobstructed.
    */
   private showCardTip(): void {
     const label = this.cardTipLabel;
@@ -2224,9 +2256,10 @@ export class CombatSession {
     let card: SliceCard | null = null;
     let at: THREE.Vector3 | null = null;
     const held = this.holding ? this.fling.holding : null;
-    if (held && !this.drawing) {
+    if (held && !this.drawing && !this.targetRing.visible) {
       card = getCard(held.card.id);
-      at = (this.xr?.main ?? this.mouseGrip).getWorldPosition(new THREE.Vector3());
+      const grip = this.xr?.trackedHand ? this.cardPinch(this.xr) : this.xr?.main;
+      at = (grip ?? this.mouseGrip).getWorldPosition(new THREE.Vector3());
     } else if (!this.holding && this.statusHover === null && this.fan.hovered !== null) {
       const uid = this.controller.state.piles.hand[this.fan.hovered]?.uid;
       card = this.handCard(this.fan.hovered);
@@ -3580,7 +3613,12 @@ export class CombatSession {
   private setXr(xr: XrHands | null): void {
     const next = xr?.trackedHand || (xr?.main && xr.off) ? xr : null;
     const was = this.xr;
-    if (was && was.main !== next?.main && (was.trackedHand || next?.trackedHand)) {
+    const owner = was?.trackedHand ? this.pinchOwner : 'main';
+    if (
+      was &&
+      (was[owner] !== next?.[owner] || was.trackedHand !== next?.trackedHand) &&
+      (was.trackedHand || next?.trackedHand)
+    ) {
       this.mainSqueezed = false;
       this.cancelPinch();
     }
@@ -3590,7 +3628,7 @@ export class CombatSession {
       const yaw = -this.pose.yaw * DEG;
       const up = new THREE.Vector3(0, 1, 0);
       // Place once in the seat frame so a reach or glance never moves the target.
-      this.floatingFan.position.set(-0.33, -0.15, -0.48).applyAxisAngle(up, yaw).add(eye);
+      this.floatingFan.position.set(-0.33, -0.15, -0.44).applyAxisAngle(up, yaw).add(eye);
       const { x, z } = this.floatingFan.position;
       this.floatingFan.rotation.set(-0.14, Math.atan2(eye.x - x, eye.z - z), 0, 'YXZ');
       this.fan.attachFloating(this.floatingFan);
@@ -3602,11 +3640,11 @@ export class CombatSession {
       this.turnTouch.sample(null, this.turnFront, [], () => null);
     }
     this.xr = next;
-    this.fan.setPinchGrip(next?.trackedHand ? (next.pinch ?? null) : null);
+    if (!next?.trackedHand) this.fan.setPinchGrip(null);
     if (next) {
       if (!next.trackedHand && next.off && this.fan.root.parent !== next.off)
         this.fan.attach(next.off, GRIP_FAN_ORIGIN);
-      if (was?.main !== next.main) {
+      if (!next.trackedHand && (was?.main !== next.main || was?.trackedHand)) {
         this.fling.setMainGrip(next.main ?? undefined);
         this.fan.setMainGrip(next.main ?? undefined);
       }

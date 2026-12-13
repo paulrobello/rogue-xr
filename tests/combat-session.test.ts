@@ -471,7 +471,7 @@ describe('combat session', () => {
     const fan = seat(stand.getWorldPosition(new THREE.Vector3()));
     const end = seat(at(session, 'end-turn'));
     expect(fan.x).toBeCloseTo(-0.155 - 5 * 0.035, 6);
-    expect(fan.z).toBeCloseTo(-0.48, 6);
+    expect(fan.z).toBeCloseTo(-0.44, 6);
     const facing = stand.getWorldDirection(new THREE.Vector3());
     const toEye = eye.clone().sub(stand.getWorldPosition(new THREE.Vector3()));
     expect(facing.y).toBeCloseTo(Math.sin(0.14), 6);
@@ -531,6 +531,48 @@ describe('combat session', () => {
     xr.step(0.3);
     xr.hand('trigger', true);
     expect(session.holdingCard).toBe(false);
+    rig.hook.dispose();
+  });
+
+  it('keeps a left-hand card with its owner through right-hand input and tracking loss', async () => {
+    const rig = await openFight('SPIRE002', { deck: Array(10).fill('strike') });
+    const { session } = rig;
+    const xr = xrHands(rig, true);
+    const offPinch = new THREE.Group();
+    xr.hands.off.add(offPinch);
+    const offIndexTip = new THREE.Vector3();
+    const hands = { ...xr.hands, offPinch, offIndexTip };
+    const step = () => rig.hook.update(DT, hands);
+    const left = (pressed: boolean) =>
+      rig.actions.emit({ type: 'combat-hand', hand: 'off', control: 'trigger', pressed });
+    step();
+    const uid = session.controller.state.piles.hand[0]?.uid as number;
+    offIndexTip.copy(at(session, 'card', uid));
+    step();
+    expect(session.fan.hovered).toBe(0);
+    xr.hand('trigger', true);
+    expect(session.holdingCard).toBe(false);
+    left(true);
+    step();
+    expect(session.fling.holding?.uid).toBe(uid);
+    xr.hand('trigger', false);
+    session.cancelPinch('main');
+    rig.hook.update(DT, { ...hands, main: null, pinch: null });
+    expect(session.holdingCard).toBe(true);
+    rig.hook.update(DT, { ...hands, off: null, offPinch: null });
+    expect(session.holdingCard).toBe(false);
+    for (let i = 0; i < 40; i++) step();
+    left(true);
+    step();
+    expect(session.holdingCard).toBe(true);
+    const ring = rig.camera.parent?.getObjectByName('hand-throw-target');
+    expect(ring?.visible).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      hands.off.position.y -= DT;
+      step();
+    }
+    left(false);
+    expect(session.fling.lastDecision).toMatchObject({ uid, outcome: 'played', via: 'flick' });
     rig.hook.dispose();
   });
 
