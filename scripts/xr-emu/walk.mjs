@@ -2651,12 +2651,18 @@ try {
           let centerN = 0;
           let strip = 0;
           let stripN = 0;
+          const sides = [0, 0];
+          let sideN = 0;
           for (let y = 0; y < h; y += 1) {
             for (let x = 0; x < w; x += 1) {
               const i = (y * w + x) * 4;
               const luma = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
               const u = x / w;
               const v = y / h;
+              if ((u < 0.08 || u >= 0.92) && Math.abs(v - 0.5) < 0.2) {
+                sides[u < 0.5 ? 0 : 1] += luma;
+                sideN++;
+              }
               if (u < 0.08 || u > 0.92 || v < 0.1 || v > 0.9) {
                 edge += luma;
                 edgeN += 1;
@@ -2667,13 +2673,18 @@ try {
                   center += luma;
                   centerN += 1;
                 }
-              } else if (Math.abs(u - 0.5) < 0.03) {
+              } else if (Math.abs(u - 0.5) < 0.03 && Math.abs(v - 0.5) < 0.25) {
                 strip += luma;
                 stripN += 1;
               }
             }
           }
-          return { edge: edge / edgeN, center: center / centerN, strip: strip / stripN };
+          return {
+            edge: edge / edgeN,
+            center: center / centerN,
+            strip: strip / stripN,
+            sides: sides.map((sum) => (2 * sum) / sideN),
+          };
         };
         return { first: bands(await read(a)), second: bands(await read(b)) };
       },
@@ -2739,16 +2750,23 @@ try {
     const edgeRatio = luma.first.edge / Math.max(luma.second.edge, 1e-6);
     const centerDelta = Math.abs(luma.first.center - luma.second.center);
     const stripRatio = luma.first.strip / Math.max(luma.second.strip, 1e-6);
+    const sideRatios = luma.first.sides.map(
+      (side, i) => side / Math.max(luma.second.sides[i], 1e-6),
+    );
     record(
       'locomotion-vignette-edge-band',
-      edgeRatio < 0.8 && centerDelta < 4 && stripRatio < 0.9,
+      edgeRatio < 0.8 &&
+        sideRatios.every((ratio) => ratio < 0.8) &&
+        centerDelta < 4 &&
+        Math.abs(stripRatio - 1) < 0.08,
       {
         held: luma.first,
         clear: luma.second,
         edgeRatio: Number(edgeRatio.toFixed(3)),
         centerDelta: Number(centerDelta.toFixed(2)),
         stripRatio: Number(stripRatio.toFixed(3)),
-        note: 'outer band mean luma with the vignette held at its cap vs off, same pose; the per-eye centre boxes are unchanged and the inner-edge strip darkens (the per-eye ring signature)',
+        sideRatios,
+        note: 'At a fixed pose both outside edges darken while the view centres and middle seam stay clear.',
       },
     );
     // The red hit flash stacks on top of the held comfort vignette instead of being replaced by it.

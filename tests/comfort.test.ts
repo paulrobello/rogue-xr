@@ -239,6 +239,31 @@ describe('comfort vignette wiring', () => {
     expect(off.loco.vignetteStrength).toBe(0);
   });
 
+  it('shades the outside of each XR eye and restores both edges for a single view', () => {
+    const vignette = new ComfortVignette();
+    const { quad, scene } = vignette;
+    const eyes = [new THREE.PerspectiveCamera(), new THREE.PerspectiveCamera()];
+    const xr = { isPresenting: true, getCamera: () => ({ cameras: eyes }) };
+    const side = (camera: THREE.Camera) => {
+      quad.onBeforeRender(
+        { xr } as unknown as THREE.WebGLRenderer,
+        scene,
+        camera,
+        quad.geometry,
+        quad.material,
+        new THREE.Group(),
+      );
+      return quad.material.uniforms.outerSide?.value;
+    };
+    expect(eyes.map(side)).toEqual([-1, 1]);
+    xr.isPresenting = false;
+    expect(eyes.map(side)).toEqual([0, 0]);
+    xr.isPresenting = true;
+    eyes.pop();
+    expect(eyes.map(side)).toEqual([0]);
+    vignette.dispose();
+  });
+
   it('clamps to the full-aperture strength and can be held for a pixel check', () => {
     const vignette = new ComfortVignette();
     vignette.update(5);

@@ -4,10 +4,7 @@ import { DEFAULT_VIGNETTE } from './locomotion.ts';
 /** Below this strength the pass is skipped entirely. */
 const VISIBLE_AT = 0.004;
 
-// The quad covers the pass's viewport exactly in clip space: WebXR renders each eye to its own
-// viewport, so the ring is centred on each eye's axis and the two eyes fuse into one vignette
-// around the whole view. A head-locked world quad sits IPD/2 off axis in every eye, which reads
-// as a dark circle around each eye instead of one fused ring.
+// WebXR repeats the quad across each eye's full viewport, including the inner edge.
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -21,8 +18,11 @@ void main() {
 const FRAGMENT = /* glsl */ `
 varying vec2 vUv;
 uniform float strength;
+uniform float outerSide;
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
+  // Keep the top and bottom fade across both eyes, with horizontal falloff only at the temples.
+  if (outerSide != 0.0) p.x = max(0.0, p.x * outerSide);
   float r = length(p);
   float inner = mix(1.05, 0.55, strength);
   float shade = smoothstep(inner, inner + 0.5, r) * (0.3 + 0.7 * strength);
@@ -38,7 +38,7 @@ void main() {
 export class ComfortVignette {
   readonly scene = new THREE.Scene();
   readonly quad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
-  private readonly uniforms = { strength: { value: 0 } };
+  private readonly uniforms = { strength: { value: 0 }, outerSide: { value: 0 } };
   /** Debug: when set, shown instead of the locomotion strength, for pixel checks at a fixed pose. */
   hold: number | null = null;
 
@@ -56,6 +56,12 @@ export class ComfortVignette {
         toneMapped: false,
       }),
     );
+    this.quad.onBeforeRender = (renderer, _scene, camera) => {
+      const eyes = renderer.xr.isPresenting ? renderer.xr.getCamera().cameras : null;
+      this.uniforms.outerSide.value =
+        eyes?.length === 2 ? (camera === eyes[0] ? -1 : camera === eyes[1] ? 1 : 0) : 0;
+      this.quad.material.uniformsNeedUpdate = true;
+    };
     this.quad.name = 'comfort-vignette';
     this.quad.frustumCulled = false;
     this.quad.renderOrder = 9_000;
