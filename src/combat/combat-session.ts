@@ -3632,7 +3632,7 @@ export class CombatSession {
       const { x, z } = this.floatingFan.position;
       this.floatingFan.rotation.set(-0.14, Math.atan2(eye.x - x, eye.z - z), 0, 'YXZ');
       this.fan.attachFloating(this.floatingFan);
-      this.endButton.position.set(0.38, -0.125, -0.445).applyAxisAngle(up, yaw).add(eye);
+      this.endButton.position.set(0.38, -0.125, -0.495).applyAxisAngle(up, yaw).add(eye);
       this.endButton.scale.setScalar(0.53);
     } else if (was?.trackedHand && !next?.trackedHand) {
       this.hudMoved = true;

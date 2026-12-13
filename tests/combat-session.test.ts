@@ -477,7 +477,7 @@ describe('combat session', () => {
     expect(facing.y).toBeCloseTo(Math.sin(0.14), 6);
     expect(facing.setY(0).angleTo(toEye.setY(0))).toBeLessThan(1e-6);
     expect(end.x).toBeCloseTo(0.18 + 5 * 0.04, 6);
-    expect(end.z).toBeCloseTo(-0.445, 6);
+    expect(end.z).toBeCloseTo(-0.495, 6);
     const flee = at(session, 'flee');
     const tap = () => {
       xr.indexTip.copy(flee).lerp(eye, 0.12);

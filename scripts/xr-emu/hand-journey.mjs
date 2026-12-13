@@ -283,7 +283,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         near: centre.clone().addScaledVector(front, 0.055),
       };
     }, kind);
-    const expected = Math.hypot(0.38, 0.125, 0.445, kind === 'flee' ? 0.13 * 0.53 : 0);
+    const expected = Math.hypot(0.38, 0.125, 0.495, kind === 'flee' ? 0.13 * 0.53 : 0);
     record(`seated-distance-${kind}`, Math.abs(point.distance - expected) < 0.001, point.distance);
     const near = await trackingPoint(point.near);
     await pinIndexTip(near);
