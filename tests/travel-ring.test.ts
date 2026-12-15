@@ -68,6 +68,20 @@ it('moves along the pointed finger and the tilt of a downward facing palm', () =
   expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
   expect(ring.sample(hand, 'miniature', 0, 0)).toEqual([0, 0]);
 });
+it('turns in both directions from right palm roll alone, with no forward input', () => {
+  const { hand, ring, wrist } = fixture('right');
+  expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
+  for (const sign of [-1, 1]) {
+    wrist.rotation.z = (-sign * Math.PI) / 6;
+    const [turn, forward] = ring.sample(hand, 'tilt', 0, 0);
+    expect(turn).toBeCloseTo(sign);
+    expect(forward).toBe(0);
+  }
+  wrist.rotation.set(-Math.PI / 6, 0, 0);
+  expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
+  wrist.position.x = 0.09;
+  expect(ring.sample(hand, 'tilt', 0, 0)[0]).toBeCloseTo(1);
+});
 it('always sends horizontal turn only on the right, even with a forward push', () => {
   const { hand, ring, wrist } = fixture('right');
   ring.sample(hand, 'point', 0, 0);

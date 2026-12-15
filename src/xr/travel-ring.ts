@@ -127,6 +127,12 @@ export class TravelRing {
       v.normalize();
     } else return idle;
     v.applyAxisAngle(up, -headYaw);
-    return [v.x, this.side === 'right' ? 0 : -v.z];
+    if (this.side === 'left') return [v.x, -v.z];
+    if (mode === 'tilt' && this.normal.y >= 0.5) {
+      const roll = this.normal.applyAxisAngle(up, -headYaw).x * 2;
+      // A wrist roll can also shift the hand. Do not add the two turn signals.
+      if (Math.abs(roll) > Math.abs(v.x)) return [roll, 0];
+    }
+    return [v.x, 0];
   }
 }

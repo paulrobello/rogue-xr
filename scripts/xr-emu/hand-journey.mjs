@@ -20,6 +20,9 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     hovered,
   );
   await shot('hand-settings');
+  await press('settings-handMovement-tilt');
+  await shot('hand-settings-tilt');
+  await press('settings-handMovement-stick');
   await press('settings-minimap');
   await press('minimap-enabled-on');
   await press('minimap-back');
@@ -117,6 +120,41 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
       return { hidden, distance: rig.position.distanceTo(start) };
     }, mode);
     record(`ring-${mode}`, result.hidden && result.distance > 0.01, result);
+    if (mode === 'tilt') {
+      const turn = await ev(async () => {
+        const p = window.__xrEmu;
+        const { rig } = p.ctx();
+        const { left, right } = p.device.hands;
+        left.poseId = right.poseId = 'open';
+        const roll = (angle) =>
+          right.setPin({
+            anchor: 'wrist',
+            target: [0.15, p.device.position.y - 0.18, -0.33],
+            wristRotation: [0, 0, Math.sin(angle / 2), Math.cos(angle / 2)],
+          });
+        roll(0);
+        await p.frames(5);
+        const start = rig.position.clone();
+        const yaw = rig.rotation.y;
+        right.poseId = 'pinch-middle';
+        await p.frames(5);
+        roll(-0.45);
+        await p.frames(5);
+        const clockwise = yaw - rig.rotation.y;
+        roll(0);
+        await p.frames(5);
+        roll(0.45);
+        await p.frames(5);
+        return { clockwise, net: yaw - rig.rotation.y, drift: start.distanceTo(rig.position) };
+      });
+      record(
+        'right-tilt-turn',
+        Math.abs(turn.clockwise - Math.PI / 6) < 0.01 &&
+          Math.abs(turn.net) < 0.01 &&
+          turn.drift < 0.001,
+        turn,
+      );
+    }
     if (mode === 'miniature') await shot('palm-room');
     await ev(async () => {
       const p = window.__xrEmu;

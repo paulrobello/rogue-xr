@@ -12,10 +12,10 @@ Open **Settings → Minimap** to show a transparent map centered on your locatio
 
 In combat, the minimap hides and the cards float to the left of the dice tray. Touch a card with either index finger to raise it, then pinch with that hand to hold the matching lower corner. Move your hand sideways to shift the gold ring between enemies. Release while throwing forward or down to play, or let go while still to return the card. Trace glyphs by touching the plate with your right index finger, lift between strokes, then pinch **Cast**. Pinch and release to throw dice. Tap **End Turn** or **Flee** on the right, or point and pinch. End Turn glows green when you run out of Steam.
 
-**Travel rings.** In exploration, pinch thumb to middle fingertip to light the ring. Release to stop. Pick a left-hand mode in **Settings → Travel rings**. The right pinch always turns when you slide sideways, using the existing Snap or Smooth setting. Return to center before another snap.
+**Travel rings.** In exploration, pinch thumb to middle fingertip to light the ring. Release to stop. Pick a left-hand mode in **Settings → Travel rings**. Slide the pinched right hand sideways to turn using the existing Snap or Smooth setting. Return to center before another snap.
 
 - **Stick** (default) uses the pinch position as center. Move your hand forward, back or sideways. A longer reach moves faster.
-- **Tilt** starts palm down. Tip your hand in the direction you want to walk.
+- **Tilt** starts with palms down. Pinch on the left and tip that hand to walk. Pinch on the right and roll that hand left or right to turn. Level it to stop or rearm a snap.
 - **Point** follows your extended index finger while you hold the pinch.
 - **Map** raises a miniature above your left palm. Lower your right index finger onto a clear spot to travel. The right hand selects instead of turning while the map is open. Blocked paths and destinations over nine metres away are unavailable.
 

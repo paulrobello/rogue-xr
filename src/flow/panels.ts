@@ -185,6 +185,13 @@ const HAND_MOVEMENT_LABEL: Readonly<Record<HandMovement, string>> = {
   miniature: 'Map',
 };
 
+const TRAVEL_HINTS: Readonly<Record<HandMovement, string>> = {
+  stick: 'Slide left hand to move. Slide right hand to turn.',
+  tilt: 'Tilt left palm to move. Roll right palm to turn.',
+  point: 'Point left index to walk. Slide right hand to turn.',
+  miniature: 'Open map with left pinch. Tap with right index.',
+};
+
 const ROW = 0.07;
 const BOARD_WIDTH = 0.66;
 const BOARD_PAD = 0.045;
@@ -316,10 +323,19 @@ function plateTexture(
   return texture;
 }
 
-function plateMesh(fill: string, edge: string, w: number, h: number): THREE.Mesh {
+function plateMesh(
+  fill: string,
+  edge: string,
+  w: number,
+  h: number,
+  borderRatio?: number,
+): THREE.Mesh {
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: plateTexture(fill, edge, w, h), toneMapped: false }),
+    new THREE.MeshBasicMaterial({
+      map: plateTexture(fill, edge, w, h, borderRatio),
+      toneMapped: false,
+    }),
   );
   mesh.raycast = () => undefined;
   return mesh;
@@ -1134,6 +1150,7 @@ export class FlowUi {
     opts: {
       width?: number;
       rowHeight?: number;
+      borderRatio?: number;
       heading?: string;
       selected?: readonly string[];
       retained?: boolean;
@@ -1159,7 +1176,13 @@ export class FlowUi {
     group.position.set(at.x, at.y, at.z);
     const headingHeight = opts.heading ? 0.1 : 0;
     const height = panel.height + headingHeight + BOARD_PAD * 2;
-    const backing = plateMesh(PALETTE.warmBlack, PALETTE.brassDark, width + BOARD_PAD * 2, height);
+    const backing = plateMesh(
+      PALETTE.warmBlack,
+      PALETTE.brassDark,
+      width + BOARD_PAD * 2,
+      height,
+      opts.borderRatio,
+    );
     backing.position.set(0, -height / 2 + BOARD_PAD + headingHeight, -0.004);
     group.add(backing);
     if (opts.heading) {
@@ -1659,7 +1682,6 @@ export class FlowUi {
           teleportEnabled: !cur.teleportEnabled,
         })),
         ...this.choiceRows(),
-        { id: 'rings-hint', label: 'Thumb + middle finger · Left to move · Right to turn' },
         ...(inRun && this.deps.perfTrace ? [this.perfTraceToggle(this.deps.perfTrace)] : []),
         {
           id: 'minimap',
@@ -1690,8 +1712,8 @@ export class FlowUi {
           onSelect: () => (inRun ? this.setMenu('main') : this.deps.flow.toTitle()),
         },
       ],
-      { x: 0, y: 0.26, z: -BOARD_DISTANCE },
-      { width: 0.8, heading: 'Settings', selected: this.choiceSelected() },
+      { x: 0, y: 0.4, z: -BOARD_DISTANCE },
+      { width: 0.88, borderRatio: 0.008, heading: 'Settings', selected: this.choiceSelected() },
     );
   }
 
@@ -1863,6 +1885,8 @@ export class FlowUi {
           onSelect: () => choose({ handMovement: movement }),
         })),
       ],
+      { id: 'rings-hint', label: TRAVEL_HINTS[this.deps.settings().handMovement] },
+      { id: 'rings-pinch', label: 'Pinch thumb to middle finger. Release to stop.' },
       [
         { id: 'fpsCounter-label', label: 'FPS counter', weight: 2 },
         { id: 'fpsCounter-off', label: 'Off', onSelect: () => choose({ fpsCounter: false }) },

@@ -411,6 +411,22 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
       expect.arrayContaining(['settings-tableDistance-11', 'settings-foveation-medium']),
     );
     expect(selected()).toContain('settings-handMovement-stick');
+    for (const [mode, verb] of [
+      ['stick', 'Slide'],
+      ['tilt', 'Tilt'],
+      ['point', 'Point'],
+      ['miniature', 'map'],
+    ] as const) {
+      expect(ui.activate(`settings-handMovement-${mode}`)).toBe(true);
+      const hint = ui.root.getObjectByName('settings-rings-hint');
+      expect(hint?.userData.labelText).toContain(verb);
+      expect(hint?.position.y).toBeLessThan(
+        ui.root.getObjectByName('settings-handMovement-stick')?.position.y ?? -Infinity,
+      );
+      expect(hint?.position.y).toBeGreaterThan(
+        ui.root.getObjectByName('settings-fpsCounter-on')?.position.y ?? Infinity,
+      );
+    }
 
     expect(ui.activate('settings-tableDistance-13')).toBe(true);
     expect(stored.tableDistance).toBe(1.3);
