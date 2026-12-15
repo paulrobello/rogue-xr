@@ -81,7 +81,7 @@ export interface XrRig {
    * scene holding the beams, for a pass drawn after the menu boards. A hit distance ends that
    * hand's beam on what it points at; null draws the idle length.
    */
-  updateLasers(hits: HandPair<number>): THREE.Scene;
+  updateLasers(hits: HandPair<number>, menuVisible: boolean): THREE.Scene;
   /** Changes the session's foveation; applied at once while presenting and at every session start. */
   setFoveation(level: FoveationLevel): void;
   dispose(): void;
@@ -321,11 +321,14 @@ export function createXrRig(
       if (session.presenting) handDepth.render(boards, camera);
       else renderer.render(boards, camera);
     },
-    updateLasers(hits) {
+    updateLasers(hits, menuVisible) {
       for (const source of sources) {
         const side = source.input?.handedness;
         if (side === 'left' || side === 'right') {
-          source.aim(hits[side], session.presenting && !!source.grip);
+          source.aim(
+            hits[side],
+            session.presenting && !!source.grip && !(menuVisible && source.input?.hand),
+          );
         } else source.aim(null, false);
       }
       return laserScene;

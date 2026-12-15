@@ -4892,12 +4892,15 @@ function updateFrame(time: number, frame?: XRFrame): void {
   }
   if (ui?.visible && xr.presenting) {
     const controllers = xr.rays();
-    if (controllers.left || controllers.right) {
-      uiLaserSurfaces.setRoot(ui.root);
-      for (const side of ['left', 'right'] as const) {
-        const source = controllers[side];
-        if (source) laserHits[side] = uiLaserSurfaces.distanceFrom(source);
+    let surfacesReady = false;
+    for (const side of ['left', 'right'] as const) {
+      const source = controllers[side];
+      if (!source || xr.handTrackingActive(side)) continue;
+      if (!surfacesReady) {
+        uiLaserSurfaces.setRoot(ui.root);
+        surfacesReady = true;
       }
+      laserHits[side] = uiLaserSurfaces.distanceFrom(source);
     }
     if (!menuStick.active) {
       const hit =
@@ -5075,7 +5078,7 @@ function updateFrame(time: number, frame?: XRFrame): void {
   if (xr.presenting) {
     renderer.autoClear = false;
     renderer.render(noticeScene, camera);
-    renderer.render(xr.updateLasers(laserHits), camera);
+    renderer.render(xr.updateLasers(laserHits, !!ui?.visible), camera);
     renderer.autoClear = true;
   }
   stairFade.render(renderer, camera, stairTransit.opacity);

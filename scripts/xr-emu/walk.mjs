@@ -157,6 +157,20 @@ try {
     await aim(hand, target);
     await settle(200);
     const hovered = await ev(() => window.__flow.ui.hoveredId);
+    if (controlId === 'title-settings') {
+      const pointers = await ev(() => {
+        const lasers = window.__xrEmu.scenes.find((scene) => scene.name === 'controller-lasers');
+        return lasers?.children.filter((mesh) => mesh.visible).map((mesh) => mesh.geometry.type);
+      });
+      record(
+        'menu-lasers',
+        hovered === controlId &&
+          (opts.hands
+            ? pointers?.length === 0
+            : pointers?.includes('CylinderGeometry') && pointers.includes('SphereGeometry')),
+        pointers,
+      );
+    }
     await pullTrigger(hand);
     return hovered;
   };

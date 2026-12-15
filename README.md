@@ -8,7 +8,7 @@ Status: vertical slice in progress, playable at <https://spire.pardev.net> (open
 
 Open **Settings → Minimap** to show a transparent map centered on your location. Choose a zoom level, then drag the horizontal and vertical placement sliders to put the map exactly where you want it. With **North up** enabled, the map stays fixed and your arrow turns. With it disabled, the map turns with you.
 
-**Tracked hands in VR.** Tap menu controls with either index finger or aim the brass dot and pinch thumb to index. Tap the glyph on the back of your left hand with your right index finger to open or close the menu. Swipe a page edge or pinch it to turn. Pinch and drag the map to pan or a settings slider to adjust it.
+**Tracked hands in VR.** Tap menu controls with either index finger or point at a control and pinch thumb to index when it highlights. Only controllers show menu lasers. Tap the glyph on the back of your left hand with your right index finger to open or close the menu. Swipe a page edge or pinch it to turn. Pinch and drag the map to pan or a settings slider to adjust it.
 
 In combat, the minimap hides and the cards float to the left of the dice tray. Touch a card with either index finger to raise it, then pinch with that hand to hold the matching lower corner. Move your hand sideways to shift the gold ring between enemies. Release while throwing forward or down to play, or let go while still to return the card. Trace glyphs by touching the plate with your right index finger, lift between strokes, then pinch **Cast**. Pinch and release to throw dice. Tap **End Turn** or **Flee** on the right, or point and pinch. End Turn glows green when you run out of Steam.
 
