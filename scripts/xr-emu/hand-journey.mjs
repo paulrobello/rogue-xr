@@ -15,7 +15,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   record('tracked-hands', sources.length === 2 && sources.every(([, hand]) => hand), sources);
   const hovered = await press('title-settings', 'left');
   record(
-    'left-pinch-settings',
+    'left-tap-settings',
     hovered === 'title-settings' && (await ev(() => window.__flow.flow.phase === 'settings')),
     hovered,
   );
@@ -27,12 +27,32 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   await press('settings-handMovement-stick');
   await press('settings-minimap');
   await press('minimap-enabled-on');
+  const dragged = await ev(async () => {
+    const p = window.__xrEmu;
+    const { rig, ui } = p.ctx();
+    const rail = ui.root.getObjectByName('minimap-horizontal-rail');
+    const hand = p.device.hands.right;
+    const before = ui.deps.settings().minimapHorizontal;
+    for (const [x, depth] of [
+      [0, 0.05],
+      [0, 0.001],
+      [0.08, 0.001],
+      [0.08, 0.05],
+    ]) {
+      const pos = rig.worldToLocal(rail.localToWorld(rail.position.clone().set(x, 0, 0)));
+      hand.setPin({ anchor: 'index-tip', target: [pos.x + 0.008, pos.y, pos.z + depth] });
+      await p.frames(5);
+    }
+    hand.setPin(null);
+    return ui.deps.settings().minimapHorizontal > before;
+  });
+  record('finger-drag-minimap', dragged);
   await press('minimap-back');
   await press('settings-back');
   await press('title-enter-seed');
   for (const ch of 'BRASS042') await press(`seedpad-k-${ch}`);
   await press('seedpad-done');
-  record('pinch-keypad', await ev(() => window.__flow.ui.seed === 'BRASS042'));
+  record('tap-keypad', await ev(() => window.__flow.ui.seed === 'BRASS042'));
   await press('title-new-run');
   if (
     !(await waitFor(
@@ -48,7 +68,11 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     const { left, right } = p.device.hands;
     const y = p.device.position.y;
     const pin = (hand, x, z) =>
-      hand.setPin({ anchor: 'wrist', target: [x, y - 0.16, z], wristRotation: [0, 0, 0, 1] });
+      hand.setPin({
+        anchor: 'wrist',
+        target: [x, y - 0.16, z],
+        wristRotation: [0, 0, hand === left ? Math.SQRT1_2 : -Math.SQRT1_2, Math.SQRT1_2],
+      });
     left.poseId = right.poseId = 'open';
     pin(left, -0.12, -0.32);
     pin(right, 0.12, -0.32);
@@ -100,7 +124,15 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
       left.setPin({
         anchor: 'wrist',
         target: [-0.08, p.device.position.y - 0.22, -0.31],
-        wristRotation: [Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)],
+        wristRotation:
+          choice === 'tilt'
+            ? [
+                Math.sin(angle / 2) * Math.SQRT1_2,
+                -Math.sin(angle / 2) * Math.SQRT1_2,
+                Math.cos(angle / 2) * Math.SQRT1_2,
+                Math.cos(angle / 2) * Math.SQRT1_2,
+              ]
+            : [0, 0, 0, 1],
       });
       await p.frames(5);
       const start = rig.position.clone();
@@ -110,18 +142,23 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         const room = world.getObjectByName('palm-room');
         if (!room.visible) throw Error('missing palm map');
         const yaw = rig.rotation.y;
-        const slide = (x) =>
+        const roll = (angle) =>
           right.setPin({
             anchor: 'wrist',
-            target: [x, p.device.position.y - 0.16, -0.34],
-            wristRotation: [0, 0, 0, 1],
+            target: [0.12, p.device.position.y - 0.16, -0.34],
+            wristRotation: [
+              0,
+              0,
+              Math.sin((angle - Math.PI / 2) / 2),
+              Math.cos((angle - Math.PI / 2) / 2),
+            ],
           });
         right.poseId = 'open';
-        slide(0.12);
+        roll(0);
         await p.frames(4);
         right.poseId = 'pinch-middle';
         await p.frames(4);
-        slide(0.21);
+        roll(-0.45);
         await p.frames(5);
         if (
           !room.visible ||
@@ -129,18 +166,18 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
           rig.position.distanceTo(start) > 0.001
         )
           throw Error('Map turn failed or jumped');
-        slide(0.12);
+        roll(0);
         await p.frames(4);
-        slide(0.03);
+        roll(0.45);
         await p.frames(5);
         if (Math.abs(yaw - rig.rotation.y - Math.PI / 6) > 0.01)
           throw Error('Second snap from one pinch');
         right.poseId = 'open';
-        slide(0.12);
+        roll(0);
         await p.frames(4);
         right.poseId = 'pinch-middle';
         await p.frames(4);
-        slide(0.03);
+        roll(0.45);
         await p.frames(5);
         if (!room.visible || Math.abs(yaw - rig.rotation.y) > 0.01)
           throw Error('Map reverse turn failed');
@@ -168,7 +205,12 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
           right.setPin({
             anchor: 'wrist',
             target: [0.15, p.device.position.y - 0.18, -0.33],
-            wristRotation: [0, 0, Math.sin(angle / 2), Math.cos(angle / 2)],
+            wristRotation: [
+              0,
+              0,
+              Math.sin((angle - Math.PI / 2) / 2),
+              Math.cos((angle - Math.PI / 2) / 2),
+            ],
           });
         roll(0);
         await p.frames(5);
@@ -249,7 +291,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   );
   if (await ev(() => window.__flow.ui.menuOpen)) {
     await press('menu-cancel');
-    record('pinch-resume', await ev(() => !window.__flow.ui.menuOpen));
+    record('tap-resume', await ev(() => !window.__flow.ui.menuOpen));
   }
   const mapVisible = () =>
     ev(() =>
@@ -616,7 +658,13 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   await pressControl('sigil-cast');
   const cast = await ev(() => window.__combat.session.plate.labelText);
   record('finger-cast', !!cast && !/fizzle|too short/i.test(cast), cast);
-  await ev(() => window.__xrEmu.frames(55));
+  if (
+    !(await waitFor('cast-finished', () => {
+      const s = window.__combat.session;
+      return s?.plate.phase === 'hidden' && !s.flight && !s.launch;
+    }))
+  )
+    return;
   await tapControl('flee');
   record('flee-confirm', await ev(() => window.__combat.session?.fleeConfirming));
   await shot('hand-flee');

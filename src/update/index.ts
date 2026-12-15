@@ -77,7 +77,7 @@ export function mountUpdateNotice({
   const onLater = (): void => state.later();
 
   const domNotice = createDomNotice({ onReload, onLater });
-  const xrNotice = createXrNotice({ scene, renderer, onReload, onLater });
+  const xrNotice = createXrNotice({ scene, onReload, onLater });
   const watcher = createUpdateWatcher({
     runningBuildId,
     intervalMs: pollMsFromQuery(search) ?? DEFAULT_POLL_MS,

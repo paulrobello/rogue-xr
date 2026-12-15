@@ -8,15 +8,15 @@ Status: vertical slice in progress, playable at <https://spire.pardev.net> (open
 
 Open **Settings → Minimap** to show a transparent map centered on your location. Choose a zoom level, then drag the horizontal and vertical placement sliders to put the map exactly where you want it. With **North up** enabled, the map stays fixed and your arrow turns. With it disabled, the map turns with you.
 
-**Tracked hands in VR.** Tap menu controls with either index finger or point at a control and pinch thumb to index when it highlights. Only controllers show menu lasers. Tap the glyph on the back of your left hand with your right index finger to open or close the menu. Swipe a page edge or pinch it to turn. Pinch and drag the map to pan or a settings slider to adjust it.
+**Tracked hands in VR.** Press menu controls directly with either index fingertip. Controllers still use laser pointers and triggers. Tap the glyph on the back of your left hand with your right index finger to open or close the menu. Swipe a page edge to turn it. Press and drag the map or a settings slider with your fingertip.
 
 In combat, the minimap hides and the cards float to the left of the dice tray. Touch a card with either index finger to raise it, then pinch with that hand to hold the matching lower corner. Move your hand sideways to shift the gold ring between enemies. Release while throwing forward or down to play, or let go while still to return the card. Trace glyphs by touching the plate with your right index finger, lift between strokes, then pinch **Cast**. Pinch a waiting die with either hand and release that same hand to throw. Tap **End Turn** or **Flee** on the right, or point and pinch. End Turn glows green when you run out of Steam.
 
-**Travel rings.** In exploration, pinch thumb to middle fingertip to light the ring. Release to stop. Pick a left-hand mode in **Settings → Travel rings**. Slide the pinched right hand sideways to turn using the existing Snap or Smooth setting. Snap turns one notch per pinch. Release and pinch again for another notch.
+**Travel rings.** In exploration, pinch thumb to middle fingertip to light the ring. Release to stop. Pick a left-hand mode in **Settings → Travel rings**. Rest your right hand with the thumb edge up and palm facing inward. Pinch and roll left or right to turn, or slide the pinched hand sideways. Snap turns one notch per pinch. Release and pinch again for another notch.
 
 - **Stick** (default) uses the pinch position as center. Move your hand forward, back or sideways. A longer reach moves faster.
-- **Tilt** starts with palms down. Pinch on the left and tip that hand to walk. A 15° forward tilt reaches full walking speed. Pinch on the right and roll that hand left or right to turn. Level it to stop a smooth turn.
-- **Map** raises a miniature above your left palm. Lower your right index finger onto a clear spot to travel. To turn with the map open, pinch your right thumb to your middle finger and slide sideways. Release and lift your index finger before tapping again. Blocked paths and destinations over nine metres away are unavailable.
+- **Tilt** starts with both thumbs up and palms facing inward. Pinch on the left and tip that hand to walk. A 15° forward tilt reaches full walking speed. Pinch on the right and roll that hand left or right to turn. Return to thumb-up to stop a smooth turn.
+- **Map** raises a miniature above your left palm. Lower your right index finger onto a clear spot to travel. To turn with the map open, pinch your right thumb to your middle finger and roll your wrist. Release and lift your index finger before tapping again. Blocked paths and destinations over nine metres away are unavailable.
 
 Fleeing a regular fight costs up to 5 of your carried cogs. Check the cost, then press **Flee** again within four seconds to confirm. You can still flee with no cogs. Elite and guardian fights must be finished.
 
@@ -65,4 +65,4 @@ Some seeds have a secret service room on Floor 2. Knock on a service panel using
 
 On a push to `main` the gated `dist/` is uploaded as the Pages artifact. The deploy job runs only when the repository variable `PAGES_ENABLED` is `true`, which is set after the GitHub Pages site and its custom domain exist (`spire.pardev.net`; DNS first, then `public/CNAME`, then the Pages API call).
 
-Every build stamps `version.json` (build id, commit, time) next to `index.html`. An open tab polls it every 60 seconds and on focus, visibility and reconnect (`?version-poll=<seconds>` shortens the interval) and offers Reload or Later when a newer build is live, as a bar on desktop and as a panel within reach in VR. Tap Reload or Later with either index finger, or point and select. The dev server shows no notice.
+Every build stamps `version.json` (build id, commit, time) next to `index.html`. An open tab polls it every 60 seconds and on focus, visibility and reconnect (`?version-poll=<seconds>` shortens the interval) and offers Reload or Later when a newer build is live, as a bar on desktop and as a panel within reach in VR. Tap Reload or Later with either index finger, or use a controller trigger. The dev server shows no notice.

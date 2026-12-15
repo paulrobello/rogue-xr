@@ -451,6 +451,14 @@ it('picks a stamp from the left page and places and erases it on the chart', () 
   expect(ui.selectLogbookMarkerTool(rayAt(false, 572, 395))).toBe(true);
   expect(ui.applyLogbookMarker(rayAt(true, 352, 514))).toBe(true);
   expect(flow.mapMarkersOnFloor(1)).toEqual([]);
+  const press = (right: boolean, x: number, y: number) => {
+    const ray = rayAt(right, x, y);
+    for (const depth of [0.05, 0.002, 0.045])
+      ui.sampleLogbookHand('left', ray.at(1 - depth, new THREE.Vector3()));
+  };
+  press(false, 117, 395);
+  press(true, 352, 514);
+  expect(flow.mapMarkersOnFloor(1)[0]?.icon).toBe('star');
   ui.dispose();
 });
 

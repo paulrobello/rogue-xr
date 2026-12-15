@@ -154,6 +154,51 @@ try {
       record(`press:${controlId}`, false, 'control not on the boards');
       return false;
     }
+    if (opts.hands) {
+      if (controlId === 'title-settings') {
+        for (const side of ['left', 'right']) {
+          await aim(side, target);
+          await settle(250);
+          await pullTrigger(side);
+          const result = await ev(() => ({
+            phase: window.__flow.flow.phase,
+            hover: window.__flow.ui.hoveredId,
+            visible: window.__xrEmu.scenes
+              .find((scene) => scene.name === 'controller-lasers')
+              ?.children.filter((o) => o.visible).length,
+          }));
+          record(
+            `no-remote-menu-pinch-${side}`,
+            result.phase === 'title' && !result.hover && result.visible === 0,
+            result,
+          );
+        }
+      }
+      return ev(
+        async ({ hand, target }) => {
+          const p = window.__xrEmu;
+          const { rig, ui } = p.ctx();
+          const front = ui.root.getWorldDirection(rig.position.clone());
+          const finger = p.device.hands[hand];
+          let hovered = null;
+          for (const depth of [0.052, 0.016, 0.001, 0.055]) {
+            const pos = rig.worldToLocal(
+              rig.position.clone().copy(target).addScaledVector(front, depth),
+            );
+            finger.setPin({
+              anchor: 'index-tip',
+              target: [pos.x + (hand === 'left' ? -0.008 : 0.008), pos.y, pos.z],
+            });
+            await p.frames(4);
+            if (depth === 0.016) hovered = ui.hoveredId;
+          }
+          finger.setPin(null);
+          await p.frames(3);
+          return hovered;
+        },
+        { hand, target },
+      );
+    }
     await aim(hand, target);
     await settle(200);
     const hovered = await ev(() => window.__flow.ui.hoveredId);
@@ -165,9 +210,8 @@ try {
       record(
         'menu-lasers',
         hovered === controlId &&
-          (opts.hands
-            ? pointers?.length === 0
-            : pointers?.includes('CylinderGeometry') && pointers.includes('SphereGeometry')),
+          pointers?.includes('CylinderGeometry') &&
+          pointers.includes('SphereGeometry'),
         pointers,
       );
     }
@@ -3703,6 +3747,17 @@ try {
       ))
     )
       return;
+    const stayed = await ev(async () => {
+      const p = window.__xrEmu;
+      const target = p.worldOf('update-notice', [0.09, -0.0325, 0]);
+      p.aimAt('right', target, [0.12, -0.12, -0.12]);
+      for (const value of [1, 0]) {
+        p.device.hands.right.updatePinchValue(value);
+        await p.frames(6);
+      }
+      return p.scenes.some((s) => s.getObjectByName('update-notice')?.visible);
+    });
+    record('notice-ignores-hand-ray', stayed);
     const finger = async (depth) =>
       ev(async (z) => {
         const p = window.__xrEmu;

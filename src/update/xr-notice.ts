@@ -9,7 +9,12 @@ export interface XrNotice {
   covers(tip: THREE.Vector3): boolean;
   /** Showing the panel places it in front of the player. */
   setVisible(visible: boolean): void;
-  update(eye: THREE.Camera, left: THREE.Vector3 | null, right: THREE.Vector3 | null): void;
+  update(
+    eye: THREE.Camera,
+    left: THREE.Vector3 | null,
+    right: THREE.Vector3 | null,
+    controllers?: readonly (THREE.Object3D | null)[],
+  ): void;
   buttonUnder(controller: THREE.Object3D): NoticeButton | null;
   activate(button: NoticeButton): void;
   dispose(): void;
@@ -17,7 +22,6 @@ export interface XrNotice {
 
 interface XrNoticeOptions {
   scene: THREE.Scene;
-  renderer: THREE.WebGLRenderer;
   onReload(): void;
   onLater(): void;
 }
@@ -63,7 +67,7 @@ function draw(canvas: HTMLCanvasElement, hover: NoticeButton | null): void {
  * Fingertips and controller rays press Reload or Later. It is drawn over the world, and while
  * shown it follows the player's gaze only when they turn well away from it.
  */
-export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeOptions): XrNotice {
+export function createXrNotice({ scene, onReload, onLater }: XrNoticeOptions): XrNotice {
   const canvas = document.createElement('canvas');
   canvas.width = PANEL.canvasWidth;
   canvas.height = PANEL.canvasHeight;
@@ -83,7 +87,6 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
   panel.visible = false;
   scene.add(panel);
 
-  const controllers = [0, 1].map((index) => renderer.xr.getController(index));
   const raycaster = new THREE.Raycaster();
   const origin = new THREE.Vector3();
   const direction = new THREE.Vector3();
@@ -127,7 +130,7 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
     if (button === 'reload') onReload();
     else onLater();
   };
-  const update: XrNotice['update'] = (eye, left, right) => {
+  const update: XrNotice['update'] = (eye, left, right, controllers = []) => {
     if (!panel.visible) return;
     eye.updateWorldMatrix(true, false);
     if (!placed) place(eye);
@@ -150,7 +153,7 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
       }
       if (result.hovered) next ??= button;
     }
-    for (const controller of controllers) next ??= buttonUnder(controller);
+    for (const controller of controllers) if (controller) next ??= buttonUnder(controller);
     if (next !== hover) {
       hover = next;
       draw(canvas, hover);

@@ -1,21 +1,20 @@
-import type * as THREE from 'three';
-
 const MOVEMENT_THRESHOLD = 6;
 type Point = readonly [number, number];
+type HandMapDragSource = 'left' | 'right';
 
-/** Tracks a hand's map gesture, keeping small pinch jitter available as a tap. */
+/** Tracks a hand's map gesture, keeping small fingertip jitter available as a tap. */
 export function createHandMapDrag() {
-  let activeSource: THREE.Object3D | null = null;
+  let activeSource: HandMapDragSource | null = null;
   let lastPoint: Point | null = null;
   let hasMoved = false;
 
   return {
-    start(source: THREE.Object3D, point: Point): void {
+    start(source: HandMapDragSource, point: Point): void {
       activeSource = source;
       lastPoint = point;
       hasMoved = false;
     },
-    get source(): THREE.Object3D | null {
+    get source(): HandMapDragSource | null {
       return activeSource;
     },
     move(point: Point): Point | null {

@@ -67,7 +67,9 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
   `E` (end turn) for the death; the reward, death and title boards are always used with the ray.
 - The head sits at a seated 1.2 m, so the recenter's height lift is visible in the checks.
 
-The tracked-hand journey checks Stick, Tilt and Map. A right-hand pinch must turn only
+The tracked-hand journey rejects distant pinches with both hands, presses menu buttons with
+an index fingertip and drags the minimap slider by contact. It checks Stick, Tilt and Map
+with the thumb edge up for steering and turning. A right-hand pinch must turn only
 once even when the hand returns to center and reverses. With the map open, a new pinch
 turns back and a separate index tap selects a destination.
 

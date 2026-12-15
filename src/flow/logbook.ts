@@ -7,6 +7,8 @@ import {
   RUBBING_LOGBOOK_CLUE,
 } from '../rules/logbook.ts';
 import { reliquaryGlyph } from '../rules/reliquary.ts';
+import { createHandMapDrag } from '../xr/hand-map-drag.ts';
+import { createMenuTouch } from '../xr/menu-touch.ts';
 import {
   FIT_MAP_VIEW,
   type LogbookMap,
@@ -241,6 +243,10 @@ export class Logbook {
   private readonly pageRay = new THREE.Ray();
   private readonly pagePlane = new THREE.Plane(new THREE.Vector3(0, 0, 1));
   private readonly pageHit = new THREE.Vector3();
+  private readonly mapTouch = { left: createMenuTouch(), right: createMenuTouch() };
+  private readonly mapDrag = createHandMapDrag();
+  private readonly mapFront = new THREE.Vector3();
+  private readonly fingerRay = new THREE.Ray();
   private readonly pagePicker = new THREE.Raycaster();
   private readonly handSwipe: ReturnType<typeof createLogbookHandSwipes>;
   private markerTool: MapMarkerTool | null = null;
@@ -573,9 +579,34 @@ export class Logbook {
     return false;
   }
 
+  private touchMap(side: 'left' | 'right', tip: THREE.Vector3 | null): boolean {
+    const touch = this.mapTouch[side];
+    this.root.getWorldDirection(this.mapFront);
+    const { pressed } = touch.sample(tip, this.mapFront, this.pages, (object) => object.name);
+    if (!tip || !touch.held) {
+      if (this.mapDrag.source !== side) return false;
+      const tap = tip && !this.mapDrag.moved;
+      this.mapDrag.reset();
+      return !!tap && this.applyMapMarker(this.fingerRay);
+    }
+    if (this.mapDrag.source && this.mapDrag.source !== side) return false;
+    // Only project from a fingertip that has already crossed the page surface.
+    this.fingerRay.origin.copy(tip).addScaledVector(this.mapFront, 0.065);
+    this.fingerRay.direction.copy(this.mapFront).negate();
+    if (pressed && this.selectMarkerTool(this.fingerRay)) return true;
+    const point = this.mapPoint(this.fingerRay, !!pressed);
+    if (!point) return false;
+    if (pressed) this.mapDrag.start(side, point);
+    if (this.mapDrag.source !== side) return false;
+    const delta = this.mapDrag.move(point);
+    if (delta) this.adjustMap(...delta);
+    return true;
+  }
+
   /** Samples one tracked index fingertip and consumes one deliberate inward edge swipe. */
   sampleHand(side: 'left' | 'right', point: THREE.Vector3 | null, reduced: boolean): boolean {
     const state = this.handSwipe[side];
+    if (this.sections.maps && this.touchMap(side, this.turnState ? null : point)) return true;
     if (!point) {
       state.armed = false;
       state.fired = false;

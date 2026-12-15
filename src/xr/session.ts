@@ -68,6 +68,7 @@ export interface XrRig {
   grips(): HandPair<THREE.Object3D>;
   /** WebXR target-ray objects (pointing, -Z) by handedness. */
   rays(): HandPair<THREE.Object3D>;
+  controllerRays(): HandPair<THREE.Object3D>;
   /** Tracked index fingertips in world space. A controller has no physical fingertip. */
   indexFingertips(): HandPair<THREE.Vector3>;
   pinchGrip(side: Side): THREE.Object3D | null;
@@ -305,12 +306,12 @@ export function createXrRig(
     grips: () => byHand(sources, (source) => source.grip),
     rays: () =>
       byHand(sources, (source) => (source.input?.hand && !source.grip ? null : source.ray)),
+    controllerRays: () => byHand(sources, (source) => (source.input?.hand ? null : source.ray)),
     indexFingertips: () => byHand<THREE.Vector3>(sources, (source) => source.indexFingertip),
     pinchGrip: (side) => sources.find((source) => source.input?.handedness === side)?.pinch ?? null,
     trackedHand: (side) =>
-      sources.find(
-        (s) => s.input?.handedness === side && s.input.hand && s.hand.visible && s.ray.visible,
-      )?.hand ?? null,
+      sources.find((s) => s.input?.handedness === side && s.input.hand && s.hand.visible)?.hand ??
+      null,
     trackedPalm: (side) =>
       sources.find((source) => source.input?.handedness === side)?.palm ?? null,
     async warmBoardShaders(boards) {

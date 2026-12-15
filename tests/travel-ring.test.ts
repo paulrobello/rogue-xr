@@ -6,6 +6,8 @@ import { TravelRing } from '../src/xr/travel-ring.ts';
 function fixture(side: 'left' | 'right' = 'left') {
   const ring = new TravelRing(side);
   const wrist = new THREE.Group();
+  // IWER's thumb axis is wrist local +X on the left and -X on the right.
+  wrist.rotation.z = side === 'left' ? Math.PI / 2 : -Math.PI / 2;
   const thumb = new THREE.Group();
   const middle = new THREE.Group();
   const index = new THREE.Group();
@@ -62,7 +64,7 @@ it('keeps index pinches out of travel and requires release after menus', () => {
 it('reaches full forward speed at 15 degrees without changing neutral, reverse or strafe', () => {
   const { hand, ring, wrist } = fixture();
   const move = (degrees: number) => {
-    wrist.rotation.x = -THREE.MathUtils.degToRad(degrees);
+    wrist.rotation.set(-THREE.MathUtils.degToRad(degrees), 0, Math.PI / 2);
     return applyDeadzone(...ring.sample(hand, 'tilt', 0, 0))[1];
   };
   expect(move(4)).toBe(0);
@@ -70,26 +72,29 @@ it('reaches full forward speed at 15 degrees without changing neutral, reverse o
   expect(move(15)).toBeCloseTo(1);
   expect(move(30)).toBeCloseTo(1);
   expect(move(-15)).toBeCloseTo(applyDeadzone(0, -2 * Math.sin(Math.PI / 12))[1]);
-  wrist.rotation.set(0, 0, -Math.PI / 12);
+  wrist.rotation.set(0, 0, Math.PI / 2 - Math.PI / 12);
   expect(ring.sample(hand, 'tilt', 0, 0)[0]).toBeCloseTo(2 * Math.sin(Math.PI / 12));
   wrist.rotation.set(Math.PI, 0, 0);
   expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
   expect(ring.sample(hand, 'miniature', 0, 0)).toEqual([0, 0]);
 });
-it('turns in both directions from right palm roll alone, with no forward input', () => {
-  const { hand, ring, wrist } = fixture('right');
-  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')).toEqual([0, 0]);
-  for (const sign of [-1, 1]) {
-    wrist.rotation.z = (-sign * Math.PI) / 6;
-    const [turn, forward] = ring.sample(hand, 'tilt', 0, 0, 'smooth');
-    expect(turn).toBeCloseTo(sign);
-    expect(forward).toBe(0);
-  }
-  wrist.rotation.set(-Math.PI / 6, 0, 0);
-  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')).toEqual([0, 0]);
-  wrist.position.x = 0.09;
-  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')[0]).toBeCloseTo(1);
-});
+it.each(['tilt', 'stick', 'miniature'] as const)(
+  'turns in both directions by rolling the thumb-up right hand in %s',
+  (mode) => {
+    const { hand, ring, wrist } = fixture('right');
+    expect(ring.sample(hand, mode, 0, 0, 'smooth')).toEqual([0, 0]);
+    for (const sign of [-1, 1]) {
+      wrist.rotation.z = -Math.PI / 2 - (sign * Math.PI) / 6;
+      const [turn, forward] = ring.sample(hand, mode, 0, 0, 'smooth');
+      expect(turn).toBeCloseTo(sign);
+      expect(forward).toBe(0);
+    }
+    wrist.rotation.set(-Math.PI / 6, 0, 0);
+    expect(ring.sample(hand, mode, 0, 0, 'smooth')).toEqual([0, 0]);
+    wrist.position.x = 0.09;
+    expect(ring.sample(hand, mode, 0, 0, 'smooth')[0]).toBeCloseTo(1);
+  },
+);
 it.each(['stick', 'tilt', 'miniature'] as const)(
   'allows only one snap per right pinch in %s',
   (mode) => {

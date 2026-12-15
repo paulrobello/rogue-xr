@@ -16,6 +16,7 @@ export class TravelRing {
   private readonly center = new THREE.Vector3();
   private readonly direction = new THREE.Vector3();
   private readonly normal = new THREE.Vector3();
+  private readonly thumb = new THREE.Vector3();
   private readonly inverse = new THREE.Quaternion();
   private armed = false;
   private snapped = false;
@@ -81,6 +82,7 @@ export class TravelRing {
     this.direction.subVectors(next.position, base.position).normalize();
     this.root.quaternion.setFromUnitVectors(axis, this.direction);
     this.normal.copy(up).applyQuaternion(wrist.quaternion);
+    this.thumb.set(this.side === 'left' ? 1 : -1, 0, 0).applyQuaternion(wrist.quaternion);
     const local = this.direction
       .copy(this.normal)
       .applyQuaternion(this.inverse.copy(this.root.quaternion).invert());
@@ -113,15 +115,15 @@ export class TravelRing {
     this.inverse.copy(this.root.quaternion).invert();
     this.seal.position.subVectors(base.position, this.root.position);
     this.seal.position.x += offset;
-    this.seal.position.addScaledVector(this.normal, 0.036).applyQuaternion(this.inverse);
-    this.seal.quaternion.copy(this.inverse).multiply(wrist.quaternion);
-    this.seal.rotateX(-Math.PI / 3);
+    this.seal.position.addScaledVector(up, 0.052).applyQuaternion(this.inverse);
+    this.seal.quaternion.setFromAxisAngle(up, headYaw).premultiply(this.inverse);
+    this.seal.rotateX(-Math.PI / 8);
     const v = this.direction;
     if (this.side === 'right' || mode === 'stick') {
       v.subVectors(wrist.position, this.center).multiplyScalar(1 / 0.09);
     } else if (mode === 'tilt') {
-      if (this.normal.y < 0.5) return idle;
-      v.copy(this.normal).multiplyScalar(2);
+      if (this.thumb.y < 0.5) return idle;
+      v.copy(this.thumb).multiplyScalar(2);
     } else return idle;
     v.applyAxisAngle(up, -headYaw);
     if (this.side === 'left') {
@@ -133,10 +135,10 @@ export class TravelRing {
     }
     if (this.snapped) return idle;
     let turn = v.x;
-    if (mode === 'tilt' && this.normal.y >= 0.5) {
-      const roll = this.normal.applyAxisAngle(up, -headYaw).x * 2;
+    if (this.thumb.y >= 0.5) {
+      const roll = this.thumb.applyAxisAngle(up, -headYaw).x * 2;
       // A wrist roll can also shift the hand. Do not add the two turn signals.
-      if (Math.abs(roll) > Math.abs(turn)) turn = roll;
+      if (Math.abs(roll) > Math.max(DEFAULT_DEADZONE, Math.abs(turn))) turn = roll;
     }
     if (turnMode === 'snap' && Math.abs(turn) >= SNAP_TRIGGER) this.snapped = true;
     return [turn, 0];

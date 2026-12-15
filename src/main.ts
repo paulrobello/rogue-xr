@@ -207,7 +207,6 @@ import { loadTableDecor, type TableDecor } from './world/table-decor.ts';
 import type { ValvehousePick } from './world/valvehouse.ts';
 import { floorTextures, runVeil } from './world/veil.ts';
 import { ComfortVignette } from './xr/comfort-vignette.ts';
-import { createHandMapDrag } from './xr/hand-map-drag.ts';
 import { createHandMenuGlyph } from './xr/hand-menu-glyph.ts';
 import { HAND_HORIZONTAL_OFFSET } from './xr/hand-offset.ts';
 import { createLaserSurfacePicker } from './xr/laser.ts';
@@ -3950,7 +3949,13 @@ const minimapControllerRay = (controller: THREE.Object3D): THREE.Ray => {
   return minimapRay;
 };
 let xrMinimapDrag: THREE.Object3D | null = null;
-const mapPinch = createHandMapDrag();
+let sliderFinger: 'left' | 'right' | null = null;
+const fingerRay = new THREE.Ray();
+function sliderContact(tip: THREE.Vector3): THREE.Ray {
+  fingerRay.origin.copy(tip).addScaledVector(menuFront, 0.065);
+  fingerRay.direction.copy(menuFront).negate();
+  return fingerRay;
+}
 const consumedPinches = new WeakSet<THREE.Object3D>();
 const sliderSelects = new WeakSet<THREE.Object3D>();
 const gaugeCloseSelects = new WeakSet<THREE.Object3D>();
@@ -4010,7 +4015,11 @@ for (const index of [0, 1]) {
     pinchCompleted = false;
     combatPinch = !!input?.hand && !!combat?.session && !ui?.visible;
     consumedPinches.delete(controller);
-    noticeButton = updateNotice.panel?.buttonUnder(controller) ?? null;
+    noticeButton = input?.hand ? null : (updateNotice.panel?.buttonUnder(controller) ?? null);
+    if (input?.hand && (ui?.visible || updateNotice.panel?.visible)) {
+      consumedPinches.add(controller);
+      return;
+    }
     if (noticeButton) return;
     if (
       input?.hand &&
@@ -4037,23 +4046,17 @@ for (const index of [0, 1]) {
         sliderSelects.add(controller);
         return;
       }
-      if (input?.hand && !id && !mapPinch.source) {
-        const point = ui.logbookMapPoint(ray);
-        if (point) mapPinch.start(controller, point);
-      }
     }
     if (!canOpenLoot()) return;
     if (beginFieldTrace({ controller }, origin, direction)) fieldTraceSelects.add(controller);
   });
   controller.addEventListener('selectend', () => {
-    if (mapPinch.source === controller) mapPinch.reset();
     if (xrMinimapDrag === controller) endXrMinimapDrag(true);
     const input = fieldTraceInput;
     if (input && 'controller' in input.source && input.source.controller === controller)
       endFieldTrace(true);
   });
   controller.addEventListener('disconnected', () => {
-    if (mapPinch.source === controller) mapPinch.reset();
     if (xrMinimapDrag === controller) endXrMinimapDrag(false);
     sliderSelects.delete(controller);
     gaugeCloseSelects.delete(controller);
@@ -4093,10 +4096,8 @@ for (const index of [0, 1]) {
       return;
     }
     const source = (event as unknown as { data?: XRInputSource }).data;
+    if (source?.hand) return;
     const side = source?.handedness;
-    if (source?.hand && (side === 'left' || side === 'right')) {
-      if (menuTouch[side].held || (side === 'right' && handMenu.held)) return;
-    }
     if (side === 'right' && menuStick.owns(side)) {
       if (ui.radialInteractive) {
         const action = menuStick.confirm() ?? 'cancel';
@@ -4831,7 +4832,10 @@ function updateFrame(time: number, frame?: XRFrame): void {
   ui?.setHandTracking(xr.presenting && xr.handTrackingActive(), camera);
   const hands = xr.presenting && !busy() ? xr.indexFingertips() : null;
   const notice = updateNotice.panel?.visible ? updateNotice.panel : null;
-  notice?.update(camera, hands?.left ?? null, hands?.right ?? null);
+  if (notice) {
+    const rays = xr.controllerRays();
+    notice.update(camera, hands?.left ?? null, hands?.right ?? null, [rays.left, rays.right]);
+  }
   const glyphPalm =
     hands && !palmRoom.root.visible && (flow.phase === 'explore' || flow.phase === 'combat')
       ? xr.trackedPalm('left')
@@ -4864,9 +4868,13 @@ function updateFrame(time: number, frame?: XRFrame): void {
     const side = rightTouch.pressed ? 'right' : 'left';
     const ray = xr.rays()[side];
     if (ray) consumedPinches.add(ray);
-    rewardHand = xr.grips()[side];
-    actions.emit({ type: 'select', controlId: press });
-    rewardHand = null;
+    const tip = side === 'left' ? leftTip : rightTip;
+    if (tip && ui?.startMinimapSlider(press, sliderContact(tip))) sliderFinger = side;
+    else {
+      rewardHand = xr.grips()[side];
+      actions.emit({ type: 'select', controlId: press });
+      rewardHand = null;
+    }
   } else {
     touchHover = rightTouch.hovered ?? leftTouch.hovered;
     if (menuInteractive && ui?.menuView === 'logbook') {
@@ -4875,21 +4883,11 @@ function updateFrame(time: number, frame?: XRFrame): void {
     }
   }
   ui?.update(deltaSeconds);
-  if (mapPinch.source) {
-    const source = mapPinch.source;
-    const point =
-      menuInteractive && source.visible
-        ? ui?.logbookMapPoint(minimapControllerRay(source), false)
-        : null;
-    if (!point) {
-      consumedPinches.add(source);
-      mapPinch.reset();
-    } else {
-      const delta = mapPinch.move(point);
-      if (delta) {
-        consumedPinches.add(source);
-        ui?.adjustLogbookMap(...delta);
-      }
+  if (sliderFinger) {
+    const tip = sliderFinger === 'left' ? leftTip : rightTip;
+    if (!tip || !menuTouch[sliderFinger].held || !ui?.dragMinimapSlider(sliderContact(tip))) {
+      ui?.finishMinimapSlider(!!tip);
+      sliderFinger = null;
     }
   }
   if (xrMinimapDrag && !ui?.dragMinimapSlider(minimapControllerRay(xrMinimapDrag)))
@@ -4910,11 +4908,11 @@ function updateFrame(time: number, frame?: XRFrame): void {
       laserHits[MAIN_HAND] = Math.min(laserHits[MAIN_HAND] ?? Infinity, status);
   }
   if (ui?.visible && xr.presenting) {
-    const controllers = xr.rays();
+    const controllers = xr.controllerRays();
     let surfacesReady = false;
     for (const side of ['left', 'right'] as const) {
       const source = controllers[side];
-      if (!source || xr.handTrackingActive(side)) continue;
+      if (!source) continue;
       if (!surfacesReady) {
         uiLaserSurfaces.setRoot(ui.root);
         surfacesReady = true;
@@ -4922,11 +4920,7 @@ function updateFrame(time: number, frame?: XRFrame): void {
       laserHits[side] = uiLaserSurfaces.distanceFrom(source);
     }
     if (!menuStick.active) {
-      const hit =
-        (controllers.right && uiPointer.castFrom(controllers.right, ui.targets())) ??
-        (xr.handTrackingActive('left') && controllers.left
-          ? uiPointer.castFrom(controllers.left, ui.targets())
-          : null);
+      const hit = controllers.right && uiPointer.castFrom(controllers.right, ui.targets());
       ui.hover(touchHover ?? (hit ? ui.controlAt(hit.object) : null));
     }
   }

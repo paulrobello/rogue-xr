@@ -185,8 +185,8 @@ const HAND_MOVEMENT_LABEL: Readonly<Record<HandMovement, string>> = {
 };
 
 const TRAVEL_HINTS: Readonly<Record<HandMovement, string>> = {
-  stick: 'Slide left hand to move. Slide right hand to turn.',
-  tilt: 'Tilt left palm to move. Roll right palm to turn.',
+  stick: 'Slide left hand to move. Roll right hand to turn.',
+  tilt: 'Tilt left hand to move. Roll right hand to turn.',
   miniature: 'Pinch left to open map. Tap with right index.',
 };
 
@@ -1888,8 +1888,8 @@ export class FlowUi {
         id: 'rings-pinch',
         label:
           this.deps.settings().handMovement === 'miniature'
-            ? 'Pinch thumb to middle. Slide right hand to turn.'
-            : 'Pinch thumb to middle finger. Release to stop.',
+            ? 'Right thumb up. Pinch and roll to turn.'
+            : 'Thumbs up. Pinch thumb to middle finger.',
       },
       [
         { id: 'fpsCounter-label', label: 'FPS counter', weight: 2 },
