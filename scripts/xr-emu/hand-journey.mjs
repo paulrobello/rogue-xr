@@ -22,6 +22,8 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
   await shot('hand-settings');
   await press('settings-handMovement-tilt');
   await shot('hand-settings-tilt');
+  await press('settings-handMovement-miniature');
+  await shot('hand-settings-map');
   await press('settings-handMovement-stick');
   await press('settings-minimap');
   await press('minimap-enabled-on');
@@ -82,7 +84,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     return start.distanceTo(rig.position);
   });
   record('ring-release', ringDrift < 0.001, ringDrift);
-  for (const mode of ['tilt', 'point', 'miniature']) {
+  for (const mode of ['tilt', 'miniature']) {
     const result = await ev(async (choice) => {
       const p = window.__xrEmu;
       const { ui, camera, rig, world } = p.ctx();
@@ -94,7 +96,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
       const hidden = !world.getObjectByName('travel-ring-left').visible;
       ui.closeMenu();
       left.poseId = 'open';
-      const angle = choice === 'tilt' ? -0.35 : 0;
+      const angle = choice === 'tilt' ? -Math.PI / 12 : 0;
       left.setPin({
         anchor: 'wrist',
         target: [-0.08, p.device.position.y - 0.22, -0.31],
@@ -103,11 +105,47 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
       await p.frames(5);
       const start = rig.position.clone();
       left.poseId = 'pinch-middle';
-      if (choice === 'point') left.setFingerPose('index', 'point');
       await p.frames(5);
       if (choice === 'miniature') {
         const room = world.getObjectByName('palm-room');
         if (!room.visible) throw Error('missing palm map');
+        const yaw = rig.rotation.y;
+        const slide = (x) =>
+          right.setPin({
+            anchor: 'wrist',
+            target: [x, p.device.position.y - 0.16, -0.34],
+            wristRotation: [0, 0, 0, 1],
+          });
+        right.poseId = 'open';
+        slide(0.12);
+        await p.frames(4);
+        right.poseId = 'pinch-middle';
+        await p.frames(4);
+        slide(0.21);
+        await p.frames(5);
+        if (
+          !room.visible ||
+          Math.abs(yaw - rig.rotation.y - Math.PI / 6) > 0.01 ||
+          rig.position.distanceTo(start) > 0.001
+        )
+          throw Error('Map turn failed or jumped');
+        slide(0.12);
+        await p.frames(4);
+        slide(0.03);
+        await p.frames(5);
+        if (Math.abs(yaw - rig.rotation.y - Math.PI / 6) > 0.01)
+          throw Error('Second snap from one pinch');
+        right.poseId = 'open';
+        slide(0.12);
+        await p.frames(4);
+        right.poseId = 'pinch-middle';
+        await p.frames(4);
+        slide(0.03);
+        await p.frames(5);
+        if (!room.visible || Math.abs(yaw - rig.rotation.y) > 0.01)
+          throw Error('Map reverse turn failed');
+        right.poseId = 'open';
+        await p.frames(4);
         const target = rig.worldToLocal(room.position.clone());
         for (const height of [0.06, 0.003]) {
           right.setPin({
@@ -145,11 +183,25 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         await p.frames(5);
         roll(0.45);
         await p.frames(5);
-        return { clockwise, net: yaw - rig.rotation.y, drift: start.distanceTo(rig.position) };
+        const held = yaw - rig.rotation.y;
+        right.poseId = 'open';
+        roll(0);
+        await p.frames(4);
+        right.poseId = 'pinch-middle';
+        await p.frames(4);
+        roll(0.45);
+        await p.frames(5);
+        return {
+          clockwise,
+          held,
+          net: yaw - rig.rotation.y,
+          drift: start.distanceTo(rig.position),
+        };
       });
       record(
         'right-tilt-turn',
         Math.abs(turn.clockwise - Math.PI / 6) < 0.01 &&
+          Math.abs(turn.held - turn.clockwise) < 0.01 &&
           Math.abs(turn.net) < 0.01 &&
           turn.drift < 0.001,
         turn,

@@ -297,14 +297,14 @@ describe('table distance and foveation settings (F3, F4)', () => {
 describe('hand movement setting', () => {
   it('defaults to stick and accepts each offered movement mode', () => {
     expect(DEFAULT_SETTINGS.handMovement).toBe('stick');
-    expect(HAND_MOVEMENT_CHOICES).toEqual(['stick', 'tilt', 'point', 'miniature']);
+    expect(HAND_MOVEMENT_CHOICES).toEqual(['stick', 'tilt', 'miniature']);
     for (const handMovement of HAND_MOVEMENT_CHOICES) {
       expect(validateSettings({ handMovement }).handMovement).toBe(handMovement);
     }
   });
 
   it('repairs an invalid hand movement mode to stick', () => {
-    for (const handMovement of ['thumbstick', '', 1, null, true]) {
+    for (const handMovement of ['point', 'thumbstick', '', 1, null, true]) {
       expect(validateSettings({ handMovement }).handMovement).toBe('stick');
     }
   });

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { PALETTE } from '../palette.ts';
-import type { HandMovement } from '../persist/db.ts';
-import type { Vec2 } from './locomotion.ts';
+import type { HandMovement, TurnMode } from '../persist/db.ts';
+import { DEFAULT_DEADZONE, SNAP_TRIGGER, type Vec2 } from './locomotion.ts';
 
 type Side = 'left' | 'right';
+const FULL_FORWARD_TILT = 2 * Math.sin(THREE.MathUtils.degToRad(15));
 const idle: Vec2 = [0, 0];
 const axis = new THREE.Vector3(0, 0, 1);
 const up = new THREE.Vector3(0, 1, 0);
@@ -17,6 +18,7 @@ export class TravelRing {
   private readonly normal = new THREE.Vector3();
   private readonly inverse = new THREE.Quaternion();
   private armed = false;
+  private snapped = false;
   active = false;
 
   constructor(private readonly side: Side) {
@@ -53,6 +55,7 @@ export class TravelRing {
     mode: HandMovement,
     headYaw: number,
     offset: number,
+    turnMode: TurnMode = 'snap',
   ): Vec2 {
     const j = hand?.joints;
     const thumb = j?.['thumb-tip'];
@@ -60,7 +63,6 @@ export class TravelRing {
     const index = j?.['index-finger-tip'];
     const base = j?.['middle-finger-phalanx-proximal'];
     const next = j?.['middle-finger-phalanx-intermediate'];
-    const knuckle = j?.['index-finger-phalanx-proximal'];
     const wrist = j?.wrist;
     if (
       !thumb?.visible ||
@@ -68,7 +70,6 @@ export class TravelRing {
       !index?.visible ||
       !base?.visible ||
       !next?.visible ||
-      !knuckle?.visible ||
       !wrist?.visible
     ) {
       this.reset();
@@ -92,6 +93,7 @@ export class TravelRing {
     } else if (index.position.distanceTo(thumb.position) < 0.029) {
       this.active = this.armed = false;
     } else if (this.armed && gap < 0.022) {
+      this.snapped = false;
       this.center.copy(wrist.position);
       this.armed = false;
       this.active = true;
@@ -120,19 +122,23 @@ export class TravelRing {
     } else if (mode === 'tilt') {
       if (this.normal.y < 0.5) return idle;
       v.copy(this.normal).multiplyScalar(2);
-    } else if (mode === 'point') {
-      v.subVectors(index.position, knuckle.position).normalize();
-      if (Math.abs(v.y) > 0.94) return idle;
-      v.y = 0;
-      v.normalize();
     } else return idle;
     v.applyAxisAngle(up, -headYaw);
-    if (this.side === 'left') return [v.x, -v.z];
+    if (this.side === 'left') {
+      const forward = -v.z;
+      if (mode !== 'tilt' || forward <= DEFAULT_DEADZONE) return [v.x, forward];
+      // Keep the same resting angle before scaling the smaller forward range.
+      const amount = THREE.MathUtils.inverseLerp(DEFAULT_DEADZONE, FULL_FORWARD_TILT, forward);
+      return [v.x, THREE.MathUtils.lerp(DEFAULT_DEADZONE, 1, Math.min(1, amount))];
+    }
+    if (this.snapped) return idle;
+    let turn = v.x;
     if (mode === 'tilt' && this.normal.y >= 0.5) {
       const roll = this.normal.applyAxisAngle(up, -headYaw).x * 2;
       // A wrist roll can also shift the hand. Do not add the two turn signals.
-      if (Math.abs(roll) > Math.abs(v.x)) return [roll, 0];
+      if (Math.abs(roll) > Math.abs(turn)) turn = roll;
     }
-    return [v.x, 0];
+    if (turnMode === 'snap' && Math.abs(turn) >= SNAP_TRIGGER) this.snapped = true;
+    return [turn, 0];
   }
 }

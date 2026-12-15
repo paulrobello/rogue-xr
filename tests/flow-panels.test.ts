@@ -403,7 +403,7 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
     for (const level of ['off', 'low', 'medium', 'high']) {
       expect(ids).toContain(`settings-foveation-${level}`);
     }
-    for (const movement of ['stick', 'tilt', 'point', 'miniature']) {
+    for (const movement of ['stick', 'tilt', 'miniature']) {
       expect(ids).toContain(`settings-handMovement-${movement}`);
     }
     expect(tableDistanceCell(1.1)).toBe('tableDistance-11');
@@ -414,7 +414,6 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
     for (const [mode, verb] of [
       ['stick', 'Slide'],
       ['tilt', 'Tilt'],
-      ['point', 'Point'],
       ['miniature', 'map'],
     ] as const) {
       expect(ui.activate(`settings-handMovement-${mode}`)).toBe(true);
@@ -427,20 +426,23 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
         ui.root.getObjectByName('settings-fpsCounter-on')?.position.y ?? Infinity,
       );
     }
+    expect(ui.root.getObjectByName('settings-rings-hint')?.userData.labelText).toBe(
+      'Pinch left to open map. Tap with right index.',
+    );
 
     expect(ui.activate('settings-tableDistance-13')).toBe(true);
     expect(stored.tableDistance).toBe(1.3);
     expect(ui.activate('settings-foveation-high')).toBe(true);
     expect(stored.foveation).toBe('high');
-    expect(ui.activate('settings-handMovement-point')).toBe(true);
-    expect(stored.handMovement).toBe('point');
+    expect(ui.activate('settings-handMovement-miniature')).toBe(true);
+    expect(stored.handMovement).toBe('miniature');
     expect(stored.tableDistance).toBe(1.3);
     expect(stored.masterVolume).toBe(DEFAULT_SETTINGS.masterVolume);
     expect(selected()).toEqual(
       expect.arrayContaining([
         'settings-tableDistance-13',
         'settings-foveation-high',
-        'settings-handMovement-point',
+        'settings-handMovement-miniature',
       ]),
     );
     expect(selected()).not.toContain('settings-tableDistance-11');

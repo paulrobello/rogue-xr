@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { Locomotion } from '../src/xr/locomotion.ts';
+import { applyDeadzone, Locomotion } from '../src/xr/locomotion.ts';
 import { TravelRing } from '../src/xr/travel-ring.ts';
 
 function fixture(side: 'left' | 'right' = 'left') {
@@ -19,7 +19,6 @@ function fixture(side: 'left' | 'right' = 'left') {
       'index-finger-tip': index,
       'middle-finger-phalanx-proximal': new THREE.Group(),
       'middle-finger-phalanx-intermediate': new THREE.Group(),
-      'index-finger-phalanx-proximal': new THREE.Group(),
     },
   } as unknown as THREE.XRHandSpace;
   ring.sample(hand, 'stick', 0, 0);
@@ -49,44 +48,74 @@ it('uses a fresh pinch origin, holds through jitter and disarms on release or po
   expect(ring.active).toBe(false);
 });
 it('keeps index pinches out of travel and requires release after menus', () => {
-  const { hand, ring, index } = fixture();
+  const { hand, ring, index, wrist } = fixture();
   index.position.z = -0.015;
-  ring.sample(hand, 'point', 0, 0);
+  ring.sample(hand, 'stick', 0, 0);
   expect(ring.active).toBe(false);
   index.position.z = -0.1;
-  expect(ring.sample(hand, 'point', 0, 0)).toEqual([0, 0]);
+  wrist.position.z = -0.09;
+  expect(ring.sample(hand, 'stick', 0, 0)).toEqual([0, 0]);
   ring.reset();
-  expect(ring.sample(hand, 'point', 0, 0)).toEqual([0, 0]);
+  ring.sample(hand, 'stick', 0, 0);
+  expect(ring.active).toBe(false);
 });
-it('moves along the pointed finger and the tilt of a downward facing palm', () => {
+it('reaches full forward speed at 15 degrees without changing neutral, reverse or strafe', () => {
   const { hand, ring, wrist } = fixture();
-  expect(ring.sample(hand, 'point', 0, 0)[1]).toBeCloseTo(1);
-  expect(ring.sample(hand, 'point', -Math.PI / 2, 0)[0]).toBeCloseTo(-1);
-  wrist.rotation.x = -Math.PI / 6;
-  expect(ring.sample(hand, 'tilt', 0, 0)[1]).toBeCloseTo(1);
-  wrist.rotation.x = Math.PI;
+  const move = (degrees: number) => {
+    wrist.rotation.x = -THREE.MathUtils.degToRad(degrees);
+    return applyDeadzone(...ring.sample(hand, 'tilt', 0, 0))[1];
+  };
+  expect(move(4)).toBe(0);
+  expect(move(10)).toBeGreaterThan(0.5);
+  expect(move(15)).toBeCloseTo(1);
+  expect(move(30)).toBeCloseTo(1);
+  expect(move(-15)).toBeCloseTo(applyDeadzone(0, -2 * Math.sin(Math.PI / 12))[1]);
+  wrist.rotation.set(0, 0, -Math.PI / 12);
+  expect(ring.sample(hand, 'tilt', 0, 0)[0]).toBeCloseTo(2 * Math.sin(Math.PI / 12));
+  wrist.rotation.set(Math.PI, 0, 0);
   expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
   expect(ring.sample(hand, 'miniature', 0, 0)).toEqual([0, 0]);
 });
 it('turns in both directions from right palm roll alone, with no forward input', () => {
   const { hand, ring, wrist } = fixture('right');
-  expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
+  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')).toEqual([0, 0]);
   for (const sign of [-1, 1]) {
     wrist.rotation.z = (-sign * Math.PI) / 6;
-    const [turn, forward] = ring.sample(hand, 'tilt', 0, 0);
+    const [turn, forward] = ring.sample(hand, 'tilt', 0, 0, 'smooth');
     expect(turn).toBeCloseTo(sign);
     expect(forward).toBe(0);
   }
   wrist.rotation.set(-Math.PI / 6, 0, 0);
-  expect(ring.sample(hand, 'tilt', 0, 0)).toEqual([0, 0]);
+  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')).toEqual([0, 0]);
   wrist.position.x = 0.09;
-  expect(ring.sample(hand, 'tilt', 0, 0)[0]).toBeCloseTo(1);
+  expect(ring.sample(hand, 'tilt', 0, 0, 'smooth')[0]).toBeCloseTo(1);
 });
+it.each(['stick', 'tilt', 'miniature'] as const)(
+  'allows only one snap per right pinch in %s',
+  (mode) => {
+    const { hand, ring, wrist, middle } = fixture('right');
+    const turn = (x: number) => {
+      wrist.position.x = x;
+      return ring.sample(hand, mode, 0, 0, 'snap')[0];
+    };
+    expect(turn(0)).toBe(0);
+    expect(turn(0.02)).toBeLessThan(0.7);
+    expect(turn(0.09)).toBeCloseTo(1);
+    expect(turn(0.09)).toBe(0);
+    expect(turn(0)).toBe(0);
+    expect(turn(-0.09)).toBe(0);
+    middle.position.x = 0.06;
+    expect(turn(0)).toBe(0);
+    middle.position.x = 0.015;
+    expect(turn(0)).toBe(0);
+    expect(turn(-0.09)).toBeCloseTo(-1);
+  },
+);
 it('always sends horizontal turn only on the right, even with a forward push', () => {
   const { hand, ring, wrist } = fixture('right');
-  ring.sample(hand, 'point', 0, 0);
+  ring.sample(hand, 'miniature', 0, 0);
   wrist.position.set(0.09, 0, -0.1);
-  const [turn, forward] = ring.sample(hand, 'point', 0, 0);
+  const [turn, forward] = ring.sample(hand, 'miniature', 0, 0);
   expect(turn).toBeCloseTo(1);
   expect(forward).toBe(0);
 });

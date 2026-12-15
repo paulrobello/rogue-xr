@@ -67,7 +67,11 @@ node scripts/xr-emu/return-journey.mjs --brass --seed SPIRE001 --controller --ba
   `E` (end turn) for the death; the reward, death and title boards are always used with the ray.
 - The head sits at a seated 1.2 m, so the recenter's height lift is visible in the checks.
 
-The tracked-hand journey drives both index fingertips with IWER's pinned `setPin` API. It
+The tracked-hand journey checks Stick, Tilt and Map. A right-hand pinch must turn only
+once even when the hand returns to center and reverses. With the map open, a new pinch
+turns back and a separate index tap selects a destination.
+
+The journey drives both index fingertips with IWER's pinned `setPin` API. It
 converts each world-space card point into the player rig's tracking space and applies the 8 mm
 inward contact offset. The journey moves the fingertip onto an adjacent card while closing a pinch,
 checks that Strike stays highlighted and is picked up, then checks a stationary pinch

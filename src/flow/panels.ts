@@ -181,15 +181,13 @@ const FOVEATION_LABEL: Readonly<Record<FoveationChoice, string>> = {
 const HAND_MOVEMENT_LABEL: Readonly<Record<HandMovement, string>> = {
   stick: 'Stick',
   tilt: 'Tilt',
-  point: 'Point',
   miniature: 'Map',
 };
 
 const TRAVEL_HINTS: Readonly<Record<HandMovement, string>> = {
   stick: 'Slide left hand to move. Slide right hand to turn.',
   tilt: 'Tilt left palm to move. Roll right palm to turn.',
-  point: 'Point left index to walk. Slide right hand to turn.',
-  miniature: 'Open map with left pinch. Tap with right index.',
+  miniature: 'Pinch left to open map. Tap with right index.',
 };
 
 const ROW = 0.07;
@@ -1886,7 +1884,13 @@ export class FlowUi {
         })),
       ],
       { id: 'rings-hint', label: TRAVEL_HINTS[this.deps.settings().handMovement] },
-      { id: 'rings-pinch', label: 'Pinch thumb to middle finger. Release to stop.' },
+      {
+        id: 'rings-pinch',
+        label:
+          this.deps.settings().handMovement === 'miniature'
+            ? 'Pinch thumb to middle. Slide right hand to turn.'
+            : 'Pinch thumb to middle finger. Release to stop.',
+      },
       [
         { id: 'fpsCounter-label', label: 'FPS counter', weight: 2 },
         { id: 'fpsCounter-off', label: 'Off', onSelect: () => choose({ fpsCounter: false }) },

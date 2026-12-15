@@ -4687,11 +4687,14 @@ function updateFrame(time: number, frame?: XRFrame): void {
       const yaw = -THREE.MathUtils.degToRad(yawFromMatrix(camera.matrix.elements));
       const left = leftRing.sample(xr.trackedHand('left'), mode, yaw, ringOffset);
       if (leftRing.active) sticks.left = left;
-      if (mode === 'miniature' && leftRing.active) rightRing.reset();
-      else {
-        const turn = rightRing.sample(xr.trackedHand('right'), mode, yaw, -ringOffset);
-        if (rightRing.active) sticks.right = turn;
-      }
+      const turn = rightRing.sample(
+        xr.trackedHand('right'),
+        mode,
+        yaw,
+        -ringOffset,
+        locomotion.settings.turnMode,
+      );
+      if (rightRing.active) sticks.right = turn;
     } else stopTravel();
     // Locomotion reports +Y forward; the shared radial uses WebXR's raw -Y for up.
     menuStick.update('right', { x: right[0], y: -right[1], pressed: xr.buttonPressed('right', 3) });
@@ -4722,7 +4725,7 @@ function updateFrame(time: number, frame?: XRFrame): void {
         palm.position,
         travelEye,
         yawFromMatrix(camera.matrixWorld.elements),
-        xr.indexFingertips().right,
+        rightRing.active ? null : xr.indexFingertips().right,
         walkable,
         colliders,
         (x, z) => locomotion.miniatureLanding(travelEye, x, z) !== null,

@@ -5,7 +5,7 @@ export const DB_NAME = 'rogue-xr';
 
 export type TurnMode = 'snap' | 'smooth';
 
-export const HAND_MOVEMENT_CHOICES = ['stick', 'tilt', 'point', 'miniature'] as const;
+export const HAND_MOVEMENT_CHOICES = ['stick', 'tilt', 'miniature'] as const;
 export type HandMovement = (typeof HAND_MOVEMENT_CHOICES)[number];
 
 export function isHandMovement(value: unknown): value is HandMovement {
