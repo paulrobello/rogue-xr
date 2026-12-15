@@ -140,6 +140,7 @@ import { sharedKtx2Loader } from './ui/first-render.ts';
 import { loadIconSheet } from './ui/icon-sheet.ts';
 import { failLoading, revealGame, showLoading } from './ui/loading-screen.ts';
 import { mountUpdateNotice } from './update/index.ts';
+import type { NoticeButton } from './update/layout.ts';
 import { finishCauldron } from './world/alchemy-conservatory.ts';
 import type { BellChimes, BellPick } from './world/bell-chimes.ts';
 import type { BorrowedLight, BorrowedLightAction } from './world/borrowed-light.ts';
@@ -3963,6 +3964,7 @@ renderer.xr.addEventListener('sessionend', () => endXrMinimapDrag(false));
 for (const index of [0, 1]) {
   const controller = renderer.xr.getController(index);
   let gaugeGrip: THREE.Object3D | null = null;
+  let noticeButton: NoticeButton | null = null;
   let combatPinch = false;
   let pinchCompleted = false;
   const bind = (
@@ -3975,7 +3977,7 @@ for (const index of [0, 1]) {
         gaugeGrip ||
         busy() ||
         (control === 'trigger' &&
-          (sliderSelects.has(controller) || gaugeCloseSelects.has(controller)))
+          (noticeButton || sliderSelects.has(controller) || gaugeCloseSelects.has(controller)))
       )
         return;
       const input = (event as unknown as { data?: XRInputSource }).data;
@@ -4008,6 +4010,8 @@ for (const index of [0, 1]) {
     pinchCompleted = false;
     combatPinch = !!input?.hand && !!combat?.session && !ui?.visible;
     consumedPinches.delete(controller);
+    noticeButton = updateNotice.panel?.buttonUnder(controller) ?? null;
+    if (noticeButton) return;
     if (
       input?.hand &&
       (side === 'left' || side === 'right') &&
@@ -4062,6 +4066,11 @@ for (const index of [0, 1]) {
   });
   controller.addEventListener('select', (event) => {
     pinchCompleted = true;
+    if (noticeButton) {
+      if (updateNotice.panel?.buttonUnder(controller) === noticeButton)
+        updateNotice.panel.activate(noticeButton);
+      return;
+    }
     if (
       gaugeGrip ||
       gaugeCloseSelects.has(controller) ||
@@ -4821,6 +4830,8 @@ function updateFrame(time: number, frame?: XRFrame): void {
   else combat?.session?.fitHudToView(camera);
   ui?.setHandTracking(xr.presenting && xr.handTrackingActive(), camera);
   const hands = xr.presenting && !busy() ? xr.indexFingertips() : null;
+  const notice = updateNotice.panel?.visible ? updateNotice.panel : null;
+  notice?.update(camera, hands?.left ?? null, hands?.right ?? null);
   const glyphPalm =
     hands && !palmRoom.root.visible && (flow.phase === 'explore' || flow.phase === 'combat')
       ? xr.trackedPalm('left')
@@ -4836,8 +4847,11 @@ function updateFrame(time: number, frame?: XRFrame): void {
   if (rewardUiStage !== null) questPerfStageEnd(rewardUiStage);
   let touchHover: string | null = null;
   const menuInteractive = xr.presenting && !busy() && ui?.visible;
-  const leftTip = menuInteractive ? (hands?.left ?? null) : null;
-  const rightTip = menuInteractive && !handMenu.held ? (hands?.right ?? null) : null;
+  const leftTip = menuInteractive && hands?.left && !notice?.covers(hands.left) ? hands.left : null;
+  const rightTip =
+    menuInteractive && !handMenu.held && hands?.right && !notice?.covers(hands.right)
+      ? hands.right
+      : null;
   const touchTargets = (leftTip || rightTip) && ui ? ui.targets() : [];
   if (touchTargets.length && ui) {
     ui.root.updateWorldMatrix(true, true);
@@ -5082,7 +5096,10 @@ function updateFrame(time: number, frame?: XRFrame): void {
   }
   if (xr.presenting) {
     renderer.autoClear = false;
-    renderer.render(noticeScene, camera);
+    if (updateNotice.panel?.visible) {
+      renderer.clearDepth();
+      xr.renderBoards(noticeScene);
+    }
     renderer.render(xr.updateLasers(laserHits, !!ui?.visible), camera);
     renderer.autoClear = true;
   }

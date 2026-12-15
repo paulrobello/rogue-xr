@@ -1,11 +1,17 @@
 import * as THREE from 'three';
 import { configureTextTexture } from '../combat-view/canvas-label.ts';
 import { PALETTE } from '../palette.ts';
+import { createMenuTouch } from '../xr/menu-touch.ts';
 import { BUTTONS, buttonAtUv, type NoticeButton, PANEL } from './layout.ts';
 
 export interface XrNotice {
-  /** Shows or hides the panel; showing it (re)places it in front of the head. */
+  readonly visible: boolean;
+  covers(tip: THREE.Vector3): boolean;
+  /** Showing the panel places it in front of the player. */
   setVisible(visible: boolean): void;
+  update(eye: THREE.Camera, left: THREE.Vector3 | null, right: THREE.Vector3 | null): void;
+  buttonUnder(controller: THREE.Object3D): NoticeButton | null;
+  activate(button: NoticeButton): void;
   dispose(): void;
 }
 
@@ -17,8 +23,8 @@ interface XrNoticeOptions {
 }
 
 /** The panel sits this far ahead of the head and a little below eye level. */
-const DISTANCE = 1.1;
-const DROP = 0.15;
+const DISTANCE = 0.46;
+const DROP = 0.065;
 /** Beyond this angle from the gaze the panel is brought back in front of the player. */
 const RECALL_ANGLE = Math.PI / 3;
 
@@ -54,7 +60,7 @@ function draw(canvas: HTMLCanvasElement, hover: NoticeButton | null): void {
 
 /**
  * A canvas panel in the scene for the immersive session, where the desktop bar is not visible.
- * Controller select presses its Reload or Later button. It is drawn over the world, and while
+ * Fingertips and controller rays press Reload or Later. It is drawn over the world, and while
  * shown it follows the player's gaze only when they turn well away from it.
  */
 export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeOptions): XrNotice {
@@ -65,8 +71,8 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
   configureTextTexture(texture);
   const material = new THREE.MeshBasicMaterial({
     map: texture,
-    transparent: true,
-    depthTest: false,
+    transparent: false,
+    depthTest: true,
     depthWrite: false,
     toneMapped: false,
   });
@@ -74,8 +80,6 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
   const panel = new THREE.Mesh(geometry, material);
   panel.name = 'update-notice';
   panel.renderOrder = 1000;
-  // Placement runs in onBeforeRender, which a culled mesh never reaches.
-  panel.frustumCulled = false;
   panel.visible = false;
   scene.add(panel);
 
@@ -91,6 +95,7 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
   let placed = false;
 
   const buttonUnder = (controller: THREE.Object3D): NoticeButton | null => {
+    if (!panel.visible || !placed || !controller.visible) return null;
     controller.getWorldPosition(origin);
     controller.getWorldQuaternion(rotation);
     direction.set(0, 0, -1).applyQuaternion(rotation);
@@ -112,9 +117,19 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
     placed = true;
   };
 
-  // Runs once per eye while the panel is drawn: places it on the first frame, keeps hover
-  // feedback current and recalls it when the player has turned away.
-  panel.onBeforeRender = (_renderer, _scene, eye) => {
+  const touches = [createMenuTouch(), createMenuTouch()] as const;
+  const local = new THREE.Vector3();
+  const front = new THREE.Vector3();
+  const targets = [panel];
+  const buttonAtTip = () => buttonAtUv(local.x / PANEL.width + 0.5, local.y / PANEL.height + 0.5);
+  const activate = (button: NoticeButton): void => {
+    if (!panel.visible) return;
+    if (button === 'reload') onReload();
+    else onLater();
+  };
+  const update: XrNotice['update'] = (eye, left, right) => {
+    if (!panel.visible) return;
+    eye.updateWorldMatrix(true, false);
     if (!placed) place(eye);
     else {
       head.setFromMatrixPosition(eye.matrixWorld);
@@ -123,6 +138,18 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
       if (gaze.angleTo(toPanel) > RECALL_ANGLE) place(eye);
     }
     let next: NoticeButton | null = null;
+    panel.getWorldDirection(front);
+    for (const [i, touch] of touches.entries()) {
+      const tip = i === 0 ? left : right;
+      if (tip) panel.worldToLocal(local.copy(tip));
+      const button = tip ? buttonAtTip() : null;
+      const result = touch.sample(tip, front, targets, () => button);
+      if (result.pressed && button) {
+        activate(button);
+        return;
+      }
+      if (result.hovered) next ??= button;
+    }
     for (const controller of controllers) next ??= buttonUnder(controller);
     if (next !== hover) {
       hover = next;
@@ -131,24 +158,26 @@ export function createXrNotice({ scene, renderer, onReload, onLater }: XrNoticeO
     }
   };
 
-  const onSelect = (event: { target: unknown }): void => {
-    if (!panel.visible) return;
-    const pressed = buttonUnder(event.target as THREE.Object3D);
-    if (pressed === 'reload') onReload();
-    else if (pressed === 'later') onLater();
-  };
-  for (const controller of controllers) controller.addEventListener('select', onSelect);
-
   draw(canvas, null);
   texture.needsUpdate = true;
 
   return {
+    get visible() {
+      return panel.visible;
+    },
+    covers(tip) {
+      panel.worldToLocal(local.copy(tip));
+      return Math.abs(local.x) <= PANEL.width / 2 && Math.abs(local.y) <= PANEL.height / 2;
+    },
+    update,
+    buttonUnder,
+    activate,
     setVisible(visible) {
+      if (!visible) for (const touch of touches) touch.sample(null, front, targets, () => null);
       if (visible && !panel.visible) placed = false;
       panel.visible = visible;
     },
     dispose() {
-      for (const controller of controllers) controller.removeEventListener('select', onSelect);
       scene.remove(panel);
       geometry.dispose();
       material.dispose();

@@ -11,6 +11,7 @@ import {
   pollMsFromQuery,
   type Timers,
 } from '../src/update/watcher.ts';
+import { createXrNotice } from '../src/update/xr-notice.ts';
 
 const RUNNING = 'a'.repeat(64);
 const NEWER = 'b'.repeat(64);
@@ -460,6 +461,41 @@ describe('mounted notice', () => {
     mount.dispose();
   });
 
+  it('keeps the panel inside menu reach and accepts intentional taps from either hand', () => {
+    const s = stage();
+    const onLater = vi.fn();
+    const onReload = vi.fn();
+    const notice = createXrNotice({ ...s, onLater, onReload });
+    const eye = new THREE.PerspectiveCamera();
+    eye.position.set(1, 1.6, 2);
+    eye.rotation.y = 0.7;
+    notice.setVisible(true);
+    notice.update(eye, null, null);
+    const panel = s.scene.getObjectByName('update-notice') as THREE.Mesh<
+      THREE.PlaneGeometry,
+      THREE.MeshBasicMaterial
+    >;
+    expect(panel.material.depthTest).toBe(true);
+    expect(panel.position.distanceTo(eye.position)).toBeLessThan(0.5);
+    for (const [x, fn] of [
+      [-0.0575, onReload],
+      [0.09, onLater],
+    ] as const) {
+      const press = (z: number) => {
+        const p = panel.localToWorld(new THREE.Vector3(x, -0.0325, z));
+        expect(p.distanceTo(eye.position)).toBeLessThan(0.54);
+        notice.update(eye, x < 0 ? p : null, x > 0 ? p : null);
+      };
+      press(-0.02);
+      expect(fn).not.toHaveBeenCalled();
+      press(0.04);
+      press(0.003);
+      press(0);
+      expect(fn).toHaveBeenCalledTimes(1);
+    }
+    notice.dispose();
+  });
+
   it('moves the notice from the desktop bar to the scene panel while immersive', async () => {
     stampBuild(RUNNING);
     vi.stubGlobal(
@@ -469,8 +505,7 @@ describe('mounted notice', () => {
     const s = stage();
     const mount = mountUpdateNotice({ scene: s.scene, renderer: s.renderer, xr: s.xr });
     await vi.waitFor(() => expect(noticeEl()?.style.display).toBe('flex'));
-    // Placement runs in onBeforeRender, so the panel must never be frustum-culled.
-    expect(s.scene.getObjectByName('update-notice')?.frustumCulled).toBe(false);
+    expect(mount.panel?.visible).toBe(false);
     s.setPresenting(true);
     expect(noticeEl()?.style.display).toBe('none');
     expect(s.scene.getObjectByName('update-notice')?.visible).toBe(true);

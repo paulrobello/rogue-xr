@@ -1,5 +1,5 @@
 /** Canvas and world size of the in-scene notice; the canvas aspect matches the plane's. */
-export const PANEL = { canvasWidth: 640, canvasHeight: 300, width: 0.64, height: 0.3 } as const;
+export const PANEL = { canvasWidth: 640, canvasHeight: 300, width: 0.32, height: 0.15 } as const;
 
 export type NoticeButton = 'reload' | 'later';
 

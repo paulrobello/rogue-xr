@@ -8,7 +8,7 @@ import {
   DEFAULT_POLL_MS,
   pollMsFromQuery,
 } from './watcher.ts';
-import { createXrNotice } from './xr-notice.ts';
+import { createXrNotice, type XrNotice } from './xr-notice.ts';
 
 export interface UpdateNoticeOptions {
   scene: THREE.Scene;
@@ -21,6 +21,7 @@ export interface UpdateNoticeOptions {
 
 /** The mounted notice, for screens that offer the reload themselves (the title board). */
 export interface UpdateNotice {
+  readonly panel: XrNotice | null;
   /** True while a newer build is deployed, including after the player chose Later. */
   readonly available: boolean;
   /** Reloads into the newer build, leaving an immersive session first. */
@@ -33,6 +34,7 @@ export interface UpdateNotice {
 /** The notice on a page without a build stamp: nothing is ever available. */
 const INERT_NOTICE: UpdateNotice = {
   available: false,
+  panel: null,
   reload() {},
   onChange: () => () => {},
   dispose() {},
@@ -95,6 +97,7 @@ export function mountUpdateNotice({
   watcher.start();
 
   return {
+    panel: xrNotice,
     get available() {
       return state.available;
     },

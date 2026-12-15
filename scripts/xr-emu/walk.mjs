@@ -3630,11 +3630,12 @@ try {
   }
 
   async function noticeCheck() {
+    let deployed = 'deadbeefcafe0001';
     const base = opts.notice.replace(/\/$/, '');
     await page.route('**/version.json*', (route) =>
       route.fulfill({
         contentType: 'application/json',
-        body: JSON.stringify({ buildId: 'deadbeefcafe0001' }),
+        body: JSON.stringify({ buildId: deployed }),
       }),
     );
     await page.goto(`${base}/?title&debug&version-poll=2`);
@@ -3655,7 +3656,7 @@ try {
       const at = node && probe.worldOf('update-notice');
       return { found: !!node, visible: node?.visible ?? false, at: at && probe.headTo(at) };
     });
-    record('xr-notice-shown', panel.visible, panel);
+    record('xr-notice-shown', panel.visible && panel.at.distance < 0.51, panel);
     const order = await ev(() => {
       const probe = window.__xrEmu;
       const { uiScene, world } = probe.ctx();
@@ -3679,8 +3680,7 @@ try {
       ...order,
       note: 'the notice must draw in a pass after the boards, which clear depth',
     });
-    // Later sits at canvas (500, 215) of 640x300 on a 0.64 x 0.3 m plane.
-    const later = await ev(() => window.__xrEmu.worldOf('update-notice', [0.18, -0.065, 0]));
+    const later = await ev(() => window.__xrEmu.worldOf('update-notice', [0.09, -0.0325, 0]));
     await aim(MAIN, later);
     await settle(400);
     await shot('11b-xr-update-notice');
@@ -3690,7 +3690,65 @@ try {
         !window.__xrEmu.scenes.map((s) => s.getObjectByName('update-notice')).find(Boolean)
           ?.visible,
     );
-    record('xr-notice-later', hidden, { hiddenAfterLater: hidden });
+    record('xr-notice-later', hidden && (await phase()) === 'title', { hiddenAfterLater: hidden });
+    deployed = 'deadbeefcafe0002';
+    await ev(async () => {
+      const p = window.__xrEmu;
+      p.device.primaryInputMode = 'hand';
+      await p.frames(8);
+    });
+    if (
+      !(await waitFor('second-notice', () =>
+        window.__xrEmu.scenes.some((s) => s.getObjectByName('update-notice')?.visible),
+      ))
+    )
+      return;
+    const finger = async (depth) =>
+      ev(async (z) => {
+        const p = window.__xrEmu;
+        const { rig } = p.ctx();
+        const point = p.worldOf('update-notice', [-0.0575, -0.0325, z]);
+        const local = rig.worldToLocal(rig.position.clone().copy(point));
+        p.device.hands.left.setPin({
+          anchor: 'index-tip',
+          target: [local.x - 0.008, local.y, local.z],
+        });
+        await p.frames(8);
+      }, depth);
+    await finger(-0.12);
+    await shot('11c-behind-notice');
+    await finger(0.05);
+    await shot('11d-before-notice');
+    record(
+      'xr-notice-no-early-reload',
+      !page.url().includes('_reload') && (await phase()) === 'title',
+    );
+    await page.unroute('**/version.json*');
+    await ev(() => {
+      const p = window.__xrEmu;
+      const { rig } = p.ctx();
+      const point = p.worldOf('update-notice', [-0.0575, -0.0325, 0.003]);
+      const local = rig.worldToLocal(rig.position.clone().copy(point));
+      p.device.hands.left.setPin({
+        anchor: 'index-tip',
+        target: [local.x - 0.008, local.y, local.z],
+      });
+    });
+    const navigated = await waitFor(
+      'finger-reload',
+      () => location.search.includes('_reload=') && window.__flow?.flow.phase === 'title',
+      undefined,
+      30000,
+    );
+    record(
+      'xr-notice-finger-reload',
+      navigated &&
+        (await ev(
+          () =>
+            !window.__xrEmu.session &&
+            document.getElementById('update-notice')?.style.display !== 'flex',
+        )),
+    );
   }
 } finally {
   await browser.close();
