@@ -4253,9 +4253,11 @@ for (const index of [0, 1]) {
 const xrHands = (): XrHands => {
   const grips = xr.grips();
   const tips = xr.indexFingertips();
+  const rays = xr.rays();
   return {
     main: grips[MAIN_HAND],
-    mainRay: xr.rays()[MAIN_HAND],
+    mainRay: rays[MAIN_HAND],
+    offRay: rays[OFF_HAND],
     off: grips[OFF_HAND],
     trackedHand:
       xr.handTrackingActive(MAIN_HAND) || (!grips[MAIN_HAND] && xr.handTrackingActive(OFF_HAND)),

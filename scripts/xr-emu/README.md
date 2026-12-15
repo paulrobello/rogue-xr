@@ -79,8 +79,9 @@ release that springs the card back, then a second pickup and a downward throw at
 The final release must show the target ring, measure at least 0.45 m/s and play the card
 on an enemy. The left hand then throws Cog Toss and Brass Guard, with an intervening right pinch
 that must leave the held card alone. The test enables the minimap, checks that it hides during combat, verifies the
-floating fan stays put as the left hand moves, checks the held die against the pinch, and
-spends the remaining Steam to check the End Turn highlight. It taps End Turn, throws a
+floating fan stays put as the left hand moves, and checks the die against both pinch anchors.
+After the right pinch is cancelled, the left hand picks up the die. A right pinch and release
+must leave it there until the left hand throws it. The test spends the remaining Steam to check the End Turn highlight. It taps End Turn, throws a
 glyph card, traces the plate, selects Cast, taps Flee twice and checks the minimap returns.
 
 - The locomotion checks (`locomotionCheck`, run inside the walk and alone with `--loco`) use both

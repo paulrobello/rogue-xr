@@ -279,6 +279,7 @@ export interface XrHands {
   indexTip?: THREE.Vector3 | null;
   pinch?: THREE.Object3D | null;
   off: THREE.Object3D | null;
+  offRay?: THREE.Object3D | null;
   offIndexTip?: THREE.Vector3 | null;
   offPinch?: THREE.Object3D | null;
 }
@@ -652,8 +653,7 @@ export class CombatSession {
   private lastRay: AimRay | null = null;
   private lastNdc: readonly [number, number] | null = null;
   private holding: 'mouse' | 'xr' | null = null;
-  /** True while the XR main hand holds the waiting die (squeeze held); letting go throws it. */
-  private holdingDie = false;
+  private dieHand: CardHand | null = null;
   /** True while the XR main-hand squeeze is down, whatever it holds. */
   private mainSqueezed = false;
   /** A dice card was just used in XR: its die goes to the main hand if the grip is still held. */
@@ -1647,7 +1647,7 @@ export class CombatSession {
     if (this.dirty) this.sync();
     if (this.takeDie) {
       this.takeDie = false;
-      if (this.pendingThrow && this.mainSqueezed && this.holding === null) this.holdingDie = true;
+      if (this.pendingThrow && this.mainSqueezed && this.holding === null) this.dieHand = 'main';
     }
     if (this.fleeArmed > 0) {
       this.fleeArmed = this.shown ? 0 : Math.max(0, this.fleeArmed - dt);
@@ -1665,7 +1665,7 @@ export class CombatSession {
       else {
         if (!this.xr.trackedHand) this.fan.pointerHover(ray);
         this.setCastHover(ray);
-        this.pointStatus(this.drawing || this.holdingDie ? null : ray);
+        this.pointStatus(this.drawing || this.dieHand ? null : ray);
       }
     } else if (this.xr) this.pointStatus(null);
     this.plate.setHint(
@@ -1897,7 +1897,7 @@ export class CombatSession {
       } else if (!tracing && this.drawing === 'xr') this.liftPen();
     }
     const free =
-      !this.holding && !this.holdingDie && !this.plateLive() && !this.scryPanel && !this.shown;
+      !this.holding && !this.dieHand && !this.plateLive() && !this.scryPanel && !this.shown;
     const canTouch = free && !this.held && !this.pendingThrow;
     this.endButton.updateWorldMatrix(true, true);
     const touch = this.turnTouch.sample(
@@ -1943,7 +1943,9 @@ export class CombatSession {
   }
 
   private get pinchOwner(): CardHand {
-    return this.holding === 'xr' || this.touched !== null ? this.cardHand : 'main';
+    return (
+      this.dieHand ?? (this.holding === 'xr' || this.touched !== null ? this.cardHand : 'main')
+    );
   }
 
   cancelPinch(hand?: CardHand): void {
@@ -1956,8 +1958,8 @@ export class CombatSession {
       this.plate.touchTrace(null);
       this.liftPen();
     }
-    if (this.holdingDie) {
-      this.holdingDie = false;
+    if (this.dieHand) {
+      this.dieHand = null;
       this.dice.holdWaiting(null);
     }
   }
@@ -1982,7 +1984,15 @@ export class CombatSession {
       }
       return;
     }
-    if (action.hand !== 'main') return;
+    const trackedTrigger = xr.trackedHand && action.control === 'trigger';
+    if (trackedTrigger && this.dieHand && action.hand !== this.dieHand) return;
+    const pinchDie =
+      trackedTrigger &&
+      (this.dieHand ||
+        this.pendingThrow ||
+        (action.pressed && this.rerollChoice && this.pointsAtReroll(action.hand)));
+    if (action.hand !== 'main' && !pinchDie) return;
+    if (pinchDie && action.pressed && !(action.hand === 'off' ? xr.offPinch : xr.pinch)) return;
     if (this.controller.state.scry) {
       if (action.pressed && action.control === 'trigger' && xr.mainRay) {
         const ray = rayFromObject(xr.mainRay);
@@ -1993,35 +2003,30 @@ export class CombatSession {
       return;
     }
     if (action.pressed && this.busy()) return;
-    if (xr.trackedHand && action.control === 'trigger' && !action.pressed && !this.holdingDie)
-      return;
-    const pinchDie =
-      xr.trackedHand &&
-      (action.pressed
-        ? this.pendingThrow || (this.rerollChoice && this.pointsAtReroll())
-        : this.holdingDie);
+    if (trackedTrigger && !action.pressed && !this.dieHand) return;
     if (action.control === 'squeeze' || pinchDie) {
       if (action.pressed) this.disarmFlee();
       if (action.pressed && this.rerollChoice) {
+        if (!pinchDie && !this.pointsAtReroll(action.hand)) return;
         const id = this.keptDieId;
-        if (id && this.pointsAtReroll() && this.dice.pickUp(id)) {
-          this.holdingDie = true;
+        if (this.dice.waiting || (id && this.dice.pickUp(id))) {
+          this.dieHand = action.hand;
           this.stepHeldDie();
-        } else if (this.dice.waiting && this.pointsAtReroll()) this.holdingDie = true;
+        }
         return;
       }
       if (action.pressed && this.plateLive() && this.drawing === null) {
         this.finishSigil();
         return;
       }
-      // A rolled die is grabbed by the main hand and thrown as it is let go, even once the rules
+      // A rolled die is thrown on release, even once the rules
       // have decided the fight (a killing dice card waits for its die).
       if (action.pressed && this.pendingThrow && this.holding === null) {
-        this.holdingDie = true;
+        this.dieHand = action.hand;
         return;
       }
-      if (!action.pressed && this.holdingDie) {
-        this.holdingDie = false;
+      if (!action.pressed && this.dieHand) {
+        this.dieHand = null;
         this.throwDice();
         return;
       }
@@ -2140,7 +2145,7 @@ export class CombatSession {
     if (this.disposed || this.pausedValue || this.controller.outcome !== null || this.busy())
       return;
     if (this.rerollChoice) {
-      this.holdingDie = false;
+      this.dieHand = null;
       this.rerollChoice = false;
       if (this.dice.waiting) this.dice.clear();
       else this.dice.markReroll(null);
@@ -2172,7 +2177,7 @@ export class CombatSession {
       return;
     }
     this.pendingThrow = null;
-    this.holdingDie = false;
+    this.dieHand = null;
     if (this.held) this.held.waiting = 0;
     const lookAheadStage = questPerfStageStart('combat.dice.throw-lookahead');
     const thrown = this.dice.throwMany(pending, this.xr ? this.deps.predictDice : undefined);
@@ -2302,42 +2307,48 @@ export class CombatSession {
     mesh.visible = true;
   }
 
-  /** The waiting die follows the XR main hand while it is held; it drops back if the hand is lost. */
+  /** The waiting die follows its owning XR hand while held; it drops back if that hand is lost. */
   private stepHeldDie(): void {
-    if (!this.holdingDie) return;
-    const main = this.xr?.trackedHand ? this.xr.pinch : this.xr?.main;
-    if ((!this.pendingThrow && !this.rerollChoice) || !main) {
-      this.holdingDie = false;
+    if (!this.dieHand) return;
+    const anchor = this.xr?.trackedHand
+      ? this.dieHand === 'off'
+        ? this.xr.offPinch
+        : this.xr.pinch
+      : this.xr?.main;
+    if ((!this.pendingThrow && !this.rerollChoice) || !anchor) {
+      this.dieHand = null;
       this.dice.holdWaiting(null);
       return;
     }
-    main.updateWorldMatrix(true, false);
+    anchor.updateWorldMatrix(true, false);
     this.dice.root.updateWorldMatrix(true, false);
     if (this.xr?.trackedHand) {
       // Keep the lower edge between the fingertips and the face clear of the thumb.
-      this.handPoint.set(0, this.dice.waitingRadius * 0.65, 0).applyMatrix4(main.matrixWorld);
+      this.handPoint.set(0, this.dice.waitingRadius * 0.65, 0).applyMatrix4(anchor.matrixWorld);
       this.dice.root.getWorldQuaternion(this.trayTurn).invert();
-      main.getWorldQuaternion(this.dieTurn).premultiply(this.trayTurn);
+      anchor.getWorldQuaternion(this.dieTurn).premultiply(this.trayTurn);
       this.dice.holdWaiting(this.dice.root.worldToLocal(this.handPoint), this.dieTurn);
     } else
-      this.dice.holdWaiting(this.dice.root.worldToLocal(main.getWorldPosition(this.handPoint)));
+      this.dice.holdWaiting(this.dice.root.worldToLocal(anchor.getWorldPosition(this.handPoint)));
   }
 
   private rerollTarget(): THREE.Object3D | null {
     return this.dice.waiting ?? (this.keptDieId ? (this.dice.mesh(this.keptDieId) ?? null) : null);
   }
 
-  private pointsAtReroll(): boolean {
+  private pointsAtReroll(hand: CardHand): boolean {
     const xr = this.xr;
     const die = this.rerollTarget();
     if (!xr || !die) return false;
+    const grip = xr[hand];
     if (
-      xr.main &&
-      die.getWorldPosition(this.eye).distanceTo(xr.main.getWorldPosition(this.handPoint)) < 0.24
+      grip &&
+      die.getWorldPosition(this.eye).distanceTo(grip.getWorldPosition(this.handPoint)) < 0.24
     )
       return true;
-    if (!xr.mainRay) return false;
-    const { origin, direction } = rayFromObject(xr.mainRay);
+    const ray = hand === 'off' ? xr.offRay : xr.mainRay;
+    if (!ray) return false;
+    const { origin, direction } = rayFromObject(ray);
     return (
       this.hitAt(new THREE.Ray(new THREE.Vector3(...origin), new THREE.Vector3(...direction))) ===
       'tray'
@@ -2362,7 +2373,7 @@ export class CombatSession {
     if (this.mechanismBeat)
       return `${getCard(this.mechanismBeat.segment.trigger.cardId).name} activates`;
     if (this.rerollChoice) {
-      if (this.holdingDie) return this.xr?.trackedHand ? 'Release to reroll' : XR_HELD_DICE_HINT;
+      if (this.dieHand) return this.xr?.trackedHand ? 'Release to reroll' : XR_HELD_DICE_HINT;
       const roll = this.controller.lastDice;
       const result = roll?.keptRolls
         ? `${roll.keptRolls.join(' + ')} = ${roll.value}`
@@ -2379,8 +2390,8 @@ export class CombatSession {
     if (this.pendingThrow) {
       if (!this.xr) return DESKTOP_DICE_HINT;
       if (this.xr.trackedHand)
-        return this.holdingDie ? 'Release to throw' : 'Pinch and release to throw';
-      return this.holdingDie ? XR_HELD_DICE_HINT : XR_DICE_HINT;
+        return this.dieHand ? 'Release to throw' : 'Pinch and release to throw';
+      return this.dieHand ? XR_HELD_DICE_HINT : XR_DICE_HINT;
     }
     const held = this.holding ? this.fling.holding : null;
     if (held && this.xr?.trackedHand) {

@@ -691,6 +691,29 @@ describe('combat session', () => {
         expect(session.fling.lastDecision?.outcome).toBe('played');
         if (id === 'cog-toss') {
           expect(session.awaitingThrow).toBe(true);
+          const offPinch = new THREE.Group();
+          xr.hands.off.add(offPinch);
+          const hands = { ...xr.hands, offPinch };
+          const left = (pressed: boolean) =>
+            rig.actions.emit({ type: 'combat-hand', hand: 'off', control: 'trigger', pressed });
+          rig.hook.update(DT, hands);
+          left(true);
+          xr.hand('trigger', true);
+          xr.hand('trigger', false);
+          session.cancelPinch('main');
+          rig.hook.update(DT, { ...hands, main: null, pinch: null });
+          expect(session.awaitingThrow).toBe(true);
+          expect(session.hint).toBe('Release to throw');
+          const atLeft = offPinch.localToWorld(
+            new THREE.Vector3(0, session.dice.waitingRadius * 0.65, 0),
+          );
+          expect(
+            session.dice.waiting?.getWorldPosition(new THREE.Vector3()).distanceTo(atLeft),
+          ).toBeLessThan(1e-6);
+          rig.hook.update(DT, { ...hands, off: null, offPinch: null });
+          left(false);
+          expect(session.awaitingThrow).toBe(true);
+          expect(session.hint).not.toBe('Release to throw');
           xr.hand('trigger', true);
           xr.step();
           expect(session.hint).toBe('Release to throw');

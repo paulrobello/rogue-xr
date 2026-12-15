@@ -525,8 +525,31 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     die,
   );
   await shot('hand-die');
+  await ev(async () => {
+    const p = window.__xrEmu;
+    p.device.hands.right.setPinchValueImmediate(0);
+    await p.frames(6);
+  });
+  await pinIndexTip([-0.14, heldPoint[1], heldPoint[2]], 'left');
+  await pinch(1, 'left');
+  await pinch(1);
   await pinch(0);
+  const heldLeft = await ev(() => {
+    const s = window.__combat.session;
+    const anchor = window.__xrEmu
+      .ctx()
+      .rig.children.find((o) => o.name === 'tracked-pinch' && o.visible && o.position.x < 0);
+    if (!anchor || !s.dice.waiting || !s.awaitingThrow) return false;
+    const expected = anchor.localToWorld(
+      anchor.position.clone().set(0, s.dice.waitingRadius * 0.65, 0),
+    );
+    return expected.distanceTo(s.dice.waiting.getWorldPosition(expected.clone())) < 0.001;
+  });
+  record('left-holds-die-through-right-release', heldLeft);
+  await shot('hand-left-die');
+  await pinch(0, 'left');
   if (!(await waitFor('die-settled', () => window.__combat.session.stage === 'idle'))) return;
+  record('left-throws-die', heldLeft && (await ev(() => !window.__combat.session.awaitingThrow)));
   await ev(() => window.__xrEmu.frames(35));
   await playLeft('defend');
   await ev(() => window.__xrEmu.frames(35));
