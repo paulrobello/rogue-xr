@@ -26,6 +26,7 @@ import {
   RETURN_PASSAGES_VERSION,
   RISK_CARD_EXPANSION_VERSION,
   RISK_CARDS_VERSION,
+  SALON_VERSION,
   SHADOW_STENCIL_VERSION,
   SPEAKING_PIPES_VERSION,
   SPRING_TENSION_VERSION,
@@ -211,6 +212,12 @@ import {
   type TreasureLoot,
   useHearth,
 } from '../rules/run.ts';
+import {
+  ORGAN_PHRASE_LENGTH,
+  ORGAN_REWARD,
+  type OrganNote,
+  pressOrganKey,
+} from '../rules/salon-organ.ts';
 import {
   operateShadowStencil,
   readShadowStencil,
@@ -444,6 +451,7 @@ export type FlowEvent =
   | { readonly type: 'room-entered'; readonly room: number }
   | { readonly type: 'workshop' }
   | { readonly type: 'armory-awakened' }
+  | { readonly type: 'salon-organ'; readonly cogs: number }
   | ({ readonly type: 'loot'; readonly stage: LootStage } & OpenedLoot)
   | BorrowedLightEvent
   | FloatElevatorEvent
@@ -1374,6 +1382,26 @@ export class RunFlow {
 
   canEnterPuzzleGate(gate: 'pressure' | 'counterweight'): boolean {
     return gate === 'pressure' ? this.pressure.doorOpen : this.counterweight.solved;
+  }
+
+  playOrganNote(note: OrganNote): boolean {
+    const run = this.runValue;
+    if (
+      !run ||
+      this.phaseValue !== 'explore' ||
+      this.floorNumberValue !== 1 ||
+      this.contentVersionValue < SALON_VERSION
+    )
+      return false;
+    const progress = run.organProgress ?? 0;
+    if (progress === ORGAN_PHRASE_LENGTH) return true;
+    const next = pressOrganKey(run.seed, progress, note);
+    if (next !== progress) {
+      const cogs = next === ORGAN_PHRASE_LENGTH ? ORGAN_REWARD : 0;
+      this.runValue = { ...run, organProgress: next, cogs: run.cogs + cogs };
+      this.emit({ type: 'salon-organ', cogs });
+    }
+    return true;
   }
 
   listenToChimes(): boolean {

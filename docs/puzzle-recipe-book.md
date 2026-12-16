@@ -14,6 +14,10 @@ On Floor 1, a loose maintenance dispatch directs the player toward one of the mi
 
 Set the three valves, then operate the primer. The machinery stirs, vents steam, and releases the catch on the maker’s mark. A scratched hint points to the mark. Pull it to open the built-in drawer, then take the cogs. This separates solving, discovering the compartment, and claiming the reward. The gallery no longer prints the combination.
 
+## Salon Air
+
+The Music Salon in the Lower Works has seven playable keys. The open score lists four pitches and the matching key numbers. The run seed sets the phrase independently of the cross-floor bell puzzle. A correct note marks the score. A wrong note clears the marks. Continue restores the current phrase position. Playing the full phrase awards 12 cogs once, then leaves the instrument available for free play.
+
 ## The Watchmaker’s Music Box
 
 On Floor 1, aim at the music box and pull the trigger, or click it on desktop. Its winding key turns and the pinned drum plays a four-note phrase. The three lamps and the numbered display show each beat. Wind it again to replay it, or read the bell score in **Items** on either floor.
@@ -26,7 +30,7 @@ In the Lower Works, look for a faint key shape within the colored light of a sta
 
 ## Prism Signal
 
-New runs can find the Prism Annex off the Conservatory. A plate in a separate reachable room gives the order of the notch, star and ring. Rotate the prism to light one receiver, then select the lit mark. A correct latch keeps its mark illuminated. Latching the wrong lit mark clears the sequence so it can be tried again.
+New runs can find the Prism Annex off the Conservatory. A paper slip in a separate reachable room gives the order of the notch, star and ring. Rotate the prism to light one receiver, then select the lit mark. A correct latch keeps its mark illuminated. Latching the wrong lit mark clears the sequence so it can be tried again.
 
 Latching all three in order lowers the glass gate. The annex holds optical instruments and a treasure coffer. The gate and coffer stay open after Continue.
 
@@ -151,13 +155,13 @@ Plate, alignment, and entered symbols survive Continue. The `MAPTEST2` showcase 
 
 The Lower Works Reservoir uses modular stone walls, floor, shelving, pottery, plants, and torch sockets. Its sight glass, fill and drain valves, and locked coffer mount independently.
 
-Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. Find the hatch number and service instructions on a plaque in another room. When **Take key** appears, pinch the exposed key directly or aim at the key or its sign and select. Select the chest’s padlock, then open the lid. Continue restores the water level, service steps, key, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
+Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. Find the hatch number and service instructions on a paper slip in another room. When **Take key** appears, pinch the exposed key directly or aim at the key or its sign and select. Select the chest’s padlock, then open the lid. Continue restores the water level, service steps, key, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
 
 ## Borrowed Light
 
 The skylight casts a beam onto Mirror I as soon as you enter the Conservatory optics room. Find the refractor, relay lens, and alignment key in three separate rooms. When you have the refractor, select or grip **Fit Refractor** on the post below the brass ring on Mirror III.
 
-With the lens and key collected, select the relay’s brass keyhole. The key flies in, turns, and stays in the lock while the lens seats. Turn the numbered dial until its pointer matches the key’s notch. Aim Mirror I at Mirror II and Mirror II at the refractor. The **Fit Refractor** plate becomes **Turn Refractor** after fitting. Use it to cycle the four positions and aim the beam at the floor seal. The plate shows what still needs adjusting. The first two mirrors respond while the relay is still out of alignment. When the final bounce reaches the floor seal, it reveals a glyph. Select the glyph to copy it to the logbook. Hold the trigger or drag on the recess door’s seal to draw that glyph in one continuous stroke. A matching trace releases the stone door.
+With the lens and key collected, select the relay’s brass keyhole. The key flies in, turns, and stays in the lock while the lens seats. Turn the numbered dial until its pointer matches the key’s notch. Aim Mirror I at Mirror II and Mirror II at the refractor. The **Fit Refractor** plate becomes **Turn Refractor** after fitting. Use it to cycle the four positions and aim the beam at the floor seal. The plate shows what still needs adjusting. The first two mirrors respond while the relay is still out of alignment. When the final bounce reaches the floor seal, it reveals a glyph. Select the glyph to copy it to the logbook. Hold a pinch, hold the trigger or drag on the recess door’s seal to draw that glyph in one continuous stroke. A matching trace releases the stone door.
 
 The instruction plaque resets the mirror angles and dial. Collected and fitted parts, settings, and the released recess survive Continue. The `MAPTEST2` showcase includes the room on Floor 3.
 

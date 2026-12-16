@@ -40,6 +40,7 @@ const { values: opts } = parseArgs({
     // Only the treasure check: open a coffer with the controller ray and trigger.
     treasure: { type: 'boolean', default: false },
     reservoir: { type: 'boolean', default: false },
+    organ: { type: 'boolean', default: false },
     // Only the rest-room check: use a hearth with the controller ray and trigger.
     rest: { type: 'boolean', default: false },
     // Only the guardian phase check: fight the Grand Escapement until its case opens.
@@ -1266,6 +1267,73 @@ try {
     await enemyTurnCheck();
   } else if (opts.recenter) {
     await recenterCheck();
+  } else if (opts.organ) {
+    await page.goto(`${opts.base}/?seed=DNGS80EC&debug`);
+    await page.waitForFunction(
+      () =>
+        window.__combat?.floor?.furnishings?.organ &&
+        document.querySelector('#loading-screen').hidden,
+      undefined,
+      { timeout: 60000 },
+    );
+    if (opts.hands)
+      await ev(() => {
+        window.__xrEmu.device.primaryInputMode = 'hand';
+      });
+    await enterVr();
+    const before = await ev(async () => {
+      const p = window.__xrEmu;
+      const { rig, flow } = p.ctx();
+      const floor = window.__combat.floor;
+      const organ = floor.furnishings.organ;
+      const stand = organ.object.localToWorld(rig.position.clone().set(0, 0, 1.42));
+      rig.position.x = stand.x;
+      rig.position.z = stand.z;
+      floor.world.update(stand.x, stand.z);
+      const normal = organ.object.getWorldDirection(rig.position.clone());
+      p.setHead(1.2, -0.42, Math.atan2(normal.x, normal.z));
+      await p.frames(10);
+      return flow.run.cogs;
+    });
+    await shot('organ-score');
+    for (const [index, [note, expected]] of [
+      [6, 1],
+      [3, 0],
+      [6, 1],
+      [5, 2],
+      [1, 3],
+      [2, 4],
+      [0, 4],
+    ].entries()) {
+      const hand = index % 2 ? OFF : MAIN;
+      const touch = opts.hands && index < 4;
+      const target = await ev(
+        ({ note, hand, touch }) => {
+          const p = window.__xrEmu;
+          const { rig } = p.ctx();
+          const point = p.worldOf(`salon-organ-key-${note}`, [0, 0.024, 0]);
+          if (touch) {
+            const local = rig.worldToLocal(rig.position.clone().copy(point));
+            p.device.hands[hand].setPin({ anchor: 'index-tip', target: local.toArray() });
+          } else if (p.device.primaryInputMode === 'hand') p.device.hands[hand].setPin(null);
+          return point;
+        },
+        { note, hand, touch },
+      );
+      if (!touch) await aim(hand, target);
+      await settle();
+      await pullTrigger(hand);
+      const progress = await ev(() => window.__flow.flow.run.organProgress ?? 0);
+      record(`organ-${index}-${hand}-${touch ? 'touch' : 'ray'}`, progress === expected, {
+        note,
+        progress,
+        expected,
+      });
+    }
+    const earned = (await ev(() => window.__flow.flow.run.cogs)) - before;
+    record('organ-reward-once', earned === 12, { earned, gpu: await gpu() });
+    await shot('organ-complete');
+    await ev(() => window.__xrEmu.session.session.end());
   } else if (opts.reservoir) {
     const cases = opts.hands
       ? [

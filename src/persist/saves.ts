@@ -66,6 +66,7 @@ import {
 import type { StoredPrismState } from '../rules/prism-signal.ts';
 import type { PendingLoot, RewardOffer, RewardTier, RunState } from '../rules/run.ts';
 import { floorSeedFor } from '../rules/run.ts';
+import { ORGAN_PHRASE_LENGTH } from '../rules/salon-organ.ts';
 import { type ShadowStencilState, shadowStencilTarget } from '../rules/shadow-stencil.ts';
 import { MAX_SPRING_TENSION } from '../rules/spring-tension.ts';
 import type {
@@ -984,6 +985,11 @@ function validateRunState(
     ...(commissionState === undefined ? {} : { commission: commissionState }),
     ...(hiddenPanelState === undefined ? {} : { hiddenPanel: hiddenPanelState }),
     ...(bellChimesState === undefined ? {} : { bellChimes: bellChimesState }),
+    ...(r.organProgress === undefined
+      ? {}
+      : {
+          organProgress: int(r.organProgress, `${path}.organProgress`, 0, ORGAN_PHRASE_LENGTH),
+        }),
     ...(calibrationState && { calibration: calibrationState }),
     ...(bookSecretOpenedRooms === undefined ? {} : { bookSecretOpenedRooms }),
     ...(bookSecretKeyRooms === undefined ? {} : { bookSecretKeyRooms }),

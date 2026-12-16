@@ -10,6 +10,8 @@ Open **Settings → Minimap** to show a transparent map centered on your locatio
 
 **Tracked hands in VR.** Press menu controls directly with either index fingertip. Controllers still use laser pointers and triggers. Tap the glyph on the back of your left hand with your right index finger to open or close the menu. Swipe a page edge to turn it. Press and drag the map or a settings slider with your fingertip.
 
+**Puzzles with tracked hands.** Pinch with either index finger and thumb near a control, or point at it and pinch from your seat. Hold the pinch to trace a seal. The [puzzle controls guide](docs/puzzle-hands.md) covers each station.
+
 In combat, the minimap hides and the cards float to the left of the dice tray. Touch a card with either index finger to raise it, then pinch with that hand to hold the matching lower corner. Move your hand sideways to shift the gold ring between enemies. Release while throwing forward or down to play, or let go while still to return the card. Trace glyphs by touching the plate with your right index finger, lift between strokes, then pinch **Cast**. Pinch a waiting die with either hand and release that same hand to throw. Tap **End Turn** or **Flee** on the right, or point and pinch. End Turn glows green when you run out of Steam.
 
 **Travel rings.** In exploration, pinch thumb to middle fingertip to light the ring. Release to stop. Pick a left-hand mode in **Settings → Travel rings**. Rest your right hand with the thumb edge up and palm facing inward. Pinch and roll left or right to turn, or slide the pinched hand sideways. Snap turns one notch per pinch. Release and pinch again for another notch.
@@ -39,6 +41,10 @@ Open **Test seeds** on the title board, choose a named preset, then select **New
 When reporting a layout issue, include `MAPTEST2`, the room number or route, and the fixture you were facing.
 
 Choose **Dungeon & late fixtures · DNGS80EC** in **Test seeds** for the complementary route. It adds the stone combat halls, late Upper Works mechanisms, and alternate Conservatory encounter and archive. [Dungeon showcase route](docs/dungeon-showcase.md)
+
+## Music Salon
+
+On `DNGS80EC`, visit Lower Works room 17. Play the four numbers in the open score from left to right using the seven numbered organ keys. Correct notes turn green. A wrong note restarts the phrase. The first performance earns 12 cogs and leaves the keyboard playable.
 
 ## Cross-floor bell puzzle
 

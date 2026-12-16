@@ -62,6 +62,7 @@ export function bindFlowPersistence(
       event.type === 'speaking-pipes' ||
       event.type === 'book-secret' ||
       event.type === 'bell-chimes' ||
+      event.type === 'salon-organ' ||
       event.type === 'counterweight' ||
       event.type === 'formula' ||
       event.type === 'commission' ||

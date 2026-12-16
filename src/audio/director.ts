@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { EncounterPhase } from '../combat/encounter.ts';
 import type { GamePhase } from '../core/state.ts';
 import type { BellNote } from '../rules/bell-chimes.ts';
+import type { OrganNote } from '../rules/salon-organ.ts';
 import type { CombatEvent } from '../rules/types.ts';
 import {
   AUDIO_DIR,
@@ -202,6 +203,7 @@ export class AudioDirector {
   private readonly musicVoices: FlatVoice[] = [];
   private readonly mixer: MusicMixer<MusicId>;
   private readonly sfxBuffers = new Map<SfxId, AudioBuffer>();
+  private readonly organPipes = new Map<OrganNote, AudioBuffer>();
   private readonly musicBuffers = new Map<MusicId, AudioBuffer>();
   private readonly musicPending = new Set<MusicId>();
   private readonly musicMissing = new Set<MusicId>();
@@ -408,6 +410,39 @@ export class AudioDirector {
     return true;
   }
 
+  playOrganNote(note: OrganNote, at: Vec3Like): boolean {
+    if (this.disposed || this.deps.context.state !== 'running') return false;
+    const acquired = this.spatial.acquire();
+    if (!acquired) return false;
+    let pipe = this.organPipes.get(note);
+    if (!pipe) {
+      const sampleRate = 24000;
+      pipe = new AudioBuffer({ numberOfChannels: 1, length: sampleRate, sampleRate });
+      const data = pipe.getChannelData(0);
+      const frequency = 440 * 2 ** (([0, 2, 4, 5, 7, 9, 11][note] - 9) / 12);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        const phase = 2 * Math.PI * frequency * t;
+        const envelope =
+          (1 - Math.exp(-55 * t)) * Math.exp(-6 * Math.max(0, t - 0.3)) * Math.min(1, (1 - t) * 20);
+        data[i] =
+          envelope *
+          (0.46 * Math.sin(phase) +
+            0.19 * Math.sin(2 * phase) +
+            0.08 * Math.sin(3 * phase) +
+            0.04 * Math.sin(4 * phase));
+      }
+      this.organPipes.set(note, pipe);
+    }
+    const { voice } = acquired;
+    this.place(voice, at);
+    voice.setBuffer(pipe);
+    voice.setLoop(false);
+    voice.setVolume(0.55 * this.sfxVolume);
+    voice.play();
+    return true;
+  }
+
   /** Plays one of the three positional clockwork bell notes at its recorded pitch. */
   playChime(note: BellNote, at: Vec3Like, volume = 1): boolean {
     return this.playSfx(CHIME_SFX[note], at, volume);
@@ -548,6 +583,7 @@ export class AudioDirector {
     this.root.removeFromParent();
     this.root.clear();
     this.sfxBuffers.clear();
+    this.organPipes.clear();
     this.musicBuffers.clear();
     this.musicPending.clear();
     this.slotBuffers.fill(null);

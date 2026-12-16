@@ -7,6 +7,7 @@ import type { FloorWorld } from './floor-world.ts';
 import { FLAME_KIND, type FlameQuad, flameQuadGeometry } from './hearth-coals.ts';
 import type { InteriorFurnishingsAsset, InteriorPlacement } from './interior-furnishings.ts';
 import { kitPart } from './puzzle-placement.ts';
+import { SalonOrgan } from './salon-organ.ts';
 import { createFloorContactShadow } from './table-decor.ts';
 
 const DISPLAYS = {
@@ -219,6 +220,7 @@ function dressStage(
   group.add(rug);
   const frames = new THREE.Mesh(fixtureGeometry(walnut), wood);
   const moldings = new THREE.Mesh(fixtureGeometry(trim), gilding);
+  moldings.name = 'salon-gilding';
   const panes = new THREE.Mesh(fixtureGeometry(glass), pane);
   panes.name = 'salon-stained-glass';
   wall.add(frames, moldings, panes);
@@ -239,10 +241,10 @@ export function furnishSalon(
   releases: (() => void)[],
   flameMaterials: THREE.ShaderMaterial[],
   reducedMotion: boolean,
-): void {
+): SalonOrgan | null {
   const placed = world.plan.rooms[room];
   const salon = placed.salon;
-  if (!salon) return;
+  if (!salon) return null;
   const { theme, entrance } = salon;
   const edge = templateById(placed.templateId).footprint.max[0];
   const stage = new THREE.Group();
@@ -265,7 +267,7 @@ export function furnishSalon(
     yaw: number,
     scale = 1,
     assembly?: THREE.Group,
-  ): void {
+  ): THREE.Object3D {
     const object =
       assembly ??
       (root === 'DiningChair' || root === 'Candelabrum'
@@ -303,8 +305,9 @@ export function furnishSalon(
     }
     const position = object.position.clone().applyQuaternion(stage.quaternion);
     placements.push({ room, theme, root, object, position, yaw: yaw + stage.rotation.y });
+    return object;
   }
-  place(feature, 0, theme === 'observatory' ? -edge * 0.47 : -edge + 1.16, 0);
+  const featureObject = place(feature, 0, theme === 'observatory' ? -edge * 0.47 : -edge + 1.16, 0);
   const side = theme === 'music' ? -1 : 1;
   place(companion, side * (edge - 1.15), -edge * 0.29, -side * Math.PI * 0.28);
   for (const sign of [-1, 1]) place('Candelabrum', sign * 2.24, -edge + 1.12, 0, 1.29);
@@ -348,4 +351,24 @@ export function furnishSalon(
   flameMaterials.push(fire.material);
   stage.add(fire);
   releases.push(() => fire.geometry.dispose());
+  if (theme !== 'music') return null;
+  // Share the trim and candle finishes to leave two material slots for the score and key numbers.
+  const trim = stage.getObjectByName('salon-gilding') as THREE.Mesh;
+  const candle = stage.getObjectByName('Candelabrum_ClockIvory') as THREE.Mesh;
+  stage.traverse((part) => {
+    if (
+      part instanceof THREE.Mesh &&
+      (part.material.name === 'DiningPolishedBrass' || part.material.name === 'AntiqueBrass')
+    )
+      part.material = trim.material;
+  });
+  const organ = new SalonOrgan(
+    room,
+    featureObject,
+    world.plan.seed,
+    candle.material,
+    trim.material,
+  );
+  releases.push(() => organ.dispose());
+  return organ;
 }

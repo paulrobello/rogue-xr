@@ -93,6 +93,20 @@ it.each([
       if (!stage) throw Error('Missing stage');
       expect(stage.getObjectByName('salon-carpet')).toBeDefined();
       expect(stage.getObjectByName('salon-stained-glass')).toBeDefined();
+      const organ = view.furnishings?.organ;
+      if (theme === 'music') {
+        if (!organ) throw Error('Missing organ keyboard');
+        stage.updateWorldMatrix(true, true);
+        for (const note of [0, 1, 2, 3, 4, 5, 6] as const) {
+          const key = stage.getObjectByName(`salon-organ-key-${note}`);
+          if (!key) throw Error('Missing key');
+          const center = key.getWorldPosition(new THREE.Vector3());
+          const eye = organ.object.localToWorld(new THREE.Vector3(0, 1.55, 1.52));
+          expect(organ.near(center, 0.1)?.note).toBe(note);
+          expect(organ.near(eye, 0.1)).toBeNull();
+          expect(organ.pick(eye, center.clone().sub(eye).normalize())?.note).toBe(note);
+        }
+      } else expect(organ).toBeNull();
       const door = world.rooms[index].doors.find(
         (d) => d.id === world.plan.connections.find((e) => e[1].room === index)?.[1].door,
       );
@@ -126,7 +140,8 @@ it.each([
         materials.add(node.material);
       });
       expect(triangles).toBeLessThanOrEqual(100000);
-      expect(materials.size).toBeLessThanOrEqual(16);
+      // The node fixture has no canvas for the score or key numbers.
+      expect(materials.size + (organ ? 2 : 0)).toBeLessThanOrEqual(16);
       view.furnishings?.dispose();
       expect(stage.parent).toBeNull();
       expect(world.colliders[index]).toHaveLength(before);

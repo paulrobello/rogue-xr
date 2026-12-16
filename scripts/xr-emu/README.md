@@ -24,6 +24,8 @@ node scripts/xr-emu/walk.mjs --hands          # tracked hands: settings, wrist m
 node scripts/xr-emu/walk.mjs --focus          # New Run, one fight: only the fan and sigil checks
 node scripts/xr-emu/walk.mjs --turns          # a two-automaton fight (SPIRE002): only the enemy-phase and hit-flash checks
 node scripts/xr-emu/walk.mjs --recenter       # Enter VR facing away from the title: only the board re-placement check (XO5)
+node scripts/xr-emu/walk.mjs --organ          # Music Salon wrong note, retry, completion and free play
+node scripts/xr-emu/walk.mjs --organ --hands  # alternate hands and mix near pinches with distance pinches
 node scripts/xr-emu/walk.mjs --reservoir      # DNGS80EC: collect the raised key with the controller
 node scripts/xr-emu/walk.mjs --reservoir --hands  # pinch the key with each hand, then aim at the key and sign
 node scripts/xr-emu/walk.mjs --treasure       # SPIRE001: open the treasure room's coffer with the main-hand ray and trigger

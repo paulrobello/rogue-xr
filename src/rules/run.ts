@@ -66,6 +66,8 @@ export interface RunState {
   readonly hiddenPanel?: StoredHiddenPanelState;
   /** Cross-floor bell puzzle progress. Absent in older saves and treated as idle. */
   readonly bellChimes?: StoredBellChimesState;
+  /** Number of matched notes. A complete phrase has already paid out. */
+  readonly organProgress?: number;
   /** Rooms whose marked book caches have paid out. */
   readonly bookSecretOpenedRooms?: readonly number[];
   /** Rooms whose red-book key has been collected but not necessarily used. */

@@ -8,6 +8,7 @@ import { candleMaterial } from './candle-flame.ts';
 import type { FloorWorld } from './floor-world.ts';
 import { roomStyleFor } from './room-styles.ts';
 import { furnishSalon, type SalonArt, type SalonRoot } from './salon.ts';
+import type { SalonOrgan } from './salon-organ.ts';
 import { exposedWindowBays } from './window-bays.ts';
 
 export const INTERIOR_FURNISHINGS_BASE = '/assets/props/interior-furnishings';
@@ -565,6 +566,7 @@ function spotsForWall(
 
 const FLAME_HEIGHT = 0.135;
 export class InteriorFurnishings {
+  readonly organ: SalonOrgan | null = null;
   readonly placements: readonly InteriorPlacement[];
   readonly themes: ReadonlyMap<number, InteriorPlacement['theme']>;
   private readonly flameMaterials: THREE.ShaderMaterial[] = [];
@@ -661,7 +663,7 @@ export class InteriorFurnishings {
         const theme = explorationThemes[explorationIndex++ % explorationThemes.length];
         const salon = world.plan.rooms[room].salon;
         if (salon && options.salon) {
-          furnishSalon(
+          this.organ = furnishSalon(
             world,
             room,
             options.salon,
@@ -937,6 +939,7 @@ export class InteriorFurnishings {
     object.userData.paintingIndex = index;
   }
   update(dt: number, reducedMotion = false, cameras: readonly THREE.Camera[] = []): void {
+    this.organ?.update(dt);
     this.elapsed += Math.max(0, dt);
     for (const material of this.flameMaterials) {
       material.uniforms.uTime.value = this.elapsed;

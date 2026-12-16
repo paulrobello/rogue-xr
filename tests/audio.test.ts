@@ -525,6 +525,42 @@ describe('AudioDirector', () => {
     expect(h.voices.filter((v) => v.plays > 0)).toHaveLength(1);
   });
 
+  it('plays seven distinct organ pitches through the spatial effects mixer', () => {
+    vi.stubGlobal(
+      'AudioBuffer',
+      class {
+        readonly data: Float32Array;
+        constructor(options: AudioBufferOptions) {
+          this.data = new Float32Array(options.length);
+        }
+        getChannelData() {
+          return this.data;
+        }
+      },
+    );
+    const h = harness([], 1);
+    try {
+      const at = { x: 3, y: 1, z: -4 };
+      const voice = h.voices[0];
+      h.director.setVolumes({ sfx: 0.5 });
+      for (const note of [0, 1, 2, 3, 4, 5, 6] as const) {
+        expect(h.director.playOrganNote(note, at)).toBe(true);
+        expect(voice.position.set).toHaveBeenCalledWith(3, 1, -4);
+        expect(voice.volume).toBeCloseTo(0.275);
+        const samples = voice.buffer?.getChannelData(0);
+        if (!samples) throw Error('No pipe audio');
+        const crossings = samples.reduce((n, x, i) => n + Number(x > 0 && samples[i - 1] <= 0), 0);
+        expect(Math.abs(crossings - [262, 294, 330, 349, 392, 440, 494][note])).toBeLessThan(2);
+        voice.stop();
+      }
+      h.context.state = 'suspended';
+      expect(h.director.playOrganNote(0, at)).toBe(false);
+    } finally {
+      h.director.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('plays the three clockwork chime notes at the source with distinct sample buffers', async () => {
     const h = harness([], 1);
     await h.director.load();

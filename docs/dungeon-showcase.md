@@ -19,11 +19,11 @@ Mortar Scarab, Lantern Bailiff and Trellis Keeper use their authored combat mode
 
 ## Three furnished side rooms
 
-Start a fresh `DNGS80EC` run on content version 44 or newer. The map names each room when you enter it. These are quiet rooms for exploring, with no switches or hidden rewards. An older save keeps its previous layout.
+Start a fresh `DNGS80EC` run on content version 44 or newer. The map names each room when you enter it. The Music Salon has a playable pipe organ. The Observatory and Glasshouse are quiet rooms for exploring. An older save keeps its previous layout.
 
 | Floor and room | Seated view | Details to inspect |
 | --- | --- | --- |
-| Lower Works 17 | [Music Salon](verification/salon-music.jpg) | Face the organ and look left for the harp and right for the echo pipes. A lyre is woven into the carpet. |
+| Lower Works 17 | [Music Salon](verification/salon-music.jpg) | Play the organ score on the numbered keys for 12 cogs. The harp is to the left and the echo pipes are to the right. |
 | Upper Works 19 | [Meridian Observatory](verification/salon-observatory.jpg) | Look through the armillary rings at the brass dial behind them, then follow the ceiling rings to the telescope. |
 | Conservatory 20 | [Glasshouse](verification/salon-glasshouse.jpg) | Look under the three ribs for the floral cabinet, the botanist’s bench and the group of potted plants. |
 

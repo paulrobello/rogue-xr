@@ -132,6 +132,7 @@ import type { DrumControl } from './rules/drum-gallery.ts';
 import type { FloatElevatorControl } from './rules/float-elevator.ts';
 import type { LogbookEntry } from './rules/logbook.ts';
 import { floorSeedFor, parseLootKey, type RewardTier } from './rules/run.ts';
+import type { OrganNote } from './rules/salon-organ.ts';
 import type { ShadowStencilControl } from './rules/shadow-stencil.ts';
 import { pipeTarget } from './rules/speaking-pipes.ts';
 import type { SpringTensionControl } from './rules/spring-tension.ts';
@@ -966,6 +967,7 @@ function syncPuzzles(target: FloorView, immediate = false): void {
   const run = flow.run;
   if (!run) return;
   target.windowCache?.sync(flow.windowCacheRevealed, flow.windowCacheOpened);
+  if (immediate) target.furnishings?.organ?.sync(run.organProgress ?? 0);
   if (run.patrolDefeated) target.clearPatrol();
   if (target.armoryAlcove)
     target.armoryAlcove.sync(
@@ -1706,6 +1708,17 @@ flow.onChange((event) => {
     floor?.panels?.sync(flow.hiddenPanel);
     floor?.world.setPuzzleGateOpen('panel', flow.hiddenPanel.opened);
     storedSnapshot = flow.snapshot(Date.now(), floor?.world.current ?? flow.room);
+    return;
+  }
+  if (event.type === 'salon-organ') {
+    storedSnapshot = flow.snapshot(Date.now(), floor?.world.current ?? flow.room);
+    if (event.cogs && floor) {
+      floor.showBookSecret({ text: `+${event.cogs} cogs`, caption: 'Salon Air' }, camera);
+      audio?.playSfx(
+        'cog-pickup',
+        floor.furnishings?.organ?.object.getWorldPosition(chimePosition),
+      );
+    }
     return;
   }
   if (event.type === 'window-cache') {
@@ -3382,6 +3395,16 @@ function operatePendulum(hit: PendulumPick): boolean {
   return true;
 }
 
+function operateOrgan(note: OrganNote): boolean {
+  const organ = floor?.furnishings?.organ;
+  if (!organ || organ.room !== floor?.world.current || !flow.playOrganNote(note)) return false;
+  const at = organ.press(note);
+  audio?.playOrganNote(note, at);
+  const progress = flow.run?.organProgress ?? 0;
+  organ.sync(progress, progress === 0);
+  return true;
+}
+
 function operateArmory(): boolean {
   const station = floor?.armoryAlcove;
   if (!floor || !station) return false;
@@ -3434,7 +3457,11 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
   const darkCircuit = floor.darkCircuit?.pick(origin, direction);
   const drumGallery = floor.drumGallery?.pick(origin, direction);
   const armory = floor.armoryAlcove?.pick(origin, direction);
+  const instrument = floor.furnishings?.organ;
+  const organ =
+    instrument?.room === floor.world.current ? instrument.pick(origin, direction) : null;
   const hits = [
+    ...(organ ? [{ kind: 'salon-organ' as const, hit: organ }] : []),
     ...(plaque ? [{ kind: 'logbook-plaque' as const, hit: plaque }] : []),
     ...(pendulum ? [{ kind: 'pendulum' as const, hit: pendulum }] : []),
     ...(borrowedLight ? [{ kind: 'borrowed-light' as const, hit: borrowedLight }] : []),
@@ -3620,6 +3647,8 @@ const activatePickup = (
         return operateDrumGallery(pick.hit.action);
       case 'armory':
         return operateArmory();
+      case 'salon-organ':
+        return operateOrgan(pick.hit.note);
       case 'valvehouse':
         return operateValvehouse(pick.hit);
       case 'reliquary':
@@ -3958,7 +3987,12 @@ window.addEventListener('keydown', (event) => {
 
 // XR combat verbs: main hand (right) squeeze grabs a card (letting go puts it back) and holds the
 // die; the trigger uses the held card, draws on the plate, throws and presses.
-let pullMark: { side: 'left' | 'right'; hand: THREE.Object3D; start: THREE.Vector3 } | null = null;
+let pullMark: {
+  controller: THREE.Object3D;
+  side: 'left' | 'right';
+  hand: THREE.Object3D;
+  start: THREE.Vector3;
+} | null = null;
 const pullPoint = new THREE.Vector3();
 const MAIN_HAND = 'right' as const;
 const OFF_HAND = 'left' as const;
@@ -4082,16 +4116,27 @@ for (const index of [0, 1]) {
         return;
       }
     }
-    if (beginFieldTrace({ controller }, origin, direction)) fieldTraceSelects.add(controller);
+    if (beginFieldTrace({ controller }, origin, direction)) {
+      fieldTraceSelects.add(controller);
+      return;
+    }
+    if (input?.hand && (side === 'left' || side === 'right')) {
+      const pinch = xr.pinchGrip(side);
+      if (pinch && operateNearby(side, pinch, 0.1)) consumedPinches.add(controller);
+    }
   });
-  controller.addEventListener('selectend', () => {
+  controller.addEventListener('selectend', (event) => {
+    const source = (event as unknown as { data?: XRInputSource }).data;
+    if (source?.hand && pullMark?.controller === controller) pullMark = null;
     if (xrMinimapDrag === controller) endXrMinimapDrag(true);
     const input = fieldTraceInput;
     if (input && 'controller' in input.source && input.source.controller === controller)
-      endFieldTrace(true);
+      endFieldTrace(controller.visible && (!source?.hand || pinchCompleted));
   });
   controller.addEventListener('disconnected', () => {
     pinchedKey = null;
+    if (pullMark?.controller === controller) pullMark = null;
+    consumedPinches.delete(controller);
     if (xrMinimapDrag === controller) endXrMinimapDrag(false);
     sliderSelects.delete(controller);
     gaugeCloseSelects.delete(controller);
@@ -4159,60 +4204,70 @@ for (const index of [0, 1]) {
     actions.emit({ type: 'select', controlId: id });
     rewardHand = null;
   });
-  // Exploring, a squeeze with the hand at the card waiting over an open coffer grabs it.
   controller.addEventListener('squeezestart', (event) => {
     if (busy()) return;
     const input = (event as unknown as { data?: XRInputSource }).data;
     const side = input?.handedness;
     if (!xr.presenting || (side !== 'left' && side !== 'right')) return;
     const hand = xr.grips()[side];
-    if (!hand) return;
-    if (!input?.hand && !fieldTraceInput && perf.grabGauge(controller, hand)) {
+    if (!hand || input?.hand) return;
+    if (!fieldTraceInput && perf.grabGauge(controller, hand)) {
       audio?.playSfx('ui-tick');
       gaugeGrip = hand;
       return;
     }
-    if (!canOpenLoot() || !floor) return;
+    operateNearby(side, hand, GRAB_REACH);
+  });
+  function operateNearby(side: 'left' | 'right', hand: THREE.Object3D, reach: number): boolean {
+    if (!canOpenLoot() || !floor) return false;
     const position = hand.getWorldPosition(new THREE.Vector3());
-    const note = floor.notes?.near(position, GRAB_REACH)[0];
+    const organ = floor.furnishings?.organ;
+    if (organ?.room === floor.world.current) {
+      const key = organ.near(position, Math.min(reach, 0.1));
+      if (key) return recordPuzzleInteraction('salon-organ', operateOrgan(key.note));
+    }
+    const note = floor.notes?.near(position, reach)[0];
     if (note) {
       flow.collectPressureNote(note.room, note.id);
-      return;
+      return true;
     }
     if (
-      floor.brassKeyStand?.near(position, GRAB_REACH) &&
+      floor.brassKeyStand?.near(position, reach) &&
       recordPuzzleInteraction('brass-key', takeBrassKey())
     )
-      return;
-    const office = floor.office?.near(position, GRAB_REACH);
-    if (office && recordPuzzleInteraction('commission', operateCommission(office))) return;
-    const looseGear = floor.calibrationGears?.near(position, GRAB_REACH);
+      return true;
+    const office = floor.office?.near(position, reach);
+    if (office && recordPuzzleInteraction('commission', operateCommission(office))) return true;
+    const looseGear = floor.calibrationGears?.near(position, reach);
     if (looseGear && recordPuzzleInteraction('calibration-gear', takeCalibrationGear(looseGear)))
-      return;
-    const cal = floor.calibrationBench?.near(position, GRAB_REACH);
-    if (cal && recordPuzzleInteraction('calibration', operateCalibration(cal))) return;
+      return true;
+    const cal = floor.calibrationBench?.near(position, reach);
+    if (cal && recordPuzzleInteraction('calibration', operateCalibration(cal))) return true;
     const folio =
-      floor.chartCabinet?.near(position, GRAB_REACH) ??
-      floor.calibrationKey?.near(position, GRAB_REACH);
-    if (folio && recordPuzzleInteraction('folio', readFolio(folio))) return;
+      floor.chartCabinet?.near(position, reach) ?? floor.calibrationKey?.near(position, reach);
+    if (folio && recordPuzzleInteraction('folio', readFolio(folio))) return true;
     checkServiceKnocks();
-    const panel = floor.panels?.near(position, GRAB_REACH);
-    if (panel && recordPuzzleInteraction('hidden-panel', operatePanel(panel, side))) return;
-    const archive = floor.archive?.near(position, GRAB_REACH);
-    if (archive && recordPuzzleInteraction('archive', operateArchive(archive.action, side))) return;
-    const prism = floor.prismAnnex?.near(position, GRAB_REACH);
-    if (prism && recordPuzzleInteraction('prism', operatePrism(prism))) return;
-    const evidence = floor.formulaEvidence?.near(position, GRAB_REACH);
-    if (evidence && recordPuzzleInteraction('formula-clue', inspectFormula(evidence.clue))) return;
-    const dispatch = floor.dispatchRoom?.near(position, GRAB_REACH);
-    if (dispatch && recordPuzzleInteraction('dispatch', operateDispatch(dispatch))) return;
-    const pipes = floor.speakingPipes?.near(position, GRAB_REACH);
-    if (pipes && recordPuzzleInteraction('speaking-pipes', operateSpeakingPipes(pipes))) return;
-    const valvehouse = floor.valvehouse?.near(position, GRAB_REACH);
-    if (valvehouse && recordPuzzleInteraction('valvehouse', operateValvehouse(valvehouse))) return;
-    const pendulum = floor.pendulumGallery?.near(position, GRAB_REACH);
-    if (pendulum && recordPuzzleInteraction('pendulum', operatePendulum(pendulum))) return;
-    const borrowedLight = floor.borrowedLight?.near(position, GRAB_REACH);
+    const panel = floor.panels?.near(position, reach);
+    if (panel && recordPuzzleInteraction('hidden-panel', operatePanel(panel, side))) return true;
+    const archive = floor.archive?.near(position, reach);
+    if (archive && recordPuzzleInteraction('archive', operateArchive(archive.action, side)))
+      return true;
+    const prism = floor.prismAnnex?.near(position, reach);
+    if (prism && recordPuzzleInteraction('prism', operatePrism(prism))) return true;
+    const evidence = floor.formulaEvidence?.near(position, reach);
+    if (evidence && recordPuzzleInteraction('formula-clue', inspectFormula(evidence.clue)))
+      return true;
+    const dispatch = floor.dispatchRoom?.near(position, reach);
+    if (dispatch && recordPuzzleInteraction('dispatch', operateDispatch(dispatch))) return true;
+    const pipes = floor.speakingPipes?.near(position, reach);
+    if (pipes && recordPuzzleInteraction('speaking-pipes', operateSpeakingPipes(pipes)))
+      return true;
+    const valvehouse = floor.valvehouse?.near(position, reach);
+    if (valvehouse && recordPuzzleInteraction('valvehouse', operateValvehouse(valvehouse)))
+      return true;
+    const pendulum = floor.pendulumGallery?.near(position, reach);
+    if (pendulum && recordPuzzleInteraction('pendulum', operatePendulum(pendulum))) return true;
+    const borrowedLight = floor.borrowedLight?.near(position, reach);
     if (
       borrowedLight &&
       recordPuzzleInteraction(
@@ -4220,72 +4275,72 @@ for (const index of [0, 1]) {
         operateBorrowedLight(borrowedLight.action, position),
       )
     )
-      return;
-    const floatElevator = floor.floatElevator?.near(position, GRAB_REACH);
+      return true;
+    const floatElevator = floor.floatElevator?.near(position, reach);
     if (
       floatElevator &&
       recordPuzzleInteraction('float-elevator', operateFloatElevator(floatElevator.action))
     )
-      return;
-    const shadowStencil = floor.shadowStencil?.near(position, GRAB_REACH);
+      return true;
+    const shadowStencil = floor.shadowStencil?.near(position, reach);
     if (
       shadowStencil &&
       recordPuzzleInteraction('shadow-stencil', operateShadowStencil(shadowStencil.action))
     )
-      return;
-    const springTension = floor.springTension?.near(position, GRAB_REACH);
+      return true;
+    const springTension = floor.springTension?.near(position, reach);
     if (
       springTension &&
       recordPuzzleInteraction('spring-tension', operateSpringTension(springTension.action))
     )
-      return;
-    const darkCircuit = floor.darkCircuit?.near(position, GRAB_REACH);
+      return true;
+    const darkCircuit = floor.darkCircuit?.near(position, reach);
     if (
       darkCircuit &&
       recordPuzzleInteraction('dark-circuit', operateDarkCircuit(darkCircuit.action))
     )
-      return;
-    const drumGallery = floor.drumGallery?.near(position, GRAB_REACH);
+      return true;
+    const drumGallery = floor.drumGallery?.near(position, reach);
     if (
       drumGallery &&
       recordPuzzleInteraction('drum-gallery', operateDrumGallery(drumGallery.action))
     )
-      return;
+      return true;
     if (
-      floor.armoryAlcove?.near(position, GRAB_REACH) &&
+      floor.armoryAlcove?.near(position, reach) &&
       recordPuzzleInteraction('armory', operateArmory())
     )
-      return;
-    const clock = floor.clock?.near(position, GRAB_REACH);
+      return true;
+    const clock = floor.clock?.near(position, reach);
     if (
       clock &&
       recordPuzzleInteraction('clock', collectAlchemy(clock.ingredient, side, floor.clock?.target))
     )
-      return;
-    const brew = floor.alchemy?.near(position, GRAB_REACH);
-    if (brew && recordPuzzleInteraction('alchemy', operateAlchemy(brew, side))) return;
-    const weight = floor.counterweight?.near(position, GRAB_REACH);
-    if (weight && recordPuzzleInteraction('counterweight', operateWeight(weight))) return;
-    const chime = floor.chimes?.near(position, GRAB_REACH);
-    if (chime && recordPuzzleInteraction('chime', operateChimes(chime))) return;
-    const book = floor.book.near(position, GRAB_REACH);
+      return true;
+    const brew = floor.alchemy?.near(position, reach);
+    if (brew && recordPuzzleInteraction('alchemy', operateAlchemy(brew, side))) return true;
+    const weight = floor.counterweight?.near(position, reach);
+    if (weight && recordPuzzleInteraction('counterweight', operateWeight(weight))) return true;
+    const chime = floor.chimes?.near(position, reach);
+    if (chime && recordPuzzleInteraction('chime', operateChimes(chime))) return true;
+    const book = floor.book.near(position, reach);
     if (book) {
       openBook(book);
-      return;
+      return true;
     }
-    const machine = floor.pressure?.near(position, GRAB_REACH);
+    const machine = floor.pressure?.near(position, reach);
     if (floor.pressure && machine?.action === 'open') {
       // A nearby grip can physically pull the badge; the laser offers the same action at a distance.
       audio?.playSfx('brass-button-press', position);
-      pullMark = { side, hand, start: floor.pressure.pump.worldToLocal(position) };
-      return;
+      pullMark = { side, hand, controller, start: floor.pressure.pump.worldToLocal(position) };
+      return true;
     }
     if (machine) {
       recordPuzzleInteraction('machine', operateMachine(machine, side));
-      return;
+      return true;
     }
-    grabLootCard(hand);
-  });
+    return grabLootCard(hand);
+  }
   bind('squeezestart', 'squeeze', true);
   controller.addEventListener('squeezeend', (event) => {
     if (
@@ -4967,7 +5022,14 @@ function updateFrame(time: number, frame?: XRFrame): void {
     }
   }
   if (pullMark) {
-    if (!xr.presenting || !canOpenLoot() || !floor?.pressure) pullMark = null;
+    if (
+      !xr.presenting ||
+      !canOpenLoot() ||
+      !floor?.pressure ||
+      !pullMark.controller.visible ||
+      !pullMark.hand.visible
+    )
+      pullMark = null;
     else {
       pullMark.hand.getWorldPosition(pullPoint);
       const before = pullMark.start;
@@ -4982,6 +5044,7 @@ function updateFrame(time: number, frame?: XRFrame): void {
   if (fieldTraceInput) {
     const { source, station } = fieldTraceInput;
     if (!traceAvailable(fieldTraceInput)) endFieldTrace(false);
+    else if ('controller' in source && !source.controller.visible) endFieldTrace(false);
     else if ('controller' in source) {
       const { origin, direction } = controllerRay(source.controller);
       station.sample(origin, direction);
