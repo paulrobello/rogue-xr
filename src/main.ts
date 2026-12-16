@@ -63,6 +63,7 @@ import {
   tryLoadEnemyAsset,
 } from './enemies/enemy-asset.ts';
 import { loadPatrolClips } from './enemies/patrol-visual.ts';
+import { makeWakingArmor } from './enemies/waking-armor.ts';
 import { DUNGEON_SHOWCASE_SEED } from './floor/dungeon-showcase.ts';
 import {
   type FloorPlan,
@@ -150,6 +151,7 @@ import type { CalibrationGearPick } from './world/calibration-gears.ts';
 import type { CommissionAction } from './world/commission-office.ts';
 import { stabilizeConservatoryLights } from './world/conservatory-warmup.ts';
 import type { DispatchPick } from './world/dispatch-room.ts';
+import { ENEMY_SHOWCASE_SEED } from './world/enemy-showcase.ts';
 import {
   type FloorView,
   mountFloorView,
@@ -310,15 +312,15 @@ const playMode = !proofView;
 const querySeed = params.get('seed');
 const routeSeed = querySeed !== null && isValidSeed(querySeed) ? normalizeSeed(querySeed) : null;
 const showcaseLink = routeSeed === SHOWCASE_SEED;
-const dungeonShowcaseLink = routeSeed === DUNGEON_SHOWCASE_SEED;
+function showcaseDatabase(seed: string | null): string | null {
+  if (seed === DUNGEON_SHOWCASE_SEED) return 'rogue-xr-dungeon-showcase';
+  if (seed === ENEMY_SHOWCASE_SEED) return 'rogue-xr-enemy-showcase';
+  return null;
+}
 const settingsDb = playMode ? await openDb() : null;
-const runDatabase = dungeonShowcaseLink
-  ? 'rogue-xr-dungeon-showcase'
-  : params.has('playtest')
-    ? 'rogue-xr-playtest'
-    : showcaseLink
-      ? 'rogue-xr-room-showcase'
-      : null;
+const runDatabase =
+  showcaseDatabase(routeSeed) ??
+  (params.has('playtest') ? 'rogue-xr-playtest' : showcaseLink ? 'rogue-xr-room-showcase' : null);
 const db = playMode && runDatabase ? await openDb(undefined, { name: runDatabase }) : settingsDb;
 const workshop = db ? await loadWorkshop(db).catch(() => createWorkshop()) : createWorkshop();
 let storedSnapshot: RunSnapshot | null = db ? await loadRunSnapshot(db).catch(() => null) : null;
@@ -1100,7 +1102,9 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       }),
     );
   }
+  const gallery = target.seed === ENEMY_SHOWCASE_SEED;
   const furnish =
+    gallery ||
     Boolean(target.pressure) ||
     target.floorNumber === 2 ||
     target.world.plan.rooms.some((room) => room.decorOnly);
@@ -1187,7 +1191,22 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       target.dressStairs(stair);
     }
     dressHeroRooms(target, rooms, decor, styles, closedHall, stone);
-    if (furnishings)
+    if (gallery) {
+      const kit = await conservatoryKit();
+      if (target !== floor) return;
+      if (!furnishings) throw new Error('Missing Waking Armor furnishings');
+      const owlModel = kit.getObjectByName('ClockworkOwl');
+      if (!owlModel) throw new Error('Missing Clockwork Owl model');
+      const owl = makeClockworkOwlAsset(owlModel);
+      const armor = makeWakingArmor(furnishings[0].roots.ClockworkArmor).asset;
+      target.useEnemyAssets(
+        new Map([
+          [owl.id, owl],
+          [armor.id, armor],
+        ]),
+        prepareEnemy,
+      );
+    } else if (furnishings)
       target.setFurnishings(
         furnishings[0],
         furnishings[1],
@@ -1219,7 +1238,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
         target.useEnemyAssets(new Map([[owl.id, owl]]), prepareEnemy);
       }
     }
-    if (target.contentVersion >= RETURN_PASSAGES_VERSION && target.floorNumber !== 3) {
+    if (!gallery && target.contentVersion >= RETURN_PASSAGES_VERSION && target.floorNumber !== 3) {
       const kind = commissionPlan(
         target.floorNumber === 1 ? target.seed : (flow.run?.seed ?? target.seed),
       );
@@ -1835,9 +1854,10 @@ const freshFloor = (
 };
 const startRun = (seed: string, difficulty: Difficulty): void => {
   if (flow.phase !== 'title') return;
-  if (normalizeSeed(seed) === DUNGEON_SHOWCASE_SEED && !dungeonShowcaseLink) {
+  const normalized = normalizeSeed(seed);
+  if (showcaseDatabase(normalized) && normalized !== routeSeed) {
     const url = new URL(location.href);
-    url.searchParams.set('seed', DUNGEON_SHOWCASE_SEED);
+    url.searchParams.set('seed', normalized);
     url.searchParams.set('difficulty', difficulty);
     url.searchParams.delete('title');
     location.assign(url);

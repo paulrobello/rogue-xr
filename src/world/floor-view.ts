@@ -115,6 +115,7 @@ import { CounterweightStation } from './counterweight-station.ts';
 import { DarkCircuit } from './dark-circuit.ts';
 import { DispatchRoom } from './dispatch-room.ts';
 import { DrumGallery } from './drum-gallery.ts';
+import { ENEMY_SHOWCASE_SEED, enemyShowcasePlan } from './enemy-showcase.ts';
 import { animateFires, CANDLE_NODE, dressTorchFlames, FIRE_NODE } from './fireplace.ts';
 import { FloatElevator } from './float-elevator.ts';
 import { buildFloorWorld, type FloorWorld } from './floor-world.ts';
@@ -556,6 +557,7 @@ export function playableFloorPlan(
   contentVersion: number,
   floorNumber: 1 | 2 | 3 = 1,
 ): FloorPlan {
+  if (floorNumber === 1 && seed === ENEMY_SHOWCASE_SEED) return enemyShowcasePlan();
   const base = basePlayableFloorPlan(seed, contentVersion, floorNumber);
   if (contentVersion < QUIET_EXPLORATION_VERSION)
     return floorNumber === 3 ? withBorrowedLightParts(base, false) : base;
@@ -1721,6 +1723,7 @@ export function mountFloorView(
       fires.length = 0;
       debris.dispose();
       for (const actor of [...actors.values()]) disposeActor(actor);
+      if (plan.seed === ENEMY_SHOWCASE_SEED) models.get('waking-armor')?.asset.dispose();
       models.clear();
       undressed = false;
       encounter.dispose();

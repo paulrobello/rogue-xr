@@ -29,6 +29,7 @@ import {
 import { nearSet, visibleSet } from '../floor/visibility.ts';
 import { PALETTE } from '../palette.ts';
 import { enemyHeading, enemyLocalRotationY } from './enemy-facing.ts';
+import { ENEMY_DISPLAYS, ENEMY_SHOWCASE_SEED } from './enemy-showcase.ts';
 import { buildGreyboxRoom, createGreyboxMaterials, type GreyboxMaterials } from './greybox.ts';
 import { type Hearth, HearthKit, type HearthMaterials, hearthSocket } from './hearth.ts';
 import {
@@ -238,7 +239,9 @@ function buildRoom(
   // Templates rotate clockwise seen from above, which is a negative rotation about +Y.
   group.rotation.y = (-Math.PI / 2) * placed.turns;
   const enemies: THREE.Object3D[] = [];
-  for (const socketId of placed.encounter?.socketIds ?? []) {
+  const display = plan.seed === ENEMY_SHOWCASE_SEED ? ENEMY_DISPLAYS[index] : undefined;
+  const sockets = display ? t.enemySockets.map((s) => s.id) : (placed.encounter?.socketIds ?? []);
+  for (const [slot, socketId] of sockets.entries()) {
     const s = t.enemySockets.find((socket) => socket.id === socketId);
     if (!s) continue;
     const guardian = placed.encounter?.tier === 'guardian';
@@ -246,6 +249,7 @@ function buildRoom(
     body.name = `enemy-${socketId}`;
     body.position.set(s.position[0], guardian ? 1.5 : 0.95, s.position[2]);
     body.userData = { room: index, tier: placed.encounter?.tier, socketId };
+    if (display) body.userData.enemyKind = display[slot];
     // The room group turns the unrotated socket into place, so the world point comes from the
     // rotated template.
     const w = world.template.enemySockets.find((socket) => socket.id === socketId) ?? s;
@@ -407,7 +411,7 @@ export function buildFloorWorld(
     colliders[s.room]?.push(doorwayCollider(door));
   }
 
-  const stairEntry = placeStairEntry(plan, templates);
+  const stairEntry = plan.seed === ENEMY_SHOWCASE_SEED ? null : placeStairEntry(plan, templates);
   let stairOpened = false;
   let stairDirection: 1 | -1 = 1;
   function stairBarrier(entry: StairEntry, x0: number, x1: number, z0: number, z1: number): Box {
