@@ -404,6 +404,7 @@ export class DispatchRoom {
         'Return Work Order',
         `Route ${route}`,
         'Open the hatch when the capsule returns.',
+        'paper',
       ),
       1.31,
       -0.12,

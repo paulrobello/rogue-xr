@@ -57,7 +57,7 @@ export class PrismAnnex {
       id: 'prism-annex',
       title: 'Prism Annex',
       body: `${this.order.map((channel) => SIGILS[channel]).join('  ·  ')}\nTurn the prism. Latch each lit mark.`,
-      origin: 'Prism Annex · wall inscription',
+      origin: 'Prism Annex · order slip',
     };
   }
   private readonly gate = new THREE.Group();
@@ -146,6 +146,7 @@ export class PrismAnnex {
       'Prism Annex',
       annex.order.map((channel) => SIGILS[channel]).join('  ·  '),
       'Turn the prism. Latch each lit mark.',
+      'paper',
     );
     annex.clue.object.position.copy(clue.wallSurface);
     annex.clue.object.rotation.y = clue.yaw;
@@ -205,8 +206,9 @@ export class PrismAnnex {
       'prism-station-guide',
       1.28,
       'Prism Signal',
-      'The order plate is in another room.',
-      'Rotate, then press each lit mark to open the annex.',
+      'Find the order slip in another room.',
+      'Turn the prism. Press each lit mark.',
+      'paper',
     );
     guide.object.position.set(0, 1.55, -0.3);
     this.object.add(guide.object);

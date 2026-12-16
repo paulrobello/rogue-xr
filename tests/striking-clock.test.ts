@@ -160,6 +160,9 @@ describe('striking clock', () => {
     expect(plate.position.y).toBeCloseTo(-0.32);
     expect(plate.position.z + halfDepth).toBeGreaterThan(-0.012);
     expect(plate.position.z - halfDepth).toBeCloseTo(-0.07, 2);
+    const pin = plate.getObjectByName('clue-pin');
+    if (!pin) throw Error('Missing clock note pin');
+    expect(pin.getWorldScale(new THREE.Vector3()).y).toBeCloseTo(1);
     clock.dispose();
     floor.dispose();
   });

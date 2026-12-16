@@ -117,6 +117,7 @@ export class StrikingClock {
       'Grandfather clock',
       `Wait beside it until ${this.hour} o’clock.`,
       'Take the ingredient from its drawer.',
+      'paper',
     );
     this.inscription.object.position.set(0, 0.32, -0.056);
     this.clueObject.add(this.inscription.object);
@@ -164,7 +165,7 @@ export class StrikingClock {
       if (low > high || high - low >= bestRelief - 0.002) continue;
       bestRelief = high - low;
       const thickness = bestRelief + depth;
-      plate.scale.z = thickness / depth;
+      this.inscription.setBackingDepth(thickness);
       plate.position.set(0, y, low + thickness / 2 - 0.001);
       if (bestRelief < 0.002) break;
     }

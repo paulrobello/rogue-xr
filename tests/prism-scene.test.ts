@@ -41,6 +41,7 @@ it('keeps all three authored prism controls reachable before the gate and aims t
       .map((i) => ['Notch', 'Star', 'Ring'][i])
       .join('  ·  '),
   );
+  expect(clue?.getObjectByName('clue-folded-corner')).toBeDefined();
   const aimAt = (node: THREE.Object3D) => {
     const target = node.getWorldPosition(new THREE.Vector3());
     const origin = target

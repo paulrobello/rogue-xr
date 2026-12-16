@@ -230,7 +230,10 @@ export class BorrowedLight {
     this.control(this.projected, 'glyph');
     this.resources.push(this.ink);
     this.traceHint = this.gateSign('Light the floor seal', 'Copy the glyph it reveals');
-    this.traceInstructions = this.gateSign('Trace the floor glyph', 'Hold trigger or drag');
+    this.traceInstructions = this.gateSign(
+      'Trace the floor glyph',
+      'Pinch, hold the trigger or drag',
+    );
     this.traceFace = this.buildGate();
     this.sync(this.state, true);
   }
@@ -682,6 +685,7 @@ export class BorrowedLight {
       'Borrowed Light',
       first,
       second,
+      'paper',
     );
     sign.object.position.set(0, 1.76, 0.105);
     this.leaf.add(sign.object);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CanvasLabel, measuredLines } from '../combat-view/canvas-label.ts';
 import { Stream } from '../core/rng.ts';
 import {
   type FormulaClue as Clue,
@@ -8,11 +9,68 @@ import {
   ingredientNames,
 } from '../rules/alchemy.ts';
 import { INGREDIENT_ROOTS } from './alchemy-conservatory.ts';
-import { ClockInscription } from './clock-inscription.ts';
 import type { ConservatoryGallery } from './conservatory-gallery.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
+
+class FormulaBook {
+  readonly object = new THREE.Group();
+  private readonly owned: { dispose(): void }[] = [];
+
+  constructor(title: string, line1: string, line2: string) {
+    this.object.name = 'stillwind-recipe-book';
+    const leather = new THREE.MeshStandardMaterial({ color: 0x4b241c, roughness: 0.82 });
+    const paper = new THREE.MeshStandardMaterial({ color: 0xe8d3a2, roughness: 0.94 });
+    this.owned.push(leather, paper);
+    const cover = new THREE.BoxGeometry(0.306, 0.268, 0.014);
+    const leaves = new THREE.BoxGeometry(0.289, 0.248, 0.025);
+    const spine = new THREE.BoxGeometry(0.042, 0.27, 0.046);
+    this.owned.push(cover, leaves, spine);
+    this.object.add(new THREE.Mesh(spine, leather));
+    this.object.userData.labelText = [title, line1, line2].join('\n');
+    for (const side of [-1, 1] as const) {
+      const page = new THREE.Group();
+      page.rotation.y = -side * 0.13;
+      const board = new THREE.Mesh(cover, leather);
+      board.position.x = side * 0.152;
+      const leaf = new THREE.Mesh(leaves, paper);
+      leaf.position.set(side * 0.149, 0, 0.019);
+      page.add(board, leaf);
+      this.object.add(page);
+      if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
+        continue;
+      const label = new CanvasLabel(540, 458, 0.284, false);
+      label.draw((ctx, w, h) => {
+        const grain = ctx.createLinearGradient(0, 0, w, 0);
+        grain.addColorStop(0, side === 1 ? '#ac794a' : '#e3c691');
+        grain.addColorStop(0.5, '#f8e7c6');
+        grain.addColorStop(1, side === 1 ? '#e3c691' : '#ac794a');
+        ctx.fillStyle = grain;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#70321c';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic bold 46px Georgia, serif';
+        ctx.fillText(side < 0 ? title : 'Stillwind Tincture', w / 2, 102, w - 75);
+        ctx.fillRect(55, 127, w - 110, 3);
+        ctx.font = 'bold 41px Georgia, serif';
+        ctx.fillStyle = '#372016';
+        const lines = measuredLines(ctx, side < 0 ? line1 : line2, w - 100);
+        for (const [i, line] of lines.entries()) ctx.fillText(line, w / 2, 210 + i * 54, w - 88);
+        ctx.font = 'italic 32px Georgia, serif';
+        ctx.fillText(side < 0 ? 'I' : 'II', w / 2, 422);
+      });
+      label.mesh.position.set(side * 0.149, 0, 0.033);
+      page.add(label.mesh);
+      this.owned.push(label);
+    }
+  }
+
+  dispose(): void {
+    this.object.removeFromParent();
+    for (const item of this.owned) item.dispose();
+  }
+}
 
 export const RECORD_NAMES: Readonly<Record<FollowupRecipe, string>> = {
   'lantern-ink': 'InkRubbing',
@@ -32,7 +90,7 @@ export class FormulaEvidence {
   private readonly box = new THREE.Box3();
   private readonly point = new THREE.Vector3();
   private readonly owned: THREE.BufferGeometry[] = [];
-  private inscription?: ClockInscription;
+  private book?: FormulaBook;
   private target: THREE.Object3D;
   private release?: () => void;
   private constructor(
@@ -138,15 +196,14 @@ export class FormulaEvidence {
         dial.position.set(-0.354, -0.008, 0.055);
         kitPart(dial, 'ClockClueHand').rotation.z = (-plan.quietHour * Math.PI) / 6;
         evidence.object.add(dial);
-        evidence.inscription = new ClockInscription(
-          'stillwind-recipe-inscription',
-          0.98,
+        evidence.book = new FormulaBook(
           'Conservatory cauldron',
           `Start Stillwind when its dial reads ${plan.quietHour}.`,
           `Add ${ingredientNames[ingredient]} second.`,
         );
-        evidence.inscription.object.position.set(0, -0.228, 0.45);
-        evidence.object.add(evidence.inscription.object);
+        evidence.book.object.position.set(0, -0.24, 0.49);
+        evidence.book.object.rotation.x = -0.46;
+        evidence.object.add(evidence.book.object);
         const bounds = new THREE.Box3().setFromObject(evidence.object);
         evidence.release = world.addFixtureCollider(point.room, {
           min: bounds.min.toArray(),
@@ -195,7 +252,7 @@ export class FormulaEvidence {
   }
   dispose() {
     this.release?.();
-    this.inscription?.dispose();
+    this.book?.dispose();
     this.object.removeFromParent();
     for (const geometry of this.owned) geometry.dispose();
   }

@@ -241,6 +241,7 @@ export class SpeakingPipes {
         'Speaking Pipes',
         'Press Send to sound the line',
         'Follow the tone to the receiver.',
+        'paper',
       ),
       1.44,
     );

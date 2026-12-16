@@ -316,7 +316,14 @@ export class Valvehouse {
     line1: string,
     line2: string,
   ): THREE.Object3D {
-    const sign = new ClockInscription(`${group.name}-sign`, width, title, line1, line2);
+    const sign = new ClockInscription(
+      `${group.name}-sign`,
+      width,
+      title,
+      line1,
+      line2,
+      group === this.supply || group === this.controls ? 'paper' : 'enamel',
+    );
     sign.object.position.set(0, y, 0.17);
     group.add(sign.object);
     this.labels.push(sign);

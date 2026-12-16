@@ -128,7 +128,7 @@ export class StoneReliquary {
       0.89,
       1.76,
       'Stone Reliquary',
-      'Hold trigger or drag to trace.',
+      'Pinch, hold the trigger or drag.',
       'Use one continuous stroke.',
     );
     this.instructions.object.name = 'reliquary-trace-instructions';
@@ -222,7 +222,7 @@ export class StoneReliquary {
     first: string,
     second: string,
   ): ClockInscription {
-    const sign = new ClockInscription(`${root.name}-sign`, width, title, first, second);
+    const sign = new ClockInscription(`${root.name}-sign`, width, title, first, second, 'paper');
     sign.object.position.set(0, y, 0.04);
     root.add(sign.object);
     this.signs.push(sign);

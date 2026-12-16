@@ -254,6 +254,7 @@ export class DrumGallery {
       'Drum Gallery Service Score',
       this.pattern.notes.map((note) => NOTE_LABELS[note]).join('  ·  '),
       'Place the four notes in this order.',
+      'paper',
     );
     const reachable = new Set<number>([0]);
     for (const room of reachable)
