@@ -417,9 +417,19 @@ describe('FlowUi settings board table distance and foveation (F3, F4)', () => {
       ['miniature', 'map'],
     ] as const) {
       expect(ui.activate(`settings-handMovement-${mode}`)).toBe(true);
+      const neutral = ui.root.getObjectByName('settings-rings-neutral');
+      expect(neutral?.userData.labelText).toBe(
+        mode === 'miniature'
+          ? 'Neutral · Left palm up, right thumb edge up.'
+          : 'Neutral · Palms facing in, thumb edges up.',
+      );
+      const pinch = ui.root.getObjectByName('settings-rings-pinch')?.userData.labelText;
+      expect(pinch).toContain('Pinch thumb to middle');
+      if (mode === 'stick') expect(pinch).toContain('Left pinch sets center');
       const hint = ui.root.getObjectByName('settings-rings-hint');
+      expect(neutral?.position.y).toBeGreaterThan(hint?.position.y ?? Infinity);
       expect(hint?.userData.labelText).toContain(verb);
-      expect(hint?.position.y).toBeLessThan(
+      expect(neutral?.position.y).toBeLessThan(
         ui.root.getObjectByName('settings-handMovement-stick')?.position.y ?? -Infinity,
       );
       expect(hint?.position.y).toBeGreaterThan(

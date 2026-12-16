@@ -190,6 +190,12 @@ const TRAVEL_HINTS: Readonly<Record<HandMovement, string>> = {
   miniature: 'Pinch left to open map. Tap with right index.',
 };
 
+const TRAVEL_PINCH: Readonly<Record<HandMovement, string>> = {
+  stick: 'Pinch thumb to middle finger. Left pinch sets center.',
+  tilt: 'Pinch thumb to middle finger. Release to stop.',
+  miniature: 'Pinch thumb to middle finger. Roll right hand to turn.',
+};
+
 const ROW = 0.07;
 const BOARD_WIDTH = 0.66;
 const BOARD_PAD = 0.045;
@@ -1842,6 +1848,7 @@ export class FlowUi {
    * at once.
    */
   private choiceRows(): MenuRow[] {
+    const mode = this.deps.settings().handMovement;
     const choose = (change: Partial<Settings>): void => {
       this.tableDistanceMessage = '';
       if (
@@ -1883,14 +1890,15 @@ export class FlowUi {
           onSelect: () => choose({ handMovement: movement }),
         })),
       ],
-      { id: 'rings-hint', label: TRAVEL_HINTS[this.deps.settings().handMovement] },
       {
-        id: 'rings-pinch',
+        id: 'rings-neutral',
         label:
-          this.deps.settings().handMovement === 'miniature'
-            ? 'Right thumb up. Pinch and roll to turn.'
-            : 'Thumbs up. Pinch thumb to middle finger.',
+          mode === 'miniature'
+            ? 'Neutral · Left palm up, right thumb edge up.'
+            : 'Neutral · Palms facing in, thumb edges up.',
       },
+      { id: 'rings-hint', label: TRAVEL_HINTS[mode] },
+      { id: 'rings-pinch', label: TRAVEL_PINCH[mode] },
       [
         { id: 'fpsCounter-label', label: 'FPS counter', weight: 2 },
         { id: 'fpsCounter-off', label: 'Off', onSelect: () => choose({ fpsCounter: false }) },
