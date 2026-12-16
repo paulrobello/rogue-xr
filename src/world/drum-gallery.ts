@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import { type Facing, templateById } from '../content/rooms.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import type { FloorPlan } from '../floor/generate.ts';
 import {
   type DrumBeat,
@@ -75,6 +76,7 @@ export class DrumGallery {
     private readonly environment: THREE.Texture | null,
     furnishings: readonly InteriorPlacement[],
     private readonly callbacks: Feedback,
+    reserved: readonly number[] = [],
   ) {
     this.pattern = drumPattern(runSeed);
     this.object.name = 'drum-gallery';
@@ -104,7 +106,7 @@ export class DrumGallery {
     this.boxPart(this.board, walnut, [1.45, 0.042, 0.31], [-0.05, 0.19, 0.19]);
 
     this.label = this.markings();
-    [this.scoreClue, this.clueRoom] = this.mountScoreClue(furnishings);
+    [this.scoreClue, this.clueRoom] = this.mountScoreClue(furnishings, reserved);
     this.clueObject = this.scoreClue.object;
     const socket = new THREE.CylinderGeometry(0.045, 0.045, 0.027, 14).rotateX(Math.PI / 2);
     const cap = new THREE.CylinderGeometry(0.026, 0.031, 0.05, 12).rotateX(Math.PI / 2);
@@ -242,7 +244,10 @@ export class DrumGallery {
     return label;
   }
 
-  private mountScoreClue(furnishings: readonly InteriorPlacement[]): [ClockInscription, number] {
+  private mountScoreClue(
+    furnishings: readonly InteriorPlacement[],
+    reserved: readonly number[],
+  ): [ClockInscription, number] {
     const clue = new ClockInscription(
       'drum-gallery-score-clue',
       0.82,
@@ -258,7 +263,22 @@ export class DrumGallery {
         if (edge[1].room === room) reachable.add(edge[0].room);
       }
     const rooms = [...reachable].filter((room) => room !== this.layout.gallery);
-    const mount = findPuzzleMount(this.world, rooms, furnishings, 'drum-gallery-clue', 0.46, 0.74);
+    const plan = this.world.plan;
+    const ordered = plan.spreadClues
+      ? rankClueRooms(plan, this.layout.gallery, rooms, reserved)
+      : rooms;
+    const mount = findPuzzleMount(
+      this.world,
+      ordered,
+      furnishings,
+      'drum-gallery-clue',
+      0.46,
+      0.74,
+      undefined,
+      [],
+      undefined,
+      plan.spreadClues,
+    );
     const room = mount?.room ?? 0;
     if (mount) {
       clue.object.position.copy(mount.wallSurface).setY(1.49);

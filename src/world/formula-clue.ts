@@ -60,7 +60,7 @@ export class FormulaEvidence {
     let evidence: FormulaEvidence;
     let socket: THREE.Object3D;
     if (gallery) {
-      const index = Stream.fromKey(seed + ':portrait-sigil').int(0, 1);
+      const index = world.plan.spreadClues ? 0 : Stream.fromKey(seed + ':portrait-sigil').int(0, 1);
       evidence = new FormulaEvidence(world, gallery.roomIds[index], source);
       const frame = gallery.portraitGroups[index];
       frame.add(evidence.object);

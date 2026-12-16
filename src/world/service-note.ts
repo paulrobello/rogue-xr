@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import type { FloorPlan } from '../floor/generate.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
@@ -16,11 +17,23 @@ export function serviceNoteRooms(plan: FloorPlan, entry = 0): number[] {
       if (b.room === room) reachable.add(a.room);
     }
   }
-  return [...reachable].filter(
+  const rooms = [...reachable].filter(
     (room) =>
       room !== plan.hiddenPassage?.source.room &&
       room !== plan.guardianRoom &&
       !plan.rooms[room].decorOnly,
+  );
+  if (!plan.spreadClues || !plan.hiddenPassage) return rooms;
+  const otherClues = [
+    plan.dispatchRoom?.replyRoom,
+    plan.speakingPipes?.receiverRoom,
+    plan.reliquary?.clueRoom,
+  ];
+  return rankClueRooms(
+    plan,
+    plan.hiddenPassage.source.room,
+    rooms,
+    otherClues.filter((r): r is number => r !== undefined),
   );
 }
 
@@ -60,7 +73,8 @@ export function mountServiceNote(
   ];
   label.mesh.name = 'service-knock-note';
   label.mesh.userData.labelText = lines.join('\n');
-  label.mesh.position.copy(mount.wallSurface);
+  // The center sits ahead of raised seams that can cross the top line of the note.
+  label.mesh.position.copy(world.plan.spreadClues ? mount.center : mount.wallSurface);
   label.mesh.rotation.y = mount.yaw;
   label.mesh.translateZ(0.016);
   label.draw((ctx, w, h) => {

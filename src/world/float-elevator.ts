@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import type { Box } from '../content/rooms.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import { PALETTE } from '../palette.ts';
 import {
   FLOAT_SERVICE_READY,
@@ -242,9 +243,27 @@ export class FloatElevator {
       (id) => id !== room && world.plan.rooms[id].role !== 'guardian',
     );
     const quietRooms = clueRooms.filter((id) => !world.plan.rooms[id].encounter);
+    const candidates = world.plan.spreadClues
+      ? rankClueRooms(
+          world.plan,
+          room,
+          clueRooms,
+          world.plan.valvehouse ? [world.plan.valvehouse.supplyRoom] : [],
+        )
+      : quietRooms;
     const clueMount =
-      findPuzzleMount(world, quietRooms, furnishings, 'reservoir-clue', 0.47, 0.38) ??
-      findPuzzleMount(world, clueRooms, furnishings, 'reservoir-clue', 0.47, 0.38);
+      findPuzzleMount(
+        world,
+        candidates,
+        furnishings,
+        'reservoir-clue',
+        0.47,
+        0.38,
+        undefined,
+        [],
+        undefined,
+        world.plan.spreadClues,
+      ) ?? findPuzzleMount(world, clueRooms, furnishings, 'reservoir-clue', 0.47, 0.38);
     if (clueMount) {
       this.clueRoom = clueMount.room;
       this.clue = new FloatServiceNote(

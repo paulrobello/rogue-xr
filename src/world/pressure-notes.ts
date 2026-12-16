@@ -3,6 +3,7 @@ import { ENCOUNTER_CONTENT_VERSION, RETURN_PASSAGES_VERSION } from '../combat/en
 import { combatRoom } from '../combat/placement.ts';
 import { templateById } from '../content/rooms.ts';
 import { Stream } from '../core/rng.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import {
   DECOR_RADIUS,
   DECOR_TABLES,
@@ -242,22 +243,36 @@ export class PressureNotes {
     }
     const ordered = stream.shuffle(candidates);
     const chosen: Candidate[] = [];
+    const spread = world.plan.spreadClues === true;
+    const ranked = (pool: readonly Candidate[]): Candidate[] => {
+      if (!spread) return [...pool];
+      const rooms = [...new Set(pool.map((candidate) => candidate.room))];
+      const rankedRooms = rankClueRooms(
+        world.plan,
+        world.plan.pressureWing?.pumpRoom ?? lastRoom,
+        rooms,
+        chosen.map((candidate) => candidate.room),
+      );
+      return rankedRooms.flatMap((room) => pool.filter((candidate) => candidate.room === room));
+    };
     // Prefer the physical reveal paths, then fill with ordinary surfaces, always in distinct rooms.
     for (const source of ['chest', 'drop'] as const) {
-      const candidate = ordered.find((c) => c.source === source && !used.has(c.room));
+      const candidate = ranked(ordered.filter((c) => c.source === source)).find(
+        (c) => !used.has(c.room),
+      );
       if (candidate) {
         chosen.push(candidate);
         used.add(candidate.room);
       }
     }
-    const loose = ordered.find(
-      (c) => !used.has(c.room) && ['bench', 'desk', 'floor'].includes(c.source),
+    const loose = ranked(ordered.filter((c) => ['bench', 'desk', 'floor'].includes(c.source))).find(
+      (c) => !used.has(c.room),
     );
     if (loose) {
       chosen.push(loose);
       used.add(loose.room);
     }
-    for (const candidate of ordered) {
+    for (const candidate of ranked(ordered)) {
       if (chosen.length >= 3) break;
       if (!used.has(candidate.room)) {
         chosen.push(candidate);

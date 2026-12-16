@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import {
   readShadowStencil,
   type ShadowStencilControl,
@@ -143,12 +144,23 @@ export class ShadowStencil {
     art?: THREE.Object3D,
     environment?: THREE.Texture | null,
     furnishings: readonly InteriorPlacement[] = [],
+    reserved: readonly number[] = [],
   ): ShadowStencil | null {
     const room = world.plan.shadowStencil?.room;
     if (room === undefined) return null;
     const coffer = world.coffers.find((entry) => entry.room === room);
     return coffer
-      ? new ShadowStencil(world, room, coffer, seed, reduced, art, environment, furnishings)
+      ? new ShadowStencil(
+          world,
+          room,
+          coffer,
+          seed,
+          reduced,
+          art,
+          environment,
+          furnishings,
+          reserved,
+        )
       : null;
   }
 
@@ -161,6 +173,7 @@ export class ShadowStencil {
     art: THREE.Object3D | undefined,
     environment: THREE.Texture | null | undefined,
     furnishings: readonly InteriorPlacement[],
+    reserved: readonly number[],
   ) {
     this.room = room;
     this.target = shadowStencilTarget(seed);
@@ -178,7 +191,7 @@ export class ShadowStencil {
     this.buildLamp(art);
     this.crestShadow = this.buildReceiver();
     this.tileCaps = TILES.map((tile) => this.makeTile(tile));
-    const pickup = this.mountLoosePlate(furnishings);
+    const pickup = this.mountLoosePlate(furnishings, reserved);
     this.plateRoom = pickup.room;
     this.loosePlate = pickup.object;
     this.loosePlateHit = pickup.hit;
@@ -287,7 +300,7 @@ export class ShadowStencil {
     return new THREE.ExtrudeGeometry(sheet, { depth: 0.014, bevelEnabled: false });
   }
 
-  private mountLoosePlate(furnishings: readonly InteriorPlacement[]) {
+  private mountLoosePlate(furnishings: readonly InteriorPlacement[], reserved: readonly number[]) {
     const plan = this.world.plan;
     const reached = new Set([this.world.stairEntry?.room ?? 0]);
     for (const room of reached) {
@@ -302,10 +315,23 @@ export class ShadowStencil {
       ({ index, role }) => index !== this.room && reached.has(index) && role !== 'guardian',
     );
     const mount = (candidates: readonly number[]) =>
-      findPuzzleMount(this.world, candidates, furnishings, 'shadow-stencil-plate', 0.23, 0.42);
-    const site =
-      mount(rooms.filter(({ encounter }) => !encounter).map(({ index }) => index)) ??
-      mount(rooms.map(({ index }) => index));
+      findPuzzleMount(
+        this.world,
+        candidates,
+        furnishings,
+        'shadow-stencil-plate',
+        0.23,
+        0.42,
+        undefined,
+        [],
+        undefined,
+        plan.spreadClues,
+      );
+    const all = rooms.map(({ index }) => index);
+    const site = plan.spreadClues
+      ? mount(rankClueRooms(plan, this.room, all, reserved))
+      : (mount(rooms.filter(({ encounter }) => !encounter).map(({ index }) => index)) ??
+        mount(all));
     if (!site) throw Error('Missing an accessible Lower Works room for the stencil plate');
     const rack = new THREE.Group();
     rack.name = 'stencil-plate-rack';

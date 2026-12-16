@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Stream } from '../core/rng.ts';
+import { conservatoryClueRooms, rankClueRooms } from '../floor/clue-routes.ts';
 import { alchemyRecipe, type Ingredient } from '../rules/alchemy.ts';
 import { INGREDIENT_ROOTS } from './alchemy-conservatory.ts';
 import { ClockInscription } from './clock-inscription.ts';
@@ -40,6 +41,7 @@ export class StrikingClock {
     props: readonly InteriorPlacement[] = [],
     preferredRoom?: number,
     near?: THREE.Vector3,
+    reserved: readonly number[] = [],
   ): StrikingClock | null {
     const rooms =
       preferredRoom === undefined
@@ -60,13 +62,21 @@ export class StrikingClock {
             near,
           )) ?? findPuzzleMount(world, rooms, props, 'striking-clock', 0.52, 1.15);
     if (!spot) return null;
+    const spread = world.plan.spreadClues === true;
+    const clueRooms = spread
+      ? rankClueRooms(world.plan, spot.room, conservatoryClueRooms(world.plan, rooms), reserved)
+      : rooms.filter((r) => r !== spot.room);
     const clue = findPuzzleMount(
       world,
-      rooms.filter((i) => i !== spot.room),
+      clueRooms,
       props,
       'striking-clock-clue',
       0.62,
       0.5,
+      undefined,
+      [],
+      undefined,
+      world.plan.spreadClues,
     );
     if (!clue) return null;
     const clock = new StrikingClock(world, spot.room, clue.room, art, seed, reducedMotion);

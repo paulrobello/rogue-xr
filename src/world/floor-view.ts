@@ -4,6 +4,7 @@ import {
   ARMORY_ALCOVE_VERSION,
   BORROWED_LIGHT_VERSION,
   BRASS_CACHE_VERSION,
+  CLUE_ROUTES_VERSION,
   chooseEncounter,
   DARK_CIRCUIT_VERSION,
   DISPATCH_ROOM_VERSION,
@@ -41,6 +42,7 @@ import type { EnemyActor, EnemyAsset } from '../enemies/enemy-asset.ts';
 import { type PatrolClips, PatrolVisual } from '../enemies/patrol-visual.ts';
 import { attachArmoryAlcove } from '../floor/armory-alcove.ts';
 import { attachBorrowedLight, withBorrowedLightParts } from '../floor/borrowed-light.ts';
+import { spreadFloorClues } from '../floor/clue-routes.ts';
 import { conservatoryPlan } from '../floor/conservatory.ts';
 import { attachDarkCircuit } from '../floor/dark-circuit.ts';
 import { attachDispatchRoom } from '../floor/dispatch-room.ts';
@@ -581,10 +583,12 @@ export function playableFloorPlan(
     const salonFloor = contentVersion >= SALON_VERSION ? floorNumber : undefined;
     const expanded = skipPassages ? parts : expand(parts, landing, preserve);
     if (!decorate) return expanded;
-    return (
+    const completed =
       attachQuietRooms(expanded, landing, preserve, salonFloor) ??
-      (expanded === parts ? null : attachQuietRooms(parts, landing, preserve, salonFloor))
-    );
+      (expanded === parts ? null : attachQuietRooms(parts, landing, preserve, salonFloor));
+    return completed && contentVersion >= CLUE_ROUTES_VERSION
+      ? spreadFloorClues(completed)
+      : completed;
   }
 
   const primary = completeDraft(base, fixedShowcase);
@@ -1084,6 +1088,9 @@ export function mountFloorView(
         art,
         environment,
         furnishings?.placements,
+        [floatElevator?.clueRoom, plan.valvehouse?.supplyRoom].filter(
+          (id): id is number => id !== undefined,
+        ),
       );
     },
     get springTension() {
@@ -1106,6 +1113,12 @@ export function mountFloorView(
           environment,
           furnishings?.placements ?? [],
           { onBeat, onRelease },
+          [
+            alchemy?.tabletRoom,
+            clockwork?.clueRoom,
+            formulaEvidence?.room,
+            plan.prismAnnex?.clueRoom,
+          ].filter((id): id is number => id !== undefined),
         );
     },
     dressDarkCircuit(runSeed, reducedMotion, environment) {
@@ -1292,6 +1305,7 @@ export function mountFloorView(
         furnishings?.placements,
         alchemy.cauldronRoom,
         alchemy.cauldron.getWorldPosition(new THREE.Vector3()),
+        [alchemy.tabletRoom, ...(plan.prismAnnex ? [plan.prismAnnex.clueRoom] : [])],
       );
       gallery = ConservatoryGallery.mount(
         world,
@@ -1300,6 +1314,8 @@ export function mountFloorView(
         reducedMotion,
         [0, 1, 2, 3, 4],
         furnishings?.placements,
+        alchemy.cauldronRoom,
+        [alchemy.tabletRoom, ...(clockwork ? [clockwork.clueRoom] : [])],
       );
       if (!clockwork || !gallery) throw Error('Missing a Conservatory wall bay');
       formulaEvidence = FormulaEvidence.mount(

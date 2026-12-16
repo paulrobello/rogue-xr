@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { conservatoryClueRooms, rankClueRooms } from '../floor/clue-routes.ts';
 import type { FloorWorld } from './floor-world.ts';
 import type { InteriorPlacement } from './interior-furnishings.ts';
 import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
@@ -23,16 +24,32 @@ export class ConservatoryGallery {
     reducedMotion = false,
     rooms: readonly number[] = [0, 1, 2, 3, 4],
     props: readonly InteriorPlacement[] = [],
+    cauldronRoom?: number,
+    reserved: readonly number[] = [],
   ): ConservatoryGallery | null {
     const gallery = new ConservatoryGallery(reducedMotion);
+    const spread = world.plan.spreadClues === true && cauldronRoom !== undefined;
+    const bays = spread ? conservatoryClueRooms(world.plan, rooms) : rooms;
     for (const [i, tex] of textures.slice(0, 2).entries()) {
+      const availableRooms = bays.filter(
+        (room) =>
+          !gallery.roomIds.includes(room) &&
+          (!spread || (room !== cauldronRoom && !reserved.includes(room))),
+      );
+      const candidateRooms = spread
+        ? rankClueRooms(world.plan, cauldronRoom, availableRooms, [...reserved, ...gallery.roomIds])
+        : availableRooms;
       const site = findPuzzleMount(
         world,
-        rooms.filter((room) => !gallery.roomIds.includes(room)),
+        candidateRooms,
         props,
         'wizard-portrait-' + i,
         0.59,
         0.72,
+        undefined,
+        [],
+        undefined,
+        spread,
       );
       if (!site) {
         gallery.dispose();

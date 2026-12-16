@@ -36,6 +36,13 @@ function mountingPoint(
     .filter((p) => p.room === room)
     .map((p) => new THREE.Box3().setFromObject(p.object).applyMatrix4(inverse));
   const surfaces = roomSurfaces(parent);
+  // A shallow inscription has no walk collider. Later fittings still need to clear its face.
+  if (world.plan.spreadClues) {
+    for (const surface of surfaces) {
+      if (surface.userData.labelText)
+        furnishingBounds.push(new THREE.Box3().setFromObject(surface).applyMatrix4(inverse));
+    }
+  }
   const probe = new THREE.Raycaster();
   const rayPoint = new THREE.Vector3();
   const walls = ['S', 'E', 'W', 'N'] as const;
@@ -128,6 +135,7 @@ export function findPuzzleMount(
   fullHeight?: number,
   localObstacles: readonly THREE.Box3[] = [],
   near?: THREE.Vector3,
+  orderedRooms = false,
 ): PuzzleMount | null {
   const stream = placementKey
     ? Stream.fromKey(`${world.plan.seed}:mount:${placementKey}`)
@@ -144,7 +152,7 @@ export function findPuzzleMount(
           room !== world.plan.darkCircuit?.switchboard &&
           room !== world.plan.darkCircuit?.recess)),
   );
-  for (const room of stream?.shuffle(offered) ?? offered) {
+  for (const room of stream && !orderedRooms ? stream.shuffle(offered) : offered) {
     const mount = mountingPoint(
       world,
       room,

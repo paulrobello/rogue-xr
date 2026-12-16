@@ -80,7 +80,8 @@ export const FURNISHED_ROOMS_VERSION = 41;
 export const CLOCKWORK_FAUNA_VERSION = 42;
 export const ROOST_VERSION = 43;
 export const SALON_VERSION = 44;
-export const ENCOUNTER_CONTENT_VERSION = SALON_VERSION;
+export const CLUE_ROUTES_VERSION = 45;
+export const ENCOUNTER_CONTENT_VERSION = CLUE_ROUTES_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',

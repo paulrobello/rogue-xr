@@ -73,13 +73,26 @@ const COVERAGE: readonly FloorSeed[] = [
   ['SWEEP00K', 3],
 ];
 
+// The reservoir instructions and stencil plate can now sit several doors from their stations.
+const CLUE_ROUTES: readonly FloorSeed[] = [
+  ['C1AE0011', 1],
+  ['C1AE0016', 1],
+  ['C1AE0028', 1],
+  ['C1AE0108', 1],
+  ['C1AE0112', 1],
+];
+
 const key = (row: ReliefRow): string => `${fixtureFamily(row.fixture)}|${row.kit}`;
 
 /** Every room template that seats a wall fixture; the guardian vault hosts none. */
 const TEMPLATES = ['corridor', 'gear-shaft', 'hall', 'study'];
 
 const seen = new Set<string>();
-const batches = [REGRESSIONS, ...[0, 1, 2].map((i) => COVERAGE.filter((_, j) => j % 3 === i))];
+const batches = [
+  REGRESSIONS,
+  ...[0, 1, 2].map((i) => COVERAGE.filter((_, j) => j % 3 === i)),
+  CLUE_ROUTES,
+];
 
 it.each(batches.map((batch, i) => [i, batch] as const))(
   'keeps every wall fixture in front of its room kit trim (batch %i)',

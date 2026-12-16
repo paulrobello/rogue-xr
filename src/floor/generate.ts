@@ -79,6 +79,7 @@ const GUARDED_CHEST_CHANCE = 0.45;
 const GUARDED_DOOR_CHANCE = 0.65;
 
 export interface FloorPlan {
+  spreadClues?: true;
   seed: string;
   rooms: readonly PlacedRoom[];
   connections: readonly FloorConnection[];

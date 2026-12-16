@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Stream } from '../core/rng.ts';
+import { rankClueRooms } from '../floor/clue-routes.ts';
 import { DECOR_TABLES } from '../floor/table-decor.ts';
 import { flightGoal, flightPose, flightScale } from '../flow/card-flight.ts';
 import {
@@ -198,6 +199,12 @@ export class AlchemyConservatory {
     this.quietHour = followup.quietHour;
     const decoy = ([0, 1, 2] as const).find((id) => !recipe.includes(id))!;
     this.cauldronRoom = shuffled[0];
+    if (world.plan.spreadClues) {
+      const [site] = rankClueRooms(world.plan, this.cauldronRoom, shuffled);
+      const slot = shuffled.indexOf(site);
+      // Trade bays with a specimen stand so all five displays retain separate walls.
+      if (slot > 1) [shuffled[1], shuffled[slot]] = [shuffled[slot], shuffled[1]];
+    }
     this.tabletRoom = shuffled[1];
     const lab = this.bay(this.cauldronRoom, 'brew-bench', 0.95, 1.55);
     this.cauldron = this.clone('AlchemyCauldron');

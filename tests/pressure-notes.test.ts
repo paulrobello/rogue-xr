@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import studyManifest from '../public/assets/rooms/study/study.manifest.json';
+import { CLUE_ROUTES_VERSION } from '../src/combat/encounter-choice.ts';
 import { GREYBOX_TEMPLATES, parseRoomTemplate } from '../src/content/rooms.ts';
 import { generateFloor } from '../src/floor/generate.ts';
 import { pressureTarget } from '../src/rules/pressure.ts';
+import { playableFloorPlan } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
 import { PressureNotes } from '../src/world/pressure-notes.ts';
 
@@ -18,6 +20,22 @@ describe('pressure notes', () => {
     expect(valuesNotes.every((p) => p.room !== world.plan.guardianRoom)).toBe(true);
     for (const [i, id] of ['A', 'B', 'C'].entries())
       expect(valuesNotes.find((n) => n.id === id)?.body).toContain(String(values[i]));
+    notes.dispose();
+    world.dispose();
+  });
+
+  it('spreads notes across non-adjacent rooms for the clue-routes content version', () => {
+    const plan = playableFloorPlan('SPIRE002', CLUE_ROUTES_VERSION, 1);
+    expect(plan.spreadClues).toBe(true);
+    const world = buildFloorWorld(plan);
+    const notes = new PressureNotes(world);
+    const rooms = notes.placements.filter((p) => p.id !== 'dispatch').map((p) => p.room);
+    expect(new Set(rooms).size).toBe(3);
+    for (const edge of plan.connections) {
+      if (edge.puzzleGate) continue;
+      const [a, b] = edge;
+      expect(rooms.includes(a.room) && rooms.includes(b.room)).toBe(false);
+    }
     notes.dispose();
     world.dispose();
   });

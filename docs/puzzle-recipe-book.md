@@ -2,6 +2,12 @@
 
 Build an encounter by choosing a clue, a place to find it, something to manipulate, and a visible consequence. A found object can be an answer, a lead to the answer, or a part the player needs to carry back. The rows below are ingredients for different rooms and floors. They do not all belong in Pressure Works.
 
+## Clue placement
+
+New runs from content version 45 measure the shortest walk after the floor’s loops and side passages are in place. Clues favor rooms three to five doorways from the mechanism. A smaller wing or a crowded wall can mean a shorter trip. The route skips puzzle gates, guardian rooms are excluded as destinations, and the three decorative rooms remain free of puzzle items. Runs started on earlier versions keep their previous placements.
+
+The service note, return slip, pipe receiver, keeper’s rubbing, reservoir instructions, stencil plate, spare gasket, prism order and drum score follow this placement rule. Pressure readings keep their chest, enemy-drop and loose-note sources where available. The Conservatory separates the recipe tablet, clock clue and marked portrait while keeping the working clock near the cauldron.
+
 ## Pressure Works
 
 On Floor 1, a loose maintenance dispatch directs the player toward one of the missing service slips. Three slips in different rooms record one reading apiece for circuits A, B, and C. A slip can lie on furniture or the floor, turn up inside a coffer, or fly out of the automaton carrying it as it breaks apart. A dropped slip settles on the floor before it can be picked up. Picking it up opens it for reading and files it in the run’s **Items** page. An opened chest or cleared room keeps its uncollected slip available on return.
