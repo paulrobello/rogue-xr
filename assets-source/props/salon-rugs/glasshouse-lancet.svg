@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1280" viewBox="-256 0 512 1280" stroke="#312323" stroke-width="8" stroke-linejoin="round">
+  <defs>
+    <g id="blade">
+      <path fill="#267552" d="M0 1100C-36 910 -187 988 -179 778Q-38 814 0 968Z"/>
+      <path fill="#60a757" d="M0 1100C-36 910 -187 988 -179 778Q-163 855 -72 922Q-2 987 0 1100Z"/>
+      <path fill="none" d="M-141 856L-100 811M-99 899L-70 840M-63 935L-134 921M-21 1005L-58 997"/>
+    </g>
+    <g id="leaf">
+      <path fill="#368454" d="M0 817Q-41 673 -172 653Q-122 783 0 817Z"/>
+      <path fill="#84ad56" d="M0 817Q-41 673 -172 653Q-87 732 0 817Z"/>
+      <path fill="none" d="M-77 740L-54 713M-116 706L-123 736"/>
+    </g>
+    <g id="bud">
+      <path fill="#c94038" d="M-156 591Q-192 542 -140 480Q-81 545 -128 609Z"/>
+      <path fill="#fa943f" d="M-140 480Q-140 548 -128 609Q-192 542 -140 480Z"/>
+      <path fill="#428452" d="M-69 692Q-125 665 -182 555L-130 585L-93 543Q-93 601 -69 692Z"/>
+      <path fill="#74a449" d="M-130 585L-93 543Q-93 601 -69 692Z"/>
+    </g>
+    <g id="petal">
+      <path fill="#a33246" d="M0 418Q-149 338 -115 140Q-28 192 0 331Z"/>
+      <path fill="#f36641" d="M0 418Q-149 338 -115 140Q-83 306 0 331Z"/>
+      <path fill="#fb8e45" d="M0 418Q-50 236 -187 281Q-161 399 0 418Z"/>
+      <path fill="#ffda6c" d="M0 418Q-152 386 -187 281Q-121 355 0 364Z"/>
+      <path fill="#c62f41" d="M0 418Q-132 353 -173 474Q-82 442 -43 498Z"/>
+      <path fill="#f7913e" d="M0 418Q-132 353 -173 474Q-79 401 -28 459Z"/>
+    </g>
+    <g id="root">
+      <path fill="#458449" d="M0 1183C-48 1052 -157 1143 -182 964Q-151 1020 -95 1023C-24 1029 -2 1092 0 1183Z"/>
+      <path fill="#6daa50" d="M0 1183Q-97 1013 -151 1089L-185 1196Q-79 1139 0 1183Z"/>
+      <path fill="#246d4d" d="M0 1183Q-67 1091 -185 1196Q-79 1139 0 1183Z"/>
+      <circle cx="-125" cy="1118" r="23" fill="#c84335"/>
+    </g>
+  </defs>
+  <path fill="#469445" d="M-19 1191L-12 390H12L19 1191Z"/>
+  <path fill="#589940" d="M0 918Q-97 693 -27 518Q-33 742 0 747Q33 742 27 518Q97 693 0 918Z"/>
+  <use xlink:href="#blade"/><use xlink:href="#blade" transform="scale(-1 1)"/>
+  <use xlink:href="#leaf"/><use xlink:href="#leaf" transform="scale(-1 1)"/>
+  <use xlink:href="#bud"/><use xlink:href="#bud" transform="scale(-1 1)"/>
+  <use xlink:href="#petal"/><use xlink:href="#petal" transform="scale(-1 1)"/>
+  <path fill="#e65139" d="M0 382C-52 269 -100 194 0 79C100 194 52 269 0 382Z"/>
+  <path fill="#ff9d36" d="M0 382Q-45 248 0 149Q45 248 0 382Z"/>
+  <path fill="#f67831" d="M0 602Q-97 504 0 382Q97 504 0 602Z"/>
+  <path fill="#ffe282" d="M0 432Q-31 492 0 556Q31 492 0 432Z"/>
+  <circle cy="391" r="44" fill="#ffcc56"/>
+  <circle cy="391" r="22" fill="#b73337"/>
+  <use xlink:href="#root"/><use xlink:href="#root" transform="scale(-1 1)"/>
+  <path fill="#377b46" d="M0 1216Q-103 1143 0 1017Q103 1143 0 1216Z"/>
+  <path fill="#db4936" d="M0 1198Q-57 1138 0 1079Q57 1138 0 1198Z"/>
+  <path fill="#ffd753" d="M0 1169L-13 1139L0 1107L13 1139Z"/>
+</svg>

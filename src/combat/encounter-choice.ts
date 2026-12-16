@@ -79,7 +79,8 @@ export const FURNISHED_ROOMS_VERSION = 41;
 /** Clockwork fauna encounters in fresh Upper Works and Conservatory floors. */
 export const CLOCKWORK_FAUNA_VERSION = 42;
 export const ROOST_VERSION = 43;
-export const ENCOUNTER_CONTENT_VERSION = ROOST_VERSION;
+export const SALON_VERSION = 44;
+export const ENCOUNTER_CONTENT_VERSION = SALON_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',

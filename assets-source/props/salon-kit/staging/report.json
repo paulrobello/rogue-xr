@@ -1,0 +1,213 @@
+{
+  "roots": {
+    "BotanicalBench": {
+      "vertices": 9757,
+      "triangles": 7056,
+      "primitives": 1,
+      "min": [
+        -0.7595,
+        0.0,
+        -0.3865
+      ],
+      "max": [
+        0.7595,
+        1.883317,
+        0.3865
+      ],
+      "size": [
+        1.519,
+        1.883317,
+        0.773
+      ]
+    },
+    "GlassGarden": {
+      "vertices": 22659,
+      "triangles": 17776,
+      "primitives": 1,
+      "min": [
+        -1.129,
+        0.0,
+        -0.5955
+      ],
+      "max": [
+        1.129,
+        2.77,
+        0.5955
+      ],
+      "size": [
+        2.258,
+        2.77,
+        1.191
+      ]
+    },
+    "GrandOrgan": {
+      "vertices": 23162,
+      "triangles": 15828,
+      "primitives": 1,
+      "min": [
+        -1.136,
+        0.0,
+        -0.61925
+      ],
+      "max": [
+        1.136,
+        2.784,
+        0.61925
+      ],
+      "size": [
+        2.272,
+        2.784,
+        1.2385
+      ]
+    },
+    "MeridianGlobe": {
+      "vertices": 19684,
+      "triangles": 16008,
+      "primitives": 1,
+      "min": [
+        -0.964,
+        0.0,
+        -0.686013
+      ],
+      "max": [
+        0.964,
+        2.783,
+        0.686013
+      ],
+      "size": [
+        1.928,
+        2.783,
+        1.372027
+      ]
+    },
+    "SalonHarp": {
+      "vertices": 7069,
+      "triangles": 5748,
+      "primitives": 1,
+      "min": [
+        -0.613,
+        0.0,
+        -0.299
+      ],
+      "max": [
+        0.613,
+        2.016,
+        0.299
+      ],
+      "size": [
+        1.226,
+        2.016,
+        0.598
+      ]
+    },
+    "SurveyScope": {
+      "vertices": 5244,
+      "triangles": 4160,
+      "primitives": 1,
+      "min": [
+        -0.641442,
+        0.0,
+        -0.38728
+      ],
+      "max": [
+        0.641442,
+        1.888108,
+        0.38728
+      ],
+      "size": [
+        1.282884,
+        1.888108,
+        0.774561
+      ]
+    }
+  },
+  "bytes": 7045428,
+  "triangles": 66576,
+  "vertices": 87575,
+  "materials": 1,
+  "atlasPixels": [
+    640,
+    800
+  ],
+  "rgba8TextureBytesWithMips": 10922512,
+  "blender": "5.2.2 LTS",
+  "authoringAgent": "salon_art",
+  "high": {
+    "MeridianGlobe": {
+      "triangles": 31512,
+      "vertices": 16126,
+      "size": [
+        1.928,
+        2.783,
+        1.372027
+      ]
+    },
+    "GrandOrgan": {
+      "triangles": 32772,
+      "vertices": 17186,
+      "size": [
+        2.272,
+        2.784,
+        1.2385
+      ]
+    },
+    "GlassGarden": {
+      "triangles": 34840,
+      "vertices": 18264,
+      "size": [
+        2.258,
+        2.77,
+        1.191
+      ]
+    },
+    "SurveyScope": {
+      "triangles": 8360,
+      "vertices": 4310,
+      "size": [
+        1.283836,
+        1.890304,
+        0.774561
+      ]
+    },
+    "SalonHarp": {
+      "triangles": 11540,
+      "vertices": 5956,
+      "size": [
+        1.226,
+        2.016,
+        0.598
+      ]
+    },
+    "BotanicalBench": {
+      "triangles": 14440,
+      "vertices": 7598,
+      "size": [
+        1.519,
+        1.883317,
+        0.773
+      ]
+    }
+  },
+  "supportToleranceMetres": 0.0001,
+  "source": "Original Blender geometry and procedural PBR atlas with per-vertex cavity shading",
+  "reference": "assets-source/style/locked/L-study.png",
+  "front": "glTF +Z",
+  "up": "glTF +Y",
+  "ownerApproval": "pending",
+  "sha256": {
+    "scripts/assets/build-salon-kit.py": "5595302a775d6cd414fef748517b376855b9f0d69d5ec90a0becbdbd76d113ce",
+    "scripts/assets/build-roadmap-kit.py": "a16082b5539e7d7c1353c061e28e83dc1d548c98f72150e7b52b318401b69eee",
+    "scripts/assets/roadmap_finish.py": "b02cb216fd965d8a4c910220688d2200a03cfd1672400f4bd6aee7aa5c05c663",
+    "scripts/assets/finish_surfaces.py": "04e2ca5b9de03a339e60998e8d568b07d7ff31dce540ce4abc5aa16e91221ab8",
+    "assets-source/props/salon-kit/staging/salon-kit.glb": "0e91beea102c9d3c802d5f605c93fdd73ee2d108b86b7cf1c036b2ba21bf5679",
+    "assets-source/props/salon-kit/staging/salon-kit.albedo.png": "732446b3cc111483b91b90b3f963d4436eafdd0d941ed4b9259beb70622833f2",
+    "assets-source/props/salon-kit/staging/salon-kit.normal.png": "f4d93efad0ab15df0b92370ab41de6bffd548d380664c1949c1b533d49a0fbdf",
+    "assets-source/props/salon-kit/staging/salon-kit.orm.png": "7a3c8e4cf46abac32411cb57239e1d6b11451dff30958c9576889fffc3e802cb",
+    "assets-source/props/salon-kit/staging/salon-kit.emissive.png": "5da2c41b10cca1e93a8a2304fcdc7a286df7418a04eab532a267ce0b1be25e63",
+    "assets-source/props/salon-kit/staging/salon-kit.high.blend": "6ecad8f0c4f98b204d76f681acd9d0a96175bbd202ec228473b62a2d6ddad8e4",
+    "assets-source/props/salon-kit/staging/salon-kit.low.blend": "23d0177cd70fe787dd2098c85e668eab9db40f81834f0386e02019135fbe0d90",
+    "assets-source/props/salon-kit/staging/review-high.jpg": "af5bbf34b01a684c6bc9c80487a65529802e4a4f921f916bf4aa8b526e431c8a",
+    "assets-source/props/salon-kit/staging/review-reimport.jpg": "29638cb163660354e3e6cdef1acb3fd738501d5f47e6a79d1df6ca9603a75afa",
+    "assets-source/props/salon-kit/staging/review-rear.jpg": "de45810d8f84343c6f7ce6dc1a4d72168d1652f3ff0012166c8e3d9fa12b04eb"
+  }
+}

@@ -1041,6 +1041,7 @@ function loadPaintingTexture(url: string): Promise<THREE.Texture> {
   return pending;
 }
 
+let salonKit: Promise<THREE.Group> | undefined;
 let interiors:
   | Promise<[Awaited<ReturnType<typeof loadInteriorFurnishings>>, THREE.Texture[]]>
   | undefined;
@@ -1117,7 +1118,16 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       Promise.all(INTERIOR_PAINTINGS.map(loadPaintingTexture)),
     ]);
   }
-  const [rooms, door, coffers, decor, furnishings, styles, stairs, chimeArt, stone] =
+  const salon = target.world.plan.rooms.find((room) => room.salon)?.salon;
+  if (salon) {
+    salonKit ??= new GLTFLoader()
+      .loadAsync('/assets/props/salon-kit/salon-kit.glb')
+      .then(({ scene }) => {
+        reflect(scene, 0.52);
+        return scene;
+      });
+  }
+  const [rooms, door, coffers, decor, furnishings, styles, stairs, chimeArt, stone, salonArt] =
     await Promise.all([
       roomAssets,
       sealedDoorMaterial,
@@ -1151,6 +1161,18 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       target.stoneRooms.size || target.contentVersion >= THEMED_FURNISHINGS_VERSION
         ? dungeonKit()
         : undefined,
+      salon && salonKit
+        ? Promise.all([
+            salonKit,
+            loadPaintingTexture(`/assets/props/salon-kit/${salon.theme}-rug.webp`),
+            loadPaintingTexture(`/assets/props/salon-kit/${salon.theme}-lancet.webp`),
+          ])
+            .then(([kit, rug, lancet]) => ({ kit, rug, lancet }))
+            .catch((error: unknown) => {
+              console.warn('Salon art unavailable, keeping standard room furnishings', error);
+              return undefined;
+            })
+        : undefined,
       fitTable(target),
       ...dressed,
     ]);
@@ -1165,7 +1187,13 @@ const dressFloor = async (target: FloorView): Promise<void> => {
       target.dressStairs(stair);
     }
     dressHeroRooms(target, rooms, decor, styles, closedHall, stone);
-    if (furnishings) target.setFurnishings(furnishings[0], furnishings[1], hitFx.reducedMotion);
+    if (furnishings)
+      target.setFurnishings(
+        furnishings[0],
+        furnishings[1],
+        hitFx.reducedMotion,
+        salonArt ? { ...salonArt, planter: stone?.StonePlanter, environment: heroEnv } : undefined,
+      );
     if (chimeArt) {
       target.dressChimes(chimeArt);
       target.chimes?.sync(flow.run?.bellChimes);

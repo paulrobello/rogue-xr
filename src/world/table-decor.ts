@@ -608,7 +608,7 @@ export function dressTableDecor(
   let added = 0;
   ids.forEach((id, room) => {
     const group = world.roomGroups[room];
-    if (!group || !dressed.has(id)) return;
+    if (!group || !dressed.has(id) || world.plan.rooms[room].salon) return;
     const mesh = decor.build(placements.filter((p) => p.room === room));
     if (!mesh) return;
     group.add(mesh);

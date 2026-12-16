@@ -40,6 +40,7 @@ export function roomStyleFor(
   room: number,
   floorNumber: 1 | 2 | 3 = 1,
 ): RoomStyle | null {
+  if (plan.rooms[room]?.salon) return 'timber';
   if (plan.pressureWing?.pumpRoom === room) return 'boiler';
   const templateId = plan.rooms[room]?.templateId;
   if (floorNumber === 3 && templateId === 'hall') return 'timber';

@@ -14,6 +14,13 @@ import { stairFootprint } from './stair-footprint.ts';
 export type EncounterTier = 'regular' | 'elite' | 'guardian';
 export type LootKind = 'cogs' | 'card';
 
+export const SALON_NAMES = {
+  music: 'Music Salon',
+  observatory: 'Meridian Observatory',
+  glasshouse: 'Glasshouse',
+} as const;
+export type SalonTheme = keyof typeof SALON_NAMES;
+
 export interface PlacedRoom {
   index: number;
   templateId: string;
@@ -23,6 +30,7 @@ export interface PlacedRoom {
   role: RoomKind;
   /** Encounter-free room reserved for deterministic decoration only. */
   decorOnly?: true;
+  salon?: { theme: SalonTheme; entrance: Facing };
   /** Wing number from the entry, or -1 for the entry itself. */
   wing: number;
   /** Doors crossed from the entry. */

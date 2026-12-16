@@ -210,6 +210,14 @@ export function lightRoomStyle(
         lamps.push({ x: centre.x, y: centre.y, z: centre.z, power: 1.8 });
       }
     }
+    if (room.userData.salon) {
+      const wide =
+        p.root === 'GlassGarden' || p.root === 'GrandOrgan' || p.root === 'MeridianGlobe';
+      const radius = wide ? 1.05 : 0.54;
+      footprint(shadows, x, z, p.yaw, 0, 0, radius, radius * 0.72, 0.74);
+      if (wide) lamps.push({ x, y: 2.25, z, power: 1.72 });
+      continue;
+    }
     if (p.root !== 'DiningChair' && p.root !== 'DiningTable') continue;
     const table = p.root === 'DiningTable';
     footprint(
@@ -239,7 +247,12 @@ export function lightRoomStyle(
   }
   const edge: number = room.userData.finishEdge ?? 4;
   const timber = room.userData.roomStyle === 'timber';
-  if (timber) lightDiningSet(room, placements);
+  if (timber && !room.userData.salon) lightDiningSet(room, placements);
+  const glass =
+    room.userData.salon &&
+    placements.find((p) => p.room === room.userData.room && p.root === 'Candelabrum');
+  const sin = glass ? Math.sin(glass.yaw) : 0;
+  const cos = glass ? Math.cos(glass.yaw) : 0;
   const pixels = new Uint8Array(TILE * TILE * FACES * 4);
   for (let face = 0; face < FACES; face++) {
     for (let j = 0; j < TILE; j++)
@@ -272,6 +285,17 @@ export function lightRoomStyle(
         pixels[k] = Math.min(255, 128 * ao * (base + glow + daylight));
         pixels[k + 1] = Math.min(255, 128 * ao * (base + glow * 0.63 + daylight * 0.94));
         pixels[k + 2] = Math.min(255, 128 * ao * (base + glow * 0.36 + daylight * 0.79));
+        if (glass && face === 4) {
+          // Oblique pools of jewel light beneath the two arched panes.
+          const depth = z * cos + x * sin + edge;
+          const across = Math.abs(x * cos - z * sin + 0.17 * depth) - 1.88;
+          const pool = Math.exp(-5 * across * across - 1.25 * (depth - 1.87) ** 2);
+          const band = 0.74 + 0.26 * Math.cos(9 * depth + 3 * across);
+          const jewel =
+            room.userData.salon === 'music' ? 0 : room.userData.salon === 'glasshouse' ? 1 : 2;
+          pixels[k + jewel] = Math.min(255, pixels[k + jewel] + 155 * pool * band * ao);
+          pixels[k] = Math.min(255, pixels[k] + 48 * pool * (1 - band) * ao);
+        }
         pixels[k + 3] = 255;
       }
   }
@@ -305,7 +329,7 @@ export function lightRoomStyle(
     const existing = materials.get(source);
     if (existing) return existing;
     const diffuse =
-      lightmapOnly &&
+      (lightmapOnly || room.userData.salon) &&
       !conservatoryDoor &&
       !source.transparent &&
       (source.name === 'TimberFinish' || (stoneShell && source.metalness === 0));
@@ -329,6 +353,7 @@ export function lightRoomStyle(
     m.lightMap = texture;
     if (m instanceof THREE.MeshStandardMaterial) m.envMapIntensity *= timber ? 0.6 : 0.45;
     m.lightMapIntensity = 1.5 * Math.PI;
+    if (room.userData.salon) m.color.multiplyScalar(0.53);
     if (horizontalTile && source.name === 'Stone warm mortar') m.color.multiplyScalar(0.67);
     const detail = stoneShell && !horizontalTile && stoneWallDetail(mesh.geometry);
     const bake = m.onBeforeCompile;

@@ -3,6 +3,7 @@ import {
   type FloorPlan,
   guardedConnection,
   type PuzzleGate,
+  SALON_NAMES,
   type WorldRoom,
 } from '../floor/generate.ts';
 import type { StairEntry } from '../floor/stairs.ts';
@@ -246,6 +247,7 @@ export function chartFloor(
       : [];
   });
   const here = player && worldRooms[player.room];
+  const salon = player && plan.rooms[player.room]?.salon;
   const exploredStair = stair && reached.has(stair.room) ? stair : undefined;
   return {
     floor,
@@ -261,7 +263,10 @@ export function chartFloor(
       },
     }),
     ...(here && {
-      player: { ...player, label: here.template.id.replaceAll('-', ' ') },
+      player: {
+        ...player,
+        label: salon ? SALON_NAMES[salon.theme] : here.template.id.replaceAll('-', ' '),
+      },
     }),
   };
 }

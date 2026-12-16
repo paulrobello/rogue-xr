@@ -21,6 +21,7 @@ import {
   QUIET_ROUTES_VERSION,
   RELIQUARY_VERSION,
   RETURN_PASSAGES_VERSION,
+  SALON_VERSION,
   SHADOW_STENCIL_VERSION,
   SPEAKING_PIPES_VERSION,
   SPRING_TENSION_VERSION,
@@ -146,6 +147,7 @@ import {
   type RoomStyleKit,
   roomStyleFor,
 } from './room-styles.ts';
+import type { SalonArt } from './salon.ts';
 import { ServicePanels } from './service-panels.ts';
 import { ShadowStencil } from './shadow-stencil.ts';
 import { SpeakingPipes } from './speaking-pipes.ts';
@@ -352,6 +354,7 @@ export interface FloorView {
     asset: InteriorFurnishingsAsset,
     paintings: readonly THREE.Texture[],
     reducedMotion: boolean,
+    salon?: SalonArt,
   ): void;
   setCandleMaterials(
     materials: readonly THREE.MeshStandardMaterial[],
@@ -575,11 +578,12 @@ export function playableFloorPlan(
       );
     };
     const parts = floorNumber === 3 ? withBorrowedLightParts(draft, decorate) : draft;
+    const salonFloor = contentVersion >= SALON_VERSION ? floorNumber : undefined;
     const expanded = skipPassages ? parts : expand(parts, landing, preserve);
     if (!decorate) return expanded;
     return (
-      attachQuietRooms(expanded, landing, preserve) ??
-      (expanded === parts ? null : attachQuietRooms(parts, landing, preserve))
+      attachQuietRooms(expanded, landing, preserve, salonFloor) ??
+      (expanded === parts ? null : attachQuietRooms(parts, landing, preserve, salonFloor))
     );
   }
 
@@ -1409,7 +1413,7 @@ export function mountFloorView(
       themedFurnishingsDressed = true;
       const styled = new Map(styledRooms.map((room) => [room.userData.room, room]));
       for (const [index, parent] of world.roomGroups.entries()) {
-        if (stoneRooms.has(index) || cacheBay?.room === index) continue;
+        if (stoneRooms.has(index) || cacheBay?.room === index || plan.rooms[index].salon) continue;
         stoneFixtureReleases.push(
           ...furnishThemedRoom(
             world,
@@ -1445,9 +1449,10 @@ export function mountFloorView(
     get furnishings() {
       return furnishings;
     },
-    setFurnishings(asset, paintings, reducedMotion) {
+    setFurnishings(asset, paintings, reducedMotion, salon) {
       if (!furnishings) {
         furnishings = new InteriorFurnishings(world, asset, {
+          salon,
           paintings,
           seededClues: contentVersion >= RETURN_PASSAGES_VERSION,
           explorationOnly: !pressure && floorNumber !== 2,
@@ -1601,12 +1606,15 @@ export function mountFloorView(
           } else if (style && roomStyleKit)
             applyRoomStyle(styled, style, roomStyleKit, doors, edge);
           const keepDesk =
+            !room.salon &&
             stoneRooms.get(index) !== 'dungeon' &&
             (style === 'timber' || (templateId === 'study' && room.loot.length > 0));
-          if (templateId === 'hall') copyHallBenches(model, styled);
+          const keepBenches = templateId === 'hall' && !room.salon;
+          if (keepBenches) copyHallBenches(model, styled);
           else if (keepDesk) copyStudyDesk(model, styled);
-          world.removeRoomFixtureColliders(index, templateId === 'hall' || keepDesk);
-          styled.userData.conservatory = floorNumber === 3 && !stone;
+          world.removeRoomFixtureColliders(index, keepBenches || keepDesk);
+          styled.userData.salon = room.salon?.theme;
+          styled.userData.conservatory = floorNumber === 3 && !stone && !room.salon;
           styledRooms.push(styled);
           world.dressRoom(index, styled);
           dressed++;

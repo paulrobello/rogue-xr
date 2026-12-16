@@ -221,6 +221,7 @@ export function attachQuietRooms(
   base: FloorPlan,
   landing: StairEntry | null,
   preservesLayout: LayoutCheck,
+  salonFloor?: 1 | 2 | 3,
 ): FloorPlan | null {
   const stream = Stream.fromKey(`${base.seed}:quiet-decoration-rooms`);
   const templates = stream.shuffle(['hall', 'study'] as const);
@@ -288,6 +289,22 @@ export function attachQuietRooms(
     };
     plan = markQuiet(plan, decorated);
     decorationRooms.push(room);
+  }
+  if (salonFloor) {
+    // The last addition always has just one entrance. A previous addition can become a through-route.
+    const ends = decorationRooms.filter(
+      (index) => plan.connections.filter((edge) => edge.some((d) => d.room === index)).length === 1,
+    );
+    const index = Stream.fromKey(`${base.seed}:salon-site`).pick(ends);
+    const room = plan.rooms[index];
+    const entry = plan.connections.find((edge) => edge[1].room === index)?.[1];
+    const entrance = templateById(room.templateId).doors.find((d) => d.id === entry?.door)?.facing;
+    if (!entrance) throw Error('Missing salon entrance');
+    const theme = ({ 1: 'music', 2: 'observatory', 3: 'glasshouse' } as const)[salonFloor];
+    plan = {
+      ...plan,
+      rooms: plan.rooms.map((r) => (r === room ? { ...r, salon: { theme, entrance } } : r)),
+    };
   }
   return { ...plan, decorationRooms };
 }

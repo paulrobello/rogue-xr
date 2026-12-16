@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="768" viewBox="-512 -384 1024 768" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="forest"><stop stop-color="#48543b"/><stop offset="1" stop-color="#24332a"/></radialGradient>
+    <g id="leaf">
+      <path fill="#788554" stroke="#1f3028" stroke-width="5" d="M0 0C-75 -38 -3 -82 -22 -126C17 -100 57 -45 0 0Z"/>
+      <path fill="#475e40" d="M0 -6Q15 -39 -14 -113C13 -91 49 -42 0 -6Z"/>
+      <path fill="none" stroke="#cdaa68" stroke-width="3.5" d="M-1 2Q10 -61 -16 -112M0 -28L-21 -57M0 -47L14 -73M-4 -66L-20 -80"/>
+    </g>
+    <g id="petal">
+      <path fill="#a4543c" stroke="#351f20" stroke-width="5" d="M0 1C-54 -35 -60 -91 -22 -122L0 -144L22 -122C60 -91 54 -35 0 1Z"/>
+      <path fill="#dd9455" d="M0 -18C-5 -59 -54 -83 0 -131C54 -83 5 -59 0 -18Z"/>
+      <path fill="#913e32" d="M0 -22L-13 -78L0 -108L13 -78Z"/>
+      <path fill="#f6c879" d="M0 -76L-6 -46L0 -21L6 -46Z"/>
+    </g>
+    <g id="lobes">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(45)"/>
+    </g>
+    <g id="corolla">
+      <use xlink:href="#lobes"/><use xlink:href="#lobes" transform="rotate(90)"/>
+      <use xlink:href="#lobes" transform="rotate(180)"/><use xlink:href="#lobes" transform="rotate(270)"/>
+      <circle r="34" fill="#532c22" stroke="#d3a154" stroke-width="6"/>
+      <path fill="#f1bf6b" d="M0 -27L6 -12L19 -19L12 -6L27 0L12 6L19 19L6 12L0 27L-6 12L-19 19L-12 6L-27 0L-12 -6L-19 -19L-6 -12Z"/>
+      <circle r="7" fill="#8a432f"/>
+    </g>
+    <g id="spray">
+      <path fill="none" stroke="#bea05b" stroke-width="6" d="M0 -190C-148 -330 -263 -139 -335 -206C-372 -248 -312 -279 -291 -249C-267 -221 -307 -212 -308 -231M-341 -215C-350 -96 -188 -122 -191 8"/>
+      <use xlink:href="#leaf" transform="translate(-71 -231) rotate(-77) scale(.86)"/>
+      <use xlink:href="#leaf" transform="translate(-177 -231) rotate(-113) scale(.77)"/>
+      <use xlink:href="#leaf" transform="translate(-212 -221) rotate(-49) scale(.69)"/>
+      <use xlink:href="#leaf" transform="translate(-334 -175) rotate(-139) scale(.97)"/>
+      <use xlink:href="#leaf" transform="translate(-340 -199) rotate(-107) scale(.7)"/>
+      <use xlink:href="#leaf" transform="translate(-272 -125) rotate(122) scale(.76)"/>
+      <use xlink:href="#leaf" transform="translate(-244 -113) rotate(165) scale(.68)"/>
+      <use xlink:href="#corolla" transform="translate(-362 -232) scale(.39)"/>
+      <use xlink:href="#corolla" transform="translate(-171 -232) rotate(22.5) scale(.34)"/>
+      <g fill="#b85337" stroke="#d79c54" stroke-width="3">
+        <circle cx="-240" cy="-253" r="10"/><circle cx="-262" cy="-263" r="8"/><circle cx="-233" cy="-274" r="6"/>
+      </g>
+    </g>
+    <g id="wings">
+      <path fill="#c08d44" stroke="#2f2821" stroke-width="5" d="M0 16C-27 66 -90 11 -62 -48Q-110 -143 -36 -94Q-10 -75 0 -24Z"/>
+      <path fill="#923935" d="M-3 -2C-41 -10 -74 -59 -68 -92Q-28 -87 -3 -2Z"/>
+      <path fill="#efc97d" d="M-6 1Q-57 -7 -63 -55Q-37 -22 -6 1Z"/>
+      <path fill="#444e38" d="M-9 15Q-48 43 -59 -23Q-38 1 -9 15Z"/>
+      <circle cx="-46" cy="-64" r="11" stroke="#d7a857" stroke-width="4" fill="#392627"/>
+      <path fill="none" stroke="#d5aa60" stroke-width="3" d="M0 -33Q-7 -68 -21 -64"/>
+    </g>
+    <g id="moth">
+      <use xlink:href="#wings"/><use xlink:href="#wings" transform="scale(-1 1)"/>
+      <path fill="#e0b968" stroke="#3b2923" stroke-width="4" d="M0 -47Q-20 -32 0 42Q20 -32 0 -47"/>
+    </g>
+    <g id="rosette">
+      <use xlink:href="#leaf" transform="rotate(-22.5) translate(0 -59) scale(1.25)"/>
+      <use xlink:href="#leaf" transform="rotate(22.5) translate(0 -59) scale(1.25)"/>
+      <use xlink:href="#petal" transform="translate(0 -68) scale(.7 .93)"/>
+    </g>
+  </defs>
+  <rect x="-512" y="-384" width="1024" height="768" fill="url(#forest)"/>
+  <path fill="none" stroke="#5a663c" stroke-width="10" d="M0 -277L276 0L0 277L-276 0Z"/>
+  <path fill="none" stroke="#b4914c" stroke-width="4" d="M0 -266L265 0L0 266L-265 0Z"/>
+  <use xlink:href="#spray"/><use xlink:href="#spray" transform="scale(-1 1)"/>
+  <use xlink:href="#spray" transform="scale(1 -1)"/><use xlink:href="#spray" transform="scale(-1 -1)"/>
+  <use xlink:href="#moth" transform="translate(-323 0) rotate(90) scale(.87)"/>
+  <use xlink:href="#moth" transform="translate(323 0) rotate(-90) scale(.87)"/>
+  <circle r="182" fill="#293d2e" stroke="#bb9552" stroke-width="5"/>
+  <circle r="165" fill="none" stroke="#889258" stroke-width="9" stroke-dasharray="5 11.2"/>
+  <use xlink:href="#rosette"/><use xlink:href="#rosette" transform="rotate(90)"/>
+  <use xlink:href="#rosette" transform="rotate(180)"/><use xlink:href="#rosette" transform="rotate(270)"/>
+  <use xlink:href="#corolla" transform="rotate(22.5) scale(1.02)"/>
+  <use xlink:href="#corolla" transform="scale(.56)"/>
+</svg>

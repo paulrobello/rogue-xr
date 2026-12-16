@@ -1,0 +1,68 @@
+{
+  "generator": "scripts/assets/build-salon-rugs.py",
+  "generatorSha256": "f2c69ed9656a330fa51221a70db1d2039e48584ecf536afad9eab904169abd6c",
+  "origin": "Original vector drawings and procedural surfaces for Clockwork Spire. No third-party art or paid generation.",
+  "colorSpace": "sRGB",
+  "assets": [
+    {
+      "path": "public/assets/props/salon-kit/observatory-rug.webp",
+      "source": "assets-source/props/salon-rugs/observatory.svg",
+      "sourceSha256": "9b9de69e1b2fe6468d235fbc04902374b874eb1550b45a5e8e7a38e944ba9e77",
+      "sha256": "6284a90731d6ccb5bc3b8588d8bdf728b989df24fdb39f642b86839109631783",
+      "bytes": 321106,
+      "width": 1024,
+      "height": 768,
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/props/salon-kit/observatory-lancet.webp",
+      "source": "assets-source/props/salon-rugs/observatory-lancet.svg",
+      "sourceSha256": "aa1c874d41ae03e6b93df5c9fcb9973fa8cb23ce8e9f83b36109280aaa6ceb7f",
+      "sha256": "211317be681bd7479f5c8eeebefa275a461cd2631b418e24ef05a53e5e47afea",
+      "bytes": 155020,
+      "width": 512,
+      "height": 1280,
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/props/salon-kit/music-rug.webp",
+      "source": "assets-source/props/salon-rugs/music.svg",
+      "sourceSha256": "c2e64e939a3fa99cc31daeadc9aa06cbc420af2458359c5a3c79cc76c2488989",
+      "sha256": "b485a72bb556875319306f103b4909189565aba1fa8c693251556687ef4b7aac",
+      "bytes": 314158,
+      "width": 1024,
+      "height": 768,
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/props/salon-kit/music-lancet.webp",
+      "source": "assets-source/props/salon-rugs/music-lancet.svg",
+      "sourceSha256": "96d9b5bfcf34db663ed4dbc4c153466087748da9cb5b6fe989bd817ad97ed24f",
+      "sha256": "5128b4c788eaed524a8978ddbc964fa0e6ba1943a734161d71b3ef759ae5bdbc",
+      "bytes": 152816,
+      "width": 512,
+      "height": 1280,
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/props/salon-kit/glasshouse-rug.webp",
+      "source": "assets-source/props/salon-rugs/glasshouse.svg",
+      "sourceSha256": "45a5a494a8c861117c3de271572b5316eafbb9f58028bbc0e4f23efe7850e660",
+      "sha256": "c8075410fd924006dac7fe9bfd0c7846d4170ba3b37862fc6aed56da31af0337",
+      "bytes": 327596,
+      "width": 1024,
+      "height": 768,
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/props/salon-kit/glasshouse-lancet.webp",
+      "source": "assets-source/props/salon-rugs/glasshouse-lancet.svg",
+      "sourceSha256": "06cddec1adca2ce012ffd9fe03f18a9e4f6120b81f79b13fb2185702a0a94fce",
+      "sha256": "b82e2ff5f022ea516f1589dcf383b3d05b53f064a6fdfca5fc19045103f49150",
+      "bytes": 149236,
+      "width": 512,
+      "height": 1280,
+      "mode": "RGB"
+    }
+  ]
+}

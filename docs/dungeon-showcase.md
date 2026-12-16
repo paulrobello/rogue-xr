@@ -17,6 +17,18 @@ This is a playable combat and puzzle route. Room numbers are visible from the ra
 
 Mortar Scarab, Lantern Bailiff and Trellis Keeper use their authored combat models. The route shows the waking armory variant. To compare the static parade display, choose the existing **Armory parade display · ARM0R003** preset.
 
+## Three furnished side rooms
+
+Start a fresh `DNGS80EC` run on content version 44 or newer. The map names each room when you enter it. These are quiet rooms for exploring, with no switches or hidden rewards. An older save keeps its previous layout.
+
+| Floor and room | Seated view | Details to inspect |
+| --- | --- | --- |
+| Lower Works 17 | [Music Salon](verification/salon-music.jpg) | Face the organ and look left for the harp and right for the echo pipes. A lyre is woven into the carpet. |
+| Upper Works 19 | [Meridian Observatory](verification/salon-observatory.jpg) | Look through the armillary rings at the brass dial behind them, then follow the ceiling rings to the telescope. |
+| Conservatory 20 | [Glasshouse](verification/salon-glasshouse.jpg) | Look under the three ribs for the floral cabinet, the botanist’s bench and the group of potted plants. |
+
+The room generator picks a single-entrance room on each floor without moving any doors. [Display sources and Blender comparisons](../assets-source/props/salon-kit/README.md) and [textile and stained glass artwork](../assets-source/props/salon-rugs/review.jpg) are available for review.
+
 ## December 12 Quest follow-up
 
 The [enemy comparisons](verification/quest-1212-actors.jpg) and [fixture comparisons](verification/quest-1212-fixtures.jpg) pair the original Quest reports on the left with revised three.js game views on the right. The revised views are desktop captures. Physical headset review is pending.

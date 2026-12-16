@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1280" viewBox="-256 0 512 1280" stroke="#371d23" stroke-width="8" stroke-linejoin="round">
+  <defs>
+    <g id="fan">
+      <path fill="#bb3743" d="M0 74Q-124 111 -100 264L0 341L100 264Q124 111 0 74Z"/>
+      <path fill="#f68b3c" d="M0 74Q-72 151 0 301Q72 151 0 74Z"/>
+      <path fill="#ffe28b" d="M0 136L-17 217L0 292L17 217Z"/>
+      <path id="sail" fill="#e05644" d="M-186 252Q-168 173 -101 180Q-105 299 0 314Q-165 368 -186 252Z"/>
+      <use xlink:href="#sail" transform="scale(-1 1)"/>
+      <path fill="#ffca68" d="M-166 221L-116 245L-74 309L-147 290Z M166 221L116 245L74 309L147 290Z"/>
+      <path fill="#a32d42" d="M-186 252Q-165 368 0 314Q-102 318 -147 407Z M186 252Q165 368 0 314Q102 318 147 407Z"/>
+    </g>
+    <g id="wing">
+      <path fill="#bc3440" d="M-186 395L-121 344L-62 422L-102 568L-186 490Z"/>
+      <path fill="#ee7345" d="M-186 395L-120 418L-102 568L-186 490Z"/>
+      <path fill="#9d2d44" d="M-186 490L-82 563L-97 733L-186 642Z"/>
+      <path fill="#ffe19b" d="M-186 521L-134 609L-186 642Z"/>
+    </g>
+    <path id="spine" d="M-33 356C-80 451 40 788 35 917C33 997 -44 1022 -68 965" fill="none"/>
+    <path id="loop" d="M-43 753C-103 676 22 600 80 676C146 762 50 867 -46 821C-163 763 -146 639 -56 555C-10 511 142 381 14 285C-10 302 -27 329 -34 363" fill="none"/>
+    <clipPath id="staff">
+      <path d="M-155 549L-176 640L-155 731L0 836L155 731L176 640L155 549L0 440Z"/>
+    </clipPath>
+    <path id="bar" d="M-182 532Q-96 594 -1 553T182 574" fill="none" stroke-width="6"/>
+  </defs>
+  <use xlink:href="#fan"/>
+  <use xlink:href="#fan" transform="translate(0 1280) scale(1 -1)"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+  <use xlink:href="#wing" transform="translate(0 1280) scale(1 -1)"/>
+  <use xlink:href="#wing" transform="translate(0 1280) scale(-1 -1)"/>
+  <path fill="#ffd276" d="M0 272Q-160 371 -155 549L-176 640L-155 731Q-160 909 0 1008Q160 909 155 731L176 640L155 549Q160 371 0 272Z"/>
+  <path fill="#fdac53" d="M-155 549L-176 640L-155 731L0 836L155 731L176 640L155 549L0 440Z"/>
+  <path fill="#ffe298" d="M0 362L-132 540L0 867L132 540Z"/>
+  <g clip-path="url(#staff)" stroke="#582e29">
+    <use xlink:href="#bar"/><use xlink:href="#bar" y="40"/><use xlink:href="#bar" y="80"/>
+    <use xlink:href="#bar" y="120"/><use xlink:href="#bar" y="160"/>
+  </g>
+  <g stroke-linecap="round">
+    <use xlink:href="#spine" stroke-width="40"/><use xlink:href="#spine" stroke-width="24" stroke="#bd2f3d"/>
+    <use xlink:href="#loop" stroke-width="59"/><use xlink:href="#loop" stroke-width="43" stroke="#a62c46"/>
+    <use xlink:href="#loop" stroke-width="21" stroke="#e64540" stroke-dasharray="74 10"/>
+  </g>
+  <path fill="none" d="M-140 631L-90 650M-48 517L-10 558M18 434L69 455M80 718L125 722M-7 807L-14 852M-25 682L-54 644M17 906L53 899"/>
+  <circle cx="-69" cy="953" r="37" fill="#ad2c42"/>
+  <circle cx="-69" cy="953" r="15" fill="#ffbd53"/>
+  <circle cx="-43" cy="753" r="27" fill="#bd3542"/>
+</svg>

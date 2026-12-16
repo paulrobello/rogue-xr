@@ -387,6 +387,130 @@ def check_stone_dungeon(errors: list[str]) -> None:
         errors.append(f"Stone dungeon kit is invalid: {exc}")
 
 
+def check_salon_kit(errors: list[str]) -> None:
+    stage = "assets-source/props/salon-kit/staging"
+    runtime = ROOT / "public/assets/props/salon-kit/salon-kit.glb"
+    pairs = (("MeridianGlobe", "SurveyScope"), ("GrandOrgan", "SalonHarp"), ("GlassGarden", "BotanicalBench"))
+    try:
+        report = json.loads((ROOT / stage / "report.json").read_text(encoding="utf-8"))
+        hashes = report["sha256"]
+        files = [
+            *(f"scripts/assets/{name}.py" for name in ("build-salon-kit", "build-roadmap-kit", "roadmap_finish", "finish_surfaces")),
+            *(f"{stage}/salon-kit.{tier}.blend" for tier in ("high", "low")),
+            *(f"{stage}/review-{view}.jpg" for view in ("high", "reimport", "rear")),
+        ]
+        for path in files:
+            if sha256(ROOT / path) != hashes[path]:
+                errors.append(f"Salon kit: hash mismatch for {path}")
+
+        # The tracked GLB and its embedded PNGs are the exact staged bytes.
+        raw = runtime.read_bytes()
+        if len(raw) != report["bytes"] or hashlib.sha256(raw).hexdigest() != hashes[f"{stage}/salon-kit.glb"]:
+            errors.append("Salon kit: runtime GLB differs from the staged export")
+        magic, version, length, n, kind = struct.unpack_from("<4sIII4s", raw)
+        if magic != b"glTF" or version != 2 or length != len(raw) or kind != b"JSON":
+            raise ValueError("invalid GLB header")
+        glb = json.loads(raw[20:20 + n])
+        binary_size, kind = struct.unpack_from("<I4s", raw, 20 + n)
+        binary = memoryview(raw)[28 + n:]
+        if (kind != b"BIN\0" or len(binary) != binary_size or len(glb["buffers"]) != 1
+                or "uri" in glb["buffers"][0] or not 0 <= binary_size - glb["buffers"][0]["byteLength"] <= 3):
+            raise ValueError("invalid or external GLB buffer")
+        if len(glb["materials"]) != 1 or report["materials"] != 1 or len(glb["images"]) != 4:
+            raise ValueError("expected one shared material and four embedded maps")
+        mat = glb["materials"][0]
+        pbr = mat["pbrMetallicRoughness"]
+        if (mat.get("alphaMode", "OPAQUE") != "OPAQUE"
+                or mat["occlusionTexture"]["index"] != pbr["metallicRoughnessTexture"]["index"]):
+            errors.append("Salon kit: expected opaque material with packed ORM")
+        maps = {"albedo": pbr["baseColorTexture"], "orm": mat["occlusionTexture"],
+                "normal": mat["normalTexture"], "emissive": mat["emissiveTexture"]}
+        for role, texture in maps.items():
+            image = glb["images"][glb["textures"][texture["index"]]["source"]]
+            view = glb["bufferViews"][image["bufferView"]]
+            offset = view.get("byteOffset", 0)
+            png = binary[offset:offset + view["byteLength"]]
+            if (image["mimeType"] != "image/png" or "uri" in image or view["buffer"] != 0 or len(png) != view["byteLength"]
+                    or png[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack_from(">II", png, 16) != (640, 800)
+                    or report["atlasPixels"] != [640, 800]
+                    or hashlib.sha256(png).hexdigest() != hashes[f"{stage}/salon-kit.{role}.png"]):
+                errors.append(f"Salon kit: invalid or mismatched embedded {role} atlas")
+
+        roots = [glb["nodes"][i] for i in glb["scenes"][glb.get("scene", 0)]["nodes"]]
+        expected = {name for pair in pairs for name in pair}
+        if (len(roots) != 6 or {node["name"] for node in roots} != expected or set(report["roots"]) != expected
+                or {node["mesh"] for node in roots} != set(range(6)) or len(glb["meshes"]) != 6):
+            raise ValueError("expected six distinct named display meshes at the scene root")
+        triangles: dict[str, int] = {}
+        vertices = 0
+        for node in roots:
+            name = node["name"]
+            recorded = report["roots"][name]
+            primitives = glb["meshes"][node["mesh"]]["primitives"]
+            if (len(primitives) != 1 or recorded["primitives"] != 1 or node.get("children")
+                    or any(key in node for key in ("translation", "rotation", "scale", "matrix"))):
+                raise ValueError(f"{name} must be an untransformed mesh with one primitive")
+            prim = primitives[0]
+            attrs = prim["attributes"]
+            count = glb["accessors"][prim["indices"]]["count"]
+            position = glb["accessors"][attrs["POSITION"]]
+            points = position["count"]
+            attributes = ("NORMAL", "TEXCOORD_0", "TANGENT", "COLOR_0")
+            if (prim.get("mode", 4) != 4 or prim["material"] != 0 or count <= 0 or count % 3 or points <= 0
+                    or any(glb["accessors"][attrs[key]]["count"] != points for key in attributes)):
+                errors.append(f"Salon kit: invalid triangle geometry or attributes for {name}")
+            lo, hi = position["min"], position["max"]
+            if (abs(lo[1]) > 1e-5 or any(abs(lo[i] + hi[i]) > 1e-5 for i in (0, 2))
+                    or any(not math.isclose(hi[i] - lo[i], recorded["size"][i], abs_tol=1e-6) for i in range(3))):
+                errors.append(f"Salon kit: {name} must match its recorded size and floor-centered pivot")
+            triangles[name] = count // 3
+            vertices += points
+            if recorded["triangles"] != triangles[name] or recorded["vertices"] != points:
+                errors.append(f"Salon kit: mesh counts differ from report for {name}")
+        total = sum(triangles.values())
+        if total != report["triangles"] or vertices != report["vertices"]:
+            errors.append("Salon kit: total geometry counts differ from report")
+        for hero, prop in pairs:
+            if triangles[hero] + triangles[prop] > 25_000:
+                errors.append(f"Salon kit: {hero} and {prop} exceed 25,000 triangles")
+        print(f"asset-check props/salon-kit: {len(roots)} displays, {total} tris, {len(raw)} bytes")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as exc:
+        errors.append(f"Salon kit: {exc}")
+
+
+def check_salon_textiles(errors: list[str]) -> None:
+    source = ROOT / "assets-source/props/salon-rugs"
+    generator = "scripts/assets/build-salon-rugs.py"
+    try:
+        report = json.loads((source / "provenance.json").read_text(encoding="utf-8"))
+        if report["generator"] != generator or report["generatorSha256"] != sha256(ROOT / generator):
+            errors.append("Salon textiles: generator hash or path mismatch")
+        if report["colorSpace"] != "sRGB":
+            errors.append("Salon textiles: expected sRGB color")
+        assets = {asset["path"]: asset for asset in report["assets"]}
+        if len(assets) != 6 or len(report["assets"]) != 6:
+            raise ValueError("expected three rugs and three lancets")
+        for theme in ("music", "observatory", "glasshouse"):
+            for kind, size in (("rug", (1024, 768)), ("lancet", (512, 1280))):
+                path = f"public/assets/props/salon-kit/{theme}-{kind}.webp"
+                svg = source / (f"{theme}.svg" if kind == "rug" else f"{theme}-lancet.svg")
+                asset = assets[path]
+                data = (ROOT / path).read_bytes()
+                if (asset["source"] != svg.relative_to(ROOT).as_posix() or asset["sourceSha256"] != sha256(svg)
+                        or asset["sha256"] != hashlib.sha256(data).hexdigest() or asset["bytes"] != len(data)):
+                    errors.append(f"Salon textiles: source or runtime mismatch for {path}")
+                # The generator writes opaque, single-frame VP8, with an optional RIFF pad byte.
+                riff, length, codec, chunk, sync, w, h = struct.unpack_from("<4sI8sI3x3sHH", data)
+                if (riff != b"RIFF" or length + 8 != len(data) or codec != b"WEBPVP8 "
+                        or chunk + (chunk % 2) + 20 != len(data) or sync != b"\x9d\x01\x2a"
+                        or (w, h) != size or (asset["width"], asset["height"]) != size
+                        or asset["mode"] != "RGB" or len(data) > 400 * 1024):
+                    errors.append(f"Salon textiles: invalid WebP, dimensions or transfer budget for {path}")
+        print(f"asset-check props/salon-rugs: {len(assets)} textiles")
+    except (OSError, ValueError, KeyError, TypeError, struct.error) as exc:
+        errors.append(f"Salon textiles: {exc}")
+
+
 def check_architectural_finishes(errors: list[str]) -> dict:
     """Check the reusable boiler/timber finish kit and its source chain."""
     err = lambda msg: errors.append(f"props/architectural-finishes: {msg}")  # noqa: E731
@@ -1565,6 +1689,8 @@ def main() -> int:
     if architectural:
         print(f"asset-check props/architectural-finishes: {architectural.get('triangles')} tris, {architectural.get('materials')} materials, {architectural.get('embeddedImages')} embedded images, {architectural.get('roots')} roots")
     check_stone_dungeon(errors)
+    check_salon_kit(errors)
+    check_salon_textiles(errors)
     runpy.run_path(str(ROOT / "scripts/assets/pressure_works_check.py"))["check_pressure"](errors)
     for w in warnings:
         print(f"WARN {w}")

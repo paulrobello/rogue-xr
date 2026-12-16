@@ -55,3 +55,7 @@ assets-source/props/brass-key-kit/staging/*.glb
 
 # The specimen kit runtime keeps the single tracked copy of its verified GLB.
 assets-source/props/conservatory-specimens/staging/*.glb
+
+# The salon GLB contains the same PNGs as the editable, packed Blender sources.
+assets-source/props/salon-kit/staging/*.glb
+assets-source/props/salon-kit/staging/*.png

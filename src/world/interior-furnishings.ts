@@ -3,9 +3,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { glb_sha256 } from '../../assets-source/props/interior-furnishings/provenance.json';
 import { type Box, type Rect, type Socket, templateById } from '../content/rooms.ts';
 import { Stream } from '../core/rng.ts';
+import type { SalonTheme } from '../floor/generate.ts';
 import { candleMaterial } from './candle-flame.ts';
 import type { FloorWorld } from './floor-world.ts';
 import { roomStyleFor } from './room-styles.ts';
+import { furnishSalon, type SalonArt, type SalonRoot } from './salon.ts';
 import { exposedWindowBays } from './window-bays.ts';
 
 export const INTERIOR_FURNISHINGS_BASE = '/assets/props/interior-furnishings';
@@ -118,14 +120,15 @@ export function dressBookcaseWood(
 
 export interface InteriorPlacement {
   readonly room: number;
-  readonly theme: InteriorTheme;
-  readonly root: InteriorFurnishingRoot;
+  readonly theme: InteriorTheme | SalonTheme;
+  readonly root: InteriorFurnishingRoot | SalonRoot;
   readonly object: THREE.Object3D;
   readonly position: THREE.Vector3;
   readonly yaw: number;
 }
 
 export interface InteriorFurnishingsOptions {
+  readonly salon?: SalonArt;
   readonly reducedMotion?: boolean;
   readonly paintings?: readonly THREE.Texture[];
   readonly preservedBookRooms?: readonly number[];
@@ -563,7 +566,7 @@ function spotsForWall(
 const FLAME_HEIGHT = 0.135;
 export class InteriorFurnishings {
   readonly placements: readonly InteriorPlacement[];
-  readonly themes: ReadonlyMap<number, InteriorTheme>;
+  readonly themes: ReadonlyMap<number, InteriorPlacement['theme']>;
   private readonly flameMaterials: THREE.ShaderMaterial[] = [];
   private readonly flameGeometry = new THREE.PlaneGeometry(0.096, FLAME_HEIGHT);
   private readonly removeColliders: (() => void)[] = [];
@@ -641,7 +644,7 @@ export class InteriorFurnishings {
     const paintingsToDress: { object: THREE.Object3D; room: number; eligible: boolean }[] = [];
     const planned: { room: number; theme: InteriorTheme; candidates: Candidate[] }[] = [];
     const made: InteriorPlacement[] = [];
-    const themes = new Map<number, InteriorTheme>();
+    const themes = new Map<number, InteriorPlacement['theme']>();
     const upperIndustrial = options.floorNumber === 2;
     const curtainRooms = new Set(
       exposedWindowBays(world.plan, options.floorNumber ?? 1).map((bay) => bay.room),
@@ -656,6 +659,21 @@ export class InteriorFurnishings {
     for (let room = 0; room < world.plan.rooms.length; room++) {
       if (world.plan.rooms[room].decorOnly) {
         const theme = explorationThemes[explorationIndex++ % explorationThemes.length];
+        const salon = world.plan.rooms[room].salon;
+        if (salon && options.salon) {
+          furnishSalon(
+            world,
+            room,
+            options.salon,
+            asset,
+            made,
+            this.removeColliders,
+            this.flameMaterials,
+            options.reducedMotion ?? false,
+          );
+          themes.set(room, salon.theme);
+          continue;
+        }
         planned.push({
           room,
           theme,

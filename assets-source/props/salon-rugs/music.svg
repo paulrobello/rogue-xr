@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="768" viewBox="-512 -384 1024 768" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="wine"><stop stop-color="#793737"/><stop offset="1" stop-color="#4a2229"/></radialGradient>
+    <g id="pipe">
+      <path fill="#b87147" stroke="#402026" stroke-width="4" d="M-13 -138L13 -153V119L0 144L-13 119Z"/>
+      <path fill="#e7af67" d="M-8 -134L-2 -137V53H-8ZM-8 77H-2V114H-8Z"/>
+      <path fill="#4b2425" d="M-11 70L0 53L11 70Z"/>
+      <path stroke="#dec082" stroke-width="5" d="M-11 74H11M-11 -108H11"/>
+    </g>
+    <g id="plume">
+      <path fill="#853937" stroke="#bc844d" stroke-width="4" d="M-414 -285H-115C-257 -256 -148 -156 -300 -166Q-389 -158 -414 -36Z"/>
+      <path fill="#492129" d="M-406 -275H-233Q-238 -202 -324 -193Q-380 -185 -406 -126Z"/>
+      <path fill="#d29d53" d="M-396 -265C-311 -253 -288 -165 -245 -211C-218 -242 -269 -256 -276 -229Q-264 -240 -255 -228Q-253 -214 -269 -214C-306 -211 -306 -264 -396 -265Z"/>
+      <path fill="#c58c4e" d="M-390 -258Q-326 -239 -343 -208Q-359 -189 -372 -210C-390 -246 -405 -223 -390 -258Z"/>
+      <path fill="#8b4233" d="M-383 -245Q-345 -233 -358 -211Z"/>
+      <path fill="#e5b56c" d="M-397 -228Q-350 -206 -390 -176Q-381 -195 -397 -228Z"/>
+      <path fill="#d39a5e" d="M-341 -267Q-311 -247 -286 -258Q-304 -274 -341 -267Z"/>
+    </g>
+    <path id="stave" d="M-411 54C-343 -71 -271 185 -151 44" fill="none" stroke="#ce9653" stroke-width="3"/>
+    <g id="wing">
+      <use xlink:href="#plume"/><use xlink:href="#plume" transform="scale(1 -1)"/>
+      <g transform="translate(-273 -38)">
+        <use xlink:href="#pipe" transform="translate(-88 0) scale(.94 .43)"/>
+        <use xlink:href="#pipe" transform="translate(-58 0) scale(.94 .57)"/>
+        <use xlink:href="#pipe" transform="translate(-28 0) scale(.94 .71)"/>
+        <use xlink:href="#pipe" transform="translate(2 0) scale(.94 .8)"/>
+        <use xlink:href="#pipe" transform="translate(32 0) scale(.94 .9)"/>
+        <use xlink:href="#pipe" transform="translate(62 0) scale(.94 1.05)"/>
+      </g>
+      <path fill="#4a2028" d="M-411 54C-343 -71 -271 185 -151 44V118C-271 259 -343 3 -411 128Z"/>
+      <use xlink:href="#stave"/><use xlink:href="#stave" y="17"/><use xlink:href="#stave" y="34"/>
+      <use xlink:href="#stave" y="51"/><use xlink:href="#stave" y="68"/>
+      <g fill="#edc783" stroke="#492125" stroke-width="3">
+        <path d="M-360 59V-15L-289 29V101H-299V55L-350 23V59Z"/>
+        <ellipse cx="-368" cy="60" rx="18" ry="12" transform="rotate(-28 -368 60)"/>
+        <ellipse cx="-297" cy="104" rx="18" ry="12" transform="rotate(-28 -297 104)"/>
+      </g>
+    </g>
+    <g id="harp">
+      <path fill="#b67540" stroke="#321e20" stroke-width="6" d="M0 178C-171 138 -72 21 -108 -66C-94 -31 -23 -91 -54 -142C-92 -208 -195 -135 -153 -51C-114 27 -188 152 -57 191L-70 219H0Z"/>
+      <path fill="#efc779" d="M-33 180C-179 137 -98 26 -148 -80C-162 -147 -93 -177 -65 -130C-55 -113 -60 -73 -101 -84Q-135 -95 -112 -121Q-127 -90 -97 -96C-73 -104 -103 -158 -132 -119C-159 -87 -96 -53 -115 49Q-126 144 -33 180Z"/>
+      <path fill="#8e4532" d="M-100 55Q-83 125 -40 152Q-98 146 -100 55Z"/>
+      <path stroke="#f2c77d" stroke-width="6" fill="none" d="M-60 -56V141M-40 -56V157M-20 -56V167"/>
+      <path fill="#cca05b" stroke="#402226" stroke-width="5" d="M0 -73H-110L-117 -62L-110 -52H0Z"/>
+      <path fill="#dea55d" stroke="#65372a" stroke-width="4" d="M0 160Q-63 142 -89 92Q-81 163 0 182Z"/>
+      <g fill="#834331"><circle cx="-60" cy="-62" r="5"/><circle cx="-40" cy="-62" r="5"/><circle cx="-20" cy="-62" r="5"/></g>
+      <path fill="#e4b062" d="M-16 -144Q-98 -210 -134 -176Q-61 -222 -16 -144Z"/>
+    </g>
+    <g id="crown">
+      <path fill="#a35a36" stroke="#efbc74" stroke-width="4" d="M0 -281Q-29 -258 -11 -230Q-59 -270 -98 -222Q-35 -239 0 -193Q35 -239 98 -222Q59 -270 11 -230Q29 -258 0 -281Z"/>
+      <path fill="#f5cb82" d="M0 -266L-7 -247L0 -226L7 -247Z"/>
+    </g>
+  </defs>
+  <rect x="-512" y="-384" width="1024" height="768" fill="url(#wine)"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+  <path fill="#3c2027" stroke="#a16b41" stroke-width="8" d="M0 -269C-75 -209 -208 -253 -194 -103Q-160 0 -200 90C-221 228 -90 191 0 277C90 191 221 228 200 90Q160 0 194 -103C208 -253 75 -209 0 -269Z"/>
+  <ellipse rx="164" ry="208" fill="#682935" stroke="#9c553d" stroke-width="4"/>
+  <ellipse rx="155" ry="198" fill="none" stroke="#ae6c44" stroke-width="6" stroke-dasharray="4 10"/>
+  <use xlink:href="#crown"/><use xlink:href="#crown" transform="scale(1 -1)"/>
+  <path fill="none" stroke="#edb676" stroke-width="6" d="M0 -57V181"/>
+  <use xlink:href="#harp"/><use xlink:href="#harp" transform="scale(-1 1)"/>
+  <path fill="#dbae62" stroke="#583328" stroke-width="5" d="M-76 212L-59 184H59L76 212Z"/>
+  <path fill="#ebc282" stroke="#76312d" stroke-width="6" d="M0 126L-25 169L0 204L25 169Z"/>
+  <path fill="#8a3038" d="M0 152L-10 169L0 185L10 169Z"/>
+</svg>

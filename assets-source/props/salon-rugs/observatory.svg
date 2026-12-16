@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="768" viewBox="-512 -384 1024 768" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="dusk"><stop stop-color="#44445b"/><stop offset="1" stop-color="#272633"/></radialGradient>
+    <path id="glint" fill="#e7c181" d="M0 -13Q1 -2 10 0Q2 2 0 13Q-1 2 -10 0Q-2 -1 0 -13"/>
+    <g id="sky">
+      <path fill="#39354a" stroke="#a57848" stroke-width="4" d="M415 289H222Q310 271 322 210Q400 201 415 87Z"/>
+      <path fill="#b58447" d="M404 278H296Q355 250 347 225Q385 219 404 156L398 230L380 266Z"/>
+      <path fill="#382c32" d="M401 274L362 254L396 214L389 252Z"/>
+      <use xlink:href="#glint" transform="translate(373 240) scale(1.8)"/>
+      <path fill="none" stroke="#926943" stroke-width="3" d="M134 256L213 204L265 221L303 158L373 141L392 79"/>
+      <g fill="#cd985f">
+        <circle cx="134" cy="256" r="5"/><circle cx="265" cy="221" r="6"/><circle cx="303" cy="158" r="4"/><circle cx="392" cy="79" r="6"/>
+      </g>
+      <use xlink:href="#glint" x="373" y="141"/><use xlink:href="#glint" x="213" y="204"/>
+      <use xlink:href="#glint" x="311" y="101"/><use xlink:href="#glint" x="235" y="125"/>
+      <use xlink:href="#glint" x="46" y="262"/><use xlink:href="#glint" x="193" y="268"/>
+      <path stroke="#6f5c58" stroke-width="6" stroke-linecap="round" d="M87 271h1M81 235h1M196 173h1M157 236h1M245 252h1M335 179h1M275 145h1M404 124h1M257 87h1M284 67h1M319 132h1"/>
+    </g>
+    <g id="moon" transform="translate(324 0)">
+      <circle r="85" stroke="#855c3b" stroke-width="3" fill="none" stroke-dasharray="3 8"/>
+      <circle r="73" stroke="#bd8e53" stroke-width="4" fill="#383548"/>
+      <path fill="#e2b36e" d="M-25 -55A60 60 0 1 1 -25 55A57 57 0 0 0 -25 -55"/>
+      <path fill="#ad7344" d="M0 -48Q72 0 0 48Q48 0 0 -48"/>
+      <use xlink:href="#glint" transform="translate(-24 0) scale(2.2)"/>
+    </g>
+    <g id="dial">
+      <path fill="#ac7140" stroke="#332731" stroke-width="5" d="M-40 -54L-12 -177L0 -230L12 -177L40 -54Z"/>
+      <path fill="#ebc781" d="M0 -212V-72L-33 -54Z"/>
+      <path fill="#503834" d="M0 -147L13 -70L0 -88L-13 -70Z"/>
+    </g>
+    <g id="pair">
+      <use xlink:href="#dial" transform="rotate(22.5) scale(.75)"/>
+      <use xlink:href="#dial" transform="rotate(45) scale(.88)"/>
+      <use xlink:href="#dial" transform="rotate(67.5) scale(.75)"/>
+      <use xlink:href="#dial"/>
+      <path fill="#c5914e" d="M0 -280L-13 -253L0 -228L13 -253Z"/>
+      <circle cy="-253" r="6" fill="#482f32"/>
+    </g>
+    <g id="flame">
+      <path fill="#d9a053" d="M-18 -39C-38 -85 8 -65 -4 -106C33 -71 -9 -74 19 -35Z"/>
+      <path fill="#975332" d="M-9 -50Q-16 -64 2 -78Q-3 -67 8 -50Z"/>
+    </g>
+    <g id="flames"><use xlink:href="#flame"/><use xlink:href="#flame" transform="rotate(30)"/><use xlink:href="#flame" transform="rotate(60)"/></g>
+  </defs>
+  <rect x="-512" y="-384" width="1024" height="768" fill="url(#dusk)"/>
+  <use xlink:href="#sky"/><use xlink:href="#sky" transform="scale(-1 1)"/>
+  <use xlink:href="#sky" transform="scale(1 -1)"/><use xlink:href="#sky" transform="scale(-1 -1)"/>
+  <use xlink:href="#moon"/><use xlink:href="#moon" transform="scale(-1 1)"/>
+  <g stroke="#a37b49" fill="none">
+    <circle r="224" stroke-width="4"/><circle r="211" stroke-width="12" stroke-dasharray="4 9.81"/>
+    <circle r="194" stroke-width="6"/><circle r="177" stroke-width="3"/>
+    <ellipse rx="281" ry="134" transform="rotate(-27)" stroke-width="3"/>
+    <ellipse rx="281" ry="134" transform="rotate(27)" stroke-width="3"/>
+    <circle r="144" stroke-width="6" stroke="#69607a"/>
+    <circle r="119" stroke-width="4"/>
+  </g>
+  <use xlink:href="#pair"/><use xlink:href="#pair" transform="rotate(90)"/>
+  <use xlink:href="#pair" transform="rotate(180)"/><use xlink:href="#pair" transform="rotate(270)"/>
+  <circle r="100" fill="#432f32" stroke="#e3b568" stroke-width="5"/>
+  <use xlink:href="#flames"/><use xlink:href="#flames" transform="rotate(90)"/>
+  <use xlink:href="#flames" transform="rotate(180)"/><use xlink:href="#flames" transform="rotate(270)"/>
+  <circle r="55" fill="#ac5e32" stroke="#37272a" stroke-width="6"/>
+  <circle r="41" fill="#e5ad55" stroke="#f6d393" stroke-width="5"/>
+  <path fill="#8a4930" d="M0 -34Q3 -3 34 0Q3 3 0 34Q-3 3 -34 0Q-3 -3 0 -34"/>
+</svg>

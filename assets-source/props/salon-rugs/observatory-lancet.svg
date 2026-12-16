@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="1280" viewBox="-256 0 512 1280" stroke="#30202a" stroke-width="8" stroke-linejoin="round">
+  <defs>
+    <g id="spark">
+      <path fill="#ffe397" d="M0 -38L9 -10L28 0L9 10L0 38L-9 10L-28 0L-9 -10Z"/>
+    </g>
+    <g id="eye">
+      <path fill="#435b9f" d="M0 -303C-29 -241 -160 -182 -160 0C-160 182 -29 241 0 303C29 241 160 182 160 0C160 -182 29 -241 0 -303Z"/>
+      <path fill="#3170b7" d="M0 -303Q-6 -215 -106 -135L0 -85L106 -135Q6 -215 0 -303Z"/>
+      <path fill="#354176" d="M0 303Q-6 215 -106 135L0 85L106 135Q6 215 0 303Z"/>
+      <g fill="none" stroke-width="6">
+        <path d="M-147 -91L-110 -46L-153 63M147 -91L110 -46L153 63M-121 161L0 85L121 161M-121 -161L0 -85L121 -161"/>
+      </g>
+      <circle r="141" fill="#dd8940"/>
+      <circle r="120" fill="#ffe297"/>
+      <circle r="96" fill="#95433a"/>
+    </g>
+    <g id="point">
+      <path fill="#ec9533" d="M-43 -38L0 -241L43 -38Z"/>
+      <path fill="#fff3b7" d="M-43 -38L0 -241V-38Z"/>
+    </g>
+    <g id="ray">
+      <use xlink:href="#point" transform="rotate(45) scale(.92 .76)"/>
+      <use xlink:href="#point" transform="scale(.95 1.24)"/>
+      <use xlink:href="#point" transform="rotate(90) scale(1 .76)"/>
+      <use xlink:href="#point" transform="rotate(135) scale(.92 .76)"/>
+    </g>
+    <g id="arc">
+      <path fill="#576db2" d="M0 109C-95 159 -162 219 -173 349Q-59 354 0 420Q59 354 173 349C162 219 95 159 0 109Z"/>
+      <path fill="#354a82" d="M0 109L-25 205L-145 241L-75 309L0 420L75 309L145 241L25 205Z"/>
+      <path fill="none" d="M-173 349L-75 309M173 349L75 309M-25 205H25"/>
+    </g>
+    <g id="flank">
+      <path fill="#ed9944" d="M-187 387Q-82 389 -56 471L-132 561L-187 473Z"/>
+      <path fill="#fdd074" d="M-187 473L-120 571L-167 650L-187 605Z"/>
+      <path fill="#5375b5" d="M-187 387L-113 451L-155 466Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#arc"/>
+  <use xlink:href="#arc" transform="translate(0 1280) scale(1 -1)"/>
+  <circle cy="266" r="94" fill="#ffda74"/>
+  <path fill="#ee973c" d="M-55 191Q-127 327 29 352Q-65 309 -55 191Z"/>
+  <path fill="#405a9b" d="M41 182A94 94 0 0 1 41 350A86 86 0 0 1 41 182Z"/>
+  <use xlink:href="#spark" transform="translate(31 266) scale(1.1)"/>
+  <use xlink:href="#flank"/><use xlink:href="#flank" transform="scale(-1 1)"/>
+  <use xlink:href="#flank" transform="translate(0 1280) scale(1 -1)"/>
+  <use xlink:href="#flank" transform="translate(0 1280) scale(-1 -1)"/>
+  <g transform="translate(0 640)">
+    <use xlink:href="#eye"/>
+    <use xlink:href="#ray"/><use xlink:href="#ray" transform="rotate(180)"/>
+    <circle r="66" fill="#f6bb44"/>
+    <circle r="47" fill="#c44f33"/>
+    <use xlink:href="#spark" transform="scale(1.05)"/>
+  </g>
+  <g transform="translate(0 1020) rotate(-23)">
+    <ellipse rx="157" ry="40" fill="#f5b653"/>
+    <ellipse rx="128" ry="19" fill="#3f518a"/>
+    <circle r="85" fill="#e57a34"/>
+    <path fill="#ffde77" d="M-81 -26Q0 12 81 -26Q0 -78 -81 -26Z"/>
+    <path fill="#ffe991" d="M-154 -7C-121 23 121 23 154 -7Q140 42 0 42Q-140 42 -154 -7Z"/>
+    <path fill="#ffbe49" d="M-75 39Q0 91 75 39Q0 135 -75 39Z"/>
+  </g>
+</svg>
