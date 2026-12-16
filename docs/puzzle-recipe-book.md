@@ -145,7 +145,7 @@ Plate, alignment, and entered symbols survive Continue. The `MAPTEST2` showcase 
 
 The Lower Works Reservoir uses modular stone walls, floor, shelving, pottery, plants, and torch sockets. Its sight glass, fill and drain valves, and locked coffer mount independently.
 
-Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. Find the hatch number and service instructions on a plaque in another room. When the ready plate appears, take the key, select the padlock, then open the lid. Continue restores the water level, service steps, key, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
+Fill or drain one graduation at a time. Raise the float to the numbered hatch, bleed one graduation, and refill to the hatch. Find the hatch number and service instructions on a plaque in another room. When **Take key** appears, pinch the exposed key directly or aim at the key or its sign and select. Select the chest’s padlock, then open the lid. Continue restores the water level, service steps, key, lock, and claimed reward. The `MAPTEST2` showcase includes the Reservoir on Floor 1.
 
 ## Borrowed Light
 

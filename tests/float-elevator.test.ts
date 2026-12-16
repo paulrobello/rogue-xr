@@ -173,9 +173,26 @@ describe('Float Elevator', () => {
       expect(apparatus.pick(eye, aim)).toBeNull();
       apparatus.update(FLOAT_TRAVEL_SECONDS / 2);
       expect(apparatus.pick(eye, aim)?.action).toBe('take');
+      const ring = apparatus.object.getObjectByName('reservoir-brass-fitting');
+      const label = apparatus.object.getObjectByName('reservoir-fitting-ready');
+      if (!ring || !label) throw Error('Missing exposed key or sign');
+      const grip = ring.localToWorld(new THREE.Vector3(-0.055, 0.172, 0.032));
+      const high = apparatus.object.localToWorld(
+        new THREE.Vector3(0, pick.position.y + 0.65, 0.58),
+      );
+      expect(apparatus.near(grip, 0.12)?.action).toBe('take');
+      expect(apparatus.pick(high, grip.clone().sub(high).normalize())?.action).toBe('take');
+      expect(
+        apparatus.pick(eye, label.getWorldPosition(new THREE.Vector3()).sub(eye).normalize())
+          ?.action,
+      ).toBe('take');
       const farSide = apparatus.object.localToWorld(new THREE.Vector3(0, pick.position.y, -0.7));
       expect(apparatus.near(farSide, 1.4)).toBeNull();
       apparatus.sync({ ...closed, collected: true });
+      expect(apparatus.near(grip, 0.25)).toBeNull();
+      expect(
+        apparatus.pick(eye, label.getWorldPosition(new THREE.Vector3()).sub(eye).normalize()),
+      ).toBeNull();
       apparatus.update(FLOAT_RELEASE_SECONDS / 2);
       expect(apparatus.opening).toBe(true);
       expect(floor.world.colliders[apparatus.room]).toHaveLength(barriers);

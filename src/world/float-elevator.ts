@@ -88,6 +88,8 @@ const TUBE_TOP = 1.76;
 const WATER_LOW = 0.223;
 const LEVEL_STEP = 0.265;
 const LOAD_RISE = 0.166;
+const KEY_DEPTH = 0.032;
+const PRESENTED_KEY_DEPTH = 0.359;
 const HATCH_HALF_HEIGHT = 0.116;
 const HATCH_ANGLE = 0.59;
 const GAUGE_X = 0.397;
@@ -283,7 +285,7 @@ export class FloatElevator {
       'reservoir-take-fitting',
       this.object,
       [0.31, 0.225, 0.09],
-      [0, loadHeight(this.target), 0.359],
+      [0, loadHeight(this.target), PRESENTED_KEY_DEPTH],
       hidden,
     );
     this.releases.push(
@@ -554,20 +556,20 @@ export class FloatElevator {
     this.float.add(this.fitting);
     this.mesh(
       this.fitting,
-      fixtureBox(0.151, 0.014, 0.222, 0, 0.102, -0.043, 0.005),
+      fixtureBox(0.151, 0.014, 0.258, 0, 0.102, -0.061, 0.005),
       this.iron,
       'reservoir-key-slide',
     );
     this.mesh(
       this.fitting,
       fixtureGeometry([
-        new THREE.TorusGeometry(0.05, 0.015, 8, 20).translate(-0.055, 0.172, 0.032),
-        fixtureBox(0.121, 0.025, 0.032, 0.047, 0.172, 0.032, 0.005),
-        fixtureBox(0.022, 0.051, 0.032, 0.095, 0.148, 0.032),
-        fixtureBox(0.018, 0.037, 0.032, 0.057, 0.153, 0.032),
+        new THREE.TorusGeometry(0.05, 0.015, 8, 20).translate(-0.055, 0.172, KEY_DEPTH),
+        fixtureBox(0.121, 0.025, 0.032, 0.047, 0.172, KEY_DEPTH, 0.005),
+        fixtureBox(0.022, 0.051, 0.032, 0.095, 0.148, KEY_DEPTH),
+        fixtureBox(0.018, 0.037, 0.032, 0.057, 0.153, KEY_DEPTH),
         new THREE.CylinderGeometry(0.023, 0.023, 0.012, 12)
           .rotateZ(Math.PI / 2)
-          .translate(0.026, 0.172, 0.032),
+          .translate(0.026, 0.172, KEY_DEPTH),
       ]),
       this.key,
       'reservoir-fitting-ring',
@@ -729,7 +731,7 @@ export class FloatElevator {
     this.water.scale.y = height - TUBE_BOTTOM;
     this.float.position.y = height;
     this.fitting.visible = !this.state.collected;
-    this.fitting.position.z = this.fittingReachable ? 0.192 : 0;
+    this.fitting.position.z = this.fittingReachable ? PRESENTED_KEY_DEPTH - KEY_DEPTH : 0;
     this.readyLabel.visible = this.fittingReachable;
     this.key.emissiveIntensity = this.fittingReachable ? 0.83 : 0.19;
     const step = this.age < FLOAT_TRAVEL_SECONDS ? 0 : (this.state.serviceStep ?? 0);
@@ -773,12 +775,12 @@ export class FloatElevator {
 
   private targets(): THREE.Mesh[] {
     const targets = [...this.valveTargets, this.fill, this.drain];
-    if (this.fittingReachable) targets.push(this.take);
+    if (this.fittingReachable) targets.push(this.take, this.readyLabel);
     return targets;
   }
 
   private actionFor(node: THREE.Object3D): FloatElevatorControl {
-    if (node === this.take) return 'take';
+    if (node === this.take || node === this.readyLabel) return 'take';
     return node === this.fill || node === this.valveTargets[0] ? 'fill' : 'drain';
   }
 

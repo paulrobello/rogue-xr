@@ -3945,6 +3945,7 @@ for (const index of [0, 1]) {
   let noticeButton: NoticeButton | null = null;
   let combatPinch = false;
   let pinchCompleted = false;
+  let pinchedKey: FloorView['floatElevator'] = null;
   const bind = (
     type: 'squeezestart' | 'squeezeend' | 'selectstart' | 'selectend',
     control: 'squeeze' | 'trigger',
@@ -3986,6 +3987,7 @@ for (const index of [0, 1]) {
     const side = input?.handedness;
     // The fight may end and show rewards before the pinch is released.
     pinchCompleted = false;
+    pinchedKey = null;
     combatPinch = !!input?.hand && !!combat?.session && !ui?.visible;
     consumedPinches.delete(controller);
     noticeButton = input?.hand ? null : (updateNotice.panel?.buttonUnder(controller) ?? null);
@@ -4021,6 +4023,17 @@ for (const index of [0, 1]) {
       }
     }
     if (!canOpenLoot()) return;
+    const reservoir = floor?.floatElevator;
+    if (input?.hand && (side === 'left' || side === 'right') && reservoir?.fittingReachable) {
+      const pinch = xr.pinchGrip(side);
+      if (
+        pinch &&
+        reservoir.near(pinch.getWorldPosition(new THREE.Vector3()), GRAB_REACH)?.action === 'take'
+      ) {
+        pinchedKey = reservoir;
+        return;
+      }
+    }
     if (beginFieldTrace({ controller }, origin, direction)) fieldTraceSelects.add(controller);
   });
   controller.addEventListener('selectend', () => {
@@ -4030,6 +4043,7 @@ for (const index of [0, 1]) {
       endFieldTrace(true);
   });
   controller.addEventListener('disconnected', () => {
+    pinchedKey = null;
     if (xrMinimapDrag === controller) endXrMinimapDrag(false);
     sliderSelects.delete(controller);
     gaugeCloseSelects.delete(controller);
@@ -4042,6 +4056,8 @@ for (const index of [0, 1]) {
   });
   controller.addEventListener('select', (event) => {
     pinchCompleted = true;
+    const key = pinchedKey;
+    pinchedKey = null;
     if (noticeButton) {
       if (updateNotice.panel?.buttonUnder(controller) === noticeButton)
         updateNotice.panel.activate(noticeButton);
@@ -4059,6 +4075,11 @@ for (const index of [0, 1]) {
       return;
     if (!ui?.visible) {
       if (floor && canOpenLoot() && xr.presenting) {
+        if (key) {
+          if (key === floor.floatElevator && key.room === floor.world.current)
+            recordPuzzleInteraction('float-elevator', operateFloatElevator('take'));
+          return;
+        }
         const { origin, direction } = controllerRay(controller);
         activatePickup(
           origin,

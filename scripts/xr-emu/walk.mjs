@@ -39,6 +39,7 @@ const { values: opts } = parseArgs({
     recenter: { type: 'boolean', default: false },
     // Only the treasure check: open a coffer with the controller ray and trigger.
     treasure: { type: 'boolean', default: false },
+    reservoir: { type: 'boolean', default: false },
     // Only the rest-room check: use a hearth with the controller ray and trigger.
     rest: { type: 'boolean', default: false },
     // Only the guardian phase check: fight the Grand Escapement until its case opens.
@@ -1265,6 +1266,75 @@ try {
     await enemyTurnCheck();
   } else if (opts.recenter) {
     await recenterCheck();
+  } else if (opts.reservoir) {
+    const cases = opts.hands
+      ? [
+          [MAIN, 'touch'],
+          [OFF, 'touch'],
+          [MAIN, 'ray'],
+          [OFF, 'label'],
+        ]
+      : [[MAIN, 'ray']];
+    for (const [side, mode] of cases) {
+      await page.goto(`${opts.base}/?seed=DNGS80EC&debug`);
+      await waitFor(
+        'reservoir-ready',
+        () =>
+          !!window.__combat?.floor?.floatElevator &&
+          document.querySelector('#loading-screen').hidden,
+        undefined,
+        60000,
+      );
+      if (opts.hands)
+        await ev(() => {
+          window.__xrEmu.device.primaryInputMode = 'hand';
+        });
+      await enterVr();
+      const source = await ev(
+        ({ side, mode }) => {
+          const p = window.__xrEmu;
+          const { rig, flow } = p.ctx();
+          const floor = window.__combat.floor;
+          const station = floor.floatElevator.object;
+          const eye = station.localToWorld(
+            rig.position.clone().set(0, 0, mode === 'touch' ? 0.89 : 1.65),
+          );
+          rig.position.x = eye.x;
+          rig.position.z = eye.z;
+          floor.world.update(eye.x, eye.z);
+          p.setHead(1.2, mode === 'label' ? 0.3 : -0.55);
+          for (const action of ['fill', 'drain', 'fill']) flow.operateFloatElevator(action);
+          return !!Array.from(p.session.session.inputSources).find((s) => s.handedness === side)
+            ?.hand;
+        },
+        { side, mode },
+      );
+      record('reservoir-input', source === opts.hands, { side, mode, source, gpu: await gpu() });
+      await waitFor('key-exposed', () => window.__combat.floor.floatElevator.fittingReachable);
+      const point = await ev(
+        ({ side, mode }) => {
+          const p = window.__xrEmu;
+          const { rig } = p.ctx();
+          const point =
+            mode === 'label'
+              ? p.worldOf('reservoir-fitting-ready', [0, 0, 0])
+              : p.worldOf('reservoir-brass-fitting', [-0.055, 0.172, 0.032]);
+          if (mode === 'touch') {
+            const local = rig.worldToLocal(rig.position.clone().copy(point));
+            p.device.hands[side].setPin({ anchor: 'index-tip', target: local.toArray() });
+          }
+          return point;
+        },
+        { side, mode },
+      );
+      if (mode !== 'touch') await aim(side, point);
+      await settle();
+      await shot(`reservoir-${side}-${mode}`);
+      await pullTrigger(side);
+      const state = await ev(() => window.__flow.flow.floatElevator);
+      record(`reservoir-${side}-${mode}-key`, state.collected && !state.keyUsed, state);
+      await ev(() => window.__xrEmu.session.session.end());
+    }
   } else if (opts.treasure) {
     await treasureCheck();
   } else if (opts.rest) {
