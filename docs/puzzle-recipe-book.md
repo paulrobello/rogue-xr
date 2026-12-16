@@ -106,7 +106,7 @@ These are design ingredients. The component kits supply physical starting pieces
 | 13 | Mirror-type press | Turn a plate face-down in a press and stamp a scrap of paper. A previously reversed message becomes a readable inventory note. |
 | 14 | Drum Gallery (playable) | Find the service score in another room. Fit a pin for each of the four beats, then wind the cylinder to test the sequence. |
 | 15 | Key behind the grille | Move a magnet across the outside of a grille to drag a loose key around steel obstructions to a retrieval slot. |
-| 16 | Dark circuit (playable) | Complete three lamp patterns in order. Each uses two brass bridges, and shared lamp marks cancel. |
+| 16 | Dark circuit (playable) | Turn the conductors to route power from the left inlet to all three lamps at once. |
 | 17 | Wax rubbing | Lay paper over a worn relief plate and rub it. The new inventory item preserves a crest too shallow to read in room light. |
 | 18 | Model and building | Move a tiny gate on a tabletop model of the Spire. A matching full-sized gate moves one room away, visible through a sightline. |
 | 19 | Wrong-floor delivery | Load a dumbwaiter, select the landing, then follow a different passage to meet it. A marked cargo seal identifies the correct basket. |
@@ -125,9 +125,9 @@ The broad brass band marks the release window on the enamel dial. The amber Clut
 
 ## Dark Circuit
 
-The Upper Works switchboard has three ordered lines, each with a target pair of lit lamps. Seat two bridges in sockets whose engraved marks combine to match the active line. A lamp lights when only one of the two selected sockets bears its mark. Select a seated bridge again to lift it before making the pair.
+The Upper Works switchboard has twelve dials. Select or grip a dial to turn its conductor a quarter turn clockwise. Start at the lightning bolt on the left. Where two contacts meet, the live path glows turquoise. Follow it through the forks to the three lamps on the right. A broken connection cuts power to every lamp downstream.
 
-Each correct pair powers a line. An incorrect pair clears the current attempt and leaves completed lines powered. The third correct pair releases the grille with a relay clack and the sound of the rack lifting. Continue restores powered lines, the current bridge, and the claimed treasure. Seed `C1RC0000` reaches the switchboard in Upper Works room 17.
+Light all three lamps together to release the grille. Continue restores the dial positions, the grille and any claimed treasure. Each completed line from an older bridge puzzle carries over as a lit lamp. Seed `C1RC0000` reaches the switchboard in Upper Works room 17.
 
 ## Drum Gallery
 
@@ -164,6 +164,8 @@ The seed determines what the harness does. A parade display stays still. A dorma
 Run seed `ARM0R005` reaches the challenge variant on Floor 2. Run seed `ARM0R003` reaches the parade display.
 
 ## Asset shelf
+
+The [roadmap kit](../assets-source/props/roadmap-kit/README.md) supplies textured, articulated models for recipes 3, 9, 12, 13, 15 and 17 through 20. These mechanisms are staged for future puzzles. The [three.js preview](../assets-source/props/roadmap-kit/staging/review-three.jpg) shows the nine assemblies.
 
 The furnishings and instruments are node libraries. A room places selected roots and reuses their geometry and materials. Dining and library furniture, gallery paintings, clocks, armor as dressing, and lit candelabras can be selected by the runtime. A new floor can have one secret bookcase and one ordinary cabinet. Many floors have no secret. In a puzzle room, the clockmaker first appears in his original pose. After the player has seen him and left the room, the portrait changes when the entire frame is out of view in both eyes. Other paintings stay the same. [Curtains and gallery frames in Quest Browser](verification/clockwork-interiors-quest.jpg) The clockmaker looks toward a red book in the same room. Pull the red book with a nearby grip, a trigger ray, or a desktop click to receive the Clockmaker’s key in Items. Use the key on the lock below the shelves. Grab the exposed cogs or point and select them to collect the pile. The cogs fly toward the player and add 10 to the purse. [Gallery and cabinet in Quest Browser](verification/quest-gallery-corrections.jpg) Key, cabinet, and claimed-cog progress survives Continue and save import, and legacy saves whose `bookSecretOpenedRooms` already contains a room remain paid. Both the built-in study shelves and the freestanding case use individually drawn bindings and paper edges. [Study books in Quest Browser](verification/quest-study-book-bindings.jpg) A separate Upper Works service panel now opens onto a walk-through secret room.
 

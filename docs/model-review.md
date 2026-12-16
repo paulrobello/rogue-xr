@@ -95,11 +95,11 @@ The remaining procedural review covered the Upper Works bells, hearth, coffer va
 
 ## Combat models
 
-In Upper Works room 3 of `DNGS80EC`, the Scarab’s leading plates show a solid bevel over the brass supports. The [rig review](enemy-rig-batch-review.md) records the new export. Reimport verified six closed 45 mm plates and continuous saddle contact at all 350 sampled frames. The 27-joint model has 13,248 triangles and four material slots. All 891 animation channels and the inverse bind matrices matched the previous export byte for byte.
+In Upper Works room 3 of `DNGS80EC`, the Scarab’s leading plates show a solid bevel over the brass supports. The [rig review](enemy-rig-batch-review.md) records the new export. Reimport verified six closed 45 mm plates and continuous saddle contact at all 350 sampled frames. The December 15 armor revision brings the 27-joint model to 19,264 triangles and four material slots. All 891 animation channels and the inverse bind matrices matched the previous export byte for byte.
 
 The d12 uses 1,130 triangles and two materials. Its convex hull, numbering and face normals are unchanged. Two Blender builds produced identical GLB and manifest bytes. The game loader and tray test exercised each of the twelve seeded results. The desktop pair landed on 6 and 9 with the authored mesh.
 
-The desktop Scarab scene reported 203 draw calls both before and after the shell correction. The triangle count rose from 445,608 to 449,496. These desktop counts exceed the numerical targets of 200 calls and 350,000 triangles in the [Quest budget](../PRD.md). They do not measure the headset view. The project’s physical performance check remains open.
+Before the December 15 armor revision, the desktop Scarab scene reported 203 draw calls both before and after the shell correction. The triangle count rose from 445,608 to 449,496. These desktop counts exceed the numerical targets of 200 calls and 350,000 triangles in the [Quest budget](../PRD.md). They do not measure the headset view. The project’s physical performance check remains open.
 
 ## Commission kit
 

@@ -1,0 +1,157 @@
+{
+  "pass": true,
+  "blender": "5.2.2 LTS",
+  "glb_sha256": "3ada5490ceeee242d8c20e22bbe2579179e19514c93e8c470de5899d1bf64bf0",
+  "blend_sha256": "16336517db776df6fa935f9eb6da17f37d3279a0128fe830130e856506ec5b21",
+  "high_sha256": "6392b923bc8977d7576c55d7586ae4134eaaa329b2316608037d685ee4b29018",
+  "generator_sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "max_weight_sum_error": 0.0,
+  "triangles": 18944,
+  "vertices": 16168,
+  "bones": [
+    "root",
+    "frame",
+    "breast",
+    "head",
+    "brow.L",
+    "brow.R",
+    "jaw",
+    "pendulum",
+    "wing.L",
+    "primaries.L",
+    "wing.R",
+    "primaries.R"
+  ],
+  "images": {
+    "vesper-owl-case": [
+      768,
+      384
+    ],
+    "vesper-owl-emission": [
+      192,
+      192
+    ],
+    "vesper-owl-normal": [
+      768,
+      384
+    ],
+    "vesper-owl-orm": [
+      768,
+      384
+    ]
+  },
+  "materials": [
+    "enamel-case",
+    "amber-core"
+  ],
+  "measuredClips": {
+    "idle": {
+      "framesChecked": 61,
+      "duration": 2.0,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.1470155119895935,
+      "weaponReachM": 0.3893081545829773,
+      "maxReachFrame": 48
+    },
+    "attack": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.9838162660598755,
+      "weaponReachM": 0.6203899383544922,
+      "maxReachFrame": 13
+    },
+    "hit": {
+      "framesChecked": 16,
+      "duration": 0.5,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.5260974168777466,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0
+    },
+    "death": {
+      "framesChecked": 46,
+      "duration": 1.5,
+      "minFloorM": -8.940696716308594e-08,
+      "maxFloorM": 5.960464477539063e-08,
+      "maxDisplacementM": 1.9674713611602783,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0,
+      "downSupportSpanM": [
+        0.5762691497802734,
+        0.504478394985199
+      ]
+    },
+    "frozen": {
+      "framesChecked": 31,
+      "duration": 1.0,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.0,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0
+    },
+    "intent-wing-beat": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.9683650135993958,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0
+    },
+    "intent-mantle": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.2557193338871002,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0
+    },
+    "intent-midnight-call": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.15237809717655182,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 0
+    },
+    "action-wing-beat": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 1.280466914176941,
+      "weaponReachM": 0.6203899383544922,
+      "maxReachFrame": 13
+    },
+    "action-mantle": {
+      "framesChecked": 31,
+      "duration": 1.0,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.5846615433692932,
+      "weaponReachM": 0.4577230215072632,
+      "maxReachFrame": 11
+    },
+    "action-midnight-call": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": -1.0442351384219554e-23,
+      "maxFloorM": -1.0442351384219554e-23,
+      "maxDisplacementM": 0.8404498100280762,
+      "weaponReachM": 0.37000003457069397,
+      "maxReachFrame": 36
+    }
+  },
+  "maxSocketErrorM": 3.793399290599766e-07,
+  "intentHoldAndActionHandoff": "All skinned vertices within 0.01 mm of frame 10 through hold and next action frame 0.",
+  "ownerRigClipReview": "pending"
+}

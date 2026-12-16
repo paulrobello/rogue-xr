@@ -143,7 +143,16 @@ export class ConservatoryArchive {
     if (this.latch) this.latch.visible = this.revealed && t < 0.08;
     this.effect.visible = t < 1 && (this.kind !== 'lantern-ink' || this.revealed);
     if (this.kind === 'stillwind') this.effect.position.y = this.restY + 2.5 * t;
-    else for (const mat of this.overlayMaterials) mat.opacity = 1 - t;
+    else
+      for (const mat of this.overlayMaterials) {
+        const fading = this.kind === 'lantern-ink' || t > 0;
+        if (mat.transparent !== fading) {
+          mat.transparent = fading;
+          mat.depthWrite = !fading;
+          mat.needsUpdate = true;
+        }
+        mat.opacity = 1 - t;
+      }
   }
   update(dt: number): void {
     if (!this.object.parent?.visible) return;

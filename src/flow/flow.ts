@@ -119,11 +119,11 @@ import {
   readCounterweight,
 } from '../rules/counterweight.ts';
 import {
-  type CircuitSocket,
+  type CircuitTile,
   type DarkCircuitOutcome,
   type DarkCircuitState,
   readDarkCircuit,
-  toggleCircuitBridge,
+  turnCircuitTile,
 } from '../rules/dark-circuit.ts';
 import {
   DEFAULT_DIFFICULTY,
@@ -636,7 +636,7 @@ export class RunFlow {
     return readSpringTension(this.runValue ?? {});
   }
   get darkCircuit(): DarkCircuitState {
-    return readDarkCircuit(this.runValue ?? {});
+    return readDarkCircuit(this.runValue ?? { seed: '' });
   }
   get drumGallery(): DrumGalleryState {
     return readDrumGallery(this.runValue ?? {});
@@ -660,7 +660,7 @@ export class RunFlow {
     }
     return action.kind === 'wind' || next !== state;
   }
-  toggleCircuitBridge(socket: CircuitSocket): DarkCircuitOutcome {
+  turnCircuitTile(tile: CircuitTile): DarkCircuitOutcome {
     const run = this.runValue;
     if (
       !run ||
@@ -670,7 +670,7 @@ export class RunFlow {
     )
       return 'ignored';
     const state = this.darkCircuit;
-    const result = toggleCircuitBridge(run.seed, state, socket);
+    const result = turnCircuitTile(run.seed, state, tile);
     if (result.state !== state) {
       this.runValue = { ...run, darkCircuit: result.state };
       this.emit({ type: 'dark-circuit' });

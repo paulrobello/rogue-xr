@@ -6,7 +6,11 @@ import { CONSERVATORY_SPECIMENS_VERSION } from '../src/combat/encounter-choice.t
 import { conservatoryPlan } from '../src/floor/conservatory.ts';
 import { DECOR_TABLES } from '../src/floor/table-decor.ts';
 import { alchemyRecipe, conservatoryFormula } from '../src/rules/alchemy.ts';
-import { AlchemyConservatory, INGREDIENT_ROOTS } from '../src/world/alchemy-conservatory.ts';
+import {
+  AlchemyConservatory,
+  finishCauldron,
+  INGREDIENT_ROOTS,
+} from '../src/world/alchemy-conservatory.ts';
 import { mountFloorView } from '../src/world/floor-view.ts';
 import { buildFloorWorld } from '../src/world/floor-world.ts';
 import { kitPart } from '../src/world/puzzle-placement.ts';
@@ -290,6 +294,44 @@ describe('alchemy conservatory authored puzzle', () => {
     puzzle.dispose();
     world.dispose();
   });
+  it('preserves hammered metal detail and confines a splash to the active cauldron', async () => {
+    const bytes = Uint8Array.from(
+      await readFile('public/assets/props/alchemy-kit/alchemy-kit.glb'),
+    );
+    const kit = (await nodeGeometryLoader().parseAsync(bytes.buffer, '')).scene;
+    finishCauldron(kit);
+    function surface(root: THREE.Object3D, name: string): THREE.MeshStandardMaterial {
+      for (const child of kitPart(root, 'AlchemyCauldron_Visual').children) {
+        if (child instanceof THREE.Mesh && child.material.name === name) return child.material;
+      }
+      throw Error(`Missing cauldron finish ${name}`);
+    }
+    for (const name of ['Aged copper', 'Soot black iron']) {
+      const metal = surface(kit, name);
+      expect(metal.vertexColors).toBe(true);
+      expect(metal.map).toBeNull();
+      expect(metal.normalMap).toBeInstanceOf(THREE.Texture);
+      expect(metal.roughnessMap).toBeInstanceOf(THREE.Texture);
+    }
+    const seed = 'MAPTEST2';
+    const world = buildFloorWorld(conservatoryPlan(seed));
+    const puzzle = new AlchemyConservatory(world, kit, seed, false);
+    world.current = puzzle.cauldronRoom;
+    world.roomGroups[world.current].visible = true;
+    const liquid = surface(puzzle.cauldron, 'Luminous elixir');
+    const source = surface(kit, 'Luminous elixir');
+    expect(liquid).not.toBe(source);
+    puzzle.animateIngredient(0);
+    puzzle.update(0.8);
+    puzzle.update(0.08);
+    expect(liquid.emissiveIntensity).toBeGreaterThan(1.4);
+    expect(source.emissiveIntensity).toBe(1);
+    puzzle.update(0.8);
+    expect(liquid.emissiveIntensity).toBeLessThan(1.1);
+    puzzle.dispose();
+    world.dispose();
+  });
+
   it('keeps recipe-specific vial colors through Continue and pickup without tinting the shared kit', async () => {
     const bytes = Uint8Array.from(
       await readFile('public/assets/props/alchemy-kit/alchemy-kit.glb'),

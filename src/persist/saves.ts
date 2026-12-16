@@ -1,6 +1,6 @@
 import { ENCOUNTER_CONTENT_VERSION } from '../combat/encounter-choice.ts';
 import { PERMANENT_CARD_IDS } from '../content/rewards.ts';
-import { normalizeSeed, STREAMS, type StreamState } from '../core/rng.ts';
+import { normalizeSeed, STREAMS, Stream, type StreamState } from '../core/rng.ts';
 import {
   MAP_MARKER_ICONS,
   type MapMarkerFloor,
@@ -39,12 +39,12 @@ import {
   type StoredCounterweightState,
 } from '../rules/counterweight.ts';
 import {
-  CIRCUIT_BRIDGES,
-  CIRCUIT_SOCKET_MASKS,
-  type CircuitSocket,
+  CIRCUIT_RECEIVERS,
+  CIRCUIT_SIZE,
+  circuitLayout,
+  circuitPower,
   type DarkCircuitState,
-  darkCircuitTarget,
-  darkCircuitTargets,
+  readDarkCircuit,
 } from '../rules/dark-circuit.ts';
 import { isDifficulty } from '../rules/difficulty.ts';
 import { type DispatchRoute, dispatchDestination } from '../rules/dispatch.ts';
@@ -278,23 +278,40 @@ function springTension(value: unknown, path: string): SpringTensionState {
 
 function darkCircuit(value: unknown, path: string, seed: string): DarkCircuitState {
   const state = rec(value, path);
-  if (!Array.isArray(state.sockets) || state.sockets.length > CIRCUIT_BRIDGES)
+  if (state.turns !== undefined) {
+    if (!Array.isArray(state.turns) || state.turns.length !== CIRCUIT_SIZE)
+      fail(`${path}.turns`, 'expected one rotation per conductor');
+    const turns = state.turns.map((turn, i) => int(turn, `${path}.turns[${i}]`, 0, 3));
+    const { open } = circuitPower(circuitLayout(seed), turns);
+    if (state.open !== open) fail(`${path}.open`, 'does not match the powered receivers');
+    return { turns, open };
+  }
+  // Both bridge formats predate the rotors. Preserve each completed line as a live receiver.
+  const migrate = (count: number): DarkCircuitState => {
+    if (!count) return readDarkCircuit({ seed });
+    const turns = Array<number>(CIRCUIT_SIZE).fill(0);
+    for (const i of CIRCUIT_RECEIVERS.slice(count)) turns[i] = 1;
+    return { turns, open: count === CIRCUIT_RECEIVERS.length };
+  };
+  const masks = [1, 2, 4, 3];
+  if (!Array.isArray(state.sockets) || state.sockets.length > 2)
     fail(`${path}.sockets`, 'expected up to two bridge sockets');
-  const sockets = state.sockets.map(
-    (socket, i) =>
-      int(socket, `${path}.sockets[${i}]`, 0, CIRCUIT_SOCKET_MASKS.length - 1) as CircuitSocket,
+  const sockets = state.sockets.map((socket, i) =>
+    int(socket, `${path}.sockets[${i}]`, 0, masks.length - 1),
   );
   if (new Set(sockets).size !== sockets.length)
     fail(`${path}.sockets`, 'expected distinct bridge sockets');
   if (state.completed === undefined) {
     // A version written before the three lines could open by combining lamp masks with OR.
-    const mask = sockets.reduce<number>((lit, socket) => lit | CIRCUIT_SOCKET_MASKS[socket], 0);
-    const open = sockets.length === CIRCUIT_BRIDGES && mask === darkCircuitTarget(seed);
+    const mask = sockets.reduce<number>((lit, socket) => lit | masks[socket], 0);
+    const open =
+      sockets.length === 2 &&
+      mask === Stream.fromKey(`${seed}:dark-circuit:target`).pick([3, 5, 6]);
     if (state.open !== open) fail(`${path}.open`, 'does not match the seated bridges');
-    return { sockets, open };
+    return migrate(open ? 3 : 0);
   }
   if (!Array.isArray(state.completed)) fail(`${path}.completed`, 'expected an array');
-  const targets = darkCircuitTargets(seed);
+  const targets = Stream.fromKey(`${seed}:dark-circuit:order`).shuffle([3, 5, 6]);
   const completed = targets.slice(0, state.completed.length);
   if (
     state.completed.length > targets.length ||
@@ -304,7 +321,7 @@ function darkCircuit(value: unknown, path: string, seed: string): DarkCircuitSta
   const open = completed.length === targets.length;
   if (state.open !== open || sockets.length > (open ? 0 : 1))
     fail(path, 'does not match the completed lines');
-  return { sockets, open, completed };
+  return migrate(completed.length);
 }
 
 function drumGallery(value: unknown, path: string, seed: string): DrumGalleryState {

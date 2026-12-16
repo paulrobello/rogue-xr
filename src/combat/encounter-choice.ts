@@ -1,5 +1,6 @@
 import {
   CHIME_HERON,
+  COIL_SNAIL,
   CONSERVATORY_OWL,
   COPPER_SCORPION,
   DUNGEON_ENCOUNTERS,
@@ -8,6 +9,7 @@ import {
   type EncounterTier,
   type EnemyKind,
   TRELLIS_KEEPER,
+  VESPER_OWL,
 } from '../content/enemies.ts';
 import { Stream } from '../core/rng.ts';
 import { CONSERVATORY_SPECIMENS_VERSION } from '../rules/alchemy.ts';
@@ -76,7 +78,8 @@ export const QUIET_ROUTES_VERSION = 40;
 export const FURNISHED_ROOMS_VERSION = 41;
 /** Clockwork fauna encounters in fresh Upper Works and Conservatory floors. */
 export const CLOCKWORK_FAUNA_VERSION = 42;
-export const ENCOUNTER_CONTENT_VERSION = CLOCKWORK_FAUNA_VERSION;
+export const ROOST_VERSION = 43;
+export const ENCOUNTER_CONTENT_VERSION = ROOST_VERSION;
 const LEGACY_ENCOUNTER_IDS = new Set([
   'sentry',
   'hound',
@@ -98,6 +101,8 @@ export function chooseEncounter(
   floor = 1,
   stoneDungeon = false,
 ): Encounter {
+  const roost = () =>
+    contentVersion >= ROOST_VERSION && Stream.fromKey(`${seed}:room-${room}:roost`).int(0, 1) === 1;
   const fauna = () =>
     contentVersion >= CLOCKWORK_FAUNA_VERSION &&
     Stream.fromKey(`${seed}:room-${room}:content-42`).int(1, 3) === 1;
@@ -108,7 +113,7 @@ export function chooseEncounter(
       seed === floorSeedFor('MAPTEST2', 3)
     )
       return CONSERVATORY_OWL;
-    if (fauna()) return CHIME_HERON;
+    if (fauna()) return roost() ? VESPER_OWL : CHIME_HERON;
     return Stream.fromKey(`${seed}:floor-3:regular-single`).pick([
       CONSERVATORY_OWL,
       TRELLIS_KEEPER,
@@ -121,7 +126,7 @@ export function chooseEncounter(
     count === 1 &&
     contentVersion >= DUNGEON_CONTENT_VERSION
   ) {
-    if (fauna()) return COPPER_SCORPION;
+    if (fauna()) return roost() ? COIL_SNAIL : COPPER_SCORPION;
     return Stream.fromKey(`${seed}:room-${room}:dungeon-encounter`).pick(DUNGEON_ENCOUNTERS);
   }
   const pool =

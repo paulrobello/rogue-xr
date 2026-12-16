@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Stream } from '../core/rng.ts';
 import { DECOR_TABLES } from '../floor/table-decor.ts';
 import { flightGoal, flightPose, flightScale } from '../flow/card-flight.ts';
@@ -81,28 +82,38 @@ interface PotionThrow {
 /** Refinish the cauldron's UV-island seams with continuous color in the vessel's own space. */
 export function finishCauldron(kit: THREE.Object3D): void {
   const visual = kit.getObjectByName('AlchemyCauldron_Visual');
+  kit.getObjectByName('CauldronSwirl_Visual')?.traverse((node) => {
+    if (!(node instanceof THREE.Mesh) || node.material.name !== 'Copper patina') return;
+    const current = node.material.clone();
+    current.emissive.setHex(0x36956a);
+    current.emissiveIntensity = 0.78;
+    node.material = current;
+  });
   visual?.traverse((node) => {
     if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial))
       return;
     const source = node.material;
     const finish = {
-      'Aged copper': [0x976445, 0.74, 0.49],
-      'Soot black iron': [0x32383a, 0.62, 0.72],
+      'Aged copper': [0xad6940, 0.78, 0.83],
+      'Soot black iron': [0x332d2b, 0.68, 0.91],
     }[source.name];
     if (!finish) return;
     const [color, metalness, roughness] = finish;
     const geometry = node.geometry;
     const positions = geometry.getAttribute('position');
+    const copper = source.name === 'Aged copper';
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i),
         y = positions.getY(i),
         z = positions.getZ(i);
       const variation =
-        0.91 +
-        0.05 * Math.sin(17 * x + 11 * y) * Math.cos(19 * z - 7 * y) +
-        0.04 * Math.sin(29 * z + 17 * y + 11 * x);
-      colors.fill(variation, i * 3, i * 3 + 3);
+        0.94 +
+        0.21 * Math.sin(17 * x + 11 * y) * Math.cos(19 * z - 7 * y) +
+        0.14 * Math.sin(29 * z + 17 * y + 11 * x);
+      const worn = copper && y > 0.06;
+      const shade = variation * (worn ? 1.36 : 1);
+      colors.set([shade, shade * (worn ? 1.29 : 1), shade], i * 3);
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     node.material = new THREE.MeshStandardMaterial({
@@ -110,6 +121,9 @@ export function finishCauldron(kit: THREE.Object3D): void {
       color,
       roughness,
       metalness,
+      normalMap: source.normalMap,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+      roughnessMap: source.roughnessMap,
       vertexColors: true,
     });
   });
@@ -129,6 +143,7 @@ export class AlchemyConservatory {
   private potionThrow: PotionThrow | null = null;
   private readonly swirl: THREE.Object3D;
   private readonly bubbles: THREE.Object3D[];
+  private liquid?: THREE.MeshStandardMaterial;
   private simmer = 0;
   private splash = 0;
   private potionReady = false;
@@ -189,6 +204,18 @@ export class AlchemyConservatory {
     this.cauldron.position.set(0, 0, 0.54);
     this.swirl = kitPart(this.cauldron, 'CauldronSwirl');
     this.bubbles = [1, 2, 3, 4].map((i) => kitPart(this.cauldron, `CauldronBubble${i}`));
+    const vessel = this.cauldron.getObjectByName('AlchemyCauldron_Visual');
+    if (vessel) {
+      vessel.traverse((node) => {
+        if (!(node instanceof THREE.Mesh) || node.material.name !== 'Luminous elixir') return;
+        const liquid: THREE.MeshStandardMaterial = node.material.clone();
+        liquid.roughness = 0.59;
+        liquid.emissive.setHex(0x178954);
+        this.liquid = liquid;
+        node.material = liquid;
+      });
+      this.fitCauldronBands(vessel);
+    }
     lab.add(this.cauldron);
     const keyLight = new THREE.PointLight(0xffcd93, 4.0, 3.4, 2);
     keyLight.position.set(-0.72, 1.6, 1.03);
@@ -196,10 +223,22 @@ export class AlchemyConservatory {
     const trayZ = 1.22;
     const trayWidth = expanded ? 1.23 : 1.05;
     const tray = this.block(lab, trayWidth, 0.06, 0.27, 0, 0.52, trayZ, this.wood);
-    this.block(lab, trayWidth + 0.03, 0.025, 0.3, 0, 0.56, trayZ, this.bronze).name =
-      'alchemy-tray-top';
+    this.block(
+      lab,
+      trayWidth + 0.03,
+      0.025,
+      0.3,
+      0,
+      0.56,
+      trayZ,
+      source('Carved dark walnut') ?? this.wood,
+    ).name = 'alchemy-tray-top';
+    const inlay: THREE.BufferGeometry[] = [
+      new THREE.BoxGeometry(trayWidth + 0.032, 0.013, 0.302).translate(0, 0.549, trayZ),
+    ];
     const leg = trayWidth / 2 - 0.085;
-    for (const x of [-leg, leg]) this.block(lab, 0.05, 0.51, 0.06, x, 0.255, trayZ, this.bronze);
+    for (const x of [-leg, leg])
+      inlay.push(new THREE.BoxGeometry(0.05, 0.51, 0.06).translate(x, 0.255, trayZ));
     for (const id of ingredients) {
       const ingredient = this.clone('Ingredient' + INGREDIENT_ROOTS[id]);
       ingredient.name = 'IngredientCradle' + INGREDIENT_ROOTS[id];
@@ -207,6 +246,11 @@ export class AlchemyConservatory {
         expanded ? (id - 2) * 0.245 : (id - 1) * 0.34,
         id >= NEW_SPECIMENS[0] ? 0.5725 : 0.58,
         trayZ,
+      );
+      inlay.push(
+        new THREE.TorusGeometry(0.09, 0.0045, 5, 24)
+          .rotateX(Math.PI / 2)
+          .translate(ingredient.position.x, 0.573, trayZ),
       );
       this.cradles.push({
         node: ingredient,
@@ -221,6 +265,7 @@ export class AlchemyConservatory {
         input: { action: 'add', ingredient: id },
       });
     }
+    this.brassDetail(lab, 'alchemy-tray-inlay', inlay);
     this.potion = this.clone('PotionVial');
     this.potion.name = 'BrewedPotion';
     this.potion.traverse((mesh) => {
@@ -318,6 +363,34 @@ export class AlchemyConservatory {
     this.sync({ found: [], added: [], brewed: false, opened: false }, true);
     tray.name = 'alchemy-mixing-tray';
   }
+  private brassDetail(parent: THREE.Object3D, name: string, parts: THREE.BufferGeometry[]): void {
+    const geometry = mergeGeometries(parts);
+    this.owned.add(geometry);
+    const mesh = new THREE.Mesh(geometry, this.bronze);
+    mesh.name = name;
+    parent.add(mesh);
+  }
+
+  private fitCauldronBands(vessel: THREE.Object3D): void {
+    // The GLB's shoulder tapers from a 460 mm radius to 390 mm below the lip.
+    const bands: THREE.BufferGeometry[] = [];
+    for (const [r, y] of [
+      [0.417, -0.015],
+      [0.453, -0.082],
+    ]) {
+      bands.push(new THREE.TorusGeometry(r, 0.007, 6, 32).rotateX(Math.PI / 2).translate(0, y, 0));
+    }
+    for (let i = 0; i < 16; i++) {
+      const stud = new THREE.CylinderGeometry(0.012, 0.019, 0.016, 8);
+      stud
+        .rotateX(1.08)
+        .translate(0, -0.047, 0.438)
+        .rotateY((i * Math.PI) / 8);
+      bands.push(stud);
+    }
+    this.brassDetail(vessel, 'cauldron-riveted-collar', bands);
+  }
+
   private placeSpecimens(room: number, key: string, specimens: readonly Ingredient[]): void {
     const width = specimens.length > 1 ? 0.6 : 0.52;
     const stand = this.bay(room, key, width / 2 + 0.07);
@@ -632,6 +705,10 @@ export class AlchemyConservatory {
     this.simmer += dt;
     this.splash = Math.max(0, this.splash - dt * 1.5);
     this.swirl.rotation.y += dt * (0.9 + 1.65 * this.splash);
+    const surge = 1 + 0.1 * this.splash + 0.026 * Math.sin(this.simmer * 2.5);
+    this.swirl.scale.set(surge, 1, surge);
+    if (this.liquid)
+      this.liquid.emissiveIntensity = 1 + 0.7 * this.splash + 0.065 * Math.sin(this.simmer * 3.5);
     for (const [i, bubble] of this.bubbles.entries()) {
       const phase = (this.simmer / (1.45 + i * 0.22) + i * 0.37) % 1;
       const rise = phase * phase;
@@ -661,6 +738,7 @@ export class AlchemyConservatory {
     this.clearPickups();
     this.clearPotionThrow();
     this.windInscription?.dispose();
+    this.liquid?.dispose();
     for (const remove of this.boxes) remove();
     for (const root of this.fixtures) root.removeFromParent();
     for (const g of this.owned) g.dispose();

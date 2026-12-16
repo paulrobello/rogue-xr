@@ -1,10 +1,10 @@
 {
   "pieceId": "mortar-scarab",
   "version": 1,
-  "route": "staged authored Blender rig and keyed clips; promoted for local playtest only",
+  "route": "staged authored Blender rig and keyed clips; packaged for playtesting",
   "generator": {
     "path": "scripts/assets/build-mortar-scarab.py",
-    "sha256": "d70d25a17a892f052deee89c7f86b40900a0f2e0428f9cbc3cbd57aab98d6da3",
+    "sha256": "5ec8c8b1037fb6464f5728bb64e967506d22d12bbed5651ba733007c77b50853",
     "status": "Rebuilt from the original approved static GLB"
   },
   "authoringAgent": {
@@ -14,8 +14,8 @@
   "blendFiles": {
     "runtime": {
       "path": "assets-source/enemies/mortar-scarab/staging/runtime/mortar-scarab.blend",
-      "sha256": "be0479d873a90b8127a903d8fc7c55f06cc8b833b7b33f48128d1af42d1652b8",
-      "bytes": 1084553
+      "sha256": "6e662e70568d4ea6aca0249b8c983a5316fd6d98e41b7e588ad5880050d596db",
+      "bytes": 1393029
     },
     "base": {
       "path": "assets-source/enemies/mortar-scarab/staging/base/mortar-scarab-base.blend",
@@ -24,11 +24,11 @@
     }
   },
   "budgets": {
-    "triangles": 13248,
+    "triangles": 19264,
     "materials": 4,
     "bones": 27,
     "maxInfluences": 1,
-    "glbBytes": 1259036
+    "glbBytes": 1990056
   },
   "skin": {
     "policy": "rigid: one bone per vertex at weight 1.0",
@@ -54,25 +54,25 @@
   "derivedFiles": [
     {
       "path": "public/assets/enemies/mortar-scarab/mortar-scarab.glb",
-      "sha256": "dea6ecdab57b85c75b453471e1603431e25f8647828a7ff2716950dedafcf154",
-      "bytes": 1259036
+      "sha256": "6760a274b1e64732b62ca2b2db1d80977f259f9617990f22e9e8e05e8f84254d",
+      "bytes": 1990056
     },
     {
       "path": "public/assets/enemies/mortar-scarab/mortar-scarab.manifest.json",
-      "sha256": "9061b26fd35239c90ba047ea372fa3b1a8f4fd11b7148ee41ffa5b422387ff61",
-      "bytes": 3535
+      "sha256": "1ca152f31d2db4f1f17705325532e89764be57dae1aa93fb7ffe8ea723ac2f1b",
+      "bytes": 3767
     }
   ],
   "sourceFiles": [
     {
       "path": "assets-source/enemies/mortar-scarab/staging/runtime/mortar-scarab.blend",
-      "sha256": "be0479d873a90b8127a903d8fc7c55f06cc8b833b7b33f48128d1af42d1652b8",
-      "bytes": 1084553
+      "sha256": "6e662e70568d4ea6aca0249b8c983a5316fd6d98e41b7e588ad5880050d596db",
+      "bytes": 1393029
     },
     {
       "path": "assets-source/enemies/mortar-scarab/staging/runtime/reimport-report.json",
-      "sha256": "435c38c635a3ae683352eb9f8f265889d0ac6d0d95233801bd079a35db59590b",
-      "bytes": 22214
+      "sha256": "e8e5308b329b91d25b474666f42ae56b1fa9e6c5dbe6a6f43b27493700c67f82",
+      "bytes": 22847
     },
     {
       "path": "assets-source/enemies/mortar-scarab/staging/base/mortar-scarab-base.blend",
@@ -96,25 +96,30 @@
     },
     {
       "path": "scripts/assets/build-mortar-scarab.py",
-      "sha256": "d70d25a17a892f052deee89c7f86b40900a0f2e0428f9cbc3cbd57aab98d6da3",
-      "bytes": 36844
+      "sha256": "5ec8c8b1037fb6464f5728bb64e967506d22d12bbed5651ba733007c77b50853",
+      "bytes": 40760
     },
     {
       "path": "docs/enemy-rig-batch-review.md",
-      "sha256": "a738897cc90b40c6fceecf4f7ac32de7c664f4047b3fbc351e0a0519bd494ce8",
-      "bytes": 4205
+      "sha256": "7719ed9185d2aab18c7959aebf2dc11c90ad59ab3b4abb1149e9611946756733",
+      "bytes": 6596
+    },
+    {
+      "path": "scripts/assets/dungeon_armor.py",
+      "bytes": 9681,
+      "sha256": "002eacc0103f81f286db30b8ec811f12952be19ebca8aca2cfb4dea8584dc6ea"
     }
   ],
   "reviewEvidence": [
     {
       "path": "assets-source/enemies/mortar-scarab/staging/runtime/review-contact-sheet.png",
-      "sha256": "e96dde0bffa0b3f326fccf9ee0db68b562b5c0537c199acc030d4b1b781c6489",
-      "bytes": 1967222
+      "sha256": "5bd803be4828ac7877536977d5cfec0384c55de4e998213a93d6b184d306a3da",
+      "bytes": 2116414
     },
     {
       "path": "assets-source/enemies/mortar-scarab/staging/runtime/review-moves.mp4",
-      "sha256": "0e9d2970253c391ba3ba09706331b1ad0fdebbaf19c9c24b253a462bb2db558b",
-      "bytes": 481131
+      "sha256": "1654105792edcfb6d1e1a5331d61ad803e4dcaa14e4a5fb59f8fcddf840dcfec",
+      "bytes": 630102
     },
     {
       "path": "assets-source/enemies/mortar-scarab/staging/base/review-raised.png",
@@ -140,14 +145,14 @@
       "note": "Dungeon enemy concept sheet"
     }
   ],
-  "materialsUsed": "Image-free GLB with limestone, aged-brass, dark-iron and amber-core materials and vertex colors.",
+  "materialsUsed": "The runtime binds shared aged brass and one continuous slab of the stone-floor atlas. Vertex colors carry contact shadows and warm reflected light. Dark iron and the amber core use the GLB factors and the game's glow shader.",
   "license": "Original work generated in Blender from the checked-in generator and staged editable rig; concept reference from Paul's paid Higgsfield plan.",
   "validation": {
     "pass": true,
-    "date": "2026-12-11",
+    "date": "2026-12-15",
     "checks": [
       "staged enemy gate passed",
-      "runtime GLB hash matches the reviewed export in docs/enemy-rig-batch-review.md",
+      "runtime GLB hash matches the current export in docs/enemy-rig-batch-review.md",
       "runtime manifest and GLB copied byte-for-byte from staging/runtime",
       "reimport report pass, image-free GLB, budgets, sockets, clips and timing verified"
     ]
@@ -175,13 +180,13 @@
     },
     {
       "gate": "independent visual score",
-      "status": "recorded-pending-owner",
-      "notes": "Astra 6.3 scored the revised shell 85/100. Owner review remains pending."
+      "status": "passed",
+      "notes": "December 15 armor scored 88/100. See docs/enemy-rig-batch-review.md."
     },
     {
       "gate": "playtest",
       "status": "pending",
-      "notes": "Promoted for Paul's local DNGS80EC playtest only."
+      "notes": "Physical Quest review on DNGS80EC remains open."
     }
   ],
   "generatorDeps": [

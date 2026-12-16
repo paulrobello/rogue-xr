@@ -1,15 +1,16 @@
 {
   "pass": true,
   "blender": "5.2.2 LTS",
-  "glb_sha256": "2363b7e7bb5d7267620f9710396210be670ee90e1f7d183ca022a55123c67754",
-  "blend_sha256": "41926339e6b08a6da45bd067219852734a2429cab208bc5b884252587b4bccae",
-  "generator_sha256": "08b91d22399256270c262bb0733a55ac405b02adc9282b107177d5c8091711d6",
+  "glb_sha256": "08fa98abb91cb01649860910005c39389d770435cdd72acf23dad9ef2d14546b",
+  "blend_sha256": "1cdbfac6f7be0a49a51846412982109d5fa37439ce2226f17230d3e3c908e149",
+  "generator_sha256": "9bd23bfe362127ff13729da8cd0717062079bd748dadff7b3bf269e7d9dfab5b",
+  "armor_sha256": "002eacc0103f81f286db30b8ec811f12952be19ebca8aca2cfb4dea8584dc6ea",
   "base_blend_sha256": "b0951f57749ed7bd98b61d71dfc60f2432e9a50c9cb91b13d1cb6343492848ba",
   "base_glb_sha256": "702c062e17e5165890b44293a14a0eb567829b0eceb47dbc42cd124d3de825a1",
   "max_influences": 1,
   "unweighted_vertices": 0,
   "max_weight_sum_error": 0.0,
-  "triangles": 21048,
+  "triangles": 24944,
   "materials": [
     "dark-iron",
     "armor-steel",
@@ -48,7 +49,7 @@
       "framesChecked": 61,
       "duration": 2.0,
       "minChainFloorM": 0.4842083752155304,
-      "minChainTorsoLateralClearanceM": 0.1409999579191208,
+      "minChainTorsoLateralClearanceM": 0.10345897078514099,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -62,7 +63,7 @@
       "framesChecked": 37,
       "duration": 1.2,
       "minChainFloorM": 0.48209553956985474,
-      "minChainTorsoLateralClearanceM": 0.062193796038627625,
+      "minChainTorsoLateralClearanceM": 0.024652808904647827,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -76,7 +77,7 @@
       "framesChecked": 16,
       "duration": 0.5,
       "minChainFloorM": 0.46444258093833923,
-      "minChainTorsoLateralClearanceM": 0.14100007712841034,
+      "minChainTorsoLateralClearanceM": 0.10345908999443054,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -89,15 +90,15 @@
     "death": {
       "framesChecked": 46,
       "duration": 1.5,
-      "minChainFloorM": 0.2049551010131836,
-      "minChainTorsoLateralClearanceM": 0.1409999430179596,
+      "minChainFloorM": 0.21685737371444702,
+      "minChainTorsoLateralClearanceM": 0.10345903038978577,
       "maxSoleHeightM": [
-        0.08523807674646378,
-        0.14809799194335938
+        0.04711148142814636,
+        0.10693492740392685
       ],
       "weaponForwardRangeM": [
         0.1700000911951065,
-        0.24076563119888306
+        0.24076572060585022
       ],
       "finalMeshFloorM": 0.0
     },
@@ -105,7 +106,7 @@
       "framesChecked": 31,
       "duration": 1.0,
       "minChainFloorM": 0.4899999797344208,
-      "minChainTorsoLateralClearanceM": 0.14100031554698944,
+      "minChainTorsoLateralClearanceM": 0.10345932841300964,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -119,7 +120,7 @@
       "framesChecked": 19,
       "duration": 0.6,
       "minChainFloorM": 0.4494949281215668,
-      "minChainTorsoLateralClearanceM": 0.14100031554698944,
+      "minChainTorsoLateralClearanceM": 0.10345932841300964,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -133,7 +134,7 @@
       "framesChecked": 19,
       "duration": 0.6,
       "minChainFloorM": 0.4510327875614166,
-      "minChainTorsoLateralClearanceM": 0.1183299869298935,
+      "minChainTorsoLateralClearanceM": 0.0807889997959137,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -147,7 +148,7 @@
       "framesChecked": 19,
       "duration": 0.6,
       "minChainFloorM": 0.46522125601768494,
-      "minChainTorsoLateralClearanceM": 0.11086691915988922,
+      "minChainTorsoLateralClearanceM": 0.07332593202590942,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -161,7 +162,7 @@
       "framesChecked": 19,
       "duration": 0.6,
       "minChainFloorM": 0.4899999797344208,
-      "minChainTorsoLateralClearanceM": 0.13670651614665985,
+      "minChainTorsoLateralClearanceM": 0.09916552901268005,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -175,7 +176,7 @@
       "framesChecked": 31,
       "duration": 1.0,
       "minChainFloorM": 0.5049364566802979,
-      "minChainTorsoLateralClearanceM": 0.09037132561206818,
+      "minChainTorsoLateralClearanceM": 0.05283033847808838,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -189,7 +190,7 @@
       "framesChecked": 37,
       "duration": 1.2,
       "minChainFloorM": 0.48209553956985474,
-      "minChainTorsoLateralClearanceM": 0.062193796038627625,
+      "minChainTorsoLateralClearanceM": 0.024652808904647827,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -203,7 +204,7 @@
       "framesChecked": 25,
       "duration": 0.8,
       "minChainFloorM": 0.4582090675830841,
-      "minChainTorsoLateralClearanceM": 0.10069142282009125,
+      "minChainTorsoLateralClearanceM": 0.06315043568611145,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -217,7 +218,7 @@
       "framesChecked": 28,
       "duration": 0.9,
       "minChainFloorM": 0.4899999797344208,
-      "minChainTorsoLateralClearanceM": 0.13559304177761078,
+      "minChainTorsoLateralClearanceM": 0.09805205464363098,
       "maxSoleHeightM": [
         8.81245654227314e-08,
         1.1040835090625478e-07
@@ -265,8 +266,8 @@
   "maxLinkLengthErrorM": 1.1249093532367249e-07,
   "maxSocketTrackingErrorM": 3.47551816394645e-07,
   "maxRingEnvelopeGapM": 0.0,
-  "minChainFloorM": 0.2049551010131836,
-  "minChainTorsoLateralClearanceM": 0.062193796038627625,
+  "minChainFloorM": 0.21685737371444702,
+  "minChainTorsoLateralClearanceM": 0.024652808904647827,
   "sweepFrames": [
     {
       "frame": 0,

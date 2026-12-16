@@ -1,0 +1,110 @@
+{
+  "pieceId": "vesper-owl",
+  "version": 1,
+  "route": "Original Blender lofts and turned fittings. Direct procedural PBR tile bake shared by high and low meshes.",
+  "license": "Original project geometry, motion and textures. No external source artwork or paid assets.",
+  "generator": {
+    "path": "scripts/assets/build-roost-pair.py",
+    "sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+    "bytes": 48613
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/assets/build-roost-pair.py",
+      "sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+      "bytes": 48613
+    },
+    {
+      "path": "scripts/assets/build-spring-hound.py",
+      "sha256": "432c7c8a1218564bef7c697dee7ff76225fa2915bdb3e454d4960723ddfad8ba",
+      "bytes": 105430
+    },
+    {
+      "path": "scripts/assets/finish_surfaces.py",
+      "sha256": "04e2ca5b9de03a339e60998e8d568b07d7ff31dce540ce4abc5aa16e91221ab8",
+      "bytes": 6334
+    },
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/vesper-owl-high.blend",
+      "sha256": "6392b923bc8977d7576c55d7586ae4134eaaa329b2316608037d685ee4b29018",
+      "bytes": 1994410
+    },
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/vesper-owl.blend",
+      "sha256": "16336517db776df6fa935f9eb6da17f37d3279a0128fe830130e856506ec5b21",
+      "bytes": 1531984
+    },
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/reimport-report.json",
+      "sha256": "c1733eda2fcfbfb0292e6109d6317fe8bce92f17ca375fac66640f2867de73d7",
+      "bytes": 4377
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "public/assets/enemies/vesper-owl/vesper-owl.glb",
+      "sha256": "3ada5490ceeee242d8c20e22bbe2579179e19514c93e8c470de5899d1bf64bf0",
+      "bytes": 2304796
+    },
+    {
+      "path": "public/assets/enemies/vesper-owl/vesper-owl.manifest.json",
+      "sha256": "04a2bd3853f70fd1f5fd40a6b2a9089bfabadb3dbfa954098eb487b64beb96f6",
+      "bytes": 2875
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/art-bible.md",
+      "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f",
+      "bytes": 7709
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/review-contact-sheet.png",
+      "sha256": "165e0eec2db54566b306999f174bf36f17bc3cb6ba9038cddf8cead9a55dc9bd",
+      "bytes": 1813698
+    },
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/high-vs-runtime.png",
+      "sha256": "21850eeb1361e7c15a78c4e2cb9edee62b1e43b93337134f60ace47980a4c968",
+      "bytes": 396456
+    },
+    {
+      "path": "assets-source/enemies/vesper-owl/staging/runtime/review-moves.mp4",
+      "sha256": "762b31b3f02a3cbeee25d90d18ad9a45aaa37dc75ee8fd228d831de509aa7a0e",
+      "bytes": 614668
+    }
+  ],
+  "validation": {
+    "pass": true,
+    "checks": [
+      "Blender reimport, all poses and sockets",
+      "Skin, motion and geometry budgets",
+      "Embedded PNGs and finite tangents",
+      "Held intent to action continuity"
+    ]
+  },
+  "approvals": [
+    {
+      "gate": "concept",
+      "status": "pending"
+    },
+    {
+      "gate": "model",
+      "status": "pending"
+    },
+    {
+      "gate": "rig",
+      "status": "pending"
+    },
+    {
+      "gate": "animation",
+      "status": "pending"
+    },
+    {
+      "gate": "playtest",
+      "status": "pending"
+    }
+  ]
+}

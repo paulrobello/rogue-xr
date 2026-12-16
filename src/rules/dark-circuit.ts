@@ -1,66 +1,79 @@
 import { Stream } from '../core/rng.ts';
 import type { RunState } from './run.ts';
-import type { CircuitSocket, DarkCircuitState } from './types.ts';
+import type { CircuitTile, DarkCircuitState } from './types.ts';
 
-export type { CircuitSocket, DarkCircuitState } from './types.ts';
+export type { CircuitTile, DarkCircuitState } from './types.ts';
+export type DarkCircuitOutcome = 'turned' | 'opened' | 'ignored';
 
-export type DarkCircuitOutcome =
-  | 'seated'
-  | 'primed'
-  | 'lifted'
-  | 'opened'
-  | 'wrong'
-  | 'no-bridge'
-  | 'ignored';
+export const CIRCUIT_COLUMNS = 4;
+export const CIRCUIT_RECEIVERS = [3, 7, 11] as const;
+export const CIRCUIT_SOURCE = 4;
+export const CIRCUIT_SIZE = CIRCUIT_COLUMNS * CIRCUIT_RECEIVERS.length;
 
-export const CIRCUIT_SOCKET_MASKS = [1, 2, 4, 3] as const;
-export const CIRCUIT_BRIDGES = 2;
+// Clockwise from north. Each solved board is a tree with one inlet and three outlets.
+const N = 1,
+  E = 2,
+  S = 4,
+  W = 8;
+const ports: Record<string, number> = {
+  '┌': S | E,
+  '┐': S | W,
+  '└': N | E,
+  '┘': N | W,
+  '─': E | W,
+  '┤': N | W | S,
+  '┬': W | E | S,
+  '┴': W | E | N,
+};
+const networks = [
+  ['┌───', '┤┌┬─', '└┘└─'],
+  ['┌┬──', '┤└──', '└───'],
+  ['┌┐┌─', '┤└┴─', '└───'],
+  ['┌───', '┤┌──', '└┴──'],
+];
 
-export function darkCircuitTarget(seed: string): number {
-  return Stream.fromKey(`${seed}:dark-circuit:target`).pick([3, 5, 6]);
+export function circuitLayout(seed: string): number[] {
+  const rows = Stream.fromKey(`${seed}:dark-circuit:network`).pick(networks);
+  return Array.from(rows.join(''), (tile) => ports[tile]);
 }
 
-export function darkCircuitTargets(seed: string): readonly [number, number, number] {
-  return Stream.fromKey(`${seed}:dark-circuit:order`).shuffle([3, 5, 6]) as [
-    number,
-    number,
-    number,
-  ];
+export function readDarkCircuit(run: Pick<RunState, 'seed' | 'darkCircuit'>): DarkCircuitState {
+  if (run.darkCircuit) return run.darkCircuit;
+  const random = Stream.fromKey(`${run.seed}:dark-circuit:turns`);
+  const turns = circuitLayout(run.seed).map((ports, i) =>
+    i === CIRCUIT_SOURCE ? 0 : random.int(0, ports === (E | W) ? 1 : 3),
+  );
+  // Leave a live fork to follow. At least two receiver contacts start broken.
+  const aligned = random.pick(CIRCUIT_RECEIVERS);
+  for (const i of CIRCUIT_RECEIVERS) turns[i] = i === aligned ? 0 : 1;
+  return { turns, open: false };
 }
 
-export function circuitLampMask(sockets: readonly CircuitSocket[]): number {
-  return sockets.reduce<number>((mask, socket) => mask ^ CIRCUIT_SOCKET_MASKS[socket], 0);
+export function circuitPower(layout: readonly number[], turns: readonly number[]) {
+  const masks = layout.map((mask, i) => ((mask << turns[i]) | (mask >> (4 - turns[i]))) & 15);
+  const live = new Set<number>();
+  if (masks[CIRCUIT_SOURCE] & W) live.add(CIRCUIT_SOURCE);
+  for (const i of live) {
+    const connect = (j: number, from: number, to: number): void => {
+      if (masks[i] & from && masks[j] & to) live.add(j);
+    };
+    if (i >= CIRCUIT_COLUMNS) connect(i - CIRCUIT_COLUMNS, N, S);
+    if (i % CIRCUIT_COLUMNS !== CIRCUIT_COLUMNS - 1) connect(i + 1, E, W);
+    if (i + CIRCUIT_COLUMNS < CIRCUIT_SIZE) connect(i + CIRCUIT_COLUMNS, S, N);
+    if (i % CIRCUIT_COLUMNS !== 0) connect(i - 1, W, E);
+  }
+  const receivers = CIRCUIT_RECEIVERS.map((i) => live.has(i) && !!(masks[i] & E));
+  return { live, receivers, open: receivers.every(Boolean) };
 }
 
-export function readDarkCircuit(run: Pick<RunState, 'darkCircuit'>): DarkCircuitState {
-  const state = run.darkCircuit;
-  if (!state || (!state.open && !state.completed && state.sockets.length === CIRCUIT_BRIDGES))
-    return { sockets: [], open: false, completed: [] };
-  return state;
-}
-
-export function toggleCircuitBridge(
+export function turnCircuitTile(
   seed: string,
   state: DarkCircuitState,
-  socket: CircuitSocket,
+  tile: CircuitTile,
 ): { state: DarkCircuitState; outcome: DarkCircuitOutcome } {
   if (state.open) return { state, outcome: 'ignored' };
-  const completed = state.completed ?? [];
-  const target = darkCircuitTargets(seed)[completed.length];
-  if (state.sockets.includes(socket)) {
-    const sockets = state.sockets.filter((installed) => installed !== socket);
-    return { state: { sockets, open: false, completed }, outcome: 'lifted' };
-  }
-  if (state.sockets.length >= CIRCUIT_BRIDGES) return { state, outcome: 'no-bridge' };
-  const sockets = [...state.sockets, socket];
-  if (sockets.length < CIRCUIT_BRIDGES)
-    return { state: { sockets, open: false, completed }, outcome: 'seated' };
-  if (circuitLampMask(sockets) !== target)
-    return { state: { sockets: [], open: false, completed }, outcome: 'wrong' };
-  const nextCompleted = [...completed, target];
-  const open = nextCompleted.length === 3;
-  return {
-    state: { sockets: [], open, completed: nextCompleted },
-    outcome: open ? 'opened' : 'primed',
-  };
+  const turns = [...state.turns];
+  turns[tile] = (turns[tile] + 1) % 4;
+  const { open } = circuitPower(circuitLayout(seed), turns);
+  return { state: { turns, open }, outcome: open ? 'opened' : 'turned' };
 }

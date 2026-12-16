@@ -67,7 +67,7 @@ function intentSequence(enemy: EnemySetup, seed: string, rounds = 12): string[] 
 }
 
 describe('roster', () => {
-  it('contains each named automaton, including both Conservatory opponents', () => {
+  it('contains each named automaton, including the Upper Works and Conservatory fauna', () => {
     expect(ROSTER.map((e) => e.name)).toEqual([
       'Cog Sentry',
       'Spring Hound',
@@ -83,6 +83,8 @@ describe('roster', () => {
       'Waking Armor',
       'Trellis Keeper',
       'Copper Scorpion',
+      'Coil Snail',
+      'Vesper Owl',
       'Chime Heron',
     ]);
     for (const [kind, setup] of Object.entries(ENEMIES)) expect(setup.id).toBe(kind);

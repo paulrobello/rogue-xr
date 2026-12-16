@@ -17,8 +17,8 @@
       -0.2590000033378601
     ],
     "max": [
-      0.4150000214576721,
-      1.6899999380111694,
+      0.47274407744407654,
+      1.7039999961853027,
       0.1850000023841858
     ]
   },
@@ -161,12 +161,26 @@
       "factorOnly": true
     },
     "armor-steel": {
-      "set": null,
-      "factorOnly": true
+      "set": "brass-aged",
+      "vertexColors": true,
+      "tileMeters": 0.5,
+      "normalScale": 0.25,
+      "tint": [
+        0.18,
+        0.28,
+        0.97
+      ]
     },
     "aged-brass": {
-      "set": null,
-      "factorOnly": true
+      "set": "brass-aged",
+      "vertexColors": true,
+      "tileMeters": 0.5,
+      "normalScale": 0.43,
+      "tint": [
+        0.97,
+        0.82,
+        0.69
+      ]
     },
     "amber-core": {
       "set": null,
@@ -176,14 +190,14 @@
   },
   "cull": {
     "center": [
-      -0.09741920232772827,
-      0.845971405506134,
-      -0.030895322561264038
+      -0.07263809442520142,
+      0.8540421724319458,
+      -0.022630542516708374
     ],
-    "radius": 1.3598025531731768
+    "radius": 1.3802696333015745
   },
   "budget": {
-    "tris": 21048,
+    "tris": 24944,
     "materials": 4,
     "bones": 25,
     "influences": 1

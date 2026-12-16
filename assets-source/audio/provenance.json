@@ -2297,6 +2297,27 @@
           "duration_seconds": 0.58
         }
       }
+    },
+    "door-locked": {
+      "source_file": "assets-source/audio/sfx/procedural/door-locked.wav",
+      "source_sha256": "29882bdcda7f4f915b3cf6308e2f78b5e4aa32b0c2430d7d66cf71eff7d5b4e3",
+      "runtime_file": "public/assets/audio/sfx/door-locked.ogg",
+      "runtime_sha256": "d92f1b62de5e950d08a0bdd12e6f91fae87378eec44c80fc8ee25f86a4c91d17",
+      "runtime_bytes": 5740,
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "door-locked",
+          "seed": 9715,
+          "duration_seconds": 0.56
+        }
+      },
+      "approval": "Original project synthesis. Owner listening review pending."
     }
   },
   "music": {

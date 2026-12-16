@@ -8,12 +8,14 @@ import { stoneRoomsFor } from '../src/floor/stone-rooms.ts';
 import { RunFlow } from '../src/flow/flow.ts';
 import { validateSnapshot } from '../src/persist/saves.ts';
 import {
-  type CircuitSocket,
-  circuitLampMask,
-  darkCircuitTarget,
-  darkCircuitTargets,
+  CIRCUIT_RECEIVERS,
+  CIRCUIT_SIZE,
+  CIRCUIT_SOURCE,
+  type CircuitTile,
+  circuitLayout,
+  circuitPower,
   readDarkCircuit,
-  toggleCircuitBridge,
+  turnCircuitTile,
 } from '../src/rules/dark-circuit.ts';
 import { floorSeedFor } from '../src/rules/run.ts';
 import { createWorkshop } from '../src/rules/workshop.ts';
@@ -24,11 +26,10 @@ import { exposedWindowBays } from '../src/world/window-bays.ts';
 const SEED = 'C1RC0000';
 const UPPER = floorSeedFor(SEED, 2);
 const SEEDS = Array.from({ length: 40 }, (_, i) => `C1RC${String(i).padStart(4, '0')}`);
-const SOCKETS = [0, 1, 2, 3] as const;
+const SOLUTION = [0, 2, 7, 8, 8, 10, 11] as const;
+const aligned = () => Array<number>(CIRCUIT_SIZE).fill(0);
 const fresh = () =>
   new RunFlow({ workshop: createWorkshop(), starterDeck: ['strike'], rewardPool: ['cog-toss'] });
-const pairFor = (mask: number): [CircuitSocket, CircuitSocket] =>
-  mask === 3 ? [0, 1] : mask === 5 ? [0, 2] : [1, 2];
 
 describe('Dark Circuit', () => {
   it('adds a reachable stone switchboard and one gated coffer without displacing older rooms', () => {
@@ -69,51 +70,101 @@ describe('Dark Circuit', () => {
     expect(playableFloorPlan(UPPER, DARK_CIRCUIT_VERSION, 2).darkCircuit).toBeDefined();
   });
 
-  it('requires two seated bridges and exactly the seeded lamp pair while allowing recovery', () => {
-    const targets = new Set<number>();
+  it('scrambles seeded networks reproducibly and solves each through clockwise turns', () => {
+    const layouts = new Set<string>();
     for (const seed of SEEDS) {
-      const target = darkCircuitTarget(seed);
-      targets.add(target);
-      const empty = readDarkCircuit({});
-      let state = empty;
-      for (const [index, mask] of darkCircuitTargets(seed).entries()) {
-        const [first, second] = pairFor(mask);
-        expect(toggleCircuitBridge(seed, state, first).outcome).toBe('seated');
-        const next = toggleCircuitBridge(seed, { ...state, sockets: [first] }, second);
-        expect(next.outcome).toBe(index === 2 ? 'opened' : 'primed');
-        state = next.state;
+      const layout = circuitLayout(seed);
+      layouts.add(layout.join());
+      let state = readDarkCircuit({ seed });
+      expect(state).toEqual(readDarkCircuit({ seed }));
+      expect(circuitPower(layout, state.turns).open).toBe(false);
+      expect(circuitPower(layout, aligned()).live.size).toBe(CIRCUIT_SIZE);
+      for (const [i, turn] of state.turns.entries()) {
+        for (let n = turn; n > 0 && n < 4 && !state.open; n++) {
+          const { state: next, outcome } = turnCircuitTile(seed, state, i as CircuitTile);
+          expect(next.turns[i]).toBe((state.turns[i] + 1) % 4);
+          expect(outcome).toBe(next.open ? 'opened' : 'turned');
+          state = next;
+        }
       }
       expect(state.open).toBe(true);
-      const wrong = toggleCircuitBridge(seed, toggleCircuitBridge(seed, empty, 3).state, 2);
-      expect(wrong.outcome).toBe('wrong');
+      expect(turnCircuitTile(seed, state, 0)).toEqual({ state, outcome: 'ignored' });
     }
-    expect(targets).toEqual(new Set([3, 5, 6]));
+    expect(layouts.size).toBeGreaterThan(1);
+  });
+
+  it('conducts only through matching contacts and drops downstream loads when a link breaks', () => {
+    const layout = circuitLayout(SEED);
+    const turns = aligned();
+    for (const [row, tile] of CIRCUIT_RECEIVERS.entries()) {
+      turns[tile] = 1;
+      const power = circuitPower(layout, turns);
+      expect(power.receivers).toEqual(CIRCUIT_RECEIVERS.map((_, i) => i !== row));
+      expect(power.live.has(tile)).toBe(false);
+      expect(power.open).toBe(false);
+      turns[tile] = 0;
+    }
+    turns[CIRCUIT_SOURCE] = 2;
+    expect(circuitPower(layout, turns).live.size).toBe(0);
+    turns[CIRCUIT_SOURCE] = 0;
+    turns[0] = 1;
+    expect(circuitPower(layout, turns).receivers).toEqual([false, true, true]);
+    turns[0] = 0;
+    expect(circuitPower(layout, turns).open).toBe(true);
+  });
+
+  it('migrates both bridge formats and preserves each completed line and the grille', () => {
+    const flow = fresh();
+    flow.newRun(SEED);
+    flow.travelToFloor(2, 0);
+    const snapshot = validateSnapshot(flow.snapshot(12));
+    const migrate = (darkCircuit: unknown) =>
+      validateSnapshot({
+        ...snapshot,
+        run: { ...snapshot.run, darkCircuit },
+      }).run.darkCircuit;
+    for (const count of [0, 1, 2, 3]) {
+      const state = migrate({
+        sockets: count === 3 ? [] : [0],
+        open: count === 3,
+        completed: [6, 5, 3].slice(0, count),
+      });
+      if (!state) throw Error('Missing migrated circuit');
+      expect(circuitPower(circuitLayout(SEED), state.turns).receivers.filter(Boolean)).toHaveLength(
+        count,
+      );
+      expect(state.open).toBe(count === 3);
+    }
+    expect(migrate({ sockets: [1, 2], open: true })).toEqual({ turns: aligned(), open: true });
+    expect(migrate({ sockets: [0], open: false })).toEqual(readDarkCircuit({ seed: SEED }));
+    expect(() => migrate({ sockets: [1, 1], open: true })).toThrow('distinct bridge sockets');
+    expect(() => migrate({ sockets: [], open: false, completed: [5] })).toThrow('seeded order');
   });
 
   it('validates partial and solved saves and restores the floor-local latch and claimed coffer', () => {
     const flow = fresh();
     flow.newRun(SEED);
-    const [first, second] = pairFor(darkCircuitTargets(SEED)[0]);
-    expect(flow.toggleCircuitBridge(first)).toBe('ignored');
+    expect(flow.turnCircuitTile(0)).toBe('ignored');
     expect(flow.travelToFloor(2, 0)).toBe(true);
-    expect(flow.toggleCircuitBridge(first)).toBe('seated');
+    expect(flow.turnCircuitTile(SOLUTION[0])).toBe('turned');
     const partial = validateSnapshot(flow.snapshot(12));
-    expect(partial.run.darkCircuit).toEqual({ sockets: [first], open: false, completed: [] });
-    expect(() =>
+    expect(partial.run.darkCircuit).toEqual(flow.darkCircuit);
+    const validate = (turns: number[], open: boolean) =>
       validateSnapshot({
         ...partial,
-        run: { ...partial.run, darkCircuit: { sockets: [first, first], open: true } },
-      }),
-    ).toThrow('distinct bridge sockets');
+        run: { ...partial.run, darkCircuit: { turns, open } },
+      });
+    expect(() => validate([], false)).toThrow('one rotation');
+    expect(() => validate(aligned().fill(4), false)).toThrow('turns[0]');
+    expect(() => validate(aligned(), false)).toThrow('powered receivers');
+    expect(() => validate([...flow.darkCircuit.turns], true)).toThrow('powered receivers');
     const continued = fresh();
     expect(continued.continueRun(partial)).toBe(true);
-    expect(continued.toggleCircuitBridge(second)).toBe('primed');
-    for (const [index, mask] of darkCircuitTargets(SEED).slice(1).entries()) {
-      const [a, b] = pairFor(mask);
-      expect(continued.toggleCircuitBridge(a)).toBe('seated');
-      expect(continued.toggleCircuitBridge(b)).toBe(index === 1 ? 'opened' : 'primed');
-    }
-    expect(continued.toggleCircuitBridge(first)).toBe('ignored');
+    expect(continued.darkCircuit).toEqual(flow.darkCircuit);
+    for (const tile of SOLUTION.slice(1, -1))
+      expect(continued.turnCircuitTile(tile)).toBe('turned');
+    expect(continued.turnCircuitTile(11)).toBe('opened');
+    expect(continued.turnCircuitTile(0)).toBe('ignored');
     const annex = playableFloorPlan(UPPER, DARK_CIRCUIT_VERSION, 2).darkCircuit;
     if (!annex) throw Error('Fixture seed is missing its circuit');
     const coffer = 'desk-drawer';
@@ -149,13 +200,29 @@ describe('Dark Circuit', () => {
         const blocked = () =>
           [switchboard, recess].map((room) => floor.world.colliders[room].length);
         const before = blocked();
-        const socket = station.object.getObjectByName('dark-circuit-socket-0');
-        if (!socket?.parent) throw Error('Missing bridge socket');
-        const target = socket.getWorldPosition(new THREE.Vector3());
-        const eye = socket.parent.localToWorld(new THREE.Vector3(socket.position.x, 0.04, 1.6));
-        expect(station.pick(eye, target.clone().sub(eye).normalize())?.action).toBe(0);
-        expect(station.near(target, 0.12)?.action).toBe(0);
-        station.sync({ sockets: [], open: true, completed: [3, 5, 6] });
+        for (let i = 0; i < CIRCUIT_SIZE; i++) {
+          const tile = station.object.getObjectByName(`dark-circuit-tile-${i}`);
+          if (!tile?.parent) throw Error('Missing conductor');
+          const target = tile.getWorldPosition(new THREE.Vector3());
+          const eye = tile.parent.localToWorld(new THREE.Vector3(0, 0.04, 1.6));
+          expect(station.pick(eye, target.clone().sub(eye).normalize())?.action).toBe(i);
+          expect(station.near(target, 0.12)?.action).toBe(i);
+        }
+        const wire = station.object.getObjectByName('dark-circuit-conductor-0');
+        const lamp = station.object.getObjectByName('dark-circuit-lamp-0');
+        if (!(wire instanceof THREE.Mesh) || !(lamp instanceof THREE.Mesh))
+          throw Error('Missing fixtures');
+        const initialAngle = wire.rotation.z;
+        const idle = wire.material.color.getHex();
+        const dark = lamp.material.emissiveIntensity;
+        station.sync(turnCircuitTile(SEED, readDarkCircuit({ seed: SEED }), 0).state);
+        if (!reduced) expect(wire.rotation.z).toBe(initialAngle);
+        station.update(0.15);
+        expect(wire.rotation.z).toBeCloseTo(reduced ? 0 : initialAngle - Math.PI / 2);
+        expect(wire.material.color.getHex()).not.toBe(idle);
+        station.sync({ turns: aligned(), open: true });
+        expect(lamp.material.emissiveIntensity).toBeGreaterThan(dark);
+        expect(station.near(station.soundPoint(0), 0.12)).toBeNull();
         if (!reduced) {
           station.update(DARK_CIRCUIT_GATE_SECONDS / 2);
           expect(station.leaf.position.y).toBeLessThan(0);

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ENEMIES, type EnemyKind } from '../src/content/enemies.ts';
 import { parseEnemyAsset, parseEnemyManifest } from '../src/enemies/enemy-asset.ts';
 
@@ -143,10 +143,16 @@ describe('Foundry actor lifecycle', () => {
 });
 
 describe('Clockwork fauna actor lifecycle', () => {
-  it.each(['copper-scorpion', 'chime-heron'] as const)(
+  it.each(['copper-scorpion', 'chime-heron', 'coil-snail', 'vesper-owl'] as const)(
     'plays the %s move cues, survives interruption and resets after death',
     async (id) => {
-      const asset = await load(id);
+      // Node lacks an image decoder. The browser check exercises actual PNG decoding.
+      vi.stubGlobal('self', globalThis);
+      vi.stubGlobal('createImageBitmap', async (blob: Blob) => {
+        const header = new DataView(await blob.arrayBuffer());
+        return { width: header.getUint32(16), height: header.getUint32(20), close() {} };
+      });
+      const asset = await load(id).finally(() => vi.unstubAllGlobals());
       const actor = asset.spawn();
       try {
         actor.freeze();

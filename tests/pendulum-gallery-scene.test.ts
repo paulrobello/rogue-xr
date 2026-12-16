@@ -108,11 +108,15 @@ it.each([false, true])(
     for (const [name, action] of [
       ['pendulum-adjustment', 'adjust'],
       ['pendulum-test-release', 'release'],
+      ['pendulum-weight-0', 'weight-0'],
+      ['pendulum-weight-1', 'weight-1'],
+      ['pendulum-weight-2', 'weight-2'],
     ]) {
       const target = gallery.station.getObjectByName(name);
       if (!target) throw Error('Missing ' + name);
       const direction = target.getWorldPosition(new THREE.Vector3()).sub(position).normalize();
       expect(gallery.pick(position, direction)?.action).toBe(action);
+      expect(gallery.near(target.getWorldPosition(new THREE.Vector3()), 0.02)?.action).toBe(action);
     }
     const blocked = floor.world.colliders[spec.source.room].length;
     const target = pendulumTarget(seed);
@@ -135,6 +139,11 @@ it.each([false, true])(
     expect(results).toEqual([]);
     gallery.update(0.44, false);
     expect(gallery.reference.rotation.z).not.toBeCloseTo(gallery.adjustable.rotation.z);
+    const gears = gallery.station.getObjectsByProperty('name', 'pendulum-timing-gear');
+    expect(gears.map((gear) => gear.rotation.z)).toEqual([
+      gallery.reference.rotation.z,
+      gallery.adjustable.rotation.z,
+    ]);
     gallery.update(4, false);
     expect(results).toEqual(['wrong-weight']);
     expect(game.pendulumGallery.open).toBe(false);
@@ -145,6 +154,7 @@ it.each([false, true])(
     floor.world.current = (spec.source.room + 1) % floor.world.rooms.length;
     gallery.update(4, false);
     expect(results).toEqual(['wrong-weight']);
+    expect(gears.map((gear) => gear.rotation.z)).toEqual([0, 0]);
     floor.world.current = spec.source.room;
     game.setPendulumWeight(weight);
     while (game.pendulumGallery.detent !== target) expect(game.advancePendulumDetent()).toBe(true);

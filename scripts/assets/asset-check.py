@@ -715,6 +715,8 @@ ENEMY_BASE_DRAFTS = {
 
 # Move-specific poses and actions required for each authored enemy.
 ENEMY_MOVES_WITH_TIMING = {
+    "coil-snail": ("wind-up", "ram", "withdraw"),
+    "vesper-owl": ("midnight-call", "wing-beat", "mantle"),
     "copper-scorpion": ("spring-coil", "tail-strike", "pincer-snap"),
     "chime-heron": ("bell-guard", "beak-lunge", "chime-peal"),
     "mortar-scarab": ("shell-seal", "mortar-rake", "grind"),
@@ -877,7 +879,27 @@ def check_enemy(
         err(f"{len(glb['materials'])} materials over {limits['materials']}")
     if not 0 < bones <= limits["bones"]:
         err(f"skeleton must be one skin with 1-{limits['bones']} joints (got {bones})")
-    if glb["images"] or glb["textures"]:
+    if enemy in {"coil-snail", "vesper-owl"}:
+        materials = {mat["name"]: mat for mat in g["materials"]}
+        case = materials.get("enamel-case", {})
+        pbr = case.get("pbrMetallicRoughness", {})
+        core = materials.get("amber-core", {})
+        slots = m.get("materialSlots", {})
+        if (set(materials) != {"enamel-case", "amber-core"} or len(g["materials"]) != 2
+                or any(mat.get("alphaMode", "OPAQUE") != "OPAQUE" for mat in materials.values())
+                or any(slots.get(name, {}).get("set", "") is not None for name in materials)
+                or any("TEXCOORD_0" not in attr for attr in attrs)):
+            err("expected two opaque UV-mapped enamel and core materials with embedded finishes")
+        maps = (pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"),
+                case.get("normalTexture"), core.get("emissiveTexture"))
+        if (glb["images"] != 4 or glb["textures"] != 4
+                or {(tex or {}).get("index") for tex in maps} != set(range(4))
+                or case.get("occlusionTexture", {}).get("index") != (maps[1] or {}).get("index")
+                or {tex.get("source") for tex in g["textures"]} != set(range(4))
+                or any(img.get("mimeType") != "image/png" or "bufferView" not in img or "uri" in img
+                       for img in g["images"])):
+            err("expected embedded base color, packed ORM, normal and emission PNGs")
+    elif glb["images"] or glb["textures"]:
         err("GLB must be image-free (brass slots bind the shared P4-T3 sets by name)")
     if any("JOINTS_0" not in a or "WEIGHTS_0" not in a for a in attrs) or any("WEIGHTS_1" in a for a in attrs):
         err("every primitive needs exactly one JOINTS_0/WEIGHTS_0 set (<= 4 influences)")

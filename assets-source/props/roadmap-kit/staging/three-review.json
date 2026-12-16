@@ -1,0 +1,20 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+  "threeRevision": "187",
+  "triangles": 39822,
+  "calls": 40,
+  "coverage": [
+    61934,
+    29002,
+    104565,
+    55626,
+    56226,
+    63889,
+    76887,
+    75349,
+    99615
+  ],
+  "glbSha256": "1e43a64eecf5033dba3d3714b3b22d0f2408b4cf3582e83d0e864bbdb0a546c4",
+  "imageSha256": "88a4387b615386cdbdad45a36aedb46b3630f19701ed36983c5b6a21d6fdf30b",
+  "scriptSha256": "7518439a42421d4a919daf555a3a886657b587ecd34de2a2790d3ae818b12a82"
+}

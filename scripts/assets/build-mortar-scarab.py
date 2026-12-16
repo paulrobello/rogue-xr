@@ -7,6 +7,7 @@ import json
 import math
 import subprocess
 import tempfile
+from math import cos, sin, tau
 from pathlib import Path
 
 import bpy
@@ -32,6 +33,12 @@ DURATIONS = {"idle": 60, "attack": 36, "hit": 15, "death": 42, "frozen": 30}
 DURATIONS.update({"intent-" + m: 20 for m in MOVES})
 DURATIONS.update({"action-" + m: BEATS[m][0] for m in MOVES})
 MATERIALS = ("limestone", "aged-brass", "dark-iron", "amber-core")
+
+
+armor_path = Path(__file__).with_name("dungeon_armor.py")
+armor_spec = importlib.util.spec_from_file_location("dungeon_armor", armor_path)
+armor = importlib.util.module_from_spec(armor_spec)
+armor_spec.loader.exec_module(armor)
 
 
 def sha(path: Path) -> str:
@@ -139,9 +146,11 @@ def shell_mesh(source: bpy.types.Mesh, group: str) -> bpy.types.Mesh:
             add_face(section, .65, 1)
         else:
             for j, v in enumerate(section):
-                brass = (j if side > 0 else (-j) % len(section)) in (3,4,5)
+                course = j if side > 0 else (-j) % len(section)
+                brass = course in (3,4,5)
+                vent = course == 6 and i in (3,5,7)
                 add_face([previous[j-1], section[j-1], v, previous[j]],
-                         .95 if brass else .68, 2 if brass else 1)
+                         .95 if brass else .68, 3 if vent else 2 if brass else 1)
                 sharp.add(tuple(sorted((previous[j],v))))
         previous = section
     add_face(previous[::-1], .65, 1)
@@ -164,9 +173,25 @@ def shell_mesh(source: bpy.types.Mesh, group: str) -> bpy.types.Mesh:
             bottom = edge
         previous = edge
     bridge(bottom, previous, .55, 1)
+    # The brass brow follows the outer course and turns down at both ends.
+    previous = []
+    for i in range(9):
+        k = 45+i
+        center = verts[k].lerp(verts[k-9], .55)
+        axis = -inward[k]
+        section = ring([center + Vector((0,y,0)) + h*axis for y,h in (
+            (-.012,-.009),(-.012,.002),(-.009,.005),(.008,.005),(.012,.002),(.012,-.009))])
+        if side < 0:
+            section.reverse()
+        if previous:
+            bridge(previous,section, .97,2)
+        else:
+            add_face(section, .56,1)
+        previous = section
+    add_face(previous[::-1], .56,1)
     mesh = bpy.data.meshes.new(source.name + "-solid")
     mesh.from_pydata(verts, [], faces)
-    for name in ("limestone","dark-iron","aged-brass"):
+    for name in ("limestone","dark-iron","aged-brass","amber-core"):
         mesh.materials.append(bpy.data.materials[name])
     for face, slot in zip(mesh.polygons,slots):
         face.material_index = slot
@@ -184,6 +209,53 @@ def shell_mesh(source: bpy.types.Mesh, group: str) -> bpy.types.Mesh:
             colors.data[loop].color = (v,v,v,1)
     mesh.update()
     return mesh
+
+
+def fittings() -> dict[str, int]:
+    """Plate each leg independently and build the two hooked jaw castings."""
+    totals = {}
+    brass, iron = armor.BRASS, armor.IRON
+
+    def fit(group: str, start: Vector | tuple, end: Vector | tuple, profile: armor.Profile,
+            sides: int = 12, aspect: float = 1.) -> None:
+        armor.turned(pieces, group, start, end, profile, sides, aspect)
+        mesh = pieces[-1].data
+        colors = mesh.color_attributes.new(name="Stone", type="FLOAT_COLOR", domain="CORNER")
+        colors.data.foreach_set("color", np.ones(4*len(colors.data),dtype=np.float32))
+        totals[group] = totals.get(group, 0) + 2*sides*len(profile)-4
+
+    for label, (s, row, hip, knee, ankle, foot) in legs.items():
+        upper, shin = "upper."+label, "shin."+label
+        fit(upper, hip.lerp(knee,.17), hip.lerp(knee,.87), [
+            (0,.052,iron),(.07,.062,brass),(.19,.062,brass),(.23,.058,iron),
+            (.71,.055,iron),(.76,.057,brass),(.9,.057,brass),(1,.046,iron)],10)
+        fit(shin, knee.lerp(ankle,.16), knee.lerp(ankle,.89), [
+            (0,.041,iron),(.06,.052,brass),(.17,.052,brass),(.21,.051,iron),
+            (.27,.048,iron),(.79,.037,iron),(.87,.04,brass),(.94,.04,brass),(1,.029,iron)],8,1.08)
+        fit(shin, knee+Vector((s*.025,0,0)), knee+Vector((s*.079,0,0)), [
+            (0,.054,iron),(.24,.059,brass),(.4,.059,brass),(.5,.051,iron),
+            (.7,.046,iron),(.77,.038,brass),(.9,.036,brass),(.93,.024,iron),(1,.019,brass)],14)
+        fit("foot."+label, foot-Vector((0,0,.015)), foot+Vector((0,0,.048)), [
+            (0,.045,iron),(.14,.052,iron),(.28,.052,brass),(.74,.045,brass),
+            (.80,.042,iron),(1,.028,iron)],8,1.18)
+    for s in (-1,1):
+        fit("head",(s*.115,.417,.36),(s*.16,.49,.285),[
+            (0,.038,iron),(.22,.055,brass),(.36,.06,brass),(.47,.06,iron),
+            (.55,.058,iron),(.74,.059,brass),(1,.047,brass)],12)
+        fit("head",(s*.158,.481,.298),(s*.127,.535,.206),[
+            (0,.044,iron),(.13,.052,brass),(.30,.053,brass),(.34,.052,iron),
+            (.45,.05,brass),(.83,.041,brass),(1,.034,iron)],10,.84)
+        fit("head",(s*.131,.533,.218),(s*.065,.57,.166),[
+            (0,.034,iron),(.17,.037,brass),(.64,.023,brass),(1,.004,brass)],8,.76)
+        fit("head",(s*.125,.387,.341),(s*.204,.387,.341),[
+            (0,.055,iron),(.38,.065,iron),(.61,.062,brass),(.68,.056,brass),
+            (.71,.047,iron),(.87,.038,iron),(1,.024,brass)],12)
+    # Alternating radial dogs around the head cast a broken shadow across the recess.
+    for i in range(12):
+        a = i*tau/12
+        fit("head",(.073*cos(a),.466,.32+.073*sin(a)),(.125*cos(a),.462,.32+.125*sin(a)),[
+            (0,.012,iron),(.21,.017,brass),(.72,.017,brass),(1,.012,iron)],6,.83)
+    return totals
 
 
 assert sha(BASE) == json.loads((BASE.parent / "visual-review.json").read_text())["glbSha256"]
@@ -262,11 +334,13 @@ for obj in sorted(originals, key=lambda o: "-fissure-" in o.name or o.name.endsw
     piece.vertex_groups.new(name=group).add(list(range(len(mesh.vertices))),1.,"REPLACE")
     pieces.append(piece)
 for obj in originals: bpy.data.objects.remove(obj,do_unlink=True)
+fitting_tris = fittings()
 bpy.ops.object.select_all(action="DESELECT")
 for piece in pieces: piece.select_set(True)
 body = pieces[0]
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
+armor.finish(body)
 body.name = ID+"-body"
 helpers.BONES = bones
 arm = helpers.build_armature(bpy,scene,ID)
@@ -385,9 +459,10 @@ base_triangles = json.loads((BASE.parent/"reimport-report.json").read_text())["t
 stone_tris = 2*80 + 4*26*2
 saddle_tris = 6*10*2 + 2*(10-2)
 collar_tris = 7*16*2
-added_per_plate = stone_tris - 80 + saddle_tris + collar_tris
+brow_tris = 8*6*2 + 2*(6-2)
+added_per_plate = stone_tris - 80 + saddle_tris + collar_tris + brow_tris
 added_triangles = len(plates)*added_per_plate
-assert triangles == base_triangles + added_triangles <= 25000
+assert triangles == base_triangles + added_triangles + sum(fitting_tris.values()) <= 25000
 stone, = [p for p in primitives if g["materials"][p["material"]]["name"]=="limestone"]
 assert len(acc(stone["indices"])) == len(plates)*stone_tris*3
 tints = acc(stone["attributes"]["COLOR_0"])[:,:3]
@@ -423,7 +498,7 @@ rest = np.array([v.co[:] for v in body.data.vertices])
 by_group = np.bincount([idx_group[f.vertices[0]] for f in body.data.polygons])
 assert sum(base_by_group.values()) == base_triangles
 for group, original_count in base_by_group.items():
-    expected = original_count + (added_per_plate if group in plates else 0)
+    expected = original_count + (added_per_plate if group in plates else fitting_tris.get(group, 0))
     assert by_group[body.vertex_groups[group].index] == expected, group
 
 
@@ -578,19 +653,19 @@ manifest = {"id":ID,"version":1,"glb":GLB.name,"frame":{"units":"m","up":"+Y","f
             "actionTimings":{m:{"duration":d/FPS,"impact":i/FPS} for m,(d,i) in BEATS.items()},
             "sockets":{n:{"bone":b,"parent":b,"position":xyz(p)} for n,(b,p) in sockets.items()},
             "emissive":{"material":"amber-core","color":"#FF9126","intensity":1.4,"nodes":["socket-eye"]},
-            "materialSlots":{m:{"set":None,"factorOnly":True,**({"emissive":True} if m=="amber-core" else {})} for m in MATERIALS},
+            "materialSlots":armor.slots(MATERIALS),
             "cull":{"center":xyz(center),"radius":float(np.linalg.norm(global_max-center))+.01},
             "budget":{"tris":triangles,"materials":4,"bones":len(joint_names),"influences":max_infl}}
 manifest["actionTimings"]["mortar-rake"]["secondImpact"] = peaks["left.0"]/FPS
 write(ID+".manifest.json",manifest)
 report = {"pass":True,"blender":bpy.app.version_string,"glb_sha256":sha(GLB),"blend_sha256":sha(BLEND),
-          "generator_sha256":sha(Path(__file__)),"helper_sha256":sha(helper_path),"base_glb_sha256":sha(BASE),
+          "generator_sha256":sha(Path(__file__)),"armor_sha256":sha(armor_path),"helper_sha256":sha(helper_path),"base_glb_sha256":sha(BASE),
           "base_blend_sha256":sha(BASE.with_suffix(".blend")),"base_generator_sha256":sha(Path(__file__).with_name("build-mortar-scarab-base.py")),
           "max_influences":max_infl,"unweighted_vertices":unweighted,"max_weight_sum_error":err,
           "shell":{"baseTriangles":base_triangles,"addedTriangles":added_triangles,"plates":plate_sections,
-                   "saddleTrianglesPerPlate":saddle_tris,"collarTrianglesPerPlate":collar_tris,
+                   "browTrianglesPerPlate":brow_tris,"saddleTrianglesPerPlate":saddle_tris,"collarTrianglesPerPlate":collar_tris,
                    "saddlesInContactEveryFrame":True,"shinIntersections":0},
-          "triangleCount":triangles,"jointCount":len(joint_names),"materials":list(MATERIALS),"neutralBounds":manifest["bounds"],
+          "fittingTriangles":fitting_tris,"triangleCount":triangles,"jointCount":len(joint_names),"materials":list(MATERIALS),"neutralBounds":manifest["bounds"],
           "measuredClips":summary,"rakeContactFrames":peaks,"measuredMotionBlenderM":marker_paths,
           "maxSocketTrackingErrorM":max_socket,"minKneeCapSphereToStoneM":min_clear,
           "holdRangeFrames":[12,20],"ownerRigClipReview":"pending"}

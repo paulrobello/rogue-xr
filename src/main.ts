@@ -120,7 +120,7 @@ import {
   COMMISSION_TITLES,
   commissionPlan,
 } from './rules/commissions.ts';
-import type { CircuitSocket } from './rules/dark-circuit.ts';
+import type { CircuitTile } from './rules/dark-circuit.ts';
 import {
   DEFAULT_DIFFICULTY,
   type Difficulty,
@@ -3291,40 +3291,13 @@ function applyBorrowedLight(action: BorrowedLightControl): boolean {
   return true;
 }
 
-function operateDarkCircuit(socket: CircuitSocket): boolean {
+function operateDarkCircuit(tile: CircuitTile): boolean {
   const station = floor?.darkCircuit;
   if (!floor || !station) return false;
-  const result = flow.toggleCircuitBridge(socket);
+  const result = flow.turnCircuitTile(tile);
   if (result === 'ignored') return false;
-  if (result === 'no-bridge') {
-    audio?.playSfx('gear-clank', station.soundPoint(socket));
-    floor.showBookSecret(
-      { text: 'Both bridges are seated', caption: 'Lift one to try another socket.' },
-      camera,
-    );
-    return true;
-  }
-  if (result === 'wrong') {
-    floor.showBookSecret(
-      {
-        text: 'The circuit rejects that sequence',
-        caption: 'Both bridges lifted. Read the clue and retry.',
-      },
-      camera,
-    );
-    audio?.playSfx('brass-button-release', station.soundPoint(socket));
-    return true;
-  }
-  if (result === 'primed') {
-    floor.showBookSecret(
-      { text: 'Circuit line powered', caption: 'Read the next target line and build its pair.' },
-      camera,
-    );
-    audio?.playSfx('circuit-bridge', station.soundPoint(socket));
-    return true;
-  }
   floor.dismissPuzzleToast();
-  audio?.playSfx('circuit-bridge', station.soundPoint(socket));
+  audio?.playSfx('circuit-bridge', station.soundPoint(tile));
   if (result === 'opened')
     audio?.playSfx(PUZZLE_GATE_OPEN_SFX['dark-circuit'], station.soundPoint('release'));
   return true;
@@ -3661,7 +3634,7 @@ const activatePickup = (
             ? undefined
             : floor?.world.rattlePuzzleGate(hit.kind, hit.gateIndex);
         const at = rattle ?? chimePosition.copy(origin).addScaledVector(direction, hit.distance);
-        audio?.playSfx(hit.kind === 'pressure' ? 'steam-vent' : 'gear-clank', at);
+        audio?.playSfx('door-locked', at);
         return true;
       }
       case 'chime':

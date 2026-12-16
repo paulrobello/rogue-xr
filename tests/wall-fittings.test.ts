@@ -94,3 +94,34 @@ it('emits intermittent steam from the mounted bay and respects reduced motion', 
   expect(room.getObjectByName('wall-louver-steam')).toBeUndefined();
   world.dispose();
 });
+
+it('alternates rising jets across transformed deck grates without adding another draw', () => {
+  const world = buildFloorWorld(generateFloor('MAPTEST2'));
+  const room = world.roomGroups[world.current];
+  const deck = new THREE.Group();
+  deck.scale.set(1.25, 1, 1.25);
+  deck.userData.floorVentPoses = [-2.5, 2.5].map((x) =>
+    new THREE.Matrix4().makeTranslation(x, 0, -1.5),
+  );
+  room.add(deck);
+  const effect = new WallVentSteam(world);
+  const outlets = new Set<number>();
+  for (let i = 0; i < 150; i++) {
+    effect.update(0.1);
+    const plume = room.getObjectByName('floor-grate-steam') as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.ShaderMaterial
+    >;
+    if (!plume?.visible) continue;
+    expect(plume.material.uniforms.floorJet.value).toBe(true);
+    expect(plume.matrix.elements[13]).toBeCloseTo(0);
+    expect(plume.matrix.elements[14]).toBeCloseTo(-1.875);
+    outlets.add(plume.matrix.elements[12]);
+  }
+  expect(outlets).toEqual(new Set([-3.125, 3.125]));
+  effect.setReducedMotion(true);
+  expect(room.getObjectByName('floor-grate-steam')?.visible).toBe(false);
+  effect.dispose();
+  expect(room.getObjectByName('floor-grate-steam')).toBeUndefined();
+  world.dispose();
+});

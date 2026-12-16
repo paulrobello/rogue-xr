@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from '../palette.ts';
 import {
   PENDULUM_PERIODS,
@@ -52,7 +53,7 @@ export class PendulumGallery {
   readonly reference: THREE.Object3D;
   readonly adjustable: THREE.Object3D;
 
-  private readonly geometries: THREE.BufferGeometry[] = [];
+  private readonly geometries = new Set<THREE.BufferGeometry>();
   private readonly labels: ClockInscription[] = [];
   private readonly walnut = new THREE.MeshStandardMaterial({ color: 0x5c3f31, roughness: 0.68 });
   private readonly brass = new THREE.MeshStandardMaterial({
@@ -79,6 +80,7 @@ export class PendulumGallery {
     color: 0x293733,
     roughness: 0.62,
   });
+  private readonly gears: THREE.Object3D[] = [];
   private readonly dial = new THREE.Group();
   private readonly weights = new THREE.Group();
   private readonly weightRims: THREE.Mesh[] = [];
@@ -164,15 +166,6 @@ export class PendulumGallery {
     this.doorRight.name = 'pendulum-leaf-right';
     this.latch.name = 'pendulum-rendezvous-latch';
 
-    this.boxPart(this.station, [1.45, 1.06, 0.111], [0, 1.08, 0.03], this.walnut);
-    this.boxPart(this.station, [1.48, 0.067, 0.13], [0, 0.55, 0.06], this.brass);
-    this.boxPart(this.station, [1.48, 0.063, 0.13], [0, 1.61, 0.06], this.brass);
-    for (const x of [-0.68, 0.68]) {
-      this.boxPart(this.station, [0.034, 1.02, 0.038], [x, 1.08, 0.091], this.brass);
-      for (const y of [0.59, 1.54])
-        this.disk(this.station, 0.025, 0.025, [x, y, 0.118], this.brass);
-    }
-
     const pair = art?.getObjectByName('dual_pendulum')?.clone(true);
     const left = pair?.getObjectByName('pendulum_left_pivot');
     const right = pair?.getObjectByName('pendulum_right_pivot');
@@ -193,14 +186,10 @@ export class PendulumGallery {
     if (rail) bearings.add(rail);
     else this.boxPart(bearings, [0.32, 0.035, 0.035], [0, 0.31, 0], this.brass);
     this.station.add(bearings);
-    this.buildSwingEnvelopes();
-    for (const x of [-0.105 * 2.52, 0.105 * 2.52]) {
-      this.boxPart(this.station, [0.015, 0.41, 0.013], [x, 1.16, 0.113], this.brass);
-      this.disk(this.station, 0.058, 0.032, [x, 1.525, 0.215], this.steel);
-    }
+    this.buildCase(art);
     this.engrave('pendulum-reference-label', 'Reference', 0.35, [-0.265, 1.638, 0.229]);
     this.engrave('pendulum-adjustable-label', 'Adjustable', 0.35, [0.265, 1.638, 0.229]);
-    this.buildControls();
+    this.buildControls(art);
     this.signs = {
       ready: this.sign(
         this.station,
@@ -268,7 +257,7 @@ export class PendulumGallery {
     material: THREE.Material,
     at: readonly [number, number, number],
   ): THREE.Mesh {
-    this.geometries.push(geometry);
+    this.geometries.add(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.fromArray(at);
     parent.add(mesh);
@@ -279,7 +268,7 @@ export class PendulumGallery {
     parent: THREE.Object3D,
     size: readonly [number, number, number],
     at: readonly [number, number, number],
-    material = this.brass,
+    material: THREE.Material = this.brass,
   ): THREE.Mesh {
     return this.mesh(parent, new THREE.BoxGeometry(...size), material, at);
   }
@@ -289,7 +278,7 @@ export class PendulumGallery {
     radius: number,
     depth: number,
     at: readonly [number, number, number],
-    material = this.brass,
+    material: THREE.Material = this.brass,
   ): void {
     this.mesh(
       parent,
@@ -347,37 +336,58 @@ export class PendulumGallery {
     return { pivot, rod: newRod, bob: newBob, rodLength: length };
   }
 
-  private buildControls(): void {
+  private buildControls(art: THREE.Object3D | undefined): void {
     this.dial.position.fromArray(ADJUST_POS);
-    this.disk(this.dial, 0.105, 0.068, [0, 0, 0], this.steel);
-    this.disk(this.dial, 0.08, 0.025, [0, 0, 0.043], this.brass);
+    this.disk(this.dial, 0.108, 0.086, [0, 0, -0.009], this.brass);
+    this.disk(this.dial, 0.096, 0.012, [0, 0, 0.04], this.controlDark);
     for (const angle of [-0.9, 0, 0.9])
       this.disk(
         this.dial,
-        0.013,
+        0.01,
         0.006,
-        [0.091 * Math.sin(angle), 0.091 * Math.cos(angle), 0.039],
-        this.brass,
+        [0.083 * Math.sin(angle), 0.083 * Math.cos(angle), 0.048],
+        this.selectedBrass,
       );
-    this.boxPart(this.dialNeedle, [0.014, 0.071, 0.012], [0, 0.027, 0.063], this.controlDark);
+    const selector = art?.getObjectByName('pipe_selector');
+    const bezel = selector?.getObjectByName('dial_rim')?.clone();
+    if (bezel) {
+      bezel.rotation.x = Math.PI / 2;
+      bezel.position.set(0, 0, 0.043);
+      this.dial.add(bezel);
+    }
+    const pointer = selector?.getObjectByName('pointer')?.clone();
+    if (pointer) {
+      pointer.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'ZXY');
+      pointer.scale.setScalar(0.82);
+      pointer.position.set(0, 0, 0.06);
+      this.dialNeedle.add(pointer);
+    } else {
+      this.boxPart(this.dialNeedle, [0.014, 0.071, 0.012], [0, 0.027, 0.063], this.selectedBrass);
+    }
+    this.disk(this.dialNeedle, 0.013, 0.012, [0, 0, 0.071]);
     this.dial.add(this.dialNeedle);
     this.station.add(this.dial);
     this.release.position.fromArray(RELEASE_POS);
     this.disk(this.release, 0.073, 0.069, [0, 0, 0], this.steel);
     this.boxPart(this.release, [0.032, 0.137, 0.032], [0, 0.049, 0.059], this.steel);
-    this.boxPart(this.release, [0.104, 0.054, 0.069], [0, 0.112, 0.069], this.brass);
+    this.mesh(
+      this.release,
+      new THREE.CylinderGeometry(0.032, 0.032, 0.124, 16).rotateZ(Math.PI / 2),
+      this.brass,
+      [0, 0.112, 0.069],
+    );
+    this.disk(this.release, 0.034, 0.023, [0, 0, 0.071], this.brass);
     this.station.add(this.release);
-    this.engrave('pendulum-length-label', 'Length / Phase', 0.35, [-0.53, 0.831, 0.11]);
-    this.engrave('pendulum-test-label', 'Test', 0.24, [0.53, 0.831, 0.11]);
-    this.weights.position.set(0, 0.27, 0.19);
+    this.engrave('pendulum-length-label', 'Length / Phase', 0.324, [-0.478, 0.829, 0.098]);
+    this.engrave('pendulum-test-label', 'Test', 0.285, [0.496, 0.845, 0.098]);
+    this.weights.position.set(0, 0.31, 0.19);
     for (const [i, scale] of BOB_SCALES.entries()) {
       const size = 0.067 * scale;
-      const bob = this.mesh(
-        this.weights,
-        new THREE.CylinderGeometry(size, size, 0.047, 20).rotateX(Math.PI / 2),
-        this.brass,
-        [-0.23 + i * 0.23, 0, 0],
-      );
+      const bob = this.a.bob.clone();
+      bob.position.set((i - 1) * 0.23, 0, 0);
+      if (bob instanceof THREE.Mesh) bob.scale.set(size / 0.045, 0.0235 / 0.017, size / 0.045);
+      else bob.scale.setScalar(size / 0.043);
+      this.weights.add(bob);
       bob.name = `pendulum-weight-${i}`;
     }
     for (const [i, scale] of BOB_SCALES.entries()) {
@@ -392,52 +402,94 @@ export class PendulumGallery {
       rim.visible = this.state.weight === i;
       this.weightRims.push(rim);
     }
-    this.boxPart(this.weights, [0.72, 0.055, 0.05], [0, 0, -0.046], this.walnut);
     this.station.add(this.weights);
-    this.buildTimingRack();
   }
 
-  private buildTimingRack(): void {
+  private buildCase(art: THREE.Object3D | undefined): void {
+    const trim = new THREE.Group();
+    this.boxPart(trim, [1.45, 1.12, 0.2], [0, 1.084, -0.012], this.walnut);
+    this.boxPart(trim, [1.35, 0.37, 0.32], [0, 1.87, 0.049], this.walnut);
+    this.boxPart(trim, [1.33, 0.42, 0.21], [0, 0.341, -0.005], this.walnut);
+    for (const y of [0.526, 1.63]) {
+      this.boxPart(trim, [1.51, 0.076, 0.24], [0, y, 0.012], this.steel);
+      this.boxPart(trim, [1.55, 0.02, 0.256], [0, y, 0.013], this.brass);
+    }
+    this.boxPart(trim, [1.38, 0.043, 0.24], [0, 0.142, 0.01], this.brass);
+    this.boxPart(trim, [1.42, 0.05, 0.267], [0, 1.671, 0.064], this.brass);
+    this.boxPart(trim, [0.92, 0.089, 0.1], [0, 1.642, 0.169], this.steel);
+    this.boxPart(trim, [0.76, 0.235, 0.068], [0, 0.31, 0.13], this.controlDark);
+    this.boxPart(trim, [0.8, 0.018, 0.074], [0, 0.438, 0.13], this.brass);
+    this.boxPart(trim, [0.8, 0.018, 0.074], [0, 0.182, 0.13], this.brass);
     const rack = new THREE.Group();
     rack.name = 'pendulum-timing-rack';
-    rack.position.set(0, 0.48, 0.155);
-    this.boxPart(rack, [0.72, 0.028, 0.024], [0, 0, 0], this.steel);
-    for (const x of [-0.31, -0.155, 0, 0.155, 0.31]) {
-      const tooth = this.boxPart(rack, [0.018, 0.09, 0.026], [x, 0.045, 0], this.brass);
-      tooth.rotation.z = x === 0 ? 0 : Math.sign(x) * 0.18;
-    }
-    for (const x of [-0.22, 0.22]) {
-      const gear = this.mesh(rack, new THREE.TorusGeometry(0.07, 0.012, 6, 16), this.brass, [
-        x,
-        -0.09,
-        0,
-      ]);
-      gear.name = 'pendulum-timing-gear';
-      this.disk(rack, 0.018, 0.028, [x, -0.09, 0.018], this.steel);
-    }
     this.station.add(rack);
-  }
-
-  private buildSwingEnvelopes(): void {
+    for (const side of [-1, 1]) {
+      const x = side * 0.69;
+      this.boxPart(trim, [0.068, 1, 0.063], [x, 1.08, 0.113], this.steel);
+      this.boxPart(trim, [0.021, 1.04, 0.07], [x, 1.08, 0.119], this.brass);
+      for (const y of [0.595, 1.56]) this.disk(trim, 0.034, 0.025, [x, y, 0.16]);
+      this.disk(trim, 0.115, 0.083, [side * 0.53, 0.66, 0.128], this.steel);
+      this.disk(trim, 0.12, 0.034, [side * 0.53, 0.31, 0.116], this.controlDark);
+      const gear = art?.getObjectByName('gear_small')?.clone(true) ?? new THREE.Group();
+      gear.name = 'pendulum-timing-gear';
+      gear.position.set(side * 0.53, 0.31, 0.134);
+      if (gear.children.length) {
+        gear.rotation.set(Math.PI / 2, 0, 0, 'ZXY');
+        gear.scale.setScalar(0.57);
+      } else {
+        this.mesh(gear, new THREE.TorusGeometry(0.09, 0.014, 6, 16), this.brass, [0, 0, 0]);
+        for (const angle of [0, Math.PI / 3, -Math.PI / 3])
+          this.boxPart(gear, [0.019, 0.18, 0.016], [0, 0, 0]).rotation.z = angle;
+      }
+      rack.add(gear);
+      this.gears.push(gear);
+      this.disk(trim, 0.023, 0.074, [side * 0.53, 0.31, 0.163]);
+    }
     for (const arm of [this.a, this.b]) {
-      const pivot = arm.pivot.position;
-      const curve = new THREE.CatmullRomCurve3(
-        Array.from({ length: 9 }, (_, index) => {
-          const angle = -0.48 + (index / 8) * 0.96;
-          return new THREE.Vector3(
-            pivot.x * 2.52 + Math.sin(angle) * 0.62,
-            0.77 + pivot.y * 2.52 - Math.cos(angle) * 0.62,
-            0.103,
-          );
-        }),
+      const x = arm.pivot.position.x * 2.52;
+      const y = 0.77 + arm.pivot.position.y * 2.52;
+      this.disk(trim, 0.065, 0.15, [x, y, 0.159], this.steel);
+      this.disk(trim, 0.049, 0.018, [x, y, 0.241]);
+      this.disk(trim, 0.021, 0.014, [x, y, 0.255], this.controlDark);
+      this.boxPart(trim, [0.011, 0.64, 0.01], [x, y - 0.332, 0.092]);
+      const radius = 0.615;
+      const arc = new THREE.RingGeometry(
+        radius - 0.007,
+        radius + 0.007,
+        24,
+        1,
+        -Math.PI / 2 - 0.385,
+        0.77,
       );
-      const surround = this.mesh(
-        this.station,
-        new THREE.TubeGeometry(curve, 18, 0.009, 6, false),
-        this.brass,
-        [0, 0, 0],
-      );
-      surround.name = 'pendulum-sweep-scale';
+      this.mesh(this.station, arc, this.brass, [x, y, 0.098]).name = 'pendulum-sweep-scale';
+      for (let i = -6; i <= 6; i++) {
+        const angle = (i / 6) * 0.34;
+        const r = radius + (i % 3 === 0 ? 0.026 : 0.014);
+        this.boxPart(
+          trim,
+          [i === 0 ? 0.018 : 0.009, (r - radius) * 2, 0.008],
+          [x + Math.sin(angle) * r, y - Math.cos(angle) * r, 0.1],
+          i % 3 === 0 ? this.selectedBrass : this.brass,
+        ).rotation.z = angle;
+      }
+    }
+    // Only the fixed case can share draws. Controls retain their own pick bounds.
+    for (const material of [
+      this.walnut,
+      this.brass,
+      this.steel,
+      this.controlDark,
+      this.selectedBrass,
+    ]) {
+      const parts: THREE.BufferGeometry[] = [];
+      for (const mesh of trim.children) {
+        if (!(mesh instanceof THREE.Mesh) || mesh.material !== material) continue;
+        mesh.updateMatrix();
+        parts.push(mesh.geometry.applyMatrix4(mesh.matrix));
+        this.geometries.delete(mesh.geometry);
+      }
+      this.mesh(this.station, mergeGeometries(parts), material, [0, 0, 0]).name =
+        'pendulum-case-trim';
     }
   }
 
@@ -493,12 +545,14 @@ export class PendulumGallery {
     ] as const) {
       const source = set.materials.get(slot);
       if (!source) continue;
+      material.color.setHex(material === this.steel ? 0x8996a2 : 0xffffff);
       material.normalMap = source.normalMap;
-      material.normalScale.setScalar(0.13);
+      material.normalScale.setScalar(0.38);
+      material.roughness = 0.95;
       material.roughnessMap = source.roughnessMap;
       material.map = source.map;
       material.envMap = environment;
-      material.envMapIntensity = 0.5;
+      material.envMapIntensity = 0.72;
       material.needsUpdate = true;
     }
   }
@@ -559,13 +613,21 @@ export class PendulumGallery {
     this.show(phaseSet ? 'latched' : phaseReady ? 'matched' : 'ready');
   }
 
+  private poseArms(elapsed: number | null): void {
+    this.reference.rotation.z = elapsed === null ? 0 : pendulumAngle(this.target, elapsed);
+    this.adjustable.rotation.z = elapsed === null ? 0 : pendulumAngle(this.state.detent, elapsed);
+    if (!this.reducedMotion) {
+      this.gears[0].rotation.z = this.reference.rotation.z;
+      this.gears[1].rotation.z = this.adjustable.rotation.z;
+    }
+  }
+
   sync(state: PendulumGalleryState, immediate = false): void {
     if (this.state.detent !== state.detent || immediate) {
       setLength(this.a, this.target);
       setLength(this.b, state.detent);
       this.dialNeedle.rotation.z = 0.9 * (1 - state.detent);
-      this.a.pivot.rotation.z = 0;
-      this.b.pivot.rotation.z = 0;
+      this.poseArms(null);
     }
     this.state = state;
     const fittedWeight = state.weight ?? (state.open ? this.weightTarget : undefined);
@@ -590,8 +652,7 @@ export class PendulumGallery {
     if (this.controls().length === 0) return false;
     this.trial = 0;
     this.show('running');
-    this.a.pivot.rotation.z = pendulumAngle(this.target, 0);
-    this.b.pivot.rotation.z = pendulumAngle(this.state.detent, 0);
+    this.poseArms(0);
     this.release.rotation.z = -0.34;
     return true;
   }
@@ -623,16 +684,14 @@ export class PendulumGallery {
     if (this.world.current !== this.layout.source.room) {
       this.trial = null;
       this.release.rotation.z = 0;
-      this.a.pivot.rotation.z = 0;
-      this.b.pivot.rotation.z = 0;
+      this.poseArms(null);
       this.showIdle();
       return;
     }
     const end = pendulumTrialSeconds(this.target, this.state.detent);
     const now = Math.min(end, before + dt);
     this.trial = now;
-    this.a.pivot.rotation.z = pendulumAngle(this.target, now);
-    this.b.pivot.rotation.z = pendulumAngle(this.state.detent, now);
+    this.poseArms(now);
     if (now < end || this.target !== this.state.detent) {
       if (crossings(this.target, now) !== crossings(this.target, before))
         this.tick(this.a.bob.getWorldPosition(this.at));

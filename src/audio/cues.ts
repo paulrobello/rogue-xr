@@ -48,6 +48,7 @@ export const SFX = {
   'sigil-fizzle': sfx('sigil-fizzle', 'positional', 0.1),
   'steam-vent': sfx('steam-vent', 'positional', 0.1),
   'gear-clank': sfx('gear-clank', 'positional', 0.05),
+  'door-locked': sfx('door-locked', 'positional', 0.26),
   'door-open': sfx('door-open', 'positional', 0.2),
   'pressure-gate-open': sfx('pressure-gate-open', 'positional', 0.2),
   'counterweight-grille-open': sfx('counterweight-grille-open', 'positional', 0.2),

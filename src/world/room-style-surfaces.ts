@@ -214,7 +214,7 @@ class SurfaceBuilder {
   }
 }
 
-function boiler(b: SurfaceBuilder): void {
+function boiler(b: SurfaceBuilder, grates: THREE.Matrix4[]): void {
   b.box(0, -0.041, 0, 8, 0.058, 8, 4, 0.54, ROOM_EDGE);
   b.box(0, 4.018, 0, 8, 0.024, 8, 1, 0.65);
   for (let row = 0; row < 8; row++)
@@ -222,7 +222,7 @@ function boiler(b: SurfaceBuilder): void {
       const x = col - 3.5,
         z = row - 3.5;
       if (row === 2 && (col === 1 || col === 6)) {
-        // Two recessed service grates interrupt the checker plates below the pump banks.
+        grates.push(new THREE.Matrix4().makeTranslation(x, 0, z));
         b.box(x, -0.005, z - 0.45, 0.994, 0.01, 0.09, 1);
         b.box(x, -0.005, z + 0.45, 0.994, 0.01, 0.09, 1);
         b.box(x - 0.45, -0.005, z, 0.09, 0.01, 0.81, 1);
@@ -301,7 +301,8 @@ export function createRoomSurfaces(style: RoomStyle, kit: RoomStyleKit): THREE.G
   });
   if (!surfaceMaterial) throw Error(`Missing ${style} finish material`);
   const builder = new SurfaceBuilder();
-  if (style === 'boiler') boiler(builder);
+  const grates: THREE.Matrix4[] = [];
+  if (style === 'boiler') boiler(builder, grates);
   else timber(builder);
   const material = surfaceMaterial.clone();
   material.vertexColors = true;
@@ -310,6 +311,7 @@ export function createRoomSurfaces(style: RoomStyle, kit: RoomStyleKit): THREE.G
   mesh.name = `${style}-deck-and-ceiling`;
   const surfaces = new THREE.Group();
   surfaces.name = `room-style-${style}-surfaces`;
+  if (grates.length) surfaces.userData.floorVentPoses = grates;
   surfaces.add(mesh);
   return surfaces;
 }

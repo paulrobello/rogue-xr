@@ -7,6 +7,7 @@ import { findPuzzleMount, kitPart } from './puzzle-placement.ts';
 import type { RoomStyleDoor } from './room-styles.ts';
 import { prepareStoneSurface } from './stone-surface-detail.ts';
 import { prepareStoneWall } from './stone-wall-detail.ts';
+import { torchSconce } from './torch-sconce.ts';
 
 export const STONE_ROOM_PARTS = [
   'StoneBay',
@@ -60,6 +61,7 @@ export function stoneRoomKitFromScene(
   ] as const) {
     if (!root.getObjectByName(name)) throw Error(`Missing stone socket ${name}`);
   }
+  kit.StoneTorch = torchSconce(kit.StoneTorch);
   if (detail) {
     for (const wall of [kit.StoneBay, kit.StoneDoor, kit.StoneNicheBay])
       prepareStoneWall(wall, detail);

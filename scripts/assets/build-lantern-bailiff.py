@@ -28,6 +28,12 @@ hound = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hound)
 
 
+armor_path = Path(__file__).with_name("dungeon_armor.py")
+armor_spec = importlib.util.spec_from_file_location("dungeon_armor", armor_path)
+armor = importlib.util.module_from_spec(armor_spec)
+armor_spec.loader.exec_module(armor)
+
+
 def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -117,11 +123,13 @@ for obj in originals:
     pieces.append(copy)
 for obj in originals:
     bpy.data.objects.remove(obj, do_unlink=True)
+armor.bailiff(pieces)
 bpy.ops.object.select_all(action="DESELECT")
 for obj in pieces: obj.select_set(True)
 body = pieces[0]
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
+armor.finish(body)
 body.name = ID + "-body"
 hound.BONES = bones
 arm = hound.build_armature(bpy, scene, ID)
@@ -408,12 +416,12 @@ manifest = {"id":ID, "version":1, "glb":GLB.name, "frame":{"units":"m","up":"+Y"
             "actionTimings":{m:{"duration":frames/30,"impact":impact/30} for m,(frames,impact) in timings.items()},
             "sockets":{n:{"bone":b,"parent":b,"position":gltf_point(p)} for n,(b,p) in sockets.items()},
             "emissive":{"material":"amber-core","color":"#FF9126","intensity":1.4,"nodes":["socket-hit"]},
-            "materialSlots":{n:{"set":None,"factorOnly":True,**({"emissive":True} if n=="amber-core" else {})} for n in materials},
+            "materialSlots":armor.slots(materials),
             "cull":{"center":gltf_point(cull_center),"radius":float(np.linalg.norm(cull_max-cull_center))+.01},
             "budget":{"tris":tris,"materials":4,"bones":len(joints),"influences":1}}
 save_json(ID+".manifest.json",manifest)
 report = {"pass":True, "blender":bpy.app.version_string, "glb_sha256":sha(GLB),"blend_sha256":sha(BLEND),
-          "generator_sha256":sha(Path(__file__)),"base_blend_sha256":sha(BASE),"base_glb_sha256":sha(BASE.with_suffix(".glb")),
+          "generator_sha256":sha(Path(__file__)),"armor_sha256":sha(armor_path),"base_blend_sha256":sha(BASE),"base_glb_sha256":sha(BASE.with_suffix(".glb")),
           "max_influences":max_influences,"unweighted_vertices":unweighted,"max_weight_sum_error":weight_error,
           "triangles":tris,"materials":materials,"bones":joints,"measuredClips":summary,"weaponImpactFrame":peak,
           "neutralFacing":"Blender +Y; glTF -Z","jointPeakFramesProximalToDistal":crest,

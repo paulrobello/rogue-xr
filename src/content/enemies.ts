@@ -25,7 +25,9 @@ export type EnemyKind =
   | 'waking-armor'
   | 'trellis-keeper'
   | 'copper-scorpion'
-  | 'chime-heron';
+  | 'chime-heron'
+  | 'coil-snail'
+  | 'vesper-owl';
 
 export type EncounterTier = 'regular' | 'elite' | 'guardian';
 
@@ -232,6 +234,26 @@ export const ENEMIES: Readonly<Record<EnemyKind, EnemySetup>> = {
       move('pincer-snap', 'attack', 3, [hit(4, 2)]),
     ],
   },
+  'coil-snail': {
+    id: 'coil-snail',
+    name: 'Coil Snail',
+    hp: 34,
+    moves: [
+      { ...move('wind-up', 'buff', 2, [windUp(1)], 'guarded'), followUp: 'ram' },
+      move('ram', 'attack', 3, [hit(10)], 'exposed'),
+      move('withdraw', 'defend', 1, [block(9)], 'guarded'),
+    ],
+  },
+  'vesper-owl': {
+    id: 'vesper-owl',
+    name: 'Vesper Owl',
+    hp: 38,
+    moves: [
+      { ...move('midnight-call', 'buff', 2, [windUp(1), block(4)]), followUp: 'wing-beat' },
+      move('wing-beat', 'attack', 3, [hit(12)], 'exposed'),
+      move('mantle', 'defend', 1, [block(11)], 'guarded'),
+    ],
+  },
   'chime-heron': {
     id: 'chime-heron',
     name: 'Chime Heron',
@@ -264,6 +286,8 @@ export const ENEMY_THREAT: Readonly<Record<EnemyKind, number>> = {
   'trellis-keeper': 3,
   'copper-scorpion': 3,
   'chime-heron': 4,
+  'coil-snail': 3,
+  'vesper-owl': 4,
 };
 
 export interface Encounter {
@@ -291,6 +315,8 @@ export const TRELLIS_KEEPER = encounter('trellis-keeper', 'regular', ['trellis-k
 
 export const COPPER_SCORPION = encounter('copper-scorpion', 'regular', ['copper-scorpion']);
 
+export const COIL_SNAIL = encounter('coil-snail', 'regular', ['coil-snail']);
+export const VESPER_OWL = encounter('vesper-owl', 'regular', ['vesper-owl']);
 export const CHIME_HERON = encounter('chime-heron', 'regular', ['chime-heron']);
 
 /** Regular solo encounters reserved for the stone dungeon rooms. */

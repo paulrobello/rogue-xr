@@ -1,0 +1,234 @@
+{
+  "pass": true,
+  "blender": "5.2.2 LTS",
+  "glb_sha256": "cb4291ce6f4e41e391a51c4803167147d6d0c3716505084c46c9ac07f1c15ead",
+  "blend_sha256": "31478a6b158aafc1a8e5ad591ba83770a722070a94c27bd6ecda280ce4fbc595",
+  "high_sha256": "91607fb6770b9ce9799316f7d3f28d685f08911e531f153382908bdf999df24d",
+  "generator_sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "max_weight_sum_error": 0.0,
+  "triangles": 23616,
+  "vertices": 19792,
+  "bones": [
+    "root",
+    "frame",
+    "neck",
+    "head",
+    "guard.L",
+    "guard.R",
+    "stalk.L",
+    "optic.L",
+    "stalk.R",
+    "optic.R",
+    "shell",
+    "spool"
+  ],
+  "images": {
+    "coil-snail-case": [
+      768,
+      384
+    ],
+    "coil-snail-emission": [
+      192,
+      192
+    ],
+    "coil-snail-normal": [
+      768,
+      384
+    ],
+    "coil-snail-orm": [
+      768,
+      384
+    ]
+  },
+  "materials": [
+    "enamel-case",
+    "amber-core"
+  ],
+  "measuredClips": {
+    "idle": {
+      "framesChecked": 61,
+      "duration": 2.0,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.0758233591914177,
+      "weaponReachM": 0.7077606916427612,
+      "maxReachFrame": 15,
+      "shellClearanceM": {
+        "optic.L": 0.19132238206584784,
+        "optic.R": 0.15111350127592604,
+        "stalk.L": 0.12524548294882532,
+        "stalk.R": 0.11865067802744178,
+        "head": 0.02186562952645249
+      }
+    },
+    "attack": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.42906439304351807,
+      "weaponReachM": 0.7916155457496643,
+      "maxReachFrame": 13,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.15122137712822503,
+        "stalk.R": 0.10958098277054301,
+        "head": 0.01683243863232775
+      }
+    },
+    "hit": {
+      "framesChecked": 16,
+      "duration": 0.5,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.22287075221538544,
+      "weaponReachM": 0.7228063941001892,
+      "maxReachFrame": 3,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.16303680226302641,
+        "stalk.R": 0.12669262347903848,
+        "head": 0.04199845386196466
+      }
+    },
+    "death": {
+      "framesChecked": 46,
+      "duration": 1.5,
+      "minFloorM": -1.4901161193847656e-07,
+      "maxFloorM": 2.9802322387695312e-08,
+      "maxDisplacementM": 1.0278615951538086,
+      "weaponReachM": 0.7227803468704224,
+      "maxReachFrame": 4,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.16303680226302641,
+        "stalk.R": 0.12410832782957543,
+        "head": 0.04199829909778541
+      },
+      "downSupportSpanM": [
+        0.22288662195205688,
+        0.7190592288970947
+      ]
+    },
+    "frozen": {
+      "framesChecked": 31,
+      "duration": 1.0,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.0,
+      "weaponReachM": 0.6949998736381531,
+      "maxReachFrame": 0,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.16303680226302641,
+        "stalk.R": 0.12669262347903848,
+        "head": 0.04199845386196466
+      }
+    },
+    "intent-ram": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.21877357363700867,
+      "weaponReachM": 0.6949998736381531,
+      "maxReachFrame": 0,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.15037535984866413,
+        "stalk.R": 0.10810498402047924,
+        "head": 0.014510054061065703
+      }
+    },
+    "intent-withdraw": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.18551459908485413,
+      "weaponReachM": 0.6949998736381531,
+      "maxReachFrame": 0,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.10925958476764303,
+        "stalk.R": 0.12312952205754069,
+        "head": 0.02834565251809873
+      }
+    },
+    "intent-wind-up": {
+      "framesChecked": 19,
+      "duration": 0.6,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.2740231454372406,
+      "weaponReachM": 0.6949998736381531,
+      "maxReachFrame": 0,
+      "shellClearanceM": {
+        "optic.L": 0.2189418272389233,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.15461202497617987,
+        "stalk.R": 0.12254201881693888,
+        "head": 0.03858053833609443
+      }
+    },
+    "action-ram": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.5903387665748596,
+      "weaponReachM": 0.7916155457496643,
+      "maxReachFrame": 13,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.15037535984866413,
+        "stalk.R": 0.10810498402047924,
+        "head": 0.014510054061065703
+      }
+    },
+    "action-withdraw": {
+      "framesChecked": 31,
+      "duration": 1.0,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.30007413029670715,
+      "weaponReachM": 0.6949998736381531,
+      "maxReachFrame": 30,
+      "shellClearanceM": {
+        "optic.L": 0.22710394422597546,
+        "optic.R": 0.15512109769986815,
+        "stalk.L": 0.11253453189161033,
+        "stalk.R": 0.12318149292643005,
+        "head": 0.025288256733691783
+      }
+    },
+    "action-wind-up": {
+      "framesChecked": 37,
+      "duration": 1.2,
+      "minFloorM": 3.430675671100038e-36,
+      "maxFloorM": 3.430675671100038e-36,
+      "maxDisplacementM": 0.6916909217834473,
+      "weaponReachM": 0.7399582266807556,
+      "maxReachFrame": 16,
+      "shellClearanceM": {
+        "optic.L": 0.1795525012065241,
+        "optic.R": 0.12613719920221517,
+        "stalk.L": 0.15461202497617987,
+        "stalk.R": 0.12630546899011674,
+        "head": 0.03858053833609443
+      }
+    }
+  },
+  "maxSocketErrorM": 2.6656007498500226e-07,
+  "intentHoldAndActionHandoff": "All skinned vertices within 0.01 mm of frame 10 through hold and next action frame 0.",
+  "ownerRigClipReview": "pending"
+}

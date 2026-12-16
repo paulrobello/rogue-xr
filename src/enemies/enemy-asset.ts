@@ -30,6 +30,8 @@ export const SHIPPED_ENEMY_MODELS = [
   'trellis-keeper',
   'copper-scorpion',
   'chime-heron',
+  'vesper-owl',
+  'coil-snail',
 ] as const satisfies readonly EnemyKind[];
 export const ENEMY_CLIPS = ['idle', 'attack', 'hit', 'death', 'frozen'] as const;
 export type EnemyClip = (typeof ENEMY_CLIPS)[number];
@@ -238,6 +240,7 @@ const HIT_FLASH = 2.5;
 const FLASH_DECAY = 6;
 
 interface Owned {
+  textures?: THREE.Texture[];
   materials: THREE.Material[];
   geometries: THREE.BufferGeometry[];
 }
@@ -292,6 +295,7 @@ export class EnemyAsset {
   private release(): void {
     if (this.released) return;
     this.released = true;
+    for (const texture of this.owned.textures ?? []) texture.dispose();
     for (const g of this.owned.geometries) g.dispose();
     for (const m of this.owned.materials) m.dispose();
   }
@@ -326,11 +330,23 @@ export async function parseEnemyAsset(
     if (!gltf.scene.getObjectByName(socket)) throw new Error(`${who} glb: ${socket} missing`);
   }
 
+  const embedded = new Set<THREE.Texture>();
   const bound = new Map<THREE.Material, THREE.Material>();
   const geometries = new Set<THREE.BufferGeometry>();
   const bind = (source: THREE.Material): THREE.Material => {
     const cached = bound.get(source);
     if (cached) return cached;
+    if (source instanceof THREE.MeshStandardMaterial) {
+      for (const map of [
+        source.map,
+        source.aoMap,
+        source.normalMap,
+        source.metalnessMap,
+        source.roughnessMap,
+        source.emissiveMap,
+      ])
+        if (map) embedded.add(map);
+    }
     const slot = manifest.materialSlots[source.name];
     const shared = slot?.set ? set?.materials.get(slot.set) : undefined;
     const tint = slot?.tint
@@ -379,7 +395,7 @@ export async function parseEnemyAsset(
     manifest,
     gltf.scene,
     clips,
-    { materials: [...materials], geometries: [...geometries] },
+    { materials: [...materials], geometries: [...geometries], textures: [...embedded] },
     phaseClip,
     moveClips,
   );

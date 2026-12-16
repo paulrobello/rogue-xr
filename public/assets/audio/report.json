@@ -4577,6 +4577,67 @@
           "duration_seconds": 0.58
         }
       }
+    },
+    "door-locked": {
+      "intermediate_wav": "assets-source/audio/derived/door-locked.wav",
+      "intermediate_sha256": "ff366f576efea86774a9ba17b3c41ea28322a5e456d8f14f1673ba217da5a0a0",
+      "pre_gain": {
+        "integrated_lufs": -16.7,
+        "true_peak_dbtp": -4.8,
+        "momentary_max_lufs": -14.2
+      },
+      "gain_db": 0.7,
+      "encode_attempts": 1,
+      "opus_kbps": 64,
+      "measured": {
+        "integrated_lufs": -16.1,
+        "true_peak_dbtp": -2.1,
+        "momentary_max_lufs": -13.6
+      },
+      "target_lufs": -16.0,
+      "deviation_lu": -0.1,
+      "loudness_status": "met",
+      "limited_by_true_peak": false,
+      "short_clip_lufs_unreliable": true,
+      "decoded_frames": 24526,
+      "decoded_duration_s": 0.511,
+      "decoded_pcm_sha256": "ad99f977bc408795723905f6176a6700faebe6ee8e48be716d56881fee9c1be7",
+      "id": "door-locked",
+      "class": "positional",
+      "source_file": "assets-source/audio/sfx/procedural/door-locked.wav",
+      "source_sha256": "29882bdcda7f4f915b3cf6308e2f78b5e4aa32b0c2430d7d66cf71eff7d5b4e3",
+      "source_probe": {
+        "codec": "pcm_f32le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.56
+      },
+      "trim": {
+        "trimmed_head_ms": 5.0,
+        "trimmed_tail_ms": 44.0
+      },
+      "steps": [
+        "trim silence more than 50 dB under the clip peak (5 ms head pre-roll, 10 ms tail pad)",
+        "fade in 2 ms, fade out 30 ms (raised cosine)",
+        "fold to mono 0.5*L+0.5*R (positional cue)"
+      ],
+      "runtime_file": "public/assets/audio/sfx/door-locked.ogg",
+      "runtime_sha256": "d92f1b62de5e950d08a0bdd12e6f91fae87378eec44c80fc8ee25f86a4c91d17",
+      "runtime_bytes": 5740,
+      "runtime_probe": {
+        "codec": "opus",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_s": 0.5175
+      },
+      "generation": {
+        "method": "deterministic additive synthesis",
+        "settings": {
+          "kind": "door-locked",
+          "seed": 9715,
+          "duration_seconds": 0.56
+        }
+      }
     }
   },
   "music": {

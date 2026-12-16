@@ -258,6 +258,9 @@ describe('the authored stone kit', () => {
       expect(view.stoneTorches.get(roomId)?.name).toBe('SocketTorchLight');
       const torch = model.getObjectByName('StoneTorch');
       if (!torch) throw Error('Missing stone torch');
+      const brazier = torch.getObjectByName('fluted-bronze-brazier') as THREE.Mesh;
+      expect(brazier.geometry.getAttribute('color').count).toBeGreaterThan(1000);
+      expect(torch.getObjectByName('StoneTorchFlame')).toBeDefined();
       kit.StoneTorch.updateWorldMatrix(true, true);
       const kitBounds = new THREE.Box3()
         .setFromObject(kit.StoneTorch, true)

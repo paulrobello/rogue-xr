@@ -9,11 +9,12 @@ const OUTLET = new THREE.Matrix4().makeTranslation(0, 2.103, 0.122);
 
 interface RoomVent {
   readonly poses: THREE.Matrix4[];
+  readonly grates: THREE.Matrix4[];
   readonly interval: number;
   readonly phase: number;
 }
 
-/** A short pressure bleed from the steel service bay's louver. */
+/** A single shared draw alternates pressure bleeds between wall louvers and deck grates. */
 export class WallVentSteam {
   private readonly plume: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly vents = new Map<number, RoomVent>();
@@ -41,12 +42,13 @@ export class WallVentSteam {
     geometry.setAttribute('puff', new THREE.Float32BufferAttribute(ids, 1));
     geometry.setIndex(indices);
     const material = new THREE.ShaderMaterial({
-      uniforms: { time: { value: 0 } },
+      uniforms: { time: { value: 0 }, floorJet: { value: false } },
       transparent: true,
       depthWrite: false,
       vertexShader: `
         attribute float puff;
         uniform float time;
+        uniform bool floorJet;
         varying vec2 vCoord;
         varying float vAge;
         varying float vPuff;
@@ -59,8 +61,14 @@ export class WallVentSteam {
             0.22 * age * age + 0.007 * sin(puff),
             0.38 * age
           );
+          if (floorJet) {
+            center.x *= 1.8;
+            center.y = 0.62 * age - 0.12 * age * age;
+            center.z = 0.17 * sin(5.3 * puff) + 0.07 * age;
+          }
           vec4 eye = modelViewMatrix * vec4(center, 1.0);
           vec2 radius = vec2(0.042 + 0.10 * age, 0.025 + 0.095 * age);
+          if (floorJet) radius *= vec2(1.35, 1.9);
           eye.xy += position.xy * radius;
           vCoord = position.xy;
           gl_Position = projectionMatrix * eye;
@@ -91,20 +99,24 @@ export class WallVentSteam {
     this.plume.visible = false;
     world.roomGroups.forEach((room, index) => {
       const poses: THREE.Matrix4[] = [];
+      const grates: THREE.Matrix4[] = [];
       room.updateWorldMatrix(true, true);
       const inverse = room.matrixWorld.clone().invert();
       room.traverse((node) => {
-        const locals: THREE.Matrix4[] | undefined = node.userData.serviceVentPoses;
-        if (!locals) return;
+        const wall: THREE.Matrix4[] | undefined = node.userData.serviceVentPoses;
+        const deck: THREE.Matrix4[] | undefined = node.userData.floorVentPoses;
+        if (!wall && !deck) return;
         const transform = new THREE.Matrix4().multiplyMatrices(inverse, node.matrixWorld);
-        for (const local of locals)
-          poses.push(new THREE.Matrix4().multiplyMatrices(transform, local));
+        for (const local of wall ?? [])
+          poses.push(transform.clone().multiply(local).multiply(OUTLET));
+        for (const local of deck ?? []) grates.push(transform.clone().multiply(local));
       });
-      if (!poses.length) return;
+      if (!poses.length && !grates.length) return;
       const rng = Stream.fromKey(`${world.plan.seed}:louver-steam:${index}`);
       this.vents.set(index, {
         poses: rng.shuffle(poses),
-        interval: rng.int(8, 13),
+        grates: rng.shuffle(grates),
+        interval: grates.length ? rng.int(4, 6) : rng.int(8, 13),
         phase: rng.int(0, 5),
       });
     });
@@ -132,7 +144,13 @@ export class WallVentSteam {
     if (room !== this.activeRoom || burst !== this.activeBurst) {
       this.activeRoom = room;
       this.activeBurst = burst;
-      this.plume.matrix.multiplyMatrices(vent.poses[burst % vent.poses.length], OUTLET);
+      const alternating = vent.grates.length > 0 && vent.poses.length > 0;
+      const floorJet = alternating ? burst % 2 === 0 : vent.grates.length > 0;
+      const sources = floorJet ? vent.grates : vent.poses;
+      const index = alternating ? Math.floor(burst / 2) : burst;
+      this.plume.material.uniforms.floorJet.value = floorJet;
+      this.plume.name = floorJet ? 'floor-grate-steam' : 'wall-louver-steam';
+      this.plume.matrix.copy(sources[index % sources.length]);
       this.plume.matrixWorldNeedsUpdate = true;
       this.world.roomGroups[room].add(this.plume);
     }

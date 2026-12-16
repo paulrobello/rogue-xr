@@ -716,7 +716,16 @@ def procedural_spring_workshop(cue: dict, path: Path) -> None:
         y[start:start + count] += np.sin(phase) * env * level
 
     kind = settings["kind"]
-    if kind == "spring-wind":
+    if kind == "door-locked":
+        for at, gain in ((0.01, 1.0), (0.207, 0.82)):
+            noise(at, 0.062, 0.26 * gain, 0.032, 7)
+            for offset, strength in ((0.028, 1.0), (0.065, 0.48), (0.119, 0.67)):
+                contact = at + offset
+                level = gain * strength
+                noise(contact, 0.052, 0.39 * level, 0.017, 3)
+                for hz, amp in ((147, 0.33), (321, 0.17), (1093, 0.10), (1761, 0.065)):
+                    partial(contact, 0.18, hz, amp * level, 0.042, -8)
+    elif kind == "spring-wind":
         noise(0.015, 0.23, 0.15, 0.16, 9)
         partial(0.02, 0.24, 880, 0.16, 0.12, 180)
         for at in (0.07, 0.14, 0.21):
@@ -755,6 +764,8 @@ def procedural_spring_workshop(cue: dict, path: Path) -> None:
         partial(0.96, 0.20, 122, 0.18, 0.08)
     else:
         raise ValueError(f"unknown spring cue kind: {kind}")
+    if kind == "door-locked":
+        y = 0.25 * np.tanh(y / 0.25)
     # Keep the metal contacts distinct while rounding their crest so short cues can reach the
     # shared loudness target without a hard limiter. The low-level bed is mechanical resonance,
     # not ambience, and stays below the pawl/rail transients.
@@ -1166,7 +1177,7 @@ def build_sfx(spec: dict, only: set[str], derived: Path, out: Path) -> dict[str,
                 procedural_trellis_keeper(cue, src)
             elif cue["procedural"].get("kind") == "armory-awaken":
                 procedural_armory_awaken(cue, src)
-            elif cue["procedural"].get("kind", "").startswith("spring-"):
+            elif cue["procedural"].get("kind", "").startswith(("spring-", "door-locked")):
                 procedural_spring_workshop(cue, src)
             elif cue["procedural"].get("kind", "").startswith("stencil-"):
                 procedural_stencil(cue, src)
@@ -1371,6 +1382,9 @@ def main() -> None:
     report_path = out / "report.json"
     if only and report_path.exists():
         previous_report = json.loads(report_path.read_text())
+        if not music and not loops and not stereo:
+            for key in ("music_status", "external_checks"):
+                report[key] = previous_report[key]
         for section in ("sfx", "music"):
             preserved = previous_report.get(section, {})
             preserved.update(report.get(section, {}))
@@ -1413,7 +1427,7 @@ def main() -> None:
                        "valvehouse-leak", "valvehouse-gate-open", "pendulum-gallery-open",
                        "armory-awaken", "borrowed-light-receiver", "borrowed-light-open",
                        "reservoir-fill", "reservoir-drain", "reservoir-release",
-                       "stencil-slide", "stencil-release", "spring-wind", "spring-catch",
+                       "stencil-slide", "stencil-release", "door-locked", "spring-wind", "spring-catch",
                        "spring-slip", "spring-release", "circuit-bridge", "circuit-grille-open",
                        "drum-reed-low", "drum-reed-mid", "drum-reed-high", "drum-index",
                        "drum-pin", "drum-grille-open", "trellis-brace", "trellis-double-cut"):

@@ -12,14 +12,14 @@
   "mesh": "mortar-scarab-body",
   "bounds": {
     "min": [
-      -0.671999990940094,
+      -0.6919999718666077,
       1.862645149230957e-09,
-      -0.5049999952316284
+      -0.5727822184562683
     ],
     "max": [
-      0.5320000052452087,
+      0.5519999861717224,
       0.6180232763290405,
-      0.4699999988079071
+      0.49636000394821167
     ]
   },
   "skeleton": {
@@ -154,12 +154,25 @@
   },
   "materialSlots": {
     "limestone": {
-      "set": null,
-      "factorOnly": true
+      "set": "stone-floor",
+      "vertexColors": true,
+      "normalScale": 0.7,
+      "tint": [
+        0.92,
+        0.89,
+        0.95
+      ]
     },
     "aged-brass": {
-      "set": null,
-      "factorOnly": true
+      "set": "brass-aged",
+      "vertexColors": true,
+      "tileMeters": 0.5,
+      "normalScale": 0.43,
+      "tint": [
+        0.97,
+        0.82,
+        0.69
+      ]
     },
     "dark-iron": {
       "set": null,
@@ -173,14 +186,14 @@
   },
   "cull": {
     "center": [
-      -0.07000026106834412,
-      0.31785763362613295,
-      -0.06970509886741638
+      -0.07000023126602173,
+      0.32045740941730116,
+      -0.08077992498874664
     ],
-    "radius": 0.9002499854176861
+    "radius": 0.924623587971585
   },
   "budget": {
-    "tris": 13248,
+    "tris": 19264,
     "materials": 4,
     "bones": 27,
     "influences": 1

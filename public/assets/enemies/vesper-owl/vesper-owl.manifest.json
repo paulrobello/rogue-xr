@@ -1,0 +1,162 @@
+{
+  "id": "vesper-owl",
+  "version": 1,
+  "glb": "vesper-owl.glb",
+  "frame": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "floor"
+  },
+  "root": "vesper-owl",
+  "mesh": "vesper-owl-body",
+  "bounds": {
+    "min": [
+      -0.7810425758361816,
+      0.0,
+      -0.41772451996803284
+    ],
+    "max": [
+      0.7810425758361816,
+      1.5619322061538696,
+      0.2898876667022705
+    ]
+  },
+  "skeleton": {
+    "root": "root",
+    "bones": 12,
+    "joints": [
+      "root",
+      "frame",
+      "breast",
+      "head",
+      "brow.L",
+      "brow.R",
+      "jaw",
+      "pendulum",
+      "wing.L",
+      "primaries.L",
+      "wing.R",
+      "primaries.R"
+    ],
+    "maxInfluences": 1
+  },
+  "rootMotion": "code-owned; root joint fixed",
+  "clips": {
+    "idle": {
+      "duration": 2.0,
+      "loop": "repeat",
+      "events": {}
+    },
+    "attack": {
+      "duration": 1.2,
+      "loop": "once",
+      "events": {
+        "impact": 0.43333333333333335
+      }
+    },
+    "hit": {
+      "duration": 0.5,
+      "loop": "once",
+      "events": {}
+    },
+    "death": {
+      "duration": 1.5,
+      "loop": "once",
+      "events": {
+        "down": 1.0666666666666667
+      },
+      "endsOnFloor": true
+    },
+    "frozen": {
+      "duration": 1.0,
+      "loop": "repeat",
+      "events": {},
+      "held": true
+    }
+  },
+  "intentClips": {
+    "wing-beat": "intent-wing-beat",
+    "mantle": "intent-mantle",
+    "midnight-call": "intent-midnight-call"
+  },
+  "actionClips": {
+    "wing-beat": "action-wing-beat",
+    "mantle": "action-mantle",
+    "midnight-call": "action-midnight-call"
+  },
+  "actionTimings": {
+    "wing-beat": {
+      "duration": 1.2,
+      "impact": 0.43333333333333335
+    },
+    "mantle": {
+      "duration": 1.0,
+      "impact": 0.36666666666666664
+    },
+    "midnight-call": {
+      "duration": 1.2,
+      "impact": 0.5333333333333333
+    }
+  },
+  "sockets": {
+    "socket-eye": {
+      "bone": "head",
+      "parent": "head",
+      "position": [
+        0.0,
+        1.24,
+        -0.31
+      ]
+    },
+    "socket-hit": {
+      "bone": "breast",
+      "parent": "breast",
+      "position": [
+        0.0,
+        0.744,
+        -0.294
+      ]
+    },
+    "socket-weapon": {
+      "bone": "jaw",
+      "parent": "jaw",
+      "position": [
+        0.0,
+        1.07,
+        -0.37
+      ]
+    }
+  },
+  "emissive": {
+    "material": "amber-core",
+    "color": "#FF9126",
+    "intensity": 1.4,
+    "nodes": [
+      "socket-hit"
+    ]
+  },
+  "materialSlots": {
+    "enamel-case": {
+      "set": null
+    },
+    "amber-core": {
+      "set": null,
+      "emissive": true
+    }
+  },
+  "cull": {
+    "center": [
+      -0.07799768447875977,
+      0.798171654343605,
+      0.18244820833206177
+    ],
+    "radius": 1.6567103286714275
+  },
+  "budget": {
+    "tris": 18944,
+    "materials": 2,
+    "bones": 12,
+    "influences": 1
+  }
+}

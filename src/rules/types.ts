@@ -77,11 +77,10 @@ export interface SpringTensionState {
   readonly open: boolean;
 }
 export type SpringTensionControl = 'wind' | 'release' | 'reset';
-export type CircuitSocket = 0 | 1 | 2 | 3;
+export type CircuitTile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export interface DarkCircuitState {
-  readonly sockets: readonly CircuitSocket[];
+  readonly turns: readonly number[];
   readonly open: boolean;
-  readonly completed?: readonly number[];
 }
 
 export type DrumBeat = 0 | 1 | 2 | 3;

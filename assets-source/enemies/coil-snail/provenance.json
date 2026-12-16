@@ -1,0 +1,110 @@
+{
+  "pieceId": "coil-snail",
+  "version": 1,
+  "route": "Original Blender lofts and turned fittings. Direct procedural PBR tile bake shared by high and low meshes.",
+  "license": "Original project geometry, motion and textures. No external source artwork or paid assets.",
+  "generator": {
+    "path": "scripts/assets/build-roost-pair.py",
+    "sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+    "bytes": 48613
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/assets/build-roost-pair.py",
+      "sha256": "db5c5c699c6c31ca35d3abbdf8914cab8fd129c07c72c1f690a6909184e166a6",
+      "bytes": 48613
+    },
+    {
+      "path": "scripts/assets/build-spring-hound.py",
+      "sha256": "432c7c8a1218564bef7c697dee7ff76225fa2915bdb3e454d4960723ddfad8ba",
+      "bytes": 105430
+    },
+    {
+      "path": "scripts/assets/finish_surfaces.py",
+      "sha256": "04e2ca5b9de03a339e60998e8d568b07d7ff31dce540ce4abc5aa16e91221ab8",
+      "bytes": 6334
+    },
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/coil-snail-high.blend",
+      "sha256": "91607fb6770b9ce9799316f7d3f28d685f08911e531f153382908bdf999df24d",
+      "bytes": 2348888
+    },
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/coil-snail.blend",
+      "sha256": "31478a6b158aafc1a8e5ad591ba83770a722070a94c27bd6ecda280ce4fbc595",
+      "bytes": 1706067
+    },
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/reimport-report.json",
+      "sha256": "80687b41b68bbca7315ef0ac5c4138c51f40b149fde139f931c26933ccd4a1d9",
+      "bytes": 6866
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "public/assets/enemies/coil-snail/coil-snail.glb",
+      "sha256": "cb4291ce6f4e41e391a51c4803167147d6d0c3716505084c46c9ac07f1c15ead",
+      "bytes": 2591016
+    },
+    {
+      "path": "public/assets/enemies/coil-snail/coil-snail.manifest.json",
+      "sha256": "22dbddd0d077548f9cc4ed34c2fca773bb1018814c0809b49d23fedabfa905ea",
+      "bytes": 2818
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/art-bible.md",
+      "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f",
+      "bytes": 7709
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/review-contact-sheet.png",
+      "sha256": "649f5cf96605db2f1f8989a3d6a5243a58d5ae699be3b4f5bdc0d28b80c51e84",
+      "bytes": 2007010
+    },
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/high-vs-runtime.png",
+      "sha256": "6765e288c475e3b254f0cfabd58f4ab56f5bfe3063533e52e452ccc69dcd6d15",
+      "bytes": 409457
+    },
+    {
+      "path": "assets-source/enemies/coil-snail/staging/runtime/review-moves.mp4",
+      "sha256": "e29837d7b5029f587e57ad3d1811e6c2cc62a02a4fbe99ffb7e2d4b8418dd0af",
+      "bytes": 802961
+    }
+  ],
+  "validation": {
+    "pass": true,
+    "checks": [
+      "Blender reimport, all poses and sockets",
+      "Skin, motion and geometry budgets",
+      "Embedded PNGs and finite tangents",
+      "Held intent to action continuity"
+    ]
+  },
+  "approvals": [
+    {
+      "gate": "concept",
+      "status": "pending"
+    },
+    {
+      "gate": "model",
+      "status": "pending"
+    },
+    {
+      "gate": "rig",
+      "status": "pending"
+    },
+    {
+      "gate": "animation",
+      "status": "pending"
+    },
+    {
+      "gate": "playtest",
+      "status": "pending"
+    }
+  ]
+}

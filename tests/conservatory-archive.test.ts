@@ -61,6 +61,17 @@ describe('optional conservatory archive', () => {
       archive.sync({ revealed: false, opened: false }, true);
       expect(archive.near(new THREE.Vector3(), 4)).toBeNull();
       expect(archive.effect.visible).toBe(kind !== 'lantern-ink');
+      if (kind === 'looking-glass') {
+        const glass = (archive.effect.children[0] as THREE.Mesh).material as THREE.Material;
+        expect(glass.transparent).toBe(false);
+        expect(glass.depthWrite).toBe(true);
+        world.roomGroups[archive.room].visible = true;
+        archive.sync({ revealed: true, opened: true });
+        archive.update(0.25);
+        expect(glass.transparent).toBe(true);
+        expect(glass.opacity).toBeLessThan(1);
+        expect(glass.opacity).toBeGreaterThan(0);
+      }
       if (kind === 'lantern-ink') {
         expect(archive.latch?.visible).toBe(false);
         archive.sync({ revealed: true, opened: false }, true);

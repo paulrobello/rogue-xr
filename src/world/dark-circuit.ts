@@ -3,11 +3,12 @@ import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import { templateById } from '../content/rooms.ts';
 import type { DoorRef } from '../floor/generate.ts';
 import {
-  CIRCUIT_SOCKET_MASKS,
-  type CircuitSocket,
-  circuitLampMask,
+  CIRCUIT_COLUMNS,
+  CIRCUIT_RECEIVERS,
+  type CircuitTile,
+  circuitLayout,
+  circuitPower,
   type DarkCircuitState,
-  darkCircuitTargets,
   readDarkCircuit,
 } from '../rules/dark-circuit.ts';
 import { fixtureBox, fixtureGeometry } from './fixture-geometry.ts';
@@ -21,11 +22,10 @@ const FACING_IN: Record<'N' | 'E' | 'S' | 'W', number> = {
   S: Math.PI,
   W: Math.PI / 2,
 };
-const SOCKETS: readonly CircuitSocket[] = [0, 1, 2, 3];
-const SOCKET_X = [-0.45, -0.15, 0.15, 0.45];
-const BRIDGE_REST_Y = -0.258;
-const LAMP_X = [-0.3, 0, 0.3];
-const LAMP_SYMBOLS = ['○', '△', '◇'];
+const PITCH = 0.224;
+const QUARTER = Math.PI / 2;
+const LIVE = 0x79ffe2;
+const IDLE = 0xca8046;
 export const DARK_CIRCUIT_GATE_SECONDS = 0.95;
 
 /** Independent switchboard and rack-driven grille. */
@@ -33,12 +33,11 @@ export class DarkCircuit {
   readonly object = new THREE.Group();
   readonly gate = new THREE.Group();
   private readonly board = new THREE.Group();
-  private readonly sockets: THREE.Mesh[] = [];
-  private readonly lamps: THREE.Mesh[] = [];
-  private readonly bridges: THREE.Mesh[] = [];
-  private readonly bridgeGoals: THREE.Vector3[] = [];
+  private readonly tiles: THREE.Mesh[] = [];
+  private readonly conductors: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
+  private readonly lamps: THREE.MeshStandardMaterial[] = [];
+  private readonly angles: number[] = [];
   readonly leaf = new THREE.Group();
-  private readonly bridgeSlots: (CircuitSocket | null)[] = [null, null];
   private readonly labels: CanvasLabel[] = [];
   private progressLabel?: CanvasLabel;
   private readonly ray = new THREE.Raycaster();
@@ -47,10 +46,10 @@ export class DarkCircuit {
   private readonly obstacle = new THREE.Box3();
   private removeCollider?: () => void;
   private gateAge = 0;
-  private state = readDarkCircuit({});
+  private state: DarkCircuitState;
   private readonly reducedMotion: boolean;
   private readonly roomIndex: number;
-  private readonly targetMasks: readonly number[];
+  private readonly network: readonly number[];
 
   constructor(
     private readonly world: FloorWorld,
@@ -62,7 +61,8 @@ export class DarkCircuit {
   ) {
     this.reducedMotion = reducedMotion;
     this.roomIndex = layout.switchboard;
-    this.targetMasks = darkCircuitTargets(seed);
+    this.network = circuitLayout(seed);
+    this.state = readDarkCircuit({ seed });
     this.object.name = 'dark-circuit-switchboard';
     this.board.name = 'dark-circuit-board';
     this.gate.name = 'dark-circuit-toothed-grille';
@@ -104,126 +104,7 @@ export class DarkCircuit {
     this.board.translateZ(0.075);
     this.object.add(this.board);
     this.world.roomGroups[this.layout.switchboard].add(this.object);
-    const steel = new THREE.MeshStandardMaterial({
-      color: 0x465555,
-      emissive: 0x142020,
-      emissiveIntensity: 0.34,
-      envMap: this.environment,
-      envMapIntensity: 0.52,
-      metalness: 0.44,
-      roughness: 0.46,
-    });
-    const brass = new THREE.MeshStandardMaterial({
-      color: 0xc3954c,
-      envMap: this.environment,
-      envMapIntensity: 0.62,
-      metalness: 0.58,
-      roughness: 0.38,
-    });
-    this.board.add(new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.12, 0.1), steel));
-    const inset = new THREE.Mesh(
-      new THREE.BoxGeometry(1.3, 0.99, 0.025),
-      new THREE.MeshStandardMaterial({
-        color: 0x223333,
-        emissive: 0x152727,
-        emissiveIntensity: 0.56,
-        roughness: 0.85,
-      }),
-    );
-    inset.position.z = 0.063;
-    this.board.add(inset);
-    const fittings: THREE.BufferGeometry[] = [
-      fixtureBox(1.25, 0.173, 0.015, 0, -0.397, 0.082, 0.006),
-    ];
-    const contacts: THREE.BufferGeometry[] = [];
-    for (const x of [-0.68, 0.68])
-      fittings.push(fixtureBox(0.033, 1.02, 0.031, x, 0, 0.063, 0.006));
-    for (const y of [-0.515, 0.515])
-      fittings.push(fixtureBox(1.39, 0.033, 0.031, 0, y, 0.063, 0.006));
-    for (const i of SOCKETS) {
-      const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.035, 16), brass);
-      socket.rotation.x = Math.PI / 2;
-      socket.position.set(SOCKET_X[i], -0.12, 0.095);
-      socket.name = `dark-circuit-socket-${i}`;
-      this.board.add(socket);
-      this.sockets.push(socket);
-      const x = SOCKET_X[i];
-      fittings.push(
-        fixtureBox(0.016, 0.121, 0.012, x, 0.13, 0.082),
-        fixtureBox(0.016, 0.04, 0.012, x, -0.042, 0.082),
-        new THREE.TorusGeometry(0.063, 0.009, 6, 24).translate(x, -0.12, 0.113),
-        fixtureBox(0.061, 0.014, 0.006, x, -0.12, 0.117),
-      );
-      contacts.push(new THREE.CircleGeometry(0.052, 24).translate(x, -0.12, 0.114));
-    }
-    for (const [index, x] of LAMP_X.entries()) {
-      fittings.push(new THREE.TorusGeometry(0.082, 0.012, 8, 18).translate(x, 0.23, 0.092));
-      const shape =
-        index === 0
-          ? new THREE.CircleGeometry(0.054, 20)
-          : new THREE.CircleGeometry(0.061, index + 2, Math.PI / 2);
-      const lamp = new THREE.Mesh(
-        shape,
-        new THREE.MeshStandardMaterial({
-          color: 0x352a1a,
-          emissive: 0xdec16a,
-          emissiveIntensity: 0.05,
-        }),
-      );
-      lamp.name = `dark-circuit-lamp-${index}`;
-      lamp.position.set(x, 0.23, 0.093);
-      this.board.add(lamp);
-      this.lamps.push(lamp);
-    }
-    this.board.add(new THREE.Mesh(fixtureGeometry(fittings), brass));
-    this.board.add(new THREE.Mesh(fixtureGeometry(contacts), steel));
-    for (let i = 0; i < 2; i++) {
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.045, 0.07), brass);
-      const rest = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.054, 0.066), steel);
-      rest.position.set(-0.32 + i * 0.64, BRIDGE_REST_Y, 0.089);
-      this.board.add(rest);
-      bridge.name = `dark-circuit-bridge-${i}`;
-      bridge.position.set(rest.position.x, rest.position.y, 0.134);
-      this.board.add(bridge);
-      this.bridges.push(bridge);
-      this.bridgeGoals.push(bridge.position.clone());
-    }
-    const title = typeof document === 'undefined' ? null : new CanvasLabel(900, 124, 1.15, true);
-    if (title) {
-      title.draw((ctx, w, _h) => {
-        ctx.fillStyle = '#f3dfad';
-        ctx.font = 'bold 56px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('DARK CIRCUIT', w / 2, 55);
-        ctx.font = '40px system-ui, sans-serif';
-        ctx.fillText('PAIR TWO · SHARED MARKS CANCEL', w / 2, 108);
-      });
-      title.mesh.name = 'dark-circuit-title';
-      title.mesh.position.set(0, 0.411, 0.09);
-      this.board.add(title.mesh);
-      this.labels.push(title);
-    }
-    const symbols = typeof document === 'undefined' ? null : new CanvasLabel(900, 130, 1.15, true);
-    if (symbols) {
-      symbols.draw((ctx, w, _h) => {
-        ctx.fillStyle = '#eee4c9';
-        ctx.font = 'bold 57px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        for (const [index, x] of SOCKET_X.entries()) {
-          const marks = LAMP_SYMBOLS.filter((_, bit) => CIRCUIT_SOCKET_MASKS[index] & (1 << bit));
-          ctx.fillText(marks.join(' '), w * (0.5 + x / 1.15), 79);
-        }
-      });
-      symbols.mesh.position.set(0, 0.016, 0.091);
-      this.board.add(symbols.mesh);
-      this.labels.push(symbols);
-      const progress = new CanvasLabel(900, 112, 1.22, false);
-      progress.mesh.name = 'dark-circuit-progress';
-      progress.mesh.position.set(0, -0.397, 0.091);
-      this.board.add(progress.mesh);
-      this.progressLabel = progress;
-      this.labels.push(progress);
-    }
+    this.buildSwitchboard();
     this.board.updateWorldMatrix(true, false);
     const bounds = new THREE.Box3(
       new THREE.Vector3(-0.74, -0.56, -0.05),
@@ -233,6 +114,162 @@ export class DarkCircuit {
       min: bounds.min.toArray(),
       max: bounds.max.toArray(),
     });
+  }
+
+  private buildSwitchboard(): void {
+    const brass = new THREE.MeshStandardMaterial({
+      color: 0xd2964e,
+      metalness: 0.65,
+      roughness: 0.34,
+      envMap: this.environment,
+      envMapIntensity: 0.58,
+      emissive: 0x462607,
+      emissiveIntensity: 0.48,
+    });
+    const enamel = new THREE.MeshStandardMaterial({
+      color: 0x1b393c,
+      metalness: 0.35,
+      roughness: 0.41,
+      envMap: this.environment,
+      envMapIntensity: 0.46,
+      emissive: 0x102226,
+      emissiveIntensity: 0.45,
+    });
+    const steel = new THREE.MeshStandardMaterial({
+      color: 0x51676a,
+      metalness: 0.45,
+      roughness: 0.48,
+      envMap: this.environment,
+      envMapIntensity: 0.5,
+      emissive: 0x162b2e,
+      emissiveIntensity: 0.4,
+    });
+    const metal = [fixtureBox(1.48, 1.12, 0.1, 0, 0, 0)];
+    const trim: THREE.BufferGeometry[] = [];
+    const face = [fixtureBox(1.38, 1.02, 0.032, 0, 0, 0.061, 0.016)];
+    const ring = (
+      x: number,
+      y: number,
+      r: number,
+      z: number,
+      thickness: number,
+    ): THREE.BufferGeometry => new THREE.TorusGeometry(r, thickness, 6, 28).translate(x, y, z);
+    const cap = (x: number, y: number, r: number, z: number): THREE.BufferGeometry =>
+      new THREE.CylinderGeometry(r, r * 1.12, 0.016, 8).rotateX(QUARTER).translate(x, y, z);
+    for (const side of [-1, 1]) {
+      trim.push(
+        fixtureBox(0.034, 1.056, 0.051, side * 0.695, 0, 0.059, 0.009),
+        fixtureBox(1.415, 0.034, 0.051, 0, side * 0.516, 0.059, 0.009),
+        fixtureBox(1.28, 0.009, 0.009, 0, side * 0.36, 0.08),
+      );
+      for (const x of [-0.68, 0.68]) {
+        trim.push(fixtureBox(0.098, 0.098, 0.052, x, side * 0.5, 0.074, 0.014));
+        metal.push(cap(x, side * 0.5, 0.026, 0.102));
+      }
+      // Wound induction coils above and below the inlet.
+      metal.push(fixtureBox(0.067, 0.218, 0.052, -0.562, side * 0.218, 0.101, 0.013));
+      for (let i = -3; i <= 3; i++)
+        trim.push(fixtureBox(0.114, 0.018, 0.064, -0.562, side * 0.218 + i * 0.024, 0.115, 0.008));
+    }
+    for (const [i, mask] of this.network.entries()) {
+      const x = ((i % CIRCUIT_COLUMNS) - 1.5) * PITCH;
+      const y = (1 - Math.floor(i / CIRCUIT_COLUMNS)) * PITCH;
+      trim.push(ring(x, y, 0.097, 0.105, 0.007));
+      const tile = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.1, 0.038, 32).rotateX(QUARTER),
+        steel,
+      );
+      tile.position.set(x, y, 0.102);
+      tile.name = `dark-circuit-tile-${i}`;
+      this.board.add(tile);
+      this.tiles.push(tile);
+      face.push(new THREE.CircleGeometry(0.081, 32).translate(x, y, 0.122));
+      const trace: THREE.BufferGeometry[] = [cap(0, 0, 0.027, 0.009)];
+      for (let direction = 0; direction < 4; direction++) {
+        if (!(mask & (1 << direction))) continue;
+        trace.push(
+          fixtureBox(0.03, PITCH / 2 - 0.002, 0.012, 0, PITCH / 4, 0.008, 0.004).rotateZ(
+            -direction * QUARTER,
+          ),
+          fixtureBox(0.046, 0.014, 0.016, 0, 0.095, 0.009, 0.003).rotateZ(-direction * QUARTER),
+        );
+      }
+      const conductor = new THREE.Mesh(
+        fixtureGeometry(trace),
+        new THREE.MeshBasicMaterial({ toneMapped: false }),
+      );
+      conductor.name = `dark-circuit-conductor-${i}`;
+      conductor.position.set(x, y, 0.123);
+      this.conductors.push(conductor);
+      this.board.add(conductor);
+      trim.push(cap(x, y, 0.013, 0.143));
+    }
+
+    const inlet = new THREE.MeshBasicMaterial({ color: LIVE, toneMapped: false });
+    const bolt = new THREE.Shape();
+    bolt.moveTo(0.015, 0.061);
+    for (const [x, y] of [
+      [-0.038, -0.008],
+      [-0.008, -0.008],
+      [-0.018, -0.061],
+      [0.04, 0.01],
+      [0.008, 0.01],
+    ])
+      bolt.lineTo(x, y);
+    bolt.closePath();
+    trim.push(ring(-0.562, 0, 0.084, 0.104, 0.012));
+    this.board.add(
+      new THREE.Mesh(
+        fixtureGeometry([
+          new THREE.ShapeGeometry(bolt).translate(-0.562, 0, 0.122),
+          fixtureBox(0.037, 0.031, 0.014, -0.468, 0, 0.13),
+        ]),
+        inlet,
+      ),
+    );
+    for (const [row] of CIRCUIT_RECEIVERS.entries()) {
+      const y = (1 - row) * PITCH;
+      const glass = new THREE.MeshStandardMaterial({
+        color: 0x653c1a,
+        roughness: 0.18,
+        metalness: 0.18,
+        envMap: this.environment,
+        envMapIntensity: 0.48,
+      });
+      this.lamps.push(glass);
+      trim.push(ring(0.562, y, 0.084, 0.106, 0.01), ring(0.562, y, 0.068, 0.114, 0.006));
+      const lamp = new THREE.Mesh(
+        fixtureGeometry([
+          new THREE.SphereGeometry(0.062, 24, 12).scale(1, 1, 0.72).translate(0.562, y, 0.106),
+          fixtureBox(0.06, 0.03, 0.014, 0.478, y, 0.13),
+        ]),
+        glass,
+      );
+      lamp.name = `dark-circuit-lamp-${row}`;
+      this.board.add(lamp);
+    }
+    this.board.add(
+      new THREE.Mesh(fixtureGeometry(metal), steel),
+      new THREE.Mesh(fixtureGeometry(face), enamel),
+      new THREE.Mesh(fixtureGeometry(trim), brass),
+    );
+    if (typeof document === 'undefined') return;
+    const title = new CanvasLabel(1250, 120, 1.25);
+    title.draw((ctx, w, h) => {
+      ctx.fillStyle = '#ffdda0';
+      ctx.font = 'bold 78px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DARK CIRCUIT', w / 2, h / 2);
+    });
+    title.mesh.name = 'dark-circuit-title';
+    title.mesh.position.set(0, 0.428, 0.084);
+    const progress = new CanvasLabel(1250, 120, 1.25);
+    progress.mesh.name = 'dark-circuit-progress';
+    progress.mesh.position.set(0, -0.428, 0.084);
+    this.board.add(title.mesh, progress.mesh);
+    this.progressLabel = progress;
+    this.labels.push(title, progress);
   }
 
   private mountGate(ref: DoorRef): void {
@@ -286,56 +323,40 @@ export class DarkCircuit {
     const snap = immediate || this.reducedMotion;
     if (!state.open || !this.state.open) this.gateAge = 0;
     if (snap && state.open) this.gateAge = DARK_CIRCUIT_GATE_SECONDS;
-    this.state = state;
-    for (const [i, socket] of this.bridgeSlots.entries()) {
-      if (socket !== null && !state.sockets.includes(socket)) this.bridgeSlots[i] = null;
+    const { live, receivers } = circuitPower(this.network, state.turns);
+    for (const [i, conductor] of this.conductors.entries()) {
+      const delta = (state.turns[i] - this.state.turns[i] + 4) % 4;
+      this.angles[i] = snap ? -state.turns[i] * QUARTER : this.angles[i] - delta * QUARTER;
+      if (snap) conductor.rotation.z = this.angles[i];
+      conductor.material.color.setHex(live.has(i) ? LIVE : IDLE);
     }
-    for (const socket of state.sockets) {
-      if (!this.bridgeSlots.includes(socket))
-        this.bridgeSlots[this.bridgeSlots.indexOf(null)] = socket;
+    for (const [i, lamp] of this.lamps.entries()) {
+      lamp.emissive.setHex(receivers[i] ? 0xffcc58 : 0x3b1708);
+      lamp.emissiveIntensity = receivers[i] ? 2.3 : 0.55;
     }
-    for (const [i, bridge] of this.bridges.entries()) {
-      const socket = this.bridgeSlots[i];
-      this.bridgeGoals[i].set(
-        socket === null ? -0.32 + i * 0.64 : SOCKET_X[socket],
-        socket === null ? BRIDGE_REST_Y : -0.12,
-        0.134,
-      );
-      if (snap) bridge.position.copy(this.bridgeGoals[i]);
-    }
-    const completed = state.open ? this.targetMasks.length : (state.completed?.length ?? 0);
-    const mask = state.open ? (this.targetMasks.at(-1) ?? 0) : circuitLampMask(state.sockets);
-    this.lamps.forEach((lamp, i) => {
-      (lamp.material as THREE.MeshStandardMaterial).emissiveIntensity =
-        mask & (1 << i) ? 1.75 : 0.055;
-    });
+    const count = receivers.filter(Boolean).length;
     this.progressLabel?.draw((ctx, w, h) => {
-      ctx.fillStyle = state.open ? '#173d2a' : '#101818';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = state.open ? '#d8f3d5' : '#d3e6d4';
-      ctx.font = 'bold 36px system-ui, sans-serif';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = state.open ? '#88ffdc' : '#fff0c9';
+      ctx.font = 'bold 55px system-ui, sans-serif';
       ctx.fillText(
         state.open
-          ? 'CIRCUIT STABLE'
-          : `LINE ${completed + 1} / 3 · ${state.sockets.length} / 2 BRIDGES`,
+          ? 'All lamps lit · Grille unlocked'
+          : `Turn the dials to light the lamps   ${count} / 3`,
         w / 2,
-        42,
+        h / 2,
+        w - 10,
       );
-      this.targetMasks.forEach((target, index) => {
-        const symbols = LAMP_SYMBOLS.filter((_, bit) => target & (1 << bit));
-        ctx.fillStyle = index < completed ? '#a3e8a6' : index === completed ? '#f9d686' : '#e2cab2';
-        ctx.fillText(`${index + 1}  ${symbols.join(' + ')}`, ((index + 0.5) * w) / 3, 93);
-      });
     });
+    this.state = state;
     this.poseGate();
   }
 
   update(dt: number): void {
-    for (const [i, bridge] of this.bridges.entries()) {
-      const goal = this.bridgeGoals[i];
-      if (bridge.position.distanceToSquared(goal) < 0.000001) bridge.position.copy(goal);
-      else bridge.position.lerp(goal, 1 - Math.exp(-10 * dt));
+    for (const [i, conductor] of this.conductors.entries()) {
+      const remaining = conductor.rotation.z - this.angles[i];
+      if (remaining > 0) conductor.rotation.z -= Math.min(remaining, dt * 12);
     }
     if (!this.state.open || this.released) return;
     this.gateAge = Math.min(DARK_CIRCUIT_GATE_SECONDS, this.gateAge + dt);
@@ -352,16 +373,16 @@ export class DarkCircuit {
   pick(
     origin: THREE.Vector3,
     direction: THREE.Vector3,
-  ): { action: CircuitSocket; distance: number } | null {
+  ): { action: CircuitTile; distance: number } | null {
     if (this.world.current !== this.roomIndex || this.state.open) return null;
     this.ray.set(origin, direction);
     this.ray.far = 4;
     this.board.updateWorldMatrix(true, true);
-    let best: { action: CircuitSocket; distance: number } | null = null;
-    for (const [i, socket] of this.sockets.entries()) {
-      const hit = this.ray.intersectObject(socket, false)[0];
+    let best: { action: CircuitTile; distance: number } | null = null;
+    for (const [i, tile] of this.tiles.entries()) {
+      const hit = this.ray.intersectObject(tile, false)[0];
       if (hit && (!best || hit.distance < best.distance))
-        best = { action: i as CircuitSocket, distance: hit.distance };
+        best = { action: i as CircuitTile, distance: hit.distance };
     }
     if (!best) return null;
     for (const b of this.world.colliders[this.roomIndex] ?? []) {
@@ -376,21 +397,21 @@ export class DarkCircuit {
     return best;
   }
 
-  near(point: THREE.Vector3, reach: number): { action: CircuitSocket; distance: number } | null {
+  near(point: THREE.Vector3, reach: number): { action: CircuitTile; distance: number } | null {
     if (this.world.current !== this.roomIndex || this.state.open) return null;
-    let best: { action: CircuitSocket; distance: number } | null = null;
-    for (const [i, socket] of this.sockets.entries()) {
-      const distance = this.box.setFromObject(socket).distanceToPoint(point);
+    let best: { action: CircuitTile; distance: number } | null = null;
+    for (const [i, tile] of this.tiles.entries()) {
+      const distance = this.box.setFromObject(tile).distanceToPoint(point);
       if (distance <= reach && (!best || distance < best.distance))
-        best = { action: i as CircuitSocket, distance };
+        best = { action: i as CircuitTile, distance };
     }
     return best;
   }
 
-  soundPoint(action: CircuitSocket | 'release'): THREE.Vector3 {
+  soundPoint(action: CircuitTile | 'release'): THREE.Vector3 {
     if (action === 'release')
       return this.gate.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.2, 0));
-    return this.sockets[action].getWorldPosition(new THREE.Vector3());
+    return this.tiles[action].getWorldPosition(new THREE.Vector3());
   }
 
   dispose(): void {

@@ -1,0 +1,772 @@
+{
+  "recipes": {
+    "3": {
+      "root": "CancelledInscription",
+      "vertices": 6185,
+      "triangles": 3408,
+      "primitives": 4,
+      "boundsMetres": [
+        [
+          -0.235,
+          -0.219,
+          -0.0
+        ],
+        [
+          0.235,
+          0.219,
+          0.112532
+        ]
+      ]
+    },
+    "9": {
+      "root": "CounterfeitCradle",
+      "vertices": 5948,
+      "triangles": 3324,
+      "primitives": 3,
+      "boundsMetres": [
+        [
+          -0.212,
+          0.0,
+          -0.104
+        ],
+        [
+          0.212,
+          0.253,
+          0.104
+        ]
+      ]
+    },
+    "12": {
+      "root": "RatchetHandoff",
+      "vertices": 11177,
+      "triangles": 6132,
+      "primitives": 8,
+      "boundsMetres": [
+        [
+          -0.305,
+          -0.232,
+          -0.0
+        ],
+        [
+          0.305,
+          0.232,
+          0.149
+        ]
+      ]
+    },
+    "13": {
+      "root": "MirrorTypePress",
+      "vertices": 8292,
+      "triangles": 4456,
+      "primitives": 6,
+      "boundsMetres": [
+        [
+          -0.223,
+          0.0,
+          -0.1355
+        ],
+        [
+          0.223,
+          0.608,
+          0.1355
+        ]
+      ]
+    },
+    "15": {
+      "root": "MagneticGrille",
+      "vertices": 5248,
+      "triangles": 2812,
+      "primitives": 3,
+      "boundsMetres": [
+        [
+          -0.27,
+          -0.204,
+          -0.0
+        ],
+        [
+          0.27,
+          0.204,
+          0.121
+        ]
+      ]
+    },
+    "17": {
+      "root": "WaxRubbing",
+      "vertices": 8991,
+      "triangles": 4992,
+      "primitives": 4,
+      "boundsMetres": [
+        [
+          -0.198,
+          -0.2065,
+          -0.0
+        ],
+        [
+          0.198,
+          0.2065,
+          0.09718
+        ]
+      ]
+    },
+    "18": {
+      "root": "ModelAndBuilding",
+      "vertices": 12752,
+      "triangles": 6636,
+      "primitives": 2,
+      "boundsMetres": [
+        [
+          -0.26,
+          0.0,
+          -0.26
+        ],
+        [
+          0.26,
+          0.56732,
+          0.26
+        ]
+      ]
+    },
+    "19": {
+      "root": "WrongFloorDelivery",
+      "vertices": 6183,
+      "triangles": 3308,
+      "primitives": 6,
+      "boundsMetres": [
+        [
+          -0.2605,
+          -0.295,
+          -0.0
+        ],
+        [
+          0.2605,
+          0.295,
+          0.28
+        ]
+      ]
+    },
+    "20": {
+      "root": "BreathOnGlass",
+      "vertices": 8916,
+      "triangles": 4754,
+      "primitives": 4,
+      "boundsMetres": [
+        [
+          -0.208,
+          -0.241,
+          -0.0
+        ],
+        [
+          0.208,
+          0.344,
+          0.134532
+        ]
+      ]
+    }
+  },
+  "atlasSha256": {
+    "albedo": "70a7dbca0d42e888af5dbca991849342871f2425bcd13ae593c640edbc113bd8",
+    "orm": "2fe3d7827532f2fa6977a811ce005db0d20fa0a76c9fc80e079f675e004614d1",
+    "normal": "3c74e368454e4472eeb73cd91b69d2b260dc5c6ca3c9a419a1a43e9f70c08aea"
+  },
+  "bytes": 4952404,
+  "triangles": 39822,
+  "vertices": 73692,
+  "materials": 1,
+  "atlasPixels": [
+    768,
+    576
+  ],
+  "rgba8TextureBytesWithMips": 7077828,
+  "sockets": {
+    "ShelfFace": {
+      "parent": "CancelledInscription",
+      "offsetMm": [
+        0,
+        0,
+        71
+      ],
+      "accepts": "replacement shelf glyph"
+    },
+    "LensGrip": {
+      "parent": "PolarizerBezel",
+      "offsetMm": [
+        209,
+        0,
+        48
+      ],
+      "accepts": "near-grip target"
+    },
+    "TwinSeat1": {
+      "parent": "CounterfeitCradle",
+      "offsetMm": [
+        -96,
+        55,
+        0
+      ],
+      "accepts": "base of either crest weight"
+    },
+    "TwinSeat2": {
+      "parent": "CounterfeitCradle",
+      "offsetMm": [
+        96,
+        55,
+        0
+      ],
+      "accepts": "base of either crest weight"
+    },
+    "TwinEye1": {
+      "parent": "CrestWeight1",
+      "offsetMm": [
+        0,
+        181,
+        0
+      ],
+      "accepts": "hook contact"
+    },
+    "TwinEye2": {
+      "parent": "CrestWeight2",
+      "offsetMm": [
+        0,
+        181,
+        0
+      ],
+      "accepts": "hook contact"
+    },
+    "RackCatch": {
+      "parent": "ClimbingRack",
+      "offsetMm": [
+        0,
+        232,
+        17
+      ],
+      "accepts": "grille linkage"
+    },
+    "LeftGrip": {
+      "parent": "LeftStroke",
+      "offsetMm": [
+        -101,
+        -94,
+        42
+      ],
+      "accepts": "stroke target"
+    },
+    "RightGrip": {
+      "parent": "RightStroke",
+      "offsetMm": [
+        101,
+        -94,
+        42
+      ],
+      "accepts": "stroke target"
+    },
+    "ReverseTypeFace": {
+      "parent": "MirrorType",
+      "offsetMm": [
+        0,
+        0,
+        14
+      ],
+      "accepts": "seeded reversed word"
+    },
+    "PrintFace": {
+      "parent": "PressSheet",
+      "offsetMm": [
+        0,
+        1,
+        0
+      ],
+      "accepts": "seeded readable word"
+    },
+    "RetrievalSlot": {
+      "parent": "MagneticGrille",
+      "offsetMm": [
+        163,
+        -86,
+        61
+      ],
+      "accepts": "key root at extraction"
+    },
+    "KeyBow": {
+      "parent": "LooseKey",
+      "offsetMm": [
+        0,
+        12,
+        0
+      ],
+      "accepts": "magnetic follower"
+    },
+    "MagnetFollow": {
+      "parent": "Horseshoe",
+      "offsetMm": [
+        0,
+        0,
+        -36
+      ],
+      "accepts": "bow alignment at pickup"
+    },
+    "MagnetGrip": {
+      "parent": "Horseshoe",
+      "offsetMm": [
+        0,
+        28,
+        23
+      ],
+      "accepts": "external magnetic handle"
+    },
+    "RubbingBed": {
+      "parent": "WaxRubbing",
+      "offsetMm": [
+        0,
+        0,
+        61
+      ],
+      "accepts": "paper back"
+    },
+    "RubbingFace": {
+      "parent": "LaidSheet",
+      "offsetMm": [
+        0,
+        0,
+        7
+      ],
+      "accepts": "progress mask"
+    },
+    "WaxTip": {
+      "parent": "WaxStick",
+      "offsetMm": [
+        0,
+        -63,
+        0
+      ],
+      "accepts": "rub contact"
+    },
+    "ModelThreshold": {
+      "parent": "ModelAndBuilding",
+      "offsetMm": [
+        0,
+        65,
+        96
+      ],
+      "accepts": "remote gate alignment reference"
+    },
+    "GatePull": {
+      "parent": "MiniPortcullis",
+      "offsetMm": [
+        0,
+        58,
+        22
+      ],
+      "accepts": "model latch"
+    },
+    "LandingTouch1": {
+      "parent": "Landing1",
+      "offsetMm": [
+        0,
+        0,
+        32
+      ],
+      "accepts": "landing call"
+    },
+    "LandingTouch2": {
+      "parent": "Landing2",
+      "offsetMm": [
+        0,
+        0,
+        32
+      ],
+      "accepts": "landing call"
+    },
+    "LandingTouch3": {
+      "parent": "Landing3",
+      "offsetMm": [
+        0,
+        0,
+        32
+      ],
+      "accepts": "landing call"
+    },
+    "CargoRest": {
+      "parent": "DeliveryBasket",
+      "offsetMm": [
+        0,
+        28,
+        0
+      ],
+      "accepts": "sealed parcel base"
+    },
+    "CargoSeal": {
+      "parent": "SealedParcel",
+      "offsetMm": [
+        0,
+        68,
+        91
+      ],
+      "accepts": "matching dispatch badge"
+    },
+    "SteamJet1": {
+      "parent": "BreathOnGlass",
+      "offsetMm": [
+        -46,
+        -135,
+        65
+      ],
+      "accepts": "steam origin"
+    },
+    "SteamJet2": {
+      "parent": "BreathOnGlass",
+      "offsetMm": [
+        0,
+        -135,
+        65
+      ],
+      "accepts": "steam origin"
+    },
+    "SteamJet3": {
+      "parent": "BreathOnGlass",
+      "offsetMm": [
+        46,
+        -135,
+        65
+      ],
+      "accepts": "steam origin"
+    },
+    "DirectionFace": {
+      "parent": "Condensation",
+      "offsetMm": [
+        0,
+        0,
+        3
+      ],
+      "accepts": "seeded traced direction"
+    }
+  },
+  "controls": {
+    "ShelfMark": {
+      "parent": "CancelledInscription",
+      "motion": "replaceable engraving",
+      "offsetMm": [
+        0,
+        0,
+        70
+      ]
+    },
+    "CrossedEngraving": {
+      "parent": "CancelledInscription",
+      "motion": "fade or hide on alignment",
+      "offsetMm": [
+        0,
+        0,
+        75
+      ]
+    },
+    "PolarizerBezel": {
+      "parent": "CancelledInscription",
+      "motion": "turn about Z",
+      "offsetMm": [
+        0,
+        0,
+        61
+      ]
+    },
+    "CrestWeight1": {
+      "parent": "CounterfeitCradle",
+      "motion": "lift to balance or chain",
+      "offsetMm": [
+        -96,
+        55,
+        0
+      ]
+    },
+    "CrestWeight2": {
+      "parent": "CounterfeitCradle",
+      "motion": "lift to balance or chain",
+      "offsetMm": [
+        96,
+        55,
+        0
+      ]
+    },
+    "ClimbingRack": {
+      "parent": "RatchetHandoff",
+      "motion": "advance +Y in 36 mm steps",
+      "offsetMm": [
+        0,
+        0,
+        49
+      ]
+    },
+    "LeftRatchet": {
+      "parent": "RatchetHandoff",
+      "motion": "rotate Z one tooth per stroke",
+      "offsetMm": [
+        -132,
+        0,
+        54
+      ]
+    },
+    "LeftStroke": {
+      "parent": "RatchetHandoff",
+      "motion": "rock Z about spindle",
+      "offsetMm": [
+        -132,
+        0,
+        97
+      ]
+    },
+    "LeftPawl": {
+      "parent": "RatchetHandoff",
+      "motion": "rock Z off the ratchet",
+      "offsetMm": [
+        -220,
+        122,
+        53
+      ]
+    },
+    "RightRatchet": {
+      "parent": "RatchetHandoff",
+      "motion": "rotate Z one tooth per stroke",
+      "offsetMm": [
+        132,
+        0,
+        54
+      ]
+    },
+    "RightStroke": {
+      "parent": "RatchetHandoff",
+      "motion": "rock Z about spindle",
+      "offsetMm": [
+        132,
+        0,
+        97
+      ]
+    },
+    "RightPawl": {
+      "parent": "RatchetHandoff",
+      "motion": "rock Z off the ratchet",
+      "offsetMm": [
+        220,
+        122,
+        53
+      ]
+    },
+    "PressRam": {
+      "parent": "MirrorTypePress",
+      "motion": "lower Y by 126 mm after flipping",
+      "offsetMm": [
+        0,
+        207,
+        0
+      ]
+    },
+    "PressWindlass": {
+      "parent": "PressRam",
+      "motion": "turn Y",
+      "offsetMm": [
+        0,
+        382,
+        0
+      ]
+    },
+    "MirrorType": {
+      "parent": "PressRam",
+      "motion": "turn X +90 degrees to face the paper",
+      "offsetMm": [
+        0,
+        0,
+        0
+      ]
+    },
+    "PressSheet": {
+      "parent": "MirrorTypePress",
+      "motion": "rotate Y 180 degrees for stamping, return to read",
+      "offsetMm": [
+        0,
+        62,
+        0
+      ]
+    },
+    "Impression": {
+      "parent": "PressSheet",
+      "motion": "show only after stamping",
+      "offsetMm": [
+        0,
+        0,
+        0
+      ]
+    },
+    "LooseKey": {
+      "parent": "MagneticGrille",
+      "motion": "slide in X and Y under the bars",
+      "offsetMm": [
+        -150,
+        74,
+        61
+      ]
+    },
+    "Horseshoe": {
+      "parent": "MagneticGrille",
+      "motion": "slide in X and Y outside the bars",
+      "offsetMm": [
+        -147,
+        -70,
+        97
+      ]
+    },
+    "LaidSheet": {
+      "parent": "WaxRubbing",
+      "motion": "place or lift paper",
+      "offsetMm": [
+        0,
+        0,
+        61
+      ]
+    },
+    "WaxTransfer": {
+      "parent": "LaidSheet",
+      "motion": "reveal with rub progress",
+      "offsetMm": [
+        0,
+        0,
+        2
+      ]
+    },
+    "WaxStick": {
+      "parent": "WaxRubbing",
+      "motion": "drag tip over paper",
+      "offsetMm": [
+        149,
+        -24,
+        72
+      ]
+    },
+    "MiniPortcullis": {
+      "parent": "ModelAndBuilding",
+      "motion": "raise +Y 100 mm",
+      "offsetMm": [
+        0,
+        66,
+        96
+      ]
+    },
+    "Landing1": {
+      "parent": "WrongFloorDelivery",
+      "motion": "press -Z 10 mm",
+      "offsetMm": [
+        172,
+        -98,
+        58
+      ]
+    },
+    "Landing2": {
+      "parent": "WrongFloorDelivery",
+      "motion": "press -Z 10 mm",
+      "offsetMm": [
+        172,
+        0,
+        58
+      ]
+    },
+    "Landing3": {
+      "parent": "WrongFloorDelivery",
+      "motion": "press -Z 10 mm",
+      "offsetMm": [
+        172,
+        98,
+        58
+      ]
+    },
+    "DeliveryBasket": {
+      "parent": "WrongFloorDelivery",
+      "motion": "move +Y in 120 mm steps",
+      "offsetMm": [
+        -50,
+        -167,
+        175
+      ]
+    },
+    "SealedParcel": {
+      "parent": "DeliveryBasket",
+      "motion": "remove at destination",
+      "offsetMm": [
+        0,
+        28,
+        0
+      ]
+    },
+    "SteamValve": {
+      "parent": "BreathOnGlass",
+      "motion": "turn Z to admit steam",
+      "offsetMm": [
+        0,
+        -191,
+        110
+      ]
+    },
+    "Condensation": {
+      "parent": "BreathOnGlass",
+      "motion": "fade the frosted layer and trace together",
+      "offsetMm": [
+        0,
+        57,
+        47
+      ]
+    },
+    "TracedDirection": {
+      "parent": "Condensation",
+      "motion": "orient around Z before reveal",
+      "offsetMm": [
+        0,
+        0,
+        3
+      ]
+    }
+  },
+  "sampledMotion": [
+    "PolarizerBezel",
+    "LeftStroke",
+    "RightStroke",
+    "SteamValve",
+    "ClimbingRack",
+    "DeliveryBasket",
+    "MiniPortcullis",
+    "CrestWeight1"
+  ],
+  "clearanceSamples": {
+    "gateInsideArch": 21,
+    "rackAgainstEachRatchet": 21,
+    "keyPathAndExtraction": 126
+  },
+  "blender": "5.2.2 LTS",
+  "authoringAgent": "roadmap",
+  "source": "Original scripted geometry and procedural surface atlas",
+  "recipesSource": "docs/puzzle-recipe-book.md",
+  "front": "glTF +Z",
+  "up": "glTF +Y",
+  "swatches": [
+    "gilt brass",
+    "blackened iron",
+    "brushed copper",
+    "verdigris",
+    "walnut",
+    "laid paper",
+    "carmine enamel",
+    "quenched steel",
+    "lapis enamel",
+    "frosted silver",
+    "polished glass",
+    "gold leaf"
+  ],
+  "ownerApproval": "pending",
+  "runtimePromotion": "pending",
+  "sha256": {
+    "scripts/assets/build-roadmap-kit.py": "a16082b5539e7d7c1353c061e28e83dc1d548c98f72150e7b52b318401b69eee",
+    "scripts/assets/roadmap_finish.py": "b02cb216fd965d8a4c910220688d2200a03cfd1672400f4bd6aee7aa5c05c663",
+    "scripts/assets/finish_surfaces.py": "04e2ca5b9de03a339e60998e8d568b07d7ff31dce540ce4abc5aa16e91221ab8",
+    "assets-source/props/roadmap-kit/staging/roadmap-kit.glb": "1e43a64eecf5033dba3d3714b3b22d0f2408b4cf3582e83d0e864bbdb0a546c4",
+    "assets-source/props/roadmap-kit/staging/roadmap-kit.high.blend": "dc5196964b428f933fc4cc6faac09f736f626b43eac8f2b8d5eb1dd5a985f362",
+    "assets-source/props/roadmap-kit/staging/roadmap-kit.low.blend": "8161af7b3397baddcd46e2805ab9d6a90096d73b9f9787b1e9e8737db111b441",
+    "assets-source/props/roadmap-kit/staging/review-high.jpg": "3de396dbaae4abc11c17b7c8bf248f8f4b55ba9e19a46a848ebc641fcc496c1c",
+    "assets-source/props/roadmap-kit/staging/review-reimport.png": "2aa482cbe2a32d68877e29a91d252464801672f9471db06ab1408722bb7a8ead",
+    "assets-source/props/roadmap-kit/staging/review-motion.jpg": "ce898513fc33fa42a978c6b69427650d53ec7b73696b67cf0dad5b752d884b37"
+  }
+}

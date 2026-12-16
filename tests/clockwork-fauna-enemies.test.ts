@@ -6,9 +6,11 @@ import {
 } from '../src/combat/encounter-choice.ts';
 import {
   CHIME_HERON,
+  COIL_SNAIL,
   COPPER_SCORPION,
   DUNGEON_ENCOUNTERS,
   encounterSetups,
+  VESPER_OWL,
 } from '../src/content/enemies.ts';
 import { RunRng } from '../src/core/rng.ts';
 import { apply, startCombat } from '../src/rules/index.ts';
@@ -53,6 +55,26 @@ describe('clockwork fauna encounters', () => {
         .id,
     ).toBe('conservatory-owl');
   });
+
+  it.each([
+    ['R0ST0023', 2, 5, COIL_SNAIL, COPPER_SCORPION],
+    ['R0ST0001', 3, 4, VESPER_OWL, CHIME_HERON],
+  ] as const)(
+    'adds a new solo opponent to %s without changing a resumed v42 encounter',
+    (seed, floor, room, opponent, previous) => {
+      const key = floorSeedFor(seed, floor);
+      expect(
+        chooseEncounter(key, room, 'regular', 1, CLOCKWORK_FAUNA_VERSION, floor, floor === 2),
+      ).toBe(previous);
+      expect(
+        chooseEncounter(key, room, 'regular', 1, ENCOUNTER_CONTENT_VERSION, floor, floor === 2),
+      ).toBe(opponent);
+      const guard = apply(enemyTurn(begin(opponent, true)), { type: 'enemy-act' }).state;
+      expect(guard.enemies[0]?.block).toBeGreaterThan(0);
+      const setup = encounterSetups(opponent)[0];
+      expect(setup.moves[0].followUp).toBe(setup.moves[1].id);
+    },
+  );
 
   it('winds the scorpion before an exposed tail strike and resolves the double pincer snap', () => {
     const state = begin(COPPER_SCORPION);

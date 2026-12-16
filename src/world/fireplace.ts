@@ -311,8 +311,8 @@ export function dressTorchFlames(
     node.visible = false;
     const seed = quads.length * 2.39996;
     for (const [x, height] of [
-      [-0.027, 0.17],
-      [0.027, 0.23],
+      [-0.027, 0.23],
+      [0.027, 0.295],
     ] as const) {
       quads.push({
         x: base.x + x,
