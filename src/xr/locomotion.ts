@@ -133,7 +133,7 @@ export function stepSnapTurn(
   return { degrees: 0, state };
 }
 
-export const DEFAULT_SMOOTH_TURN_RATE = 90;
+export const DEFAULT_SMOOTH_TURN_RATE = 45;
 
 /** Smooth turn rate in degrees per second, clockwise positive, after a deadzone rescale. */
 export function smoothTurnRate(x: number, maxRate = DEFAULT_SMOOTH_TURN_RATE): number {

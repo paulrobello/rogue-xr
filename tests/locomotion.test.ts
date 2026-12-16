@@ -462,6 +462,13 @@ describe('Locomotion rig wiring', () => {
     expect(yawFromMatrix(head.matrixWorld.elements)).toBeCloseTo(30, 4);
   });
 
+  it('turns smoothly at 45 degrees per second at full input', () => {
+    const { head, loco } = build({ turnMode: 'smooth' });
+    for (let i = 0; i < 72; i++) loco.update(1 / 72, { ...idle, turnX: 1 });
+    expect(yawFromMatrix(head.matrixWorld.elements)).toBeCloseTo(45, 4);
+    for (let i = 0; i < 72; i++) loco.update(1 / 72, { ...idle, turnX: -1 });
+    expect(head.matrixWorld.elements[0]).toBeCloseTo(1, 5);
+  });
   it('walks where the head faces and stops at a wall', () => {
     const { rig, head, loco } = build({ turnMode: 'smooth' });
     rig.position.set(0, 0, 3);

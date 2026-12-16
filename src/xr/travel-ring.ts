@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { PALETTE } from '../palette.ts';
 import type { HandMovement, TurnMode } from '../persist/db.ts';
-import { DEFAULT_DEADZONE, SNAP_TRIGGER, type Vec2 } from './locomotion.ts';
+import { DEFAULT_DEADZONE, type Vec2 } from './locomotion.ts';
 
 type Side = 'left' | 'right';
 const FULL_FORWARD_TILT = 2 * Math.sin(THREE.MathUtils.degToRad(15));
+// With the existing roll and slide gains this is 11.5 degrees or 36 mm.
+const HAND_SNAP_TRIGGER = 0.4;
 const idle: Vec2 = [0, 0];
 const axis = new THREE.Vector3(0, 0, 1);
 const up = new THREE.Vector3(0, 1, 0);
@@ -89,12 +91,17 @@ export class TravelRing {
     this.root.rotateZ(Math.atan2(-local.x, local.y));
 
     const gap = middle.position.distanceTo(thumb.position);
+    const snap = this.side === 'right' && turnMode === 'snap';
+    const indexGap = index.position.distanceTo(thumb.position);
+    // A curled index can be close to the thumb during a middle-finger pinch.
+    const indexPinch = snap ? indexGap < 0.022 && indexGap <= gap + 0.002 : indexGap < 0.029;
+    const pinchDistance = snap ? Math.min(0.026, indexGap - 0.002) : 0.022;
     if (gap > 0.035) {
       this.active = false;
       this.armed = true;
-    } else if (index.position.distanceTo(thumb.position) < 0.029) {
+    } else if (indexPinch) {
       this.active = this.armed = false;
-    } else if (this.armed && gap < 0.022) {
+    } else if (this.armed && gap < pinchDistance) {
       this.snapped = false;
       this.center.copy(wrist.position);
       this.armed = false;
@@ -140,7 +147,9 @@ export class TravelRing {
       // A wrist roll can also shift the hand. Do not add the two turn signals.
       if (Math.abs(roll) > Math.max(DEFAULT_DEADZONE, Math.abs(turn))) turn = roll;
     }
-    if (turnMode === 'snap' && Math.abs(turn) >= SNAP_TRIGGER) this.snapped = true;
-    return [turn, 0];
+    if (!snap) return [turn, 0];
+    if (Math.abs(turn) < HAND_SNAP_TRIGGER) return idle;
+    this.snapped = true;
+    return [Math.sign(turn), 0];
   }
 }

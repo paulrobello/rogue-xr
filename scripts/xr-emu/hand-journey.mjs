@@ -85,7 +85,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
     left.poseId = right.poseId = 'pinch-middle';
     await p.frames(5);
     pin(left, -0.12, -0.4);
-    pin(right, 0.2, -0.32);
+    pin(right, 0.16, -0.32);
     await p.frames(8);
     return { visible, distance: start.distanceTo(rig.position), turn: yaw - rig.rotation.y };
   });
@@ -158,7 +158,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         await p.frames(4);
         right.poseId = 'pinch-middle';
         await p.frames(4);
-        roll(-0.45);
+        roll(-Math.PI / 15);
         await p.frames(5);
         if (
           !room.visible ||
@@ -168,7 +168,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
           throw Error('Map turn failed or jumped');
         roll(0);
         await p.frames(4);
-        roll(0.45);
+        roll(Math.PI / 15);
         await p.frames(5);
         if (Math.abs(yaw - rig.rotation.y - Math.PI / 6) > 0.01)
           throw Error('Second snap from one pinch');
@@ -177,7 +177,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         await p.frames(4);
         right.poseId = 'pinch-middle';
         await p.frames(4);
-        roll(0.45);
+        roll(Math.PI / 15);
         await p.frames(5);
         if (!room.visible || Math.abs(yaw - rig.rotation.y) > 0.01)
           throw Error('Map reverse turn failed');
@@ -218,12 +218,12 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         const yaw = rig.rotation.y;
         right.poseId = 'pinch-middle';
         await p.frames(5);
-        roll(-0.45);
+        roll(-Math.PI / 15);
         await p.frames(5);
         const clockwise = yaw - rig.rotation.y;
         roll(0);
         await p.frames(5);
-        roll(0.45);
+        roll(Math.PI / 15);
         await p.frames(5);
         const held = yaw - rig.rotation.y;
         right.poseId = 'open';
@@ -231,7 +231,7 @@ export async function handJourney({ ev, enterVr, press, waitFor, record, shot })
         await p.frames(4);
         right.poseId = 'pinch-middle';
         await p.frames(4);
-        roll(0.45);
+        roll(Math.PI / 15);
         await p.frames(5);
         return {
           clockwise,

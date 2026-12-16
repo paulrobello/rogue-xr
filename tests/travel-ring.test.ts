@@ -105,7 +105,7 @@ it.each(['stick', 'tilt', 'miniature'] as const)(
     };
     expect(turn(0)).toBe(0);
     expect(turn(0.02)).toBeLessThan(0.7);
-    expect(turn(0.09)).toBeCloseTo(1);
+    expect(turn(0.04)).toBeCloseTo(1);
     expect(turn(0.09)).toBe(0);
     expect(turn(0)).toBe(0);
     expect(turn(-0.09)).toBe(0);
@@ -113,9 +113,34 @@ it.each(['stick', 'tilt', 'miniature'] as const)(
     expect(turn(0)).toBe(0);
     middle.position.x = 0.015;
     expect(turn(0)).toBe(0);
-    expect(turn(-0.09)).toBeCloseTo(-1);
+    expect(turn(-0.04)).toBeCloseTo(-1);
   },
 );
+it.each([-1, 1])('snaps on a small right wrist roll with relaxed fingers (%i)', (sign) => {
+  const { ring, hand, index, middle, wrist } = fixture('right');
+  index.position.z = -0.027;
+  middle.position.x = 0.031;
+  ring.sample(hand, 'miniature', 0, 0);
+  expect(ring.active).toBe(false);
+  middle.position.x = 0.024;
+  const roll = (angle: number) => {
+    wrist.rotation.z = -Math.PI / 2 - sign * THREE.MathUtils.degToRad(angle);
+    return ring.sample(hand, 'miniature', 0, 0)[0];
+  };
+  expect(roll(0)).toBe(0);
+  expect(ring.active).toBe(true);
+  expect(Math.abs(roll(8))).toBeLessThan(0.7);
+  expect(roll(12)).toBe(sign);
+  expect(roll(0)).toBe(0);
+  expect(roll(-15)).toBe(0);
+});
+it('keeps a closer index pinch from activating a right snap', () => {
+  const { ring, hand, index, wrist } = fixture('right');
+  index.position.z = -0.014;
+  wrist.rotation.z = -Math.PI / 2 - 0.35;
+  expect(ring.sample(hand, 'stick', 0, 0)).toEqual([0, 0]);
+  expect(ring.active).toBe(false);
+});
 it('always sends horizontal turn only on the right, even with a forward push', () => {
   const { hand, ring, wrist } = fixture('right');
   ring.sample(hand, 'miniature', 0, 0);
