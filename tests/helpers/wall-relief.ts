@@ -178,11 +178,12 @@ export function dressAuditFloor(
   floorNumber: 1 | 2 | 3,
   a: AuditAssets,
   control?: (view: FloorView) => void,
+  version = ENCOUNTER_CONTENT_VERSION,
 ): { view: FloorView; steps: Map<string, Set<THREE.Object3D>>; surface: Set<THREE.Object3D> } {
   const seed = floorSeedFor(runSeed, floorNumber);
-  const version = ENCOUNTER_CONTENT_VERSION;
   const view = mountFloorView(new THREE.Scene(), new THREE.Group(), seed, {
     floorNumber,
+    runSeed,
     contentVersion: version,
     templates: a.manifests.templates,
   });
@@ -345,6 +346,7 @@ export function dressAuditFloor(
     );
   step('stone-furnishings', () => view.dressStoneFurnishings(a.stone));
   step('themed-furnishings', () => view.dressThemedFurnishings(a.stone));
+  if (plan.crownKeyRoom !== undefined) step('crown-key', () => view.dressCrownKey());
   if (control) step('control', () => control(view));
   return { view, steps, surface };
 }
@@ -482,9 +484,10 @@ export function measureFloor(
   floorNumber: 1 | 2 | 3,
   a: AuditAssets,
   control?: (view: FloorView) => void,
+  version = ENCOUNTER_CONTENT_VERSION,
 ): ReliefRow[] {
   recorded.mounts = [];
-  const { view, steps, surface } = dressAuditFloor(runSeed, floorNumber, a, control);
+  const { view, steps, surface } = dressAuditFloor(runSeed, floorNumber, a, control, version);
   const world = view.world;
   world.group.updateMatrixWorld(true);
   const plan = world.plan;

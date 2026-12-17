@@ -76,6 +76,8 @@ export interface RunState {
   readonly bookSecretCabinetRooms?: readonly number[];
   /** Cross-floor portable brass key. Absent in pre-v7 saves and treated as missing. */
   readonly brassKey?: BrassKeyState;
+  /** Crown Key collected from the v46 crown route. */
+  readonly crownKey?: 'held' | 'turned';
   readonly brassCacheSeen?: boolean;
   /** Whether the one-shot floor-one Light window cache has paid its key reward. */
   readonly windowCacheOpened?: boolean;

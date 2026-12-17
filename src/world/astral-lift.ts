@@ -197,12 +197,14 @@ export class AstralLift {
     props: readonly InteriorPlacement[] = [],
   ): AstralLift {
     const rooms =
-      destination === 2
-        ? [0]
-        : [
-            world.stairEntry?.room ?? 0,
-            ...world.plan.rooms.filter((r) => !r.encounter).map((r) => r.index),
-          ];
+      world.plan.liftRoom !== undefined
+        ? [world.plan.liftRoom]
+        : destination === 2
+          ? [0]
+          : [
+              world.stairEntry?.room ?? 0,
+              ...world.plan.rooms.filter((r) => !r.encounter).map((r) => r.index),
+            ];
     const spot = findPuzzleMount(world, rooms, props, undefined, 0.94, 0.59, 2.34);
     if (!spot) throw Error('No accessible astral lift bay');
     const lift = new AstralLift(world, spot.room, destination, art);

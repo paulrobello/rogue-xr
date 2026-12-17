@@ -4,9 +4,15 @@ Build an encounter by choosing a clue, a place to find it, something to manipula
 
 ## Clue placement
 
-New runs from content version 45 measure the shortest walk after the floor’s loops and side passages are in place. Clues favor rooms three to five doorways from the mechanism. A smaller wing or a crowded wall can mean a shorter trip. The route skips puzzle gates, guardian rooms are excluded as destinations, and the three decorative rooms remain free of puzzle items. Runs started on earlier versions keep their previous placements.
+New runs from content version 45 measure the shortest walk after the floor’s loops and side passages are in place. Clues favor rooms three to five doorways from the mechanism. A smaller wing or a crowded wall can mean a shorter trip. The initial placement skips puzzle gates and guardian rooms. Version 46 can then move a clue or control behind a solvable gate. Runs started on earlier versions keep their previous placements.
 
 The service note, return slip, pipe receiver, keeper’s rubbing, reservoir instructions, stencil plate, spare gasket, prism order and drum score follow this placement rule. Pressure readings keep their chest, enemy-drop and loose-note sources where available. The Conservatory separates the recipe tablet, clock clue and marked portrait while keeping the working clock near the cauldron.
+
+## Crown Key and nested puzzles
+
+In new procedural runs, inspect the crown lock for the key’s destination. For a Lower or Upper Works Guardian, solve the prism and collect the key in the Prism Annex. Its order slip can be behind the Thorn Ward. For a Conservatory Guardian, send the correct dispatch and collect the reply to open the Dispatch Vault. Use the pipe receiver inside that vault to open the cistern. Take the red and gold key from its pedestal there. Select the matching lock on the floor shown in Items.
+
+The Lower Works stairway can be inside a pressure supply room or Valvehouse. The balance upstairs cannot be required to reach those stairs. The Upper Works lift can be in a separate hall, Dispatch Vault or cistern. The generator starts at each arrival room and admits a gate only after its controls and clues are accessible. It rejects a layout if the onward transport or required key cannot be reached. Older saves and the peaceful room tour retain their original routes.
 
 ## Pressure Works
 

@@ -115,13 +115,16 @@ export function placeStairEntry(
   const rooms = worldRooms(plan, templates);
   const rank = (i: number) =>
     Number(Boolean(plan.rooms[i].encounter)) * 2 + Number(plan.rooms[i].loot.length > 0);
-  const ordered = [...plan.sealed].sort(
-    (a, b) =>
-      rank(a.room) - rank(b.room) ||
-      plan.rooms[a.room].depth - plan.rooms[b.room].depth ||
-      a.room - b.room ||
-      a.door.localeCompare(b.door),
-  );
+  const reserved = plan.routeStair;
+  const ordered = reserved
+    ? plan.sealed.filter((s) => s.room === reserved.room && s.door === reserved.door)
+    : [...plan.sealed].sort(
+        (a, b) =>
+          rank(a.room) - rank(b.room) ||
+          plan.rooms[a.room].depth - plan.rooms[b.room].depth ||
+          a.room - b.room ||
+          a.door.localeCompare(b.door),
+      );
   for (const seal of ordered) {
     if (seal.room === plan.pressureWing?.pumpRoom || seal.room === plan.pressureWing?.gallery)
       continue;

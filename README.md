@@ -50,7 +50,13 @@ On `DNGS80EC`, visit Lower Works room 17. Find the music book by the harp. Selec
 
 Find and wind the Watchmaker’s Music Box on Floor 1. Watch the numbered lamps or listen to its four notes. Upstairs in the Upper Works, repeat the phrase on the three bells and take the released cog seal for 12 cogs. Use either controller’s trigger or click on desktop. The cog seal flies toward you when collected. **Items** keeps the score. The showcase adds walkthrough plaques to the music box, bells and pressure controls.
 
+## Guardian vault
+
+In a fresh run the Guardian occupies one vault on one of the three floors. Select its red and gold crown lock for a lead on the Crown Key. On finding the key, check **Items** for the vault floor, return to the crowned door and select the lock. The key works only on this door. Victory remains available after you claim the Guardian reward and travel to another floor.
+
 ## Return routes and the Conservatory
+
+The upstairs stairway and the Astral Lift can be in different rooms. Look behind puzzle doors if you cannot find the way up. The return landing stays accessible. Runs saved before content version 46 retain their previous routes.
 
 The Upper Works balance raises a grille downstairs. Restoring Pressure Works also unlocks a separate supply room. Use the engraved astral lift in the Upper Works to reach Floor 3. The Conservatory contains two watching wizard portraits, a clockwork owl, broom caretakers and an alchemy bench. The pictured ingredients and striking hour vary with the seed. Ingredients and the finished potion appear in **Items**. A second brew opens the Conservatory archive. Its two clues are split between a wizard portrait and an object in the Upper Works, and both are recorded in **Items**.
 

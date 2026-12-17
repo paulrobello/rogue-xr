@@ -24,6 +24,7 @@ import { getCard } from '../content/cards.ts';
 import { PERMANENT_CARD_IDS } from '../content/rewards.ts';
 import { formatSeed, normalizeSeed } from '../core/rng.ts';
 import { appendSeedChar, SEED_ALPHABET, SEED_LENGTH } from '../desktop/seed-title.ts';
+import { guardianFloor } from '../floor/crown-route.ts';
 import { HOLO_CARD_ASPECT } from '../hand/fan-layout.ts';
 import { PALETTE } from '../palette.ts';
 import { questPerfStageEnd, questPerfStageStart } from '../perf/stages.ts';
@@ -2285,6 +2286,11 @@ export class FlowUi {
           : `${job.progress}/${job.total}`;
       rows.push({ id: 'keeper-order', label: COMMISSION_TITLES[job.kind] + ' · ' + status });
     }
+    if (run?.crownKey === 'held')
+      rows.push({
+        id: 'crown-key',
+        label: `Crown Key · Guardian vault on floor ${guardianFloor(run.seed)}`,
+      });
     if (run?.brassCacheSeen && this.deps.flow.brassKey !== 'spent') {
       const place =
         this.deps.flow.brassCache?.socketId === 'desk-drawer' ? 'Study drawer' : 'Treasure chest';

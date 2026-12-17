@@ -64,6 +64,7 @@ import {
 } from './enemies/enemy-asset.ts';
 import { loadPatrolClips } from './enemies/patrol-visual.ts';
 import { makeWakingArmor } from './enemies/waking-armor.ts';
+import { crownKeyFloor, guardianFloor } from './floor/crown-route.ts';
 import { DUNGEON_SHOWCASE_SEED } from './floor/dungeon-showcase.ts';
 import {
   type FloorPlan,
@@ -346,11 +347,13 @@ const heroRooms = proofView
 const worldTemplates = heroRooms.templates;
 const mountFloor = (
   seed: string,
+  runSeed = seed,
   contentVersion?: number,
   preservedBookRooms?: readonly number[],
   floorNumber: 1 | 2 | 3 = 1,
 ): FloorView => {
   const view = mountFloorView(scene, rig, seed, {
+    runSeed,
     templates: worldTemplates,
     guidedShowcase: showcaseLink,
     floorNumber,
@@ -966,6 +969,8 @@ function wizardPaintings(): Promise<THREE.Texture[]> {
 function syncPuzzles(target: FloorView, immediate = false): void {
   const run = flow.run;
   if (!run) return;
+  target.crownKey?.sync(flow.crownKey);
+  target.world.setPuzzleGateOpen('guardian', flow.canEnterPuzzleGate('guardian'), immediate);
   target.windowCache?.sync(flow.windowCacheRevealed, flow.windowCacheOpened);
   if (immediate) target.furnishings?.organ?.sync(run.organProgress ?? 0);
   if (run.patrolDefeated) target.clearPatrol();
@@ -1386,6 +1391,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (stone) target.dressStoneFurnishings(stone);
     if (stone) target.dressThemedFurnishings(stone);
     if (stone) target.dressRoomTorches(hitFx.reducedMotion);
+    target.dressCrownKey();
     target.panels?.mountNote(target.furnishings?.placements ?? []);
     const candles = new Set<THREE.MeshStandardMaterial>();
     for (const group of target.world.roomGroups)
@@ -1408,6 +1414,7 @@ const dressFloor = async (target: FloorView): Promise<void> => {
     if (heroMaterials) {
       target.world.dressPuzzleGates(heroMaterials.set, heroEnv);
       target.lift?.dress(heroMaterials.set, heroEnv);
+      target.crownKey?.dress(heroMaterials.set, heroEnv);
       target.office?.dress(heroMaterials.set, heroEnv);
       target.floatElevator?.dress(heroMaterials.set, heroEnv);
       target.springTension?.dress(heroMaterials.set, heroEnv);
@@ -1681,6 +1688,12 @@ flow.onChange((event) => {
     }
     return;
   }
+  if (event.type === 'crown-key') {
+    floor?.crownKey?.sync(true);
+    floor?.world.setPuzzleGateOpen('guardian', flow.canEnterPuzzleGate('guardian'));
+    storedSnapshot = flow.snapshot(Date.now(), floor?.world.current ?? flow.room);
+    return;
+  }
   if (event.type === 'brass-key') {
     floor?.brassKeyStand?.sync(flow.brassKey !== 'missing');
     floor?.loot.syncBrassLock(flow.brassKey === 'spent', false);
@@ -1843,6 +1856,7 @@ function standAtEntry(room: number): void {
 /** Puts a pristine floor for `seed` under the player, rebuilding in place (no reload, XR stays up). */
 const freshFloor = (
   seed: string,
+  runSeed = seed,
   contentVersion?: number,
   preservedBookRooms?: readonly number[],
   floorNumber: 1 | 2 | 3 = 1,
@@ -1859,7 +1873,7 @@ const freshFloor = (
   locomotion.setGroundOffset(0);
   combat?.dispose();
   floor?.dispose();
-  floor = mountFloor(seed, contentVersion, preservedBookRooms, floorNumber);
+  floor = mountFloor(seed, runSeed, contentVersion, preservedBookRooms, floorNumber);
   floor.setAudio(audio);
   combat = makeCombat(floor);
   void prepareFloor(floor);
@@ -1895,6 +1909,7 @@ const savedFloor = (snap: RunSnapshot): FloorView => {
   ];
   const target = freshFloor(
     snap.floorSeed,
+    snap.run.seed,
     snap.contentVersion ?? 1,
     preservedBookRooms,
     snap.floorNumber === 3 ? 3 : snap.floorNumber === 2 ? 2 : 1,
@@ -1947,13 +1962,15 @@ function travelStairs(byLift = false): boolean {
   const traceLift =
     byLift && source.floorNumber === 2 && destination === 3 ? transitionTrace : null;
   const nextSeed = floorSeedFor(flow.run.seed, destination);
-  const next = byLift
-    ? null
-    : placeStairEntry(
-        playableFloorPlan(nextSeed, source.contentVersion, destination),
-        worldTemplates,
-      );
-  if (!next && !byLift) return false;
+  const destinationPlan = playableFloorPlan(
+    nextSeed,
+    source.contentVersion,
+    destination,
+    flow.run.seed,
+  );
+  const next = byLift ? null : placeStairEntry(destinationPlan, worldTemplates);
+  const arrivalRoom = byLift ? (destinationPlan.liftRoom ?? 0) : next?.room;
+  if (arrivalRoom === undefined) return false;
   const pull = ('target' in transport ? transport.target : transport.handle).getWorldPosition(
     new THREE.Vector3(),
   );
@@ -1968,11 +1985,11 @@ function travelStairs(byLift = false): boolean {
     },
     cross() {
       traceLift?.mark('Floor 2 to 3 lift crossing');
-      if (floor !== source || !flow.travelToFloor(destination, next?.room ?? 0)) {
+      if (floor !== source || !flow.travelToFloor(destination, arrivalRoom)) {
         transport.open(0);
         return;
       }
-      const snap = flow.snapshot(Date.now(), next?.room ?? 0);
+      const snap = flow.snapshot(Date.now(), arrivalRoom);
       if (!snap) throw Error('No exploration state after crossing the staircase');
       traceLift?.mark('Floor 3 mount started');
       const target = savedFloor(snap);
@@ -2103,6 +2120,8 @@ function mapDoorProgress(
     clearedEncounters: explored.clearedEncounters,
     isPuzzleGateUnlocked(gate: PuzzleGate): boolean {
       switch (gate) {
+        case 'guardian':
+          return flow.canEnterPuzzleGate('guardian');
         case 'pressure':
           return explored.pressure?.solved === true;
         case 'counterweight':
@@ -2237,7 +2256,7 @@ const ui = floor
           const live = number === current.floorNumber;
           const plan = live
             ? current.world.plan
-            : playableFloorPlan(explored.floorSeed, current.contentVersion, number);
+            : playableFloorPlan(explored.floorSeed, current.contentVersion, number, flow.run?.seed);
           const rooms = live ? current.world.rooms : worldRooms(plan, worldTemplates);
           const player = live
             ? { room: current.world.current, position: [eye.x, eye.z] as const }
@@ -2487,6 +2506,18 @@ const canOpenLoot = (): boolean =>
   flow.phase === 'explore' &&
   floor.encounter.phase === 'idle' &&
   !ui?.visible;
+function takeCrownKey(): boolean {
+  const key = floor?.crownKey;
+  const run = flow.run;
+  if (!key || !run || key.room !== floor?.world.current || !flow.collectCrownKey()) return false;
+  const at = key.object.getWorldPosition(chimePosition);
+  audio?.playSfx('cog-pickup', at);
+  floor.showBookSecret(
+    { text: 'Crown Key', caption: `Use at the crowned door on floor ${guardianFloor(run.seed)}.` },
+    camera,
+  );
+  return true;
+}
 function takeBrassKey(): boolean {
   const stand = floor?.brassKeyStand;
   if (!stand || !flow.takeBrassKey()) return false;
@@ -3447,6 +3478,7 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
   const calibration = floor.calibrationBench?.pick(origin, direction),
     folio =
       floor.chartCabinet?.pick(origin, direction) ?? floor.calibrationKey?.pick(origin, direction);
+  const crown = floor.crownKey?.pick(origin, direction);
   const key = floor.brassKeyStand?.pick(origin, direction);
   const panel = floor.panels?.pick(origin, direction);
   const windowCache = floor.windowCache?.pick(origin, direction);
@@ -3491,6 +3523,7 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
     ...(pipes ? [{ kind: 'speaking-pipes' as const, hit: pipes }] : []),
     ...(dispatch ? [{ kind: 'dispatch' as const, hit: dispatch }] : []),
     ...(windowCache ? [{ kind: 'window-cache' as const, hit: windowCache }] : []),
+    ...(crown ? [{ kind: 'crown-key' as const, hit: crown }] : []),
     ...(key ? [{ kind: 'brass-key' as const, hit: key }] : []),
     ...(office ? [{ kind: 'commission' as const, hit: office }] : []),
     ...(calibration ? [{ kind: 'calibration' as const, hit: calibration }] : []),
@@ -3673,6 +3706,8 @@ const activatePickup = (
         return operateDispatch(pick.hit);
       case 'window-cache':
         return pick.hit.action === 'claim' ? flow.claimWindowCache() : flow.openWindowCache();
+      case 'crown-key':
+        return takeCrownKey();
       case 'brass-key':
         return takeBrassKey();
       case 'commission':
@@ -3717,6 +3752,20 @@ const activatePickup = (
           const at = chimePosition.copy(origin).addScaledVector(direction, hit.distance);
           audio?.playSfx(PUZZLE_GATE_OPEN_SFX.pressure, at);
           return true;
+        }
+        if (hit.kind === 'guardian' && flow.run) {
+          if (flow.unlockGuardianVault()) {
+            const at = chimePosition.copy(origin).addScaledVector(direction, hit.distance);
+            audio?.playSfx('lock-release', at);
+            audio?.playSfx(PUZZLE_GATE_OPEN_SFX.guardian, at);
+            return true;
+          }
+          const where =
+            crownKeyFloor(flow.run.seed) === 2 ? 'Upper Works cistern' : 'Prism Annex upstairs';
+          floor?.showBookSecret(
+            { text: 'Guardian vault', caption: `Find the Crown Key in the ${where}.` },
+            camera,
+          );
         }
         const rattle =
           hit.kind === 'encounter'
@@ -4244,6 +4293,11 @@ for (const index of [0, 1]) {
       flow.collectPressureNote(note.room, note.id);
       return true;
     }
+    if (
+      floor.crownKey?.near(position, reach) &&
+      recordPuzzleInteraction('crown-key', takeCrownKey())
+    )
+      return true;
     if (
       floor.brassKeyStand?.near(position, reach) &&
       recordPuzzleInteraction('brass-key', takeBrassKey())

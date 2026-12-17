@@ -1,13 +1,18 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SteamPuffs } from '../combat-view/steam-puffs.ts';
+import { crownRelief } from './crown-key.ts';
 import type { PbrSet } from './materials.ts';
 
-type Kind = 'counterweight' | 'pressure';
-type Finish = 'steel' | 'brass';
+type Kind = 'counterweight' | 'pressure' | 'guardian';
+type Finish = 'steel' | 'brass' | 'enamel';
 
 class Castings {
-  private readonly parts: Record<Finish, THREE.BufferGeometry[]> = { steel: [], brass: [] };
+  private readonly parts: Record<Finish, THREE.BufferGeometry[]> = {
+    steel: [],
+    brass: [],
+    enamel: [],
+  };
 
   part(finish: Finish, geo: THREE.BufferGeometry, x: number, y: number, z: number): void {
     geo.translate(x, y, z);
@@ -56,7 +61,7 @@ class Castings {
   }
 
   install(root: THREE.Object3D, finishes: Record<Finish, THREE.MeshStandardMaterial>): void {
-    for (const finish of ['steel', 'brass'] as const) {
+    for (const finish of ['steel', 'brass', 'enamel'] as const) {
       if (!this.parts[finish].length) continue;
       const geometry = mergeGeometries(this.parts[finish]);
       const positions = geometry.getAttribute('position'),
@@ -105,6 +110,12 @@ export class PuzzleGateVisual {
       metalness: 0.63,
       roughness: 0.53,
     }),
+    enamel: new THREE.MeshStandardMaterial({
+      name: 'gate-guardian-enamel',
+      color: 0x7a1020,
+      metalness: 0.38,
+      roughness: 0.24,
+    }),
   };
   private readonly travel: number;
   private goal = 0;
@@ -115,8 +126,17 @@ export class PuzzleGateVisual {
 
   constructor(kind: Kind, width: number, height: number) {
     this.object.name = `puzzle-gate-${kind}`;
-    this.leaf.name = kind === 'pressure' ? 'pressure-door-panel' : 'counterweight-grille';
-    this.pickTarget = kind === 'pressure' ? this.leaf : this.handle;
+    this.leaf.name =
+      kind === 'pressure'
+        ? 'pressure-door-panel'
+        : kind === 'guardian'
+          ? 'guardian-vault-panel'
+          : 'counterweight-grille';
+    this.pickTarget = kind === 'counterweight' ? this.handle : this.leaf;
+    if (kind === 'guardian') {
+      this.finishes.brass.emissive.setHex(0x452500);
+      this.finishes.enamel.emissive.setHex(0x390410);
+    }
     this.travel = height + 0.055;
     const half = width / 2;
     const frame = new Castings(),
@@ -151,6 +171,41 @@ export class PuzzleGateVisual {
         }
         leaf.box('brass', 0, height / 2, side * 0.036, width - 0.15, 0.022, 0.015);
       }
+    } else if (kind === 'guardian') {
+      leaf.box('steel', 0, height / 2, 0, width - 0.052, height - 0.01, 0.078);
+      leaf.plate(0, height * 0.53, 0.049, width - 0.22, height * 0.72, 0.034);
+      leaf.part(
+        'enamel',
+        new THREE.BoxGeometry(width - 0.3, height * 0.59, 0.018),
+        0,
+        height * 0.53,
+        0.071,
+      );
+      for (const x of [-half + 0.13, half - 0.13]) {
+        leaf.part(
+          'brass',
+          new THREE.CylinderGeometry(0.035, 0.035, height * 0.73, 8),
+          x,
+          height * 0.53,
+          0.078,
+        );
+        leaf.disk('brass', x, height * 0.53, 0.101, 0.049, 0.016, 8);
+      }
+      const y = height * 0.73;
+      leaf.part('brass', crownRelief(0.56), 0, y, 0.088);
+      leaf.part('enamel', new THREE.OctahedronGeometry(0.066), 0, y, 0.137);
+      for (const y of [height * 0.24, height * 0.82]) {
+        leaf.box('brass', 0, y, 0.09, width - 0.27, 0.027, 0.018);
+      }
+      for (const sign of [-1, 1]) {
+        leaf.part(
+          'brass',
+          new THREE.BoxGeometry(0.024, 0.49, 0.02).rotateZ(sign * 0.58),
+          sign * 0.145,
+          0.61,
+          0.092,
+        );
+      }
     } else {
       for (let i = -5; i <= 5; i++) {
         const x = (i * (width - 0.19)) / 10;
@@ -184,6 +239,31 @@ export class PuzzleGateVisual {
         handle.part('brass', new THREE.TorusGeometry(0.14, 0.016, 8, 32), 0, 0, side * 0.112);
         handle.disk('brass', 0.099, 0.099, side * 0.127, 0.026, 0.035, 6);
         handle.disk('steel', 0.099, 0.099, side * 0.146, 0.013, 0.004);
+      } else if (kind === 'guardian') {
+        handle.disk('steel', 0, 0, side * 0.093, 0.258, 0.025, 12);
+        handle.part('brass', new THREE.TorusGeometry(0.222, 0.024, 8, 24), 0, 0, side * 0.12);
+        handle.disk('brass', 0, 0, side * 0.122, 0.17, 0.035, 12);
+        handle.disk('steel', 0, 0.036, side * 0.145, 0.063, 0.015, 20);
+        handle.part(
+          'steel',
+          new THREE.CylinderGeometry(0.026, 0.055, 0.112, 8),
+          0,
+          -0.049,
+          side * 0.147,
+        );
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          handle.disk(
+            'enamel',
+            Math.sin(a) * 0.22,
+            Math.cos(a) * 0.22,
+            side * 0.145,
+            0.021,
+            0.017,
+            8,
+          );
+        }
+        continue;
       }
       handle.disk('brass', 0, 0, side * 0.103, 0.044, 0.032, 8);
     }
@@ -203,6 +283,7 @@ export class PuzzleGateVisual {
     for (const [material, slot] of [
       [steel, 'brass-aged'],
       [brass, 'brass-polished'],
+      [this.finishes.enamel, 'brass-polished'],
     ] as const) {
       const source = set.materials.get(slot);
       if (!source) continue;
@@ -210,11 +291,14 @@ export class PuzzleGateVisual {
       material.normalMap = source.normalMap;
       material.normalScale.setScalar(material === steel ? 0.13 : 0.21);
       material.roughnessMap = source.roughnessMap;
-      material.roughness = material === steel ? 0.95 : 0.88;
+      material.roughness =
+        material === steel ? 0.95 : material === this.finishes.enamel ? 0.26 : 0.88;
       material.envMap = environment;
-      material.envMapIntensity = material === steel ? 0.58 : 0.72;
+      material.envMapIntensity =
+        material === steel ? 0.58 : material === this.finishes.enamel ? 0.9 : 0.72;
       // Balance aged brass pigment to a cool gunmetal while retaining the actual worn grain.
       if (material === steel) material.color.setRGB(0.26, 0.48, 1.73);
+      else if (material === this.finishes.enamel) material.color.setRGB(0.52, 0.018, 0.045);
       else material.color.setRGB(0.93, 0.88, 0.71);
       material.needsUpdate = true;
     }

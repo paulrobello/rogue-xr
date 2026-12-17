@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { ENCOUNTER_CONTENT_VERSION, RETURN_PASSAGES_VERSION } from '../combat/encounter-choice.ts';
+import {
+  CROWN_ROUTES_VERSION,
+  ENCOUNTER_CONTENT_VERSION,
+  RETURN_PASSAGES_VERSION,
+} from '../combat/encounter-choice.ts';
 import { combatRoom } from '../combat/placement.ts';
 import { templateById } from '../content/rooms.ts';
 import { Stream } from '../core/rng.ts';
@@ -210,6 +214,13 @@ export class PressureNotes {
     const lastRoom = world.plan.pressureWing?.pumpRoom ?? world.plan.rooms.length - 1;
     const candidates: Candidate[] = [];
     for (const coffer of world.coffers) {
+      // The brass coffer key is upstairs. A reading can be needed to reach the stairs.
+      if (
+        contentVersion >= CROWN_ROUTES_VERSION &&
+        coffer.room === world.plan.brassCache?.room &&
+        coffer.socketId === world.plan.brassCache.socketId
+      )
+        continue;
       if (coffer.room > lastRoom || coffer.room === world.plan.guardianRoom) continue;
       const local = new THREE.Vector3(0.085, 0.37, 0.025);
       candidates.push({

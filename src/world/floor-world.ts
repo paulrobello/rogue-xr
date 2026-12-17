@@ -542,7 +542,7 @@ export function buildFloorWorld(
     const door = rooms[from.room].doors.find((d) => d.id === from.door);
     if (!door) throw Error(`Missing ${kind} gate doorway`);
     const visual =
-      kind === 'counterweight' || kind === 'pressure'
+      kind === 'counterweight' || kind === 'pressure' || kind === 'guardian'
         ? new PuzzleGateVisual(kind, door.width, DOOR_HEIGHT)
         : null;
     if (visual) {

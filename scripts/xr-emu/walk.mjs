@@ -64,7 +64,7 @@ const TREASURE_SEED = 'SPIRE001';
 const REST_SEED = 'SPIRE007';
 /** Share of max hp a hearth restores (HEARTH_HEAL_FRACTION in src/rules/run.ts). */
 const HEARTH_FRACTION = 0.3;
-/** Seed for the guardian fight (any floor has one vault). */
+/** This seed places the single guardian vault on the Lower Works floor. */
 const GUARDIAN_SEED = 'SPIRE004';
 const MAIN = 'right';
 const OFF = 'left';

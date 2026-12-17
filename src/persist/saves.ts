@@ -820,6 +820,8 @@ function validateRunState(
   // Added later still: a save from before claimable chest cards has no card waiting.
   const pending =
     r.pendingLoot === undefined ? [] : pendingLoot(r.pendingLoot, `${path}.pendingLoot`);
+  if (r.crownKey !== undefined && r.crownKey !== 'held' && r.crownKey !== 'turned')
+    fail(`${path}.crownKey`, 'unknown Crown Key state');
   const activeFloorSeed = pressureSeed ?? seed;
   if (r.floorSeed !== undefined && r.floorSeed !== activeFloorSeed)
     fail(`${path}.floorSeed`, 'does not match active floor');
@@ -995,6 +997,7 @@ function validateRunState(
     ...(bookSecretKeyRooms === undefined ? {} : { bookSecretKeyRooms }),
     ...(bookSecretCabinetRooms === undefined ? {} : { bookSecretCabinetRooms }),
     ...(brassKey === undefined ? {} : { brassKey }),
+    ...(r.crownKey !== undefined && { crownKey: r.crownKey }),
     ...(r.patrolDefeated === true && { patrolDefeated: true }),
     ...(r.armoryAwakened === true && { armoryAwakened: true }),
     ...(r.brassCacheSeen === true && { brassCacheSeen: true }),

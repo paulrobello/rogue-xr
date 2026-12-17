@@ -302,7 +302,7 @@ export class ShadowStencil {
 
   private mountLoosePlate(furnishings: readonly InteriorPlacement[], reserved: readonly number[]) {
     const plan = this.world.plan;
-    const reached = new Set([this.world.stairEntry?.room ?? 0]);
+    const reached = new Set([plan.routeStair ? 0 : (this.world.stairEntry?.room ?? 0)]);
     for (const room of reached) {
       for (const edge of plan.connections) {
         if (edge.puzzleGate) continue;

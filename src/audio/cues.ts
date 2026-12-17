@@ -117,6 +117,7 @@ export type SfxId = keyof typeof SFX;
 export const SFX_IDS = Object.keys(SFX) as SfxId[];
 
 export const PUZZLE_GATE_OPEN_SFX = {
+  guardian: 'door-open',
   pressure: 'pressure-gate-open',
   counterweight: 'counterweight-grille-open',
   panel: 'service-panel-open',

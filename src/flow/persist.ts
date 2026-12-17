@@ -71,6 +71,7 @@ export function bindFlowPersistence(
       event.type === 'hidden-panel' ||
       event.type === 'window-cache' ||
       event.type === 'brass-key' ||
+      event.type === 'crown-key' ||
       event.type === 'prism-signal' ||
       event.type === 'reliquary' ||
       event.type === 'valvehouse' ||

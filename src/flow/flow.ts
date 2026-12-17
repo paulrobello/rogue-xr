@@ -3,6 +3,7 @@ import {
   BORROWED_LIGHT_VERSION,
   BRASS_CACHE_VERSION,
   CHARGE_CONTENT_VERSION,
+  CROWN_ROUTES_VERSION,
   CRYSTAL_GAMBIT_VERSION,
   DARK_CIRCUIT_VERSION,
   DISPATCH_ROOM_VERSION,
@@ -54,6 +55,7 @@ import {
   WAVE_B_MECHANISM_IDS,
   WAVE_B_OVERDRIVE_IDS,
 } from '../content/rewards.ts';
+import { crownKeyFloor, guardianFloor } from '../floor/crown-route.ts';
 import { brassCacheForPlayableFloor } from '../floor/return-passages.ts';
 import type {
   FloorSnapshot,
@@ -492,6 +494,7 @@ export type FlowEvent =
   | ReliquaryEvent
   | PendulumGalleryEvent
   | { readonly type: 'brass-key'; readonly action: 'inspect' | 'take' | 'unlock' }
+  | { readonly type: 'crown-key' }
   | {
       readonly type: 'valvehouse';
       readonly action: 'collect' | 'seat' | 'test';
@@ -603,6 +606,9 @@ export class RunFlow {
   }
   get guardianDefeated(): boolean {
     return this.guardianDefeatedValue;
+  }
+  get crownKey(): boolean {
+    return this.runValue?.crownKey !== undefined;
   }
   get summary(): RunSummary | null {
     return this.summaryValue;
@@ -1380,8 +1386,46 @@ export class RunFlow {
     return result.solved ? 'solved' : 'mistake';
   }
 
-  canEnterPuzzleGate(gate: 'pressure' | 'counterweight'): boolean {
+  canEnterPuzzleGate(gate: 'pressure' | 'counterweight' | 'guardian'): boolean {
+    if (gate === 'guardian') {
+      return (
+        this.contentVersionValue >= CROWN_ROUTES_VERSION && this.runValue?.crownKey === 'turned'
+      );
+    }
     return gate === 'pressure' ? this.pressure.doorOpen : this.counterweight.solved;
+  }
+
+  /** Collects the run-global Crown Key. The caller is responsible for checking its world location. */
+  collectCrownKey(): boolean {
+    const run = this.runValue;
+    if (
+      this.phaseValue !== 'explore' ||
+      !run ||
+      this.contentVersionValue < CROWN_ROUTES_VERSION ||
+      this.floorNumberValue !== crownKeyFloor(run.seed) ||
+      (this.floorNumberValue === 2
+        ? !this.dispatch.opened || this.speakingPipes !== 'open'
+        : this.prismSignal.progress !== 3) ||
+      run.crownKey !== undefined
+    )
+      return false;
+    this.runValue = { ...run, crownKey: 'held' };
+    this.emit({ type: 'crown-key' });
+    return true;
+  }
+
+  unlockGuardianVault(): boolean {
+    const run = this.runValue;
+    if (
+      this.phaseValue !== 'explore' ||
+      run?.crownKey !== 'held' ||
+      this.contentVersionValue < CROWN_ROUTES_VERSION ||
+      this.floorNumberValue !== guardianFloor(run.seed)
+    )
+      return false;
+    this.runValue = { ...run, crownKey: 'turned' };
+    this.emit({ type: 'crown-key' });
+    return true;
   }
 
   playOrganNote(note: OrganNote): boolean {
@@ -2297,7 +2341,9 @@ export class RunFlow {
     this.reached.add(destinationRoom);
     this.roomValue = destinationRoom;
     this.offerValue = null;
-    this.guardianDefeatedValue = floor.guardianDefeated === true;
+    if (this.contentVersionValue < CROWN_ROUTES_VERSION) {
+      this.guardianDefeatedValue = floor.guardianDefeated === true;
+    }
     const {
       pressure: _stalePressure,
       speakingPipes: _staleSpeakingPipes,

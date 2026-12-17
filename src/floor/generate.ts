@@ -52,6 +52,7 @@ export interface SealedDoor extends DoorRef {
 }
 
 export type PuzzleGate =
+  | 'guardian'
   | 'counterweight'
   | 'pressure'
   | 'thorn'
@@ -86,6 +87,9 @@ export interface FloorPlan {
   /** Doors that lead nowhere; the world closes each with a wall or a boarded door. */
   sealed: readonly SealedDoor[];
   guardianRoom: number;
+  crownKeyRoom?: number;
+  routeStair?: DoorRef;
+  liftRoom?: number;
   brassCache?: { room: number; socketId: string };
   hiddenPassage?: { source: DoorRef; treasureRoom: number };
   pressureWing?: { gallery: number; pumpRoom: number; source: DoorRef };

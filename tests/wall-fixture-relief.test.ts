@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
+import { CLUE_ROUTES_VERSION } from '../src/combat/encounter-choice.ts';
 import { findPuzzleMount } from '../src/world/puzzle-placement.ts';
 import pairs from './fixtures/wall-fixture-pairs.json';
 import {
@@ -28,7 +29,7 @@ vi.mock('../src/world/puzzle-placement.ts', async (importOriginal) => {
   };
 });
 
-type FloorSeed = readonly [string, 1 | 2 | 3];
+type FloorSeed = readonly [string, 1 | 2 | 3, number?];
 
 /**
  * Floors that seated a fixture inside its trim before it was moved clear: the dispatch-return
@@ -87,18 +88,29 @@ const key = (row: ReliefRow): string => `${fixtureFamily(row.fixture)}|${row.kit
 /** Every room template that seats a wall fixture; the guardian vault hosts none. */
 const TEMPLATES = ['corridor', 'gear-shaft', 'hall', 'study'];
 
+// Saved Upper Works layouts still seat the lift and return spring in the shaft
+// and use the original switchboard and spring workshop bays.
+const SAVED_ROUTES: readonly FloorSeed[] = [
+  ['SWEEP00K', 2, CLUE_ROUTES_VERSION],
+  ['SWEEP00R', 2, CLUE_ROUTES_VERSION],
+  ['SWEEP016', 2, CLUE_ROUTES_VERSION],
+];
+
 const seen = new Set<string>();
 const batches = [
   REGRESSIONS,
   ...[0, 1, 2].map((i) => COVERAGE.filter((_, j) => j % 3 === i)),
   CLUE_ROUTES,
+  SAVED_ROUTES,
 ];
 
 it.each(batches.map((batch, i) => [i, batch] as const))(
   'keeps every wall fixture in front of its room kit trim (batch %i)',
   async (_, batch) => {
     const assets = await loadAuditAssets();
-    const rows = batch.flatMap(([seed, floor]) => measureFloor(seed, floor, assets));
+    const rows = batch.flatMap(([seed, floor, version]) =>
+      measureFloor(seed, floor, assets, undefined, version),
+    );
     for (const row of rows) if (row.samples > 0) seen.add(key(row));
     const buried = rows
       .filter((row) => row.buried > 0)
@@ -116,8 +128,8 @@ it('reaches every observed fixture and room kit pair, across all templates', asy
   // Run alone, no batch test has filled `seen` yet.
   if (seen.size === 0) {
     const assets = await loadAuditAssets();
-    for (const [seed, floor] of batches.flat()) {
-      const rows = measureFloor(seed, floor, assets);
+    for (const [seed, floor, version] of batches.flat()) {
+      const rows = measureFloor(seed, floor, assets, undefined, version);
       for (const row of rows) if (row.samples > 0) seen.add(key(row));
     }
   }

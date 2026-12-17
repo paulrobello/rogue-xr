@@ -5,6 +5,7 @@ import {
   BORROWED_LIGHT_VERSION,
   BRASS_CACHE_VERSION,
   CLUE_ROUTES_VERSION,
+  CROWN_ROUTES_VERSION,
   chooseEncounter,
   DARK_CIRCUIT_VERSION,
   DISPATCH_ROOM_VERSION,
@@ -44,6 +45,7 @@ import { attachArmoryAlcove } from '../floor/armory-alcove.ts';
 import { attachBorrowedLight, withBorrowedLightParts } from '../floor/borrowed-light.ts';
 import { spreadFloorClues } from '../floor/clue-routes.ts';
 import { conservatoryPlan } from '../floor/conservatory.ts';
+import { crownRoute } from '../floor/crown-route.ts';
 import { attachDarkCircuit } from '../floor/dark-circuit.ts';
 import { attachDispatchRoom } from '../floor/dispatch-room.ts';
 import { attachDrumGallery } from '../floor/drum-gallery.ts';
@@ -59,6 +61,7 @@ import {
   generateFloor,
   generateUpperFloor,
   isShowcaseFloor,
+  SHOWCASE_SEED,
   SHOWCASE_UPPER_SEED,
 } from '../floor/generate.ts';
 import { attachHiddenPassage } from '../floor/hidden-passage.ts';
@@ -112,6 +115,7 @@ import { CommissionOffice } from './commission-office.ts';
 import { ConservatoryArchive } from './conservatory-archive.ts';
 import { ConservatoryGallery } from './conservatory-gallery.ts';
 import { CounterweightStation } from './counterweight-station.ts';
+import { CrownKey } from './crown-key.ts';
 import { DarkCircuit } from './dark-circuit.ts';
 import { DispatchRoom } from './dispatch-room.ts';
 import { DrumGallery } from './drum-gallery.ts';
@@ -344,6 +348,8 @@ export interface FloorView {
   dressThemedFurnishings(kit: StoneRoomKit): void;
   dressRoomTorches(reducedMotion: boolean): void;
   loot: FloorLoot;
+  readonly crownKey: CrownKey | null;
+  dressCrownKey(): void;
   readonly brassKeyStand: BrassKeyStand | null;
   dressBrassKey(art: THREE.Object3D): void;
   hearth: FloorHearths;
@@ -473,6 +479,7 @@ function tagEnemyKinds(
 }
 
 export interface FloorViewOptions {
+  runSeed?: string;
   floorNumber?: 1 | 2 | 3;
   /** The reserved room-showcase launch enables walkthrough plaques. */
   guidedShowcase?: boolean;
@@ -556,6 +563,7 @@ export function playableFloorPlan(
   seed: string,
   contentVersion: number,
   floorNumber: 1 | 2 | 3 = 1,
+  runSeed = seed,
 ): FloorPlan {
   if (floorNumber === 1 && seed === ENEMY_SHOWCASE_SEED) return enemyShowcasePlan();
   const base = basePlayableFloorPlan(seed, contentVersion, floorNumber);
@@ -588,9 +596,15 @@ export function playableFloorPlan(
     const completed =
       attachQuietRooms(expanded, landing, preserve, salonFloor) ??
       (expanded === parts ? null : attachQuietRooms(parts, landing, preserve, salonFloor));
-    return completed && contentVersion >= CLUE_ROUTES_VERSION
-      ? spreadFloorClues(completed)
-      : completed;
+    if (!completed || contentVersion < CLUE_ROUTES_VERSION) return completed;
+    const plan = spreadFloorClues(completed);
+    if (
+      contentVersion < CROWN_ROUTES_VERSION ||
+      runSeed === SHOWCASE_SEED ||
+      (floorNumber !== 3 && isShowcaseFloor(seed, floorNumber))
+    )
+      return plan;
+    return crownRoute(plan, floorNumber, runSeed);
   }
 
   const primary = completeDraft(base, fixedShowcase);
@@ -617,7 +631,7 @@ export function restoreUpperRoomLocations(
   const archived = snapshot.floors?.find((f) => f.floorNumber === 2);
   const upperSeed = upstairs ? snapshot.floorSeed : archived?.floorSeed;
   if (!upperSeed) return snapshot;
-  const plan = playableFloorPlan(upperSeed, snapshot.contentVersion ?? 1, 2);
+  const plan = playableFloorPlan(upperSeed, snapshot.contentVersion ?? 1, 2, snapshot.run.seed);
   const available = (index: number) => index >= 0 && index < plan.rooms.length;
   if (upstairs) {
     const visits = snapshot.reachedRooms;
@@ -647,7 +661,7 @@ export function mountFloorView(
   options: FloorViewOptions = {},
 ): FloorView {
   const contentVersion = options.contentVersion ?? ENCOUNTER_CONTENT_VERSION;
-  const plan = playableFloorPlan(seed, contentVersion, options.floorNumber);
+  const plan = playableFloorPlan(seed, contentVersion, options.floorNumber, options.runSeed);
   let stairs: Stairwell | null = null;
   let chimes: BellChimes | null = null;
   let alchemy: AlchemyConservatory | null = null,
@@ -722,6 +736,7 @@ export function mountFloorView(
   let windowCache: WindowKeyCache | null = null;
   const brassCache = plan.brassCache;
   let ventSteam: WallVentSteam | null = null;
+  let crownKey: CrownKey | null = null;
   let brassKeyStand: BrassKeyStand | null = null;
   const notes = plan.pressureWing ? new PressureNotes(world, contentVersion) : null;
   const guided =
@@ -1207,6 +1222,12 @@ export function mountFloorView(
     },
     dressReliquary(runSeed, reducedMotion) {
       reliquary ??= StoneReliquary.mount(world, runSeed, reducedMotion, furnishings?.placements);
+    },
+    get crownKey() {
+      return crownKey;
+    },
+    dressCrownKey() {
+      crownKey ??= CrownKey.mount(world);
     },
     get brassKeyStand() {
       return brassKeyStand;
@@ -1717,6 +1738,7 @@ export function mountFloorView(
       furnishings?.dispose();
       notes?.dispose();
       pressure?.dispose();
+      crownKey?.dispose();
       brassKeyStand?.dispose();
       dropToast();
       spinners.length = 0;
