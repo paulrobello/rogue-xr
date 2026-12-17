@@ -2,7 +2,7 @@
   "piece": "hall",
   "blender": "5.2.2 LTS",
   "gltf_exporter": "Blender 5.2.2 LTS bundled io_scene_gltf2 5.2.40",
-  "host_load_start": 164.66,
+  "host_load_start": 11.45,
   "lightmap_size": 2048,
   "samples": 256,
   "generator": "scripts/assets/build-hall-closed.py (wraps scripts/assets/build-room-kit.py)",
@@ -162,19 +162,19 @@
     }
   },
   "canonicalized_primitives": 26,
-  "glb_bytes": 544216,
+  "glb_bytes": 543724,
   "device": "GPU:METAL (Apple M4 Max (GPU - 40 cores))",
   "lightmap_bake": {
-    "seconds": 16.69,
+    "seconds": 19.32,
     "pass_seconds": [
-      11.41,
-      5.28
+      14.73,
+      4.59
     ],
     "host_load": [
-      164.66,
-      146.93
+      11.17,
+      11.12
     ],
-    "timing_valid": false,
+    "timing_valid": true,
     "diffuse_bounces": 4,
     "margin_px": 8,
     "island_pad_px": 10,
@@ -183,9 +183,9 @@
   "denoise": "compositor OIDN, HDR, accurate prefilter, high quality",
   "lightmap": {
     "coverage": 0.6411,
-    "scale": 4.958813,
+    "scale": 4.952194,
     "clipped_fraction": 0.01,
-    "mean_irradiance": 0.50067,
+    "mean_irradiance": 0.499687,
     "p05_irradiance": 0.0,
     "percentile": 99.0,
     "encoded_p05_255": 0,
@@ -199,12 +199,12 @@
   },
   "blend": {
     "hall_high.blend": {
-      "sha256": "afb95d90850ef47959bb4ae99dd96681ee7c4052c282e57b4193290771bb0bd5",
-      "bytes": 1140513
+      "sha256": "a851e36bebc98a958b0eedbb6c88f9efd42e72d58c67e596b3413bdda01d38b4",
+      "bytes": 1138736
     },
     "hall_low.blend": {
-      "sha256": "c0c8e3a49ef9b85793aff98f55e27f777fbaf10b3361b73df65231bc7411c34d",
-      "bytes": 387486
+      "sha256": "303d30a14a56bf042d4d5220db7c3ca336890c18e7a5ad5eea25dac1ff53aab7",
+      "bytes": 386479
     }
   },
   "colliders_added": [
@@ -583,12 +583,12 @@
       "vfov": 48.0
     }
   },
-  "host_load_end": 146.93,
+  "host_load_end": 11.12,
   "files": {
-    "hall.glb": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
-    "hall.lightmap.ktx2": "7e27ecba46ae0d018dd20bfe7caea1c9f5d7276191199064c9a90d102c6fd847",
-    "hall.lightmap.png": "504d4cbe284ff2bc27e89624e460e6e92523c7949f8be4c8c128de149b071c0a",
-    "hall.manifest.json": "8cfe1bcf670aa5323668a4bdd947af94ecc67110a94dc4e076727d5fa8bed22a",
+    "hall.glb": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
+    "hall.lightmap.ktx2": "94a5692c5aaf281200e08f64095d622fba08d03e66982e5942ce4b3dc4ececbe",
+    "hall.lightmap.png": "1ee165b086bb8a33b8402aa5c138babfe90c3f5345079609b1334e3431b65349",
+    "hall.manifest.json": "12ff0a1f690239c3f2cd9e7abfdf040e25b11f464c26c10c0df82e53f0f2d5db",
     "uv1-report.json": "dd33c9770633654acce2cec0ad37f079b54e6c20e318200cfd8decff850f7828"
   },
   "variant": "hall-closed",
@@ -619,7 +619,7 @@
         ],
         0.22,
         0.0,
-        0.15
+        0.0
       ],
       "jewel-ruby": [
         [
@@ -629,7 +629,7 @@
         ],
         0.24,
         0.0,
-        0.12
+        0.0
       ],
       "jewel-sapphire-bevel": [
         [
@@ -639,7 +639,7 @@
         ],
         0.18,
         0.0,
-        0.08
+        0.0
       ],
       "jewel-sapphire-glint": [
         [
@@ -649,7 +649,7 @@
         ],
         0.18,
         0.0,
-        0.15
+        0.0
       ],
       "jewel-ruby-bevel": [
         [
@@ -659,7 +659,7 @@
         ],
         0.18,
         0.0,
-        0.08
+        0.0
       ],
       "jewel-ruby-glint": [
         [
@@ -669,17 +669,10 @@
         ],
         0.18,
         0.0,
-        0.15
+        0.0
       ]
     },
-    "emissive": {
-      "jewel-sapphire": 0.15,
-      "jewel-ruby": 0.12,
-      "jewel-sapphire-bevel": 0.08,
-      "jewel-sapphire-glint": 0.15,
-      "jewel-ruby-bevel": 0.08,
-      "jewel-ruby-glint": 0.15
-    },
+    "emissive": {},
     "bakeLights": [
       {
         "name": "hall_closed_north_warm_fill",
@@ -695,57 +688,8 @@
           3.6500000953674316,
           2.950000047683716
         ]
-      },
-      {
-        "name": "hall_closed_roundel_sapphire",
-        "type": "SPOT",
-        "watts": 100.0,
-        "color": [
-          0.02500000037252903,
-          0.10000000149011612,
-          1.0
-        ],
-        "location": [
-          2.4800000190734863,
-          4.880000114440918,
-          2.0
-        ]
-      },
-      {
-        "name": "hall_closed_roundel_ruby",
-        "type": "SPOT",
-        "watts": 32.0,
-        "color": [
-          1.0,
-          0.014999999664723873,
-          0.02500000037252903
-        ],
-        "location": [
-          2.7799999713897705,
-          4.880000114440918,
-          2.0
-        ]
       }
     ]
   },
-  "window": "north lancet opening and frame omitted; hall sun and window sky removed",
-  "selfReviewEvidence": [
-    {
-      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/bay.lightmapped.png",
-      "sha256": "edcb3df1187a6758f6840e95400d860c03112458c6fdbcac8191f69ab0bd73ab"
-    },
-    {
-      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/firebox.lightmapped.png",
-      "sha256": "70078af760c3c5e4340180a80e4065ce0107291169a674f4d96995d331b75afc"
-    },
-    {
-      "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/hero.lightmapped.png",
-      "sha256": "709ecad4597c3a452e8d593227abacda9bfd0204cf7457827c9c6679e35f07b0"
-    }
-  ],
-  "determinism": {
-    "repeatSha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
-    "byteIdentical": true,
-    "command": "Blender -b --factory-startup --python-exit-code 1 -P scripts/assets/build-hall-closed.py -- --room hall --glb-out <scratch>/hall-repeat.glb"
-  }
+  "window": "north lancet opening and frame omitted; hall sun and window sky removed"
 }

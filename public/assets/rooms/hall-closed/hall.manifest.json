@@ -5,8 +5,8 @@
     "file": "hall.lightmap.ktx2",
     "uv": 1,
     "encoding": "srgb-scaled",
-    "scale": 4.958813190460205,
-    "intensity": 15.578571
+    "scale": 4.9521942138671875,
+    "intensity": 15.557777
   },
   "id": "hall",
   "kinds": [
@@ -392,33 +392,27 @@
     },
     "hall_jewel-sapphire": {
       "color": "#2d4a93",
-      "emissive": "#2d4a93",
-      "emissiveIntensity": 0.15
+      "roughness": 0.22
     },
     "hall_jewel-ruby": {
       "color": "#93212b",
-      "emissive": "#93212b",
-      "emissiveIntensity": 0.12
+      "roughness": 0.24
     },
     "hall_jewel-sapphire-bevel": {
       "color": "#1a2e60",
-      "emissive": "#1a2e60",
-      "emissiveIntensity": 0.08
+      "roughness": 0.18
     },
     "hall_jewel-sapphire-glint": {
       "color": "#304f9d",
-      "emissive": "#304f9d",
-      "emissiveIntensity": 0.15
+      "roughness": 0.18
     },
     "hall_jewel-ruby-bevel": {
       "color": "#601219",
-      "emissive": "#601219",
-      "emissiveIntensity": 0.08
+      "roughness": 0.18
     },
     "hall_jewel-ruby-glint": {
       "color": "#9d242e",
-      "emissive": "#9d242e",
-      "emissiveIntensity": 0.15
+      "roughness": 0.18
     }
   },
   "glassEmissiveIntensity": 0.8

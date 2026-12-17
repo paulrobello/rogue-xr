@@ -5,7 +5,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/assets/build-hall-closed.py",
-    "sha256": "819af0e70a0ebb5f0d52991e1c694d4e9dcd4feb883e9214749aa1004477175e"
+    "sha256": "2d33c8879b739c5cf708e862a46be14e16445dc4188d37a01958bf4ef763737e"
   },
   "generatorDeps": [
     {
@@ -36,76 +36,53 @@
   "derivedFiles": [
     {
       "path": "public/assets/rooms/hall-closed/hall.glb",
-      "sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581"
+      "sha256": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb"
     },
     {
       "path": "public/assets/rooms/hall-closed/hall.manifest.json",
-      "sha256": "8cfe1bcf670aa5323668a4bdd947af94ecc67110a94dc4e076727d5fa8bed22a"
+      "sha256": "12ff0a1f690239c3f2cd9e7abfdf040e25b11f464c26c10c0df82e53f0f2d5db"
     },
     {
       "path": "public/assets/rooms/hall-closed/hall.lightmap.ktx2",
-      "sha256": "7e27ecba46ae0d018dd20bfe7caea1c9f5d7276191199064c9a90d102c6fd847"
+      "sha256": "94a5692c5aaf281200e08f64095d622fba08d03e66982e5942ce4b3dc4ececbe"
     }
   ],
   "validation": {
     "pass": true,
-    "scope": "Generator, fresh Blender reimport, byte-identical geometry-only repeat, UV1, manifest contract, hashes and asset-check",
+    "scope": "Blender reimport, mesh budgets, UV1, runtime and generator hashes",
     "checks": {
       "budget": {
         "tris": 7512,
         "materials": 14,
-        "texturePx": 2048
+        "texturePx": {
+          "hall.lightmap.ktx2": {
+            "width": 2048,
+            "height": 2048
+          }
+        }
       },
       "reimport": true,
-      "unchangedManifestFields": [
-        "doors",
-        "footprint",
-        "walkable",
-        "colliders",
-        "rotations",
-        "enemySockets",
-        "lootSockets",
-        "dressingSockets",
-        "lightSockets",
-        "probe"
-      ],
       "uv1": {
         "glb": "hall.glb",
-        "glb_sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+        "glb_sha256": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
         "size": 2048,
         "islands": 1656,
         "coverage": 0.3121,
         "overlap_px": 0,
         "texels_claimed_twice": 0,
-        "claims_per_covered_texel": 1.0,
+        "claims_per_covered_texel": 1,
         "min_gap_px": 20
-      },
-      "determinism": {
-        "repeatSha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
-        "byteIdentical": true,
-        "command": "Blender -b --factory-startup --python-exit-code 1 -P scripts/assets/build-hall-closed.py -- --room hall --glb-out <scratch>/hall-repeat.glb"
-      },
-      "sourceAndRuntimeHashesMatch": true,
-      "assetCheck": true,
-      "wallRelief": {
-        "seeds": 40,
-        "floors": 120,
-        "recordedMounts": 5144,
-        "measuredMounts": 4863,
-        "buriedMounts": 0,
-        "fixtureKitPairs": 133,
-        "byteIdenticalToBaselineRows": true
       }
     }
   },
   "blendFiles": {
     "hall_high.blend": {
-      "sha256": "afb95d90850ef47959bb4ae99dd96681ee7c4052c282e57b4193290771bb0bd5",
-      "bytes": 1140513
+      "sha256": "a851e36bebc98a958b0eedbb6c88f9efd42e72d58c67e596b3413bdda01d38b4",
+      "bytes": 1138736
     },
     "hall_low.blend": {
-      "sha256": "c0c8e3a49ef9b85793aff98f55e27f777fbaf10b3361b73df65231bc7411c34d",
-      "bytes": 387486
+      "sha256": "303d30a14a56bf042d4d5220db7c3ca336890c18e7a5ad5eea25dac1ff53aab7",
+      "bytes": 386479
     }
   },
   "bake": {
@@ -120,7 +97,7 @@
     }
   },
   "geometry": "Closed north bay with shallow brass-framed sapphire and ruby roundel; four dark firebox lining faces; unchanged fireplace surround, door seams and colliders.",
-  "lighting": "No sun or window sky; warm north-wall fill and two jewel spots bake a local coloured floor patch; original hearth lights retained.",
+  "lighting": "No sun or window sky; warm north-wall fill and original hearth lights retained; roundel is non-emissive and casts no colored spotlight.",
   "independentScoreHistory": [
     {
       "score": 74,
@@ -380,11 +357,228 @@
           "sha256": "f6c53c5da3c3c9a54ee1c47ac46fb4274c330a0c55774f3fda85e3cff3cdfa0f"
         }
       ]
+    },
+    {
+      "score": 83,
+      "date": "2026-12-10",
+      "scale": 100,
+      "scorer": "Independent Codex Astra review",
+      "acceptanceBar": 80,
+      "clearsBar": true,
+      "build": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+      "previousScore": 74,
+      "rubric": [
+        {
+          "criterion": "form, layout and proportions",
+          "points": 25,
+          "max": 30,
+          "note": "Roundel balances north wall; clean fill. Room remains oversized relative to benches and hearth."
+        },
+        {
+          "criterion": "signature features: gathering space",
+          "points": 21,
+          "max": 25,
+          "note": "Jewel focal point and small cool floor patch restored. Seating remains peripheral; roundel is simple opaque enamel-like."
+        },
+        {
+          "criterion": "surface detail and material read",
+          "points": 15,
+          "max": 20,
+          "note": "Firebox darkening restores flame silhouette; wallpaper and walnut read clearly. Brass remains chalky; roundel panes lack painterly variation and firebox backing is very smooth."
+        },
+        {
+          "criterion": "colour, value and lighting mood",
+          "points": 13,
+          "max": 15,
+          "note": "North wall recovered from crushed dark, warm overall with localized jewel accent. Wall fill is broad and floor patch muted lavender, not distinct jewel segments."
+        },
+        {
+          "criterion": "readability and comfort at seated VR distance",
+          "points": 9,
+          "max": 10,
+          "note": "Focal point, compass, doors and flame readable in seated desktop captures. Benches remain small/peripheral. No headset comfort test performed."
+        }
+      ],
+      "method": "Read-only independent review of supplied same-pose 1600x1000 SPIRE002 baseline/candidate GPU Chromium Metal captures; full-size views and 2x cropped pairs; sRGB-to-CIE-L* measurements with Pillow/numpy. Baseline GLB verified a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4. No browser/GPU runs, code edits, or owner decision. Paired JPGs retain the baseline frame on the left and candidate on the right.",
+      "measurements": {
+        "north-wallpaper": {
+          "view": "hc0-bay-front",
+          "roi": [
+            480,
+            300,
+            700,
+            495
+          ],
+          "baseline": {
+            "L_mean": 8.64,
+            "L_p90": 20.65,
+            "below_5_pct": 52.4,
+            "mean_RGB": [
+              44.4,
+              15,
+              3.8
+            ]
+          },
+          "candidate": {
+            "L_mean": 38.35,
+            "L_p90": 61.03,
+            "below_5_pct": 0,
+            "mean_RGB": [
+              123.7,
+              81.1,
+              59
+            ]
+          }
+        },
+        "firebox-upper-lining": {
+          "view": "hc0-firebox-close",
+          "roi": [
+            700,
+            477,
+            900,
+            520
+          ],
+          "baseline": {
+            "L_mean": 67.85,
+            "L_p90": 77.5,
+            "below_5_pct": 0,
+            "mean_RGB": [
+              200,
+              157.6,
+              119.4
+            ]
+          },
+          "candidate": {
+            "L_mean": 7.78,
+            "L_p90": 13.82,
+            "below_5_pct": 30.7,
+            "mean_RGB": [
+              39.9,
+              16.2,
+              3.4
+            ]
+          }
+        },
+        "floor-patch": {
+          "view": "hc0-bay-floor",
+          "roi": [
+            740,
+            500,
+            990,
+            615
+          ],
+          "baseline": {
+            "L_mean": 20.92,
+            "L_p90": 24.92,
+            "below_5_pct": 3.98,
+            "mean_RGB": [
+              74.7,
+              42.5,
+              23.1
+            ]
+          },
+          "candidate": {
+            "L_mean": 43.82,
+            "L_p90": 50.79,
+            "below_5_pct": 0,
+            "mean_RGB": [
+              125.3,
+              97.5,
+              92.9
+            ]
+          }
+        },
+        "floor-neighbor": {
+          "view": "hc0-bay-floor",
+          "roi": [
+            430,
+            500,
+            680,
+            615
+          ],
+          "baseline": {
+            "L_mean": 17.89,
+            "L_p90": 21.29,
+            "below_5_pct": 4.79,
+            "mean_RGB": [
+              66.4,
+              36.3,
+              19
+            ]
+          },
+          "candidate": {
+            "L_mean": 39.38,
+            "L_p90": 45.78,
+            "below_5_pct": 0,
+            "mean_RGB": [
+              115.7,
+              87.4,
+              64.9
+            ]
+          }
+        }
+      },
+      "reviewedFiles": [
+        {
+          "path": "public/assets/rooms/hall-closed/hall.glb",
+          "sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581"
+        },
+        {
+          "path": "public/assets/rooms/hall-closed/hall.lightmap.ktx2",
+          "sha256": "7e27ecba46ae0d018dd20bfe7caea1c9f5d7276191199064c9a90d102c6fd847"
+        },
+        {
+          "path": "public/assets/rooms/hall-closed/hall.manifest.json",
+          "sha256": "8cfe1bcf670aa5323668a4bdd947af94ecc67110a94dc4e076727d5fa8bed22a"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-hero-seated.jpg",
+          "sha256": "99cfaabbd0113638d8bc190fa177a52469f984c34479ec8ed772c9c15716aa5c",
+          "baselineCaptureSha256": "0a409f7a19ccf73ce340b39764a5639c3c301044ead0ff8daeb5da60278f835f",
+          "candidateCaptureSha256": "cab613db911bd604ee432c3b690bfa33f5adc53d3a16e855b2fae1e8bdc06079"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-front.jpg",
+          "sha256": "44d61eb8bd9aec2b538ee65e57254cd871e7c4cf449f3670e65601968a7e96ff",
+          "baselineCaptureSha256": "433168913bf7a026dc308aff50806eb6d08d2cc1a22f1c534ec3b6b17279bd83",
+          "candidateCaptureSha256": "15fb3d1595bfa078cc1c1f366a1d1cb8c10acbe77ceac8d9df7ee8585ae9d9d5"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-oblique-w.jpg",
+          "sha256": "39baed7764c60ea4d980e70c0e2a7e20d685583dcec166481c8cda9fa3a4c2a8",
+          "baselineCaptureSha256": "2da62feedbd9f910b1a6eec2abb7ac2c159f6d45d0d6ab9ee20bb6cc1b4056e1",
+          "candidateCaptureSha256": "2e492dbd5c92fe62a6af11b0dd75aaba7bcacc6aba37515f1edb4e78fa980592"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-firebox-close.jpg",
+          "sha256": "e46c7792d08533c1550d781d1a1c907d2a8cd07c515874c8c4b2e98b2263572f",
+          "baselineCaptureSha256": "e21d588566b4efdce92dd9f3c7c5f3ef936409b8663048fcfa35ecf2595cca74",
+          "candidateCaptureSha256": "4b09ea9c91b763c82c011d85c389fa249291b3ef5e6d16b0c99ce2d8fa9a039d"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-floor.jpg",
+          "sha256": "2bab3cea7413ebf809615c0c206658371aa296d79cbaf41232c34dccb8635462",
+          "baselineCaptureSha256": "57eeab838cc8df5c1fed3fdd6c58b9b27239d0edbcca1b978170504583946a6b",
+          "candidateCaptureSha256": "251b9b39ceb31df082d91860440bc28d41189a758ac08a403aa1f9232c505132"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc8-hero-seated.jpg",
+          "sha256": "1afba47427a55d81d1ab46693bf5dedf27413292ddd55bad1ea476b0a2037667",
+          "baselineCaptureSha256": "646b98141fce692ee6f806f157bea694b003e2cf3cf44a181e91656ee8afa32c",
+          "candidateCaptureSha256": "8d1a5f7ca4824951898d3831de7668bbfbb6e62055cd45925f5809bd8474bff2"
+        },
+        {
+          "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/blender-lightmapped-hero.jpg",
+          "sha256": "b076603c841e032b32aa6f8dac87f6a0c518fe087e97c7ccba4aac8b834bf5a7"
+        }
+      ]
     }
   ],
   "independentReview": {
     "status": "passed",
-    "build": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
+    "build": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
     "acceptanceBar": 80
   },
   "license": "Original work generated in Blender from a checked-in script; concept references from Paul's paid Higgsfield plan (Terms of Use 4.4)",
@@ -426,22 +620,6 @@
       "status": "pending",
       "revision": "c3e13de6123efa3b9c1d16135cca440d54d0e1e16652e604025e2ad43b069854",
       "notes": "Closed-hall roundel, warm wall fill and dark lining revision requires new checks and review."
-    }
-  ],
-  "approvals": [
-    {
-      "who": "Paul",
-      "when": "2026-11-16",
-      "gate": "concept",
-      "status": "approved",
-      "evidence": "Paul, 2026-11-16, in the rogue-xr session: \"yes to all Quick picks\" (D10: accept the rooms as built in the study-kit language, no new room concept sheets)"
-    },
-    {
-      "gate": "rights",
-      "status": "approved",
-      "who": "orchestrating Claude session running validate-generated-assets",
-      "when": "2026-12-07",
-      "evidence": "Original Blender work from a checked-in script; the concept references come from Paul's paid Higgsfield plan under its Terms of Use section 4.4, the same evidence as the open hall."
     },
     {
       "gate": "technical",
@@ -466,291 +644,75 @@
       "notes": "Physical Quest look review and owner approval are pending."
     }
   ],
+  "approvals": [
+    {
+      "who": "Paul",
+      "when": "2026-11-16",
+      "gate": "concept",
+      "status": "approved",
+      "evidence": "Paul, 2026-11-16, in the rogue-xr session: \"yes to all Quick picks\" (D10: accept the rooms as built in the study-kit language, no new room concept sheets)"
+    },
+    {
+      "gate": "rights",
+      "status": "approved",
+      "who": "orchestrating Claude session running validate-generated-assets",
+      "when": "2026-12-07",
+      "evidence": "Original Blender work from a checked-in script; the concept references come from Paul's paid Higgsfield plan under its Terms of Use section 4.4, the same evidence as the open hall."
+    },
+    {
+      "gate": "technical",
+      "status": "approved",
+      "revision": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
+      "notes": "Fresh Blender reimport, 19 checks, UV1 and file hashes verified.",
+      "when": "2026-12-16"
+    },
+    {
+      "gate": "creative",
+      "status": "approved",
+      "revision": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
+      "notes": "Independent seated review 95/100. See independentScore and reviewEvidence.",
+      "when": "2026-12-16"
+    },
+    {
+      "gate": "owner",
+      "status": "pending",
+      "revision": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
+      "notes": "Physical Quest review of the non-emissive roundel is pending."
+    }
+  ],
   "authoringAgent": {
     "harness": "Codex",
     "role": "closed-hall asset author"
   },
-  "revisionDate": "2026-12-10T19:11:29.573023+00:00",
-  "selfReview": {
-    "status": "candidate inspected, independent acceptance pending",
-    "iteration": 2,
-    "observations": [
-      "Darker sapphire and ruby with inset bevels replace flat luminous sectors.",
-      "Warm wall fill and dark lining retained.",
-      "Tighter jewel patch is perceptible in diffuse preview; engine acceptance remains separate."
-    ],
-    "evidence": [
-      {
-        "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/bay.lightmapped.png",
-        "sha256": "edcb3df1187a6758f6840e95400d860c03112458c6fdbcac8191f69ab0bd73ab"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/firebox.lightmapped.png",
-        "sha256": "70078af760c3c5e4340180a80e4065ce0107291169a674f4d96995d331b75afc"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/renders-2026-12-10/hero.lightmapped.png",
-        "sha256": "709ecad4597c3a452e8d593227abacda9bfd0204cf7457827c9c6679e35f07b0"
-      }
-    ]
-  },
-  "independentScore": {
-    "score": 83,
-    "date": "2026-12-10",
-    "scale": 100,
-    "scorer": "Independent Codex Astra review",
-    "acceptanceBar": 80,
-    "clearsBar": true,
-    "build": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581",
-    "previousScore": 74,
-    "rubric": [
-      {
-        "criterion": "form, layout and proportions",
-        "points": 25,
-        "max": 30,
-        "note": "Roundel balances north wall; clean fill. Room remains oversized relative to benches and hearth."
-      },
-      {
-        "criterion": "signature features: gathering space",
-        "points": 21,
-        "max": 25,
-        "note": "Jewel focal point and small cool floor patch restored. Seating remains peripheral; roundel is simple opaque enamel-like."
-      },
-      {
-        "criterion": "surface detail and material read",
-        "points": 15,
-        "max": 20,
-        "note": "Firebox darkening restores flame silhouette; wallpaper and walnut read clearly. Brass remains chalky; roundel panes lack painterly variation and firebox backing is very smooth."
-      },
-      {
-        "criterion": "colour, value and lighting mood",
-        "points": 13,
-        "max": 15,
-        "note": "North wall recovered from crushed dark, warm overall with localized jewel accent. Wall fill is broad and floor patch muted lavender, not distinct jewel segments."
-      },
-      {
-        "criterion": "readability and comfort at seated VR distance",
-        "points": 9,
-        "max": 10,
-        "note": "Focal point, compass, doors and flame readable in seated desktop captures. Benches remain small/peripheral. No headset comfort test performed."
-      }
-    ],
-    "method": "Read-only independent review of supplied same-pose 1600x1000 SPIRE002 baseline/candidate GPU Chromium Metal captures; full-size views and 2x cropped pairs; sRGB-to-CIE-L* measurements with Pillow/numpy. Baseline GLB verified a114d6ff1e4c2635b0a4d30fcebce7ea89c0b6274d7dffef836d8aa5b0d374c4. No browser/GPU runs, code edits, or owner decision. Paired JPGs retain the baseline frame on the left and candidate on the right.",
-    "measurements": {
-      "north-wallpaper": {
-        "view": "hc0-bay-front",
-        "roi": [
-          480,
-          300,
-          700,
-          495
-        ],
-        "baseline": {
-          "L_mean": 8.64,
-          "L_p90": 20.65,
-          "below_5_pct": 52.4,
-          "mean_RGB": [
-            44.4,
-            15.0,
-            3.8
-          ]
-        },
-        "candidate": {
-          "L_mean": 38.35,
-          "L_p90": 61.03,
-          "below_5_pct": 0.0,
-          "mean_RGB": [
-            123.7,
-            81.1,
-            59.0
-          ]
-        }
-      },
-      "firebox-upper-lining": {
-        "view": "hc0-firebox-close",
-        "roi": [
-          700,
-          477,
-          900,
-          520
-        ],
-        "baseline": {
-          "L_mean": 67.85,
-          "L_p90": 77.5,
-          "below_5_pct": 0.0,
-          "mean_RGB": [
-            200.0,
-            157.6,
-            119.4
-          ]
-        },
-        "candidate": {
-          "L_mean": 7.78,
-          "L_p90": 13.82,
-          "below_5_pct": 30.7,
-          "mean_RGB": [
-            39.9,
-            16.2,
-            3.4
-          ]
-        }
-      },
-      "floor-patch": {
-        "view": "hc0-bay-floor",
-        "roi": [
-          740,
-          500,
-          990,
-          615
-        ],
-        "baseline": {
-          "L_mean": 20.92,
-          "L_p90": 24.92,
-          "below_5_pct": 3.98,
-          "mean_RGB": [
-            74.7,
-            42.5,
-            23.1
-          ]
-        },
-        "candidate": {
-          "L_mean": 43.82,
-          "L_p90": 50.79,
-          "below_5_pct": 0.0,
-          "mean_RGB": [
-            125.3,
-            97.5,
-            92.9
-          ]
-        }
-      },
-      "floor-neighbor": {
-        "view": "hc0-bay-floor",
-        "roi": [
-          430,
-          500,
-          680,
-          615
-        ],
-        "baseline": {
-          "L_mean": 17.89,
-          "L_p90": 21.29,
-          "below_5_pct": 4.79,
-          "mean_RGB": [
-            66.4,
-            36.3,
-            19.0
-          ]
-        },
-        "candidate": {
-          "L_mean": 39.38,
-          "L_p90": 45.78,
-          "below_5_pct": 0.0,
-          "mean_RGB": [
-            115.7,
-            87.4,
-            64.9
-          ]
-        }
-      }
-    },
-    "reviewedFiles": [
-      {
-        "path": "public/assets/rooms/hall-closed/hall.glb",
-        "sha256": "bdc8a4eac8497a161fd8f1d7c69b7388d8705128896e90ea427503741bd77581"
-      },
-      {
-        "path": "public/assets/rooms/hall-closed/hall.lightmap.ktx2",
-        "sha256": "7e27ecba46ae0d018dd20bfe7caea1c9f5d7276191199064c9a90d102c6fd847"
-      },
-      {
-        "path": "public/assets/rooms/hall-closed/hall.manifest.json",
-        "sha256": "8cfe1bcf670aa5323668a4bdd947af94ecc67110a94dc4e076727d5fa8bed22a"
-      }
-    ],
-    "evidence": [
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-hero-seated.jpg",
-        "sha256": "99cfaabbd0113638d8bc190fa177a52469f984c34479ec8ed772c9c15716aa5c",
-        "baselineCaptureSha256": "0a409f7a19ccf73ce340b39764a5639c3c301044ead0ff8daeb5da60278f835f",
-        "candidateCaptureSha256": "cab613db911bd604ee432c3b690bfa33f5adc53d3a16e855b2fae1e8bdc06079"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-front.jpg",
-        "sha256": "44d61eb8bd9aec2b538ee65e57254cd871e7c4cf449f3670e65601968a7e96ff",
-        "baselineCaptureSha256": "433168913bf7a026dc308aff50806eb6d08d2cc1a22f1c534ec3b6b17279bd83",
-        "candidateCaptureSha256": "15fb3d1595bfa078cc1c1f366a1d1cb8c10acbe77ceac8d9df7ee8585ae9d9d5"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-oblique-w.jpg",
-        "sha256": "39baed7764c60ea4d980e70c0e2a7e20d685583dcec166481c8cda9fa3a4c2a8",
-        "baselineCaptureSha256": "2da62feedbd9f910b1a6eec2abb7ac2c159f6d45d0d6ab9ee20bb6cc1b4056e1",
-        "candidateCaptureSha256": "2e492dbd5c92fe62a6af11b0dd75aaba7bcacc6aba37515f1edb4e78fa980592"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-firebox-close.jpg",
-        "sha256": "e46c7792d08533c1550d781d1a1c907d2a8cd07c515874c8c4b2e98b2263572f",
-        "baselineCaptureSha256": "e21d588566b4efdce92dd9f3c7c5f3ef936409b8663048fcfa35ecf2595cca74",
-        "candidateCaptureSha256": "4b09ea9c91b763c82c011d85c389fa249291b3ef5e6d16b0c99ce2d8fa9a039d"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-floor.jpg",
-        "sha256": "2bab3cea7413ebf809615c0c206658371aa296d79cbaf41232c34dccb8635462",
-        "baselineCaptureSha256": "57eeab838cc8df5c1fed3fdd6c58b9b27239d0edbcca1b978170504583946a6b",
-        "candidateCaptureSha256": "251b9b39ceb31df082d91860440bc28d41189a758ac08a403aa1f9232c505132"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc8-hero-seated.jpg",
-        "sha256": "1afba47427a55d81d1ab46693bf5dedf27413292ddd55bad1ea476b0a2037667",
-        "baselineCaptureSha256": "646b98141fce692ee6f806f157bea694b003e2cf3cf44a181e91656ee8afa32c",
-        "candidateCaptureSha256": "8d1a5f7ca4824951898d3831de7668bbfbb6e62055cd45925f5809bd8474bff2"
-      },
-      {
-        "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/blender-lightmapped-hero.jpg",
-        "sha256": "b076603c841e032b32aa6f8dac87f6a0c518fe087e97c7ccba4aac8b834bf5a7"
-      }
-    ]
-  },
+  "revisionDate": "2026-12-17T02:26:21.697319+00:00",
   "reviewEvidence": [
     {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-hero-seated.jpg",
-      "sha256": "99cfaabbd0113638d8bc190fa177a52469f984c34479ec8ed772c9c15716aa5c",
-      "baselineCaptureSha256": "0a409f7a19ccf73ce340b39764a5639c3c301044ead0ff8daeb5da60278f835f",
-      "candidateCaptureSha256": "cab613db911bd604ee432c3b690bfa33f5adc53d3a16e855b2fae1e8bdc06079"
+      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-16-roundel.jpg",
+      "sha256": "d71176fc4c1d1231ba058361b9957832e4a93d2ee081f890c0660c394f2835f1"
     },
     {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-front.jpg",
-      "sha256": "44d61eb8bd9aec2b538ee65e57254cd871e7c4cf449f3670e65601968a7e96ff",
-      "baselineCaptureSha256": "433168913bf7a026dc308aff50806eb6d08d2cc1a22f1c534ec3b6b17279bd83",
-      "candidateCaptureSha256": "15fb3d1595bfa078cc1c1f366a1d1cb8c10acbe77ceac8d9df7ee8585ae9d9d5"
+      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-16-roundel-side.jpg",
+      "sha256": "361f4d38fa14372a1de2a804ce4e500b2bedd60f9be98b4858400c3b22b6f46a"
     },
     {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-oblique-w.jpg",
-      "sha256": "39baed7764c60ea4d980e70c0e2a7e20d685583dcec166481c8cda9fa3a4c2a8",
-      "baselineCaptureSha256": "2da62feedbd9f910b1a6eec2abb7ac2c159f6d45d0d6ab9ee20bb6cc1b4056e1",
-      "candidateCaptureSha256": "2e492dbd5c92fe62a6af11b0dd75aaba7bcacc6aba37515f1edb4e78fa980592"
+      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-16-hearth.jpg",
+      "sha256": "9ef8d7275fd5a4b71e0a31448a28bff6762daacf4922b176ba3130364f980462"
     },
     {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-firebox-close.jpg",
-      "sha256": "e46c7792d08533c1550d781d1a1c907d2a8cd07c515874c8c4b2e98b2263572f",
-      "baselineCaptureSha256": "e21d588566b4efdce92dd9f3c7c5f3ef936409b8663048fcfa35ecf2595cca74",
-      "candidateCaptureSha256": "4b09ea9c91b763c82c011d85c389fa249291b3ef5e6d16b0c99ce2d8fa9a039d"
-    },
-    {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc0-bay-floor.jpg",
-      "sha256": "2bab3cea7413ebf809615c0c206658371aa296d79cbaf41232c34dccb8635462",
-      "baselineCaptureSha256": "57eeab838cc8df5c1fed3fdd6c58b9b27239d0edbcca1b978170504583946a6b",
-      "candidateCaptureSha256": "251b9b39ceb31df082d91860440bc28d41189a758ac08a403aa1f9232c505132"
-    },
-    {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/hc8-hero-seated.jpg",
-      "sha256": "1afba47427a55d81d1ab46693bf5dedf27413292ddd55bad1ea476b0a2037667",
-      "baselineCaptureSha256": "646b98141fce692ee6f806f157bea694b003e2cf3cf44a181e91656ee8afa32c",
-      "candidateCaptureSha256": "8d1a5f7ca4824951898d3831de7668bbfbb6e62055cd45925f5809bd8474bff2"
-    },
-    {
-      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-10/blender-lightmapped-hero.jpg",
-      "sha256": "b076603c841e032b32aa6f8dac87f6a0c518fe087e97c7ccba4aac8b834bf5a7"
+      "path": "assets-source/rooms/hall-closed/staging/review-2026-12-16-compass-side.jpg",
+      "sha256": "7deea5dfeeebea259afb248ef138a21e9dbae472268a260bce119825df234700"
     }
-  ]
+  ],
+  "independentScore": {
+    "score": 95,
+    "scale": 100,
+    "acceptanceBar": 80,
+    "clearsBar": true,
+    "date": "2026-12-16",
+    "build": "c06a0773048f3c3f698d13bb7740cff842af1c81572b8d875f414e08c48ad3fb",
+    "lightmap": "94a5692c5aaf281200e08f64095d622fba08d03e66982e5942ce4b3dc4ececbe",
+    "scorer": "Astra independent review",
+    "method": "Seated IWER front, oblique, fireplace and compass views against the Quest report",
+    "evidence": "No lavender patch on the stone. Warm lamp and hearth illumination, distinct red and blue insets and rim shade remain."
+  }
 }

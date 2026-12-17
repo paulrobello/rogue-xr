@@ -39,17 +39,16 @@ cfg["slots"].remove("stained-glass")
 cfg["slots"] += ["firebox-lining", "jewel-sapphire", "jewel-ruby"]
 cfg["const"] = {
     "firebox-lining": ((0.009, 0.006, 0.004), 0.97, 0.0, 0.0),
-    "jewel-sapphire": ((0.0262, 0.0685, 0.2918), 0.22, 0.0, 0.15),
-    "jewel-ruby": ((0.2918, 0.0152, 0.0242), 0.24, 0.0, 0.12),
+    "jewel-sapphire": ((0.0262, 0.0685, 0.2918), 0.22, 0.0, 0.0),
+    "jewel-ruby": ((0.2918, 0.0152, 0.0242), 0.24, 0.0, 0.0),
 }
-cfg["emissive"] = {"jewel-sapphire": 0.15, "jewel-ruby": 0.12}
+cfg["emissive"] = {}
 for jewel in ("jewel-sapphire", "jewel-ruby"):
     base = cfg["const"][jewel][0]
-    for suffix, tint, emit in (("bevel", 0.40, 0.08), ("glint", 1.15, 0.15)):
+    for suffix, tint, emit in (("bevel", 0.40, 0.0), ("glint", 1.15, 0.0)):
         slot = f"{jewel}-{suffix}"
         cfg["slots"].append(slot)
         cfg["const"][slot] = (tuple(c * tint for c in base), 0.18, 0.0, emit)
-        cfg["emissive"][slot] = emit
 cfg["cameras"].update({
     "bay": {"loc": (1.1, 1.2, 1.2), "look": (2.6, 5.0, 2.15), "vfov": 60.0},
     "firebox": {"loc": (-3.2, 2.8, 1.2), "look": (-3.55, 4.8, 0.42), "vfov": 48.0},
@@ -159,8 +158,6 @@ def closed_lights(room, lights):
     assert any(name.startswith("hearth_") for name, *_ in lights), "Fireplace bake lights missing"
     for name, kind, location, target, color, power, size in (
         ("north_warm_fill", "AREA", (2.4, 3.65, 2.95), (2.4, 5.0, 2.1), (1.0, 0.86, 0.68), 65.0, 2.5),
-        ("roundel_sapphire", "SPOT", (2.48, 4.88, 2.0), (2.8, 3.45, 0.0), (0.025, 0.10, 1.0), 100.0, 0.055),
-        ("roundel_ruby", "SPOT", (2.78, 4.88, 2.0), (3.25, 3.65, 0.0), (1.0, 0.015, 0.025), 32.0, 0.045),
     ):
         data = bpy.data.lights.new(f"hall_closed_{name}", kind)
         data.energy, data.color = power, color
@@ -208,7 +205,7 @@ if not any(flag in args for flag in ("--glb-out", "--skip-bake", "--reimport")):
         "blendFiles": report["blend"], "bake": {"size": report["lightmap_size"], "samples": report["samples"],
                                                   "device": report["device"], "ktx2": report["ktx2"]},
         "geometry": "Closed north bay with shallow brass-framed sapphire and ruby roundel; four dark firebox lining faces; unchanged fireplace surround, door seams and colliders.",
-        "lighting": "No sun or window sky; warm north-wall fill and two jewel spots bake a local coloured floor patch; original hearth lights retained.",
+        "lighting": "No sun or window sky; warm north-wall fill and original hearth lights retained; roundel is non-emissive and casts no colored spotlight.",
     }
     history = deepcopy(previous.get("independentScoreHistory", []))
     if previous.get("independentScore"):

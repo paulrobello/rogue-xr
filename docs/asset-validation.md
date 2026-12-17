@@ -110,6 +110,10 @@ The corridor was rebuilt through the room kit generator against the December 7 s
 - The [120-floor relief sweep](verification/wall-relief-table-2026-12-10.json) produced byte-identical rows to the pre-hall sweep. Of 5,144 recorded mounts, 4,863 were measured across 133 fixture and kit pairs, with zero buried. The 281 remaining rows are themed lights excluded from measurement. The SWEEP002 floor 2 hall chimes still clear the trim by 1.08 mm.
 - Owner approval and the physical Quest look check remain pending.
 
+### Closed hall recheck, December 16, 2026
+
+The non-emissive roundel replaces the December 10 bake. The [front](../assets-source/rooms/hall-closed/staging/review-2026-12-16-roundel.jpg) and [side](../assets-source/rooms/hall-closed/staging/review-2026-12-16-roundel-side.jpg) views show a neutral floor beneath it. The warm wall fill and hearth remain. Blender reimport passed all 19 checks, with 7,512 triangles, 14 materials, a 2,048 px lightmap and zero UV overlaps. Independent visual review scored 95/100. Physical Quest acceptance remains open.
+
 ## 5. Gear-shaft and guardian-vault rooms
 
 Files: `assets-source/rooms/{gear-shaft,guardian-vault}/`, `public/assets/rooms/...`.
