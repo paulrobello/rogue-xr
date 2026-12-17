@@ -7,6 +7,7 @@ import type { FloorWorld } from './floor-world.ts';
 import { FLAME_KIND, type FlameQuad, flameQuadGeometry } from './hearth-coals.ts';
 import type { InteriorFurnishingsAsset, InteriorPlacement } from './interior-furnishings.ts';
 import { kitPart } from './puzzle-placement.ts';
+import { SalonMusicBook } from './salon-music-book.ts';
 import { SalonOrgan } from './salon-organ.ts';
 import { createFloorContactShadow } from './table-decor.ts';
 
@@ -219,6 +220,7 @@ function dressStage(
   rug.name = 'salon-carpet';
   group.add(rug);
   const frames = new THREE.Mesh(fixtureGeometry(walnut), wood);
+  frames.name = 'salon-walnut';
   const moldings = new THREE.Mesh(fixtureGeometry(trim), gilding);
   moldings.name = 'salon-gilding';
   const panes = new THREE.Mesh(fixtureGeometry(glass), pane);
@@ -362,10 +364,23 @@ export function furnishSalon(
     )
       part.material = trim.material;
   });
+  const book = new SalonMusicBook(
+    stage,
+    world.plan.seed,
+    (stage.getObjectByName('salon-walnut') as THREE.Mesh).material,
+    trim.material,
+    candle.material,
+  );
+  book.object.updateWorldMatrix(true, true);
+  const base = new THREE.Box3().setFromObject(book.object);
+  releases.push(
+    world.addFixtureCollider(room, { min: base.min.toArray(), max: base.max.toArray() }),
+  );
   const organ = new SalonOrgan(
     room,
     featureObject,
     world.plan.seed,
+    book,
     candle.material,
     trim.material,
   );

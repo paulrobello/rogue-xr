@@ -19,13 +19,13 @@ Mortar Scarab, Lantern Bailiff and Trellis Keeper use their authored combat mode
 
 ## Three furnished side rooms
 
-Start a fresh `DNGS80EC` run on content version 44 or newer. The map names each room when you enter it. The Music Salon has a playable pipe organ. The Observatory and Glasshouse are quiet rooms for exploring. An older save keeps its previous layout.
+Start a fresh `DNGS80EC` run on content version 44 or newer. The map names each room when you enter it. The Music Salon has a playable pipe organ. The Glasshouse grows a reagent for the archive potion. The Observatory is a quiet room for exploring. An older save keeps its previous layout.
 
 | Floor and room | Seated view | Details to inspect |
 | --- | --- | --- |
-| Lower Works 17 | [Music Salon](verification/salon-music.jpg) | Play the organ score on the numbered keys for 12 cogs. The harp is to the left and the echo pipes are to the right. |
+| Lower Works 17 | [Music Salon](verification/salon-music.jpg) | Copy the score from the book by the harp and play it for 12 cogs. The harp is to the left and the echo pipes are to the right. |
 | Upper Works 19 | [Meridian Observatory](verification/salon-observatory.jpg) | Look through the armillary rings at the brass dial behind them, then follow the ceiling rings to the telescope. |
-| Conservatory 20 | [Glasshouse](verification/salon-glasshouse.jpg) | Look under the three ribs for the floral cabinet, the botanist’s bench and the group of potted plants. |
+| Conservatory 20 | [Glasshouse](verification/salon-glasshouse.jpg) | Harvest the second pot from the left in the front row. The specimen stand and this plant share one pickup. |
 
 The room generator picks a single-entrance room on each floor without moving any doors. [Display sources and Blender comparisons](../assets-source/props/salon-kit/README.md) and [textile and stained glass artwork](../assets-source/props/salon-rugs/review.jpg) are available for review.
 

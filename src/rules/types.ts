@@ -461,6 +461,7 @@ export const WORLD_LOGBOOK_CLUES = [
   'plaque-drum-gallery',
   'plaque-service-door',
   'borrowed-light-glyph',
+  'salon-music-book',
 ] as const;
 
 export type WorldLogbookClueId = (typeof WORLD_LOGBOOK_CLUES)[number];

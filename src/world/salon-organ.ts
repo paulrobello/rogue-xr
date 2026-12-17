@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CanvasLabel } from '../combat-view/canvas-label.ts';
 import { ORGAN_KEYS, type OrganNote, organSequence } from '../rules/salon-organ.ts';
+import type { SalonMusicBook } from './salon-music-book.ts';
 
 type OrganPick = { readonly note: OrganNote; readonly distance: number };
 const PITCH = 0.145;
@@ -13,7 +14,6 @@ export class SalonOrgan {
   private readonly travel = new Float32Array(ORGAN_KEYS.length);
   private readonly ray = new THREE.Raycaster();
   private readonly local = new THREE.Vector3();
-  private readonly score?: CanvasLabel;
   private readonly numbers?: CanvasLabel;
   private readonly sequence: readonly OrganNote[];
   private progress = 0;
@@ -23,6 +23,7 @@ export class SalonOrgan {
     readonly room: number,
     organ: THREE.Object3D,
     seed: string,
+    readonly musicBook: SalonMusicBook,
     private readonly ivory: THREE.Material | THREE.Material[],
     private readonly pressed: THREE.Material | THREE.Material[],
   ) {
@@ -38,68 +39,35 @@ export class SalonOrgan {
     }
     if (typeof document === 'undefined' || !document.createElement('canvas').getContext('2d'))
       return;
-    this.score = new CanvasLabel(960, 452, 0.64, false);
-    this.score.mesh.name = 'salon-organ-sheet-music';
-    this.score.mesh.position.set(0, 1.255, 0.311);
-    this.score.mesh.rotation.x = -0.1;
-    this.numbers = new CanvasLabel(1540, 74, PITCH * 7, false);
-    this.numbers.mesh.position.set(0, 0.963, 0.611);
-    this.numbers.mesh.rotation.x = -0.24;
-    this.numbers.draw((ctx, w, h) => {
-      ctx.fillStyle = '#442417';
-      ctx.fillRect(0, 0, w, h);
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 56px Georgia, serif';
-      ctx.fillStyle = '#ffdf90';
-      for (const note of ORGAN_KEYS) ctx.fillText(String(note + 1), ((note + 0.5) * w) / 7, 55);
-    });
-    this.object.add(this.score.mesh, this.numbers.mesh);
+    this.numbers = new CanvasLabel(1540, 148, PITCH * 7, false);
+    this.numbers.mesh.name = 'salon-key-numbers';
+    this.numbers.mesh.position.set(0, 0.9, 0.641);
+    this.numbers.mesh.rotation.x = -0.28;
+    this.object.add(this.numbers.mesh);
     this.drawScore();
   }
 
   private drawScore(): void {
-    this.score?.draw((ctx, w, h) => {
-      const paper = ctx.createLinearGradient(0, 0, w, 0);
-      for (const [x, color] of [
-        [0, '#d4ad73'],
-        [0.05, '#f6e4bc'],
-        [0.46, '#f5deb1'],
-        [0.5, '#b78a55'],
-        [0.54, '#efd8a6'],
-        [0.95, '#f9e6bc'],
-        [1, '#d4ad73'],
-      ] as const)
-        paper.addColorStop(x, color);
-      ctx.fillStyle = paper;
+    this.numbers?.draw((ctx, w, h) => {
+      ctx.fillStyle = '#301b12';
       ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#fada8c';
+      ctx.fillRect(0, 0, w, 4);
+      ctx.fillRect(0, h - 4, w, 4);
       ctx.textAlign = 'center';
-      ctx.strokeStyle = '#845730';
-      ctx.lineWidth = 3;
-      const solved = this.progress === this.sequence.length;
-      for (const x of [0, w / 2]) {
-        ctx.strokeRect(x + 22, 22, w / 2 - 44, h - 44);
-        ctx.fillStyle = '#64351c';
-        ctx.font = 'bold 50px Georgia, serif';
-        ctx.fillText(
-          x === 0 ? 'Salon Air' : solved ? 'Bravo!' : this.missed ? 'Try again' : 'Play in order',
-          x + w / 4,
-          91,
-        );
-        for (let i = 0; i < 5; i++) ctx.fillRect(x + 54, 145 + i * 22, w / 2 - 108, 3);
-      }
-      for (const [i, note] of this.sequence.entries()) {
-        const x = 149 + (i % 2) * 182 + (Math.floor(i / 2) * w) / 2;
-        const y = 256 - note * 11;
-        ctx.fillStyle = i < this.progress ? '#116453' : '#361e11';
-        if (note === 0) ctx.fillRect(x - 42, y, 84, 3);
-        ctx.beginPath();
-        ctx.ellipse(x, y, 22, 14, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(x + 17, y - 87, 5, 87);
-        ctx.font = 'bold 88px Georgia, serif';
-        ctx.fillText(String(note + 1), x, 371);
-        if (i < this.progress) ctx.fillRect(x - 40, 389, 80, 8);
-      }
+      ctx.font = 'bold 66px Georgia, serif';
+      for (const note of ORGAN_KEYS) ctx.fillText(String(note + 1), ((note + 0.5) * w) / 7, 68);
+      ctx.font = 'bold 42px Georgia, serif';
+      ctx.fillStyle = '#fae7bf';
+      const status =
+        this.progress === this.sequence.length
+          ? 'Bravo!  ·  Free play'
+          : this.missed
+            ? 'Try again  ·  See the music book by the harp'
+            : this.progress
+              ? `Salon Air  ·  ${this.progress} of ${this.sequence.length} notes`
+              : 'Salon Air  ·  Find the music book by the harp';
+      ctx.fillText(status, w / 2, 123, w - 56);
     });
   }
 
@@ -148,8 +116,8 @@ export class SalonOrgan {
 
   dispose(): void {
     this.object.removeFromParent();
-    this.score?.dispose();
     this.numbers?.dispose();
+    this.musicBook.dispose();
     this.keyGeometry.dispose();
   }
 }

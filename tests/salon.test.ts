@@ -97,6 +97,17 @@ it.each([
       if (theme === 'music') {
         if (!organ) throw Error('Missing organ keyboard');
         stage.updateWorldMatrix(true, true);
+        const book = organ.musicBook;
+        const cover = book.object.getObjectByName('salon-music-book-cover');
+        if (!cover) throw Error('Missing book');
+        const point = cover.getWorldPosition(new THREE.Vector3());
+        const reader = book.object.localToWorld(new THREE.Vector3(0, 1.52, 1.1));
+        expect(book.pick(reader, point.clone().sub(reader).normalize())).not.toBeNull();
+        expect(book.near(point, 0.1)).toBe(true);
+        expect(book.near(reader, 0.1)).toBe(false);
+        expect(
+          point.distanceTo(organ.object.getWorldPosition(new THREE.Vector3())),
+        ).toBeGreaterThan(1.4);
         for (const note of [0, 1, 2, 3, 4, 5, 6] as const) {
           const key = stage.getObjectByName(`salon-organ-key-${note}`);
           if (!key) throw Error('Missing key');
@@ -115,7 +126,7 @@ it.each([
         world.rooms[index].template.footprint.max[0],
       );
       const boxes = world.colliders[index].slice(before);
-      expect(boxes.length).toBe(props.length);
+      expect(boxes.length).toBe(props.length + (organ ? 1 : 0));
       for (const [i, box] of boxes.entries()) {
         const bounds = new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max));
         expect(bounds.min.y).toBeCloseTo(0);

@@ -16,7 +16,11 @@ Set the three valves, then operate the primer. The machinery stirs, vents steam,
 
 ## Salon Air
 
-The Music Salon in the Lower Works has seven playable keys. The open score lists four pitches and the matching key numbers. The run seed sets the phrase independently of the cross-floor bell puzzle. A correct note marks the score. A wrong note clears the marks. Continue restores the current phrase position. Playing the full phrase awards 12 cogs once, then leaves the instrument available for free play.
+The Music Salon in the Lower Works has seven playable keys. The book on the stand by the harp lists four pitches and their key numbers. Select it to copy the phrase into the Logbook. The run seed sets the phrase independently of the cross-floor bell puzzle. The numbered strip on the organ counts correct notes. A wrong note clears progress. Continue restores the current phrase position. Playing the full phrase awards 12 cogs once, then leaves the instrument available for free play.
+
+## Glasshouse cutting
+
+The second pot from the left in the floral cabinet’s front row grows the Bellcap or Silverleaf needed for the archive potion. Pick it here or at the Conservatory specimen stand. Taking either copy adds one ingredient to the same inventory, so returning to the other site cannot duplicate it.
 
 ## The Watchmaker’s Music Box
 

@@ -4,6 +4,7 @@ import { BEARINGS, calibrationPlan, GEAR_TEETH, PLANET_NAMES } from '../rules/ca
 import { BORROWED_LIGHT_LOGBOOK_CLUE } from '../rules/logbook.ts';
 import { isPressureNoteId, type PressureNoteId } from '../rules/pressure.ts';
 import { reliquaryGlyph } from '../rules/reliquary.ts';
+import { ORGAN_PHRASE_LENGTH, SALON_MUSIC_BOOK_LOGBOOK_CLUE } from '../rules/salon-organ.ts';
 import type { RunFlow } from './flow.ts';
 
 export interface PuzzleClueText {
@@ -68,6 +69,15 @@ export function activePuzzlePages(
 
   const pressureIds = new Set(flow.explorationOnFloor(1)?.pressure?.notes ?? flow.pressure.notes);
   for (const entry of run.logbook ?? []) {
+    if (entry.id === SALON_MUSIC_BOOK_LOGBOOK_CLUE) {
+      pages.push({
+        puzzle: 'Music Salon',
+        title: entry.title,
+        text: entry.body,
+        origin: entry.origin,
+        resolved: run.organProgress === ORGAN_PHRASE_LENGTH,
+      });
+    }
     if (entry.id === 'plaque-service-door') {
       pages.push({
         puzzle: 'Service door',

@@ -3465,7 +3465,17 @@ function fieldHit(origin: THREE.Vector3, direction: THREE.Vector3) {
   const instrument = floor.furnishings?.organ;
   const organ =
     instrument?.room === floor.world.current ? instrument.pick(origin, direction) : null;
+  const score =
+    instrument?.room === floor.world.current ? instrument.musicBook.pick(origin, direction) : null;
   const hits = [
+    ...(score !== null && instrument
+      ? [
+          {
+            kind: 'logbook-plaque' as const,
+            hit: { ...instrument.musicBook.entry, distance: score },
+          },
+        ]
+      : []),
     ...(organ ? [{ kind: 'salon-organ' as const, hit: organ }] : []),
     ...(plaque ? [{ kind: 'logbook-plaque' as const, hit: plaque }] : []),
     ...(pendulum ? [{ kind: 'pendulum' as const, hit: pendulum }] : []),
@@ -3600,6 +3610,20 @@ function inspectInstructionalPlaque(
   }
   return best;
 }
+function fileClue(entry: LogbookEntry, at: THREE.Vector3): boolean {
+  const saved = flow.saveWorldClue(entry);
+  if (!saved) return false;
+  floor?.showBookSecret(
+    {
+      text: saved === 'added' ? 'Added to your Logbook' : 'Already in your Logbook',
+      caption: entry.title,
+    },
+    camera,
+  );
+  if (saved === 'present') audio?.playSfx('ui-tick');
+  else audio?.playSfx('paper-unfold', at);
+  return true;
+}
 const activatePickup = (
   origin: THREE.Vector3,
   direction: THREE.Vector3,
@@ -3611,25 +3635,8 @@ const activatePickup = (
   if (!pick) return false;
   const activated = (() => {
     switch (pick.kind) {
-      case 'logbook-plaque': {
-        const saved = flow.saveWorldClue(pick.hit);
-        if (!saved) return false;
-        floor?.showBookSecret(
-          {
-            text: saved === 'added' ? 'Added to your Logbook' : 'Already in your Logbook',
-            caption: pick.hit.title,
-          },
-          camera,
-        );
-        if (saved === 'present') audio?.playSfx('ui-tick');
-        else {
-          audio?.playSfx(
-            'paper-unfold',
-            origin.clone().addScaledVector(direction, pick.hit.distance),
-          );
-        }
-        return true;
-      }
+      case 'logbook-plaque':
+        return fileClue(pick.hit, origin.clone().addScaledVector(direction, pick.hit.distance));
       case 'pendulum':
         return operatePendulum(pick.hit);
       case 'borrowed-light': {
@@ -4228,6 +4235,7 @@ for (const index of [0, 1]) {
     const position = hand.getWorldPosition(new THREE.Vector3());
     const organ = floor.furnishings?.organ;
     if (organ?.room === floor.world.current) {
+      if (organ.musicBook.near(position, reach)) return fileClue(organ.musicBook.entry, position);
       const key = organ.near(position, Math.min(reach, 0.1));
       if (key) return recordPuzzleInteraction('salon-organ', operateOrgan(key.note));
     }

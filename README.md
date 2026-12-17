@@ -44,7 +44,7 @@ Choose **Dungeon & late fixtures · DNGS80EC** in **Test seeds** for the complem
 
 ## Music Salon
 
-On `DNGS80EC`, visit Lower Works room 17. Play the four numbers in the open score from left to right using the seven numbered organ keys. Correct notes turn green. A wrong note restarts the phrase. The first performance earns 12 cogs and leaves the keyboard playable.
+On `DNGS80EC`, visit Lower Works room 17. Find the music book by the harp. Select it to copy the score to your Logbook, then play its four numbers on the organ. The strip below the keys shows your progress. A wrong note restarts the phrase. The first performance earns 12 cogs and leaves the keyboard playable.
 
 ## Cross-floor bell puzzle
 

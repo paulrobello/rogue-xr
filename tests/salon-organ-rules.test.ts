@@ -1,6 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { expect, it } from 'vitest';
 import { RunFlow } from '../src/flow/flow.ts';
+import { activePuzzlePages } from '../src/flow/logbook-puzzles.ts';
 import { bindFlowPersistence } from '../src/flow/persist.ts';
 import { closeDb, openDb } from '../src/persist/db.ts';
 import { loadRunSnapshot, validateSnapshot } from '../src/persist/saves.ts';
@@ -9,6 +10,25 @@ import { createWorkshop } from '../src/rules/workshop.ts';
 
 const game = () =>
   new RunFlow({ workshop: createWorkshop(), starterDeck: ['strike'], rewardPool: ['defend'] });
+
+it('files the discovered score before playing any key and retains it across Continue', () => {
+  const flow = game();
+  flow.newRun('PAT00000');
+  const score = {
+    id: 'salon-music-book',
+    title: 'Salon Air',
+    body: '7 · 5 · 3 · 1',
+    origin: 'Music Salon',
+  } as const;
+  expect(activePuzzlePages(flow).some((p) => p.puzzle === 'Music Salon')).toBe(false);
+  expect(flow.saveWorldClue(score)).toBe('added');
+  expect(flow.saveWorldClue(score)).toBe('present');
+  const resume = game();
+  expect(resume.continueRun(validateSnapshot(flow.snapshot()))).toBe(true);
+  expect(activePuzzlePages(resume).filter((p) => p.puzzle === 'Music Salon')).toMatchObject([
+    { text: score.body, resolved: false },
+  ]);
+});
 
 it('uses the run seed for four distinct notes', () => {
   const phrase = organSequence('SP1R-E001');
