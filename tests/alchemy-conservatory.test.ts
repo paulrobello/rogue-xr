@@ -61,6 +61,50 @@ function make(seed: string, reducedMotion = true) {
 }
 
 describe('alchemy conservatory authored puzzle', () => {
+  it('harvests the archive reagent from a glasshouse pot with the same inventory as the specimen stand', () => {
+    const seed = 'PAT00000',
+      room = 5;
+    const world = buildFloorWorld(conservatoryPlan(seed));
+    const garden = new THREE.Group();
+    world.roomGroups[room].add(garden);
+    const puzzle = new AlchemyConservatory(
+      world,
+      art(),
+      seed,
+      true,
+      [
+        {
+          object: garden,
+          position: garden.position,
+          root: 'GlassGarden',
+          theme: 'glasshouse',
+          room,
+          yaw: 0,
+        },
+      ],
+      CONSERVATORY_SPECIMENS_VERSION,
+    );
+    const id = conservatoryFormula(seed, CONSERVATORY_SPECIMENS_VERSION).ingredients.find(
+      (n) => n >= 3,
+    );
+    if (id === undefined) throw Error('Missing archive ingredient');
+    world.current = room;
+    const leaf = kitPart(garden, 'glasshouse-' + INGREDIENT_ROOTS[id]);
+    const at = leaf.getWorldPosition(new THREE.Vector3());
+    const eye = at.clone().add(new THREE.Vector3(0, 0.3, 1.1));
+    expect(puzzle.near(at, 0.1)).toMatchObject({ action: 'collect', ingredient: id });
+    expect(puzzle.pick(eye, at.clone().sub(eye).normalize())).toMatchObject({
+      action: 'collect',
+      ingredient: id,
+    });
+    puzzle.sync({ found: [id], added: [], brewed: false, opened: false }, true);
+    expect(puzzle.near(at, 0.1)).toBeNull();
+    expect(leaf.visible).toBe(false);
+    expect(kitPart(world.group, 'FoundIngredient' + INGREDIENT_ROOTS[id]).visible).toBe(false);
+    puzzle.dispose();
+    world.dispose();
+  });
+
   it('uses stable distinct rooms and presents the seeded recipe in order', () => {
     const a = make('ALCH3MY1');
     const b = make('ALCH3MY1');

@@ -340,7 +340,25 @@ export class AlchemyConservatory {
     });
     this.placeSpecimens(shuffled[2], 'specimen-' + recipe[0], [recipe[0]]);
     this.placeSpecimens(shuffled[3], 'specimen-' + decoy, [decoy]);
-    if (expanded) this.placeSpecimens(shuffled[4], 'conservatory-specimen-stand', NEW_SPECIMENS);
+    if (expanded) {
+      this.placeSpecimens(shuffled[4], 'conservatory-specimen-stand', NEW_SPECIMENS);
+      const garden = placements.find((p) => p.root === 'GlassGarden');
+      const reagent = NEW_SPECIMENS.find((id) => followup.ingredients.includes(id));
+      if (garden && reagent !== undefined) {
+        // Front row of the authored glasshouse, second pot from the left.
+        const cutting = this.clone('Ingredient' + INGREDIENT_ROOTS[reagent]);
+        cutting.name = 'glasshouse-' + INGREDIENT_ROOTS[reagent];
+        cutting.position.set(-0.361, 0.91, 0.405);
+        cutting.scale.multiplyScalar(1.38);
+        garden.object.add(cutting);
+        this.fixtures.push(cutting);
+        this.targets.push({
+          node: cutting,
+          room: garden.room,
+          input: { action: 'collect', ingredient: reagent },
+        });
+      }
+    }
     const edge = world.plan.connections.find((c) => c.puzzleGate === 'thorn')!;
     const endpoint = edge[0],
       door = world.rooms[endpoint.room].doors.find((d) => d.id === endpoint.door)!;
@@ -558,7 +576,10 @@ export class AlchemyConservatory {
     const specimen =
       source ??
       this.targets.find(
-        ({ input }) => input.action === 'collect' && input.ingredient === ingredient,
+        ({ input, room }) =>
+          room === this.world.current &&
+          input.action === 'collect' &&
+          input.ingredient === ingredient,
       )?.node;
     if (specimen) this.flyPickup(specimen, collector, INGREDIENT_ROOTS[ingredient]);
   }
