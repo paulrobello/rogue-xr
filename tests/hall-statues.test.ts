@@ -114,3 +114,20 @@ it.each([
   world.dispose();
   texture.dispose();
 });
+
+it('uses glazed ceramic and metallic inlays on the PAT00000 vase without covering the mouth', () => {
+  const world = buildFloorWorld(playableFloorPlan('PAT00000', 45, 1));
+  try {
+    dressHallDecor(world, hallEndpointSites(world), null);
+    const urn = world.group.getObjectByName('hall-endpoint-urn');
+    if (!(urn instanceof THREE.Mesh)) throw Error('No vase');
+    expect(urn.material.map.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(urn.material.bumpMap).toBe(urn.material.metalnessMap);
+    const pixels = urn.material.metalnessMap.image.data as Uint8Array;
+    const metal = new Set(pixels.filter((_, i) => i % 4 === 2));
+    expect(metal.size).toBeGreaterThan(1);
+    expect(urn.geometry.parameters.points.at(-1).y).toBeLessThan(0.6);
+  } finally {
+    world.dispose();
+  }
+});

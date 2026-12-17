@@ -55,11 +55,61 @@ const artFrame = new THREE.BoxGeometry(0.96, 0.83, 0.072);
 const artCanvas = new THREE.PlaneGeometry(0.85, 0.7);
 const wood = new THREE.MeshStandardMaterial({ color: 0x63431f, roughness: 0.57 });
 const paintings = new WeakMap<THREE.Texture, THREE.Material>();
-const urnMaterial = new THREE.MeshStandardMaterial({
-  color: 0x865537,
-  roughness: 0.53,
-  metalness: 0.12,
-});
+// The lathe's V coordinate follows profile rows, including the return inside the lip.
+function glazedUrn(): THREE.MeshStandardMaterial {
+  const size = 256;
+  const pigment = new Uint8Array(size * size * 4);
+  const finish = new Uint8Array(pigment.length);
+  for (let row = 0; row < size; row++) {
+    const v = ((row + 0.5) / size) * (urnProfile.length - 1);
+    for (let col = 0; col < size; col++) {
+      const a = ((col + 0.5) / size) * Math.PI * 2;
+      const u = Math.abs(Math.sin(a * 6));
+      const y = (v - 5.42) / 1.27;
+      const petal = Math.abs(y) + u * 0.91;
+      const band = [1.85, 2.25, 3.7, 4, 6.85, 7.12, 8.32, 9.86, 10.82].some(
+        (line) => Math.abs(v - line) < 0.072,
+      );
+      const gilt =
+        band || (v > 4 && v < 6.85 && (Math.abs(petal - 0.88) < 0.054 || Math.hypot(u, y) < 0.17));
+      const patina =
+        0.94 + 0.045 * Math.sin(58 * v + Math.sin(5 * a)) + 0.024 * Math.cos(33 * a + v * 24);
+      const color = gilt
+        ? [249, 189, 91]
+        : v > 10.9
+          ? [34, 41, 42]
+          : petal < 0.88
+            ? [76, 174, 155]
+            : v < 3.7 || v > 7.12
+              ? [22, 61, 77]
+              : [22, 102, 118];
+      const i = 4 * (row * size + col);
+      for (let c = 0; c < 3; c++) pigment[i + c] = Math.min(255, color[c] * patina);
+      pigment[i + 3] = 255;
+      finish.set([gilt ? 238 : 100, gilt ? 93 : 148, gilt ? 205 : 4, 255], i);
+    }
+  }
+  const map = new THREE.DataTexture(pigment, size, size);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const relief = new THREE.DataTexture(finish, size, size);
+  for (const texture of [map, relief]) {
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+  }
+  return new THREE.MeshStandardMaterial({
+    name: 'Peacock glaze and raised gilt',
+    map,
+    metalness: 0.85,
+    roughness: 0.66,
+    metalnessMap: relief,
+    roughnessMap: relief,
+    bumpMap: relief,
+    bumpScale: 0.012,
+  });
+}
 const urnProfile = [
   [0, 0],
   [0.2, 0],
@@ -79,8 +129,9 @@ const urnProfile = [
 ] as const;
 const urnGeometry = new THREE.LatheGeometry(
   urnProfile.map(([radius, height]) => new THREE.Vector2(radius, height)),
-  24,
+  48,
 );
+const urnMaterial = glazedUrn();
 
 function passiveWallArt(texture: THREE.Texture): THREE.Group {
   let paint = paintings.get(texture);
