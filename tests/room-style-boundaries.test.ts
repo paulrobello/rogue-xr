@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { deepStrictEqual } from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { beforeAll, expect, it } from 'vitest';
@@ -193,7 +194,7 @@ it('renders the opt-in Conservatory finish with the same lightmap and intact doo
     expect(wall.material).toBeInstanceOf(THREE.MeshBasicMaterial);
     expect(wall.geometry).toBe(oldWall.geometry);
     expect(wall.material.map).toBe(oldWall.material.map);
-    expect(wall.material.lightMap.image.data).toEqual(oldWall.material.lightMap.image.data);
+    deepStrictEqual(wall.material.lightMap.image.data, oldWall.material.lightMap.image.data);
     expect(wall.material.lightMapIntensity).toBe(oldWall.material.lightMapIntensity);
     expect(wall.material.customProgramCacheKey()).not.toBe(
       oldWall.material.customProgramCacheKey(),
