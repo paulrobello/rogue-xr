@@ -349,6 +349,22 @@ describe('floor loot view', () => {
     }
   });
 
+  it('releases each combat lock audibly once and stays quiet on Continue', () => {
+    for (const restoring of [true, false]) {
+      const { view } = mount('SPIRE002');
+      const chest = view.loot.coffers.find((c) => view.world.plan.rooms[c.room]?.role === 'combat');
+      if (!chest) throw Error('Missing combat coffer');
+      const playSfx = vi.fn(() => true);
+      view.setAudio({ playSfx });
+      view.markCleared(chest.room, restoring);
+      view.markCleared(chest.room);
+      expect(
+        playSfx.mock.calls.filter((args: unknown[]) => args[0] === 'lock-release'),
+      ).toHaveLength(restoring ? 0 : 1);
+      view.dispose();
+    }
+  });
+
   it('shows the lock on a combat coffer until its room is cleared', () => {
     const { view } = mount('SPIRE002');
     const coffer = view.loot.coffers.find((c) => view.world.plan.rooms[c.room]?.role === 'combat');

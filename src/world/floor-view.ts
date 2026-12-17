@@ -169,7 +169,7 @@ import { WindowKeyCache, windowCacheBay } from './window-light.ts';
 export interface FloorAudio {
   playChime?(note: 0 | 1 | 2, at: THREE.Vector3): boolean;
   playSfx(
-    id: 'door-open' | 'gear-clank' | 'pendulum-tick',
+    id: 'door-open' | 'lock-release' | 'pendulum-tick',
     at?: { x: number; y: number; z: number },
     volume?: number,
   ): boolean;
@@ -785,7 +785,7 @@ export function mountFloorView(
         if (coffer.room !== room || !plan.rooms[room]?.encounter) continue;
         if (!coffer.unlock(suppressUnlockAudio || reducedUnlockMotion)) continue;
         const at = coffer.object.getWorldPosition(new THREE.Vector3());
-        if (!suppressUnlockAudio) floorAudio?.playSfx('gear-clank', at);
+        if (!suppressUnlockAudio) floorAudio?.playSfx('lock-release', at);
       }
     },
     lockLocomotion: (l) => {

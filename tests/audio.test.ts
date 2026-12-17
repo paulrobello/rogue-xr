@@ -42,6 +42,7 @@ class FakeVoice implements SpatialVoice {
   volume = -1;
   buffer: AudioBuffer | null = null;
   plays = 0;
+  readonly setRefDistance = vi.fn();
   readonly position = { set: vi.fn() };
   updateMatrixWorld = vi.fn();
   setBuffer(buffer: AudioBuffer) {
@@ -523,6 +524,50 @@ describe('AudioDirector', () => {
     expect(h.director.playSfx('ui-tick', { x: 9, y: 9, z: 9 })).toBe(true);
     expect(h.flat.some((v) => v.plays > 0 && v.buffer !== null)).toBe(true);
     expect(h.voices.filter((v) => v.plays > 0)).toHaveLength(1);
+  });
+
+  it('plays distinct lock and lid transients even during another effect, resetting spatial range on reuse', async () => {
+    vi.stubGlobal(
+      'AudioBuffer',
+      class {
+        readonly data: Float32Array;
+        constructor(options: AudioBufferOptions) {
+          this.data = new Float32Array(options.length);
+        }
+        getChannelData() {
+          return this.data;
+        }
+      },
+    );
+    const h = harness([], 1);
+    try {
+      await h.director.load();
+      const v = h.voices[0];
+      const at = { x: 0.5, y: 0.75, z: -3 };
+      h.director.setVolumes({ sfx: 0.65 });
+      expect(h.director.playSfx('gear-clank', at)).toBe(true);
+      const sounds = new Set<AudioBuffer>();
+      for (const id of ['lock-release', 'chest-open', 'lock-release'] as const) {
+        expect(h.director.playSfx(id, at)).toBe(true);
+        expect(v.setRefDistance).toHaveBeenLastCalledWith(2.6);
+        expect(v.volume).toBeCloseTo(0.65);
+        if (!v.buffer) throw Error('No coffer buffer');
+        sounds.add(v.buffer);
+        const samples = v.buffer.getChannelData(0);
+        const peak = samples.reduce((max, x) => Math.max(max, Math.abs(x)), 0);
+        expect(peak).toBeGreaterThan(0.35);
+        expect(peak).toBeLessThan(0.83);
+        expect(Math.abs(samples[samples.length - 1])).toBe(0);
+      }
+      expect(sounds.size).toBe(2);
+      expect(h.director.playSfx('card-draw', at)).toBe(true);
+      expect(v.setRefDistance).toHaveBeenLastCalledWith(1);
+      h.context.state = 'suspended';
+      expect(h.director.playSfx('lock-release', at)).toBe(false);
+    } finally {
+      h.director.dispose();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('plays seven distinct organ pitches through the spatial effects mixer', () => {

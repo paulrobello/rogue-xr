@@ -4,6 +4,7 @@ import type { GamePhase } from '../core/state.ts';
 import type { BellNote } from '../rules/bell-chimes.ts';
 import type { OrganNote } from '../rules/salon-organ.ts';
 import type { CombatEvent } from '../rules/types.ts';
+import { type CofferCue, cofferSound } from './coffer.ts';
 import {
   AUDIO_DIR,
   type AudioState,
@@ -49,6 +50,7 @@ export interface FlatVoice extends PoolVoice {
 
 /** The slice of `THREE.PositionalAudio` the director uses. */
 export interface SpatialVoice extends FlatVoice {
+  setRefDistance?(metres: number): unknown;
   readonly position: { set(x: number, y: number, z: number): unknown };
   updateMatrixWorld(force?: boolean): void;
 }
@@ -203,6 +205,7 @@ export class AudioDirector {
   private readonly musicVoices: FlatVoice[] = [];
   private readonly mixer: MusicMixer<MusicId>;
   private readonly sfxBuffers = new Map<SfxId, AudioBuffer>();
+  private readonly cofferBuffers = new Map<CofferCue, AudioBuffer>();
   private readonly organPipes = new Map<OrganNote, AudioBuffer>();
   private readonly musicBuffers = new Map<MusicId, AudioBuffer>();
   private readonly musicPending = new Set<MusicId>();
@@ -386,7 +389,20 @@ export class AudioDirector {
    * retrigger guard, a stinger of the same outcome family playing within `STINGER_WINDOW`, or the
    * director is disposed.
    */
-  playSfx(id: SfxId, at?: Vec3Like, volume = 1): boolean {
+  playSfx(id: SfxId | CofferCue, at?: Vec3Like, volume = 1): boolean {
+    if (id === 'lock-release' || id === 'chest-open') {
+      if (this.disposed || this.deps.context.state !== 'running') return false;
+      const channel = at ? this.spatial.acquire() : this.flat.acquire();
+      if (!channel) return false;
+      const buffer = this.cofferBuffers.get(id) ?? cofferSound(id);
+      this.cofferBuffers.set(id, buffer);
+      if (at) this.place(channel.voice as SpatialVoice, at, 2.6);
+      channel.voice.setBuffer(buffer);
+      channel.voice.setLoop(false);
+      channel.voice.setVolume(this.sfxVolume * volume);
+      channel.voice.play();
+      return true;
+    }
     const def = SFX[id];
     const buffer = this.sfxBuffers.get(id);
     if (this.disposed || !buffer || def.loop || this.deps.context.state !== 'running') return false;
@@ -402,7 +418,8 @@ export class AudioDirector {
     this.lastPlayed.set(id, now);
     if (family !== undefined) this.lastStinger.set(family, now);
     const voice = acquired.voice;
-    if (spatial && at) this.place(voice as SpatialVoice, at);
+    if (spatial && at)
+      this.place(voice as SpatialVoice, at, id.endsWith('-open') || id === 'door-locked' ? 2.6 : 1);
     voice.setBuffer(buffer);
     voice.setLoop(false);
     voice.setVolume(def.gain * this.sfxVolume * volume);
@@ -584,6 +601,7 @@ export class AudioDirector {
     this.root.clear();
     this.sfxBuffers.clear();
     this.organPipes.clear();
+    this.cofferBuffers.clear();
     this.musicBuffers.clear();
     this.musicPending.clear();
     this.slotBuffers.fill(null);
@@ -726,7 +744,8 @@ export class AudioDirector {
     return voice;
   }
 
-  private place(voice: SpatialVoice, at: Vec3Like): void {
+  private place(voice: SpatialVoice, at: Vec3Like, refDistance = 1): void {
+    voice.setRefDistance?.(refDistance);
     voice.position.set(at.x, at.y, at.z);
     voice.updateMatrixWorld(true);
   }

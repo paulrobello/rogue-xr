@@ -1673,10 +1673,10 @@ flow.onChange((event) => {
         coffer.open(true);
         if (event.loot.cogs) coffer.showCogs(event.loot.cogs);
         coffer.showCard(event.loot.card, chestCardFace(event.loot.card), true, camera);
-        audio?.playSfx('door-open', at);
+        audio?.playSfx('chest-open', at);
       }
     } else if (floor?.loot.open(event.room, event.socketId, event.loot)) {
-      audio?.playSfx('door-open', at);
+      audio?.playSfx('chest-open', at);
       audio?.playSfx('cog-pickup', at);
     }
     return;
@@ -1728,7 +1728,7 @@ flow.onChange((event) => {
     if (event.stage === 'claim') {
       audio?.playSfx('cog-pickup', at);
       floor?.showBookSecret({ text: `+${event.cogs} cogs`, caption: '' }, camera);
-    } else audio?.playSfx('gear-clank', at);
+    } else audio?.playSfx('chest-open', at);
     return;
   }
   if (
@@ -1802,7 +1802,7 @@ flow.onChange((event) => {
       camera,
     );
     const at = floor?.book.objectAt(event.room)?.getWorldPosition(new THREE.Vector3());
-    audio?.playSfx(event.stage === 'unlock' ? 'gear-clank' : 'cog-pickup', at);
+    audio?.playSfx(event.stage === 'unlock' ? 'lock-release' : 'cog-pickup', at);
     return;
   }
   if (event.type !== 'phase') return;
@@ -2504,9 +2504,8 @@ function tryCofferKeyLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
     const opened = flow.useFloatElevatorKey();
     const coffer = cofferAt(current, pick.room, pick.socketId);
     audio?.playSfx(
-      'gear-clank',
+      opened ? 'lock-release' : 'door-locked',
       coffer?.object.getWorldPosition(chimePosition),
-      opened ? 0.85 : 0.55,
     );
     current.showBookSecret(
       opened
@@ -2530,7 +2529,7 @@ function tryCofferKeyLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
   if (flow.brassKey === 'held' && pick.lock) {
     const arrive = () => {
       if (floor !== current || !flow.inspectBrassLock(room, socketId)) return;
-      audio?.playSfx('gear-clank', coffer?.object.getWorldPosition(chimePosition), 0.85);
+      audio?.playSfx('lock-release', coffer?.object.getWorldPosition(chimePosition));
       current.showBookSecret(
         { text: 'Lock released', caption: 'Open the lid to claim what is inside.' },
         camera,
@@ -2541,7 +2540,7 @@ function tryCofferKeyLock(pick: LootPick, keyStart: THREE.Vector3): boolean {
     return true;
   }
   if (pick.lock) flow.inspectBrassLock(room, socketId);
-  audio?.playSfx('gear-clank', coffer?.object.getWorldPosition(chimePosition), 0.55);
+  audio?.playSfx('door-locked', coffer?.object.getWorldPosition(chimePosition));
   current.showBookSecret(
     {
       text: 'Brass lock',
@@ -2562,7 +2561,7 @@ const openCoffer = (pick: LootPick, keyStart: THREE.Vector3): boolean => {
     const coffer = floor.loot.coffers.find(
       (c) => c.room === pick.room && c.socketId === pick.socketId,
     );
-    audio?.playSfx('gear-clank', coffer?.object.getWorldPosition(chimePosition), 0.65);
+    audio?.playSfx('door-locked', coffer?.object.getWorldPosition(chimePosition));
     return true;
   }
   if (!pick.claim) return flow.openLoot(pick.room, pick.socketId, pick.kind) !== null;
@@ -2611,7 +2610,7 @@ function operateMachine(hit: PressureAction, hand?: XRHandedness): boolean {
           : hit.action === 'claim' && result
             ? 'cog-pickup'
             : 'gear-clank';
-    audio?.playSfx(cue, at);
+    audio?.playSfx(hit.action === 'open' && result ? 'chest-open' : cue, at);
   }
   if (!result && hit.action === 'prime') floor.pressure?.primeMiss(!hitFx.reducedMotion);
   if (hand) {
@@ -3240,7 +3239,13 @@ function operateShadowStencil(action: ShadowStencilControl): boolean {
   }
   if (action.kind === 'tile') audio?.playSfx('brass-button-press', at);
   else audio?.playSfx(action.kind === 'pitch' ? 'rotary-dial-detent' : 'stencil-slide', at);
-  if (result === 'released') audio?.playSfx('stencil-release', at);
+  if (result === 'released') {
+    audio?.playSfx('stencil-release', at);
+    audio?.playSfx(
+      'lock-release',
+      cofferAt(floor, station.room, 'chest')?.object.getWorldPosition(chimePosition),
+    );
+  }
   return true;
 }
 
