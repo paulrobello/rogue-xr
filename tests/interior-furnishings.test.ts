@@ -15,6 +15,7 @@ import {
   type InteriorFurnishingsAsset,
 } from '../src/world/interior-furnishings.ts';
 import { findPuzzleMount } from '../src/world/puzzle-placement.ts';
+import { roomStyleFor } from '../src/world/room-styles.ts';
 import { nodeGeometryLoader } from './helpers/gltf-node.ts';
 
 const ROOTS = [
@@ -374,6 +375,7 @@ describe('interior furnishings', () => {
       'T0WR0011',
       'SPIRE002',
       'SPIRE004',
+      'PAT00000',
       ...Array.from({ length: seedAlphabet.length }, (_, i) => `S0${seedAlphabet[i]}R00X0`),
     ];
     for (const seed of seeds) {
@@ -466,6 +468,11 @@ describe('interior furnishings', () => {
           ];
           if (placement.root === 'Curtain') {
             expect(local.min.z - template.footprint.min[1]).toBeCloseTo(0.003, 4);
+          } else if (
+            placement.root === 'FramedPainting' &&
+            roomStyleFor(world.plan, placement.room) === 'timber'
+          ) {
+            expect(Math.min(...distances)).toBeCloseTo(0.056, 3);
           } else {
             expect(Math.min(...distances)).toBeCloseTo(0.012, 2);
           }
@@ -473,6 +480,19 @@ describe('interior furnishings', () => {
         if (placement.root === 'FramedPainting') {
           // The highest lower molding on a painted wall is the hall's 1.45–1.49 m bay trim.
           expect(local.min.y - 1.49).toBeGreaterThanOrEqual(0.15);
+          if (roomStyleFor(world.plan, placement.room) === 'timber') {
+            const axis = Math.abs(placement.yaw) === Math.PI / 2 ? 'z' : 'x';
+            const along = (local.min[axis] + local.max[axis]) / 2;
+            const centers = [-3, -1, 1, 3]
+              .filter((n) => n !== (axis === 'x' ? 3 : -3))
+              .flatMap((n) => [n - 0.438, n + 0.438]);
+            expect(
+              centers.some(
+                (center) =>
+                  Math.abs(center - along) + (local.max[axis] - local.min[axis]) / 2 < 0.346,
+              ),
+            ).toBe(true);
+          }
         }
         if (
           template.id === 'hall' &&

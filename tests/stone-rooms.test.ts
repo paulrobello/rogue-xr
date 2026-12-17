@@ -290,3 +290,27 @@ describe('the authored stone kit', () => {
     }
   });
 });
+
+it('keeps both PAT00000 Armory backplates well outside the arch and jambs', async () => {
+  const view = mountFloorView(new THREE.Scene(), new THREE.Group(), floorSeedFor('PAT00000', 2), {
+    floorNumber: 2,
+  });
+  try {
+    const kit = await loadKit();
+    view.useRoomAsset('hall', () => new THREE.Group(), [], undefined, undefined, kit);
+    view.dressStoneFurnishings(kit);
+    const armory = view.armoryAlcove;
+    if (!armory) throw Error('Missing Armory');
+    const group = view.world.roomGroups[armory.room];
+    group.updateWorldMatrix(true, true);
+    const torches = group.getObjectsByProperty('name', 'StoneTorch');
+    expect(torches).toHaveLength(2);
+    for (const torch of torches) {
+      const center = armory.object.worldToLocal(torch.getWorldPosition(new THREE.Vector3()));
+      expect(Math.abs(center.x)).toBeGreaterThan(2.3);
+      expect(Math.abs(center.x)).toBeLessThan(4.6);
+    }
+  } finally {
+    view.dispose();
+  }
+});

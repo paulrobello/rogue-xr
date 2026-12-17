@@ -10,6 +10,7 @@ export class BrassKeyStand {
   private readonly ray = new THREE.Raycaster();
   private readonly target = new THREE.Box3();
   private readonly obstacle = new THREE.Box3();
+  private backing?: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
   private readonly point = new THREE.Vector3();
 
   static mount(
@@ -48,12 +49,49 @@ export class BrassKeyStand {
     kitPart(this.object, 'BrassKeySocket').add(this.key);
     this.object.position.copy(site.wallSurface);
     this.object.rotation.y = site.yaw;
-    // Hall boiler bay rails stand up to 38 mm proud across the rack's height.
-    this.object.translateZ(0.06);
+    this.fitBacking(world.roomGroups[this.room]);
     world.roomGroups[this.room].add(this.object);
     this.object.updateWorldMatrix(true, true);
     this.target.setFromObject(this.key).expandByScalar(0.012);
     this.ray.far = 4;
+  }
+  /** A centre ray can land on a recessed panel while a rail crosses the edge of the rack. */
+  private fitBacking(parent: THREE.Group): void {
+    parent.updateWorldMatrix(true, true);
+    const inward = new THREE.Vector3(0, 0, 1)
+      .applyQuaternion(this.object.quaternion)
+      .transformDirection(parent.matrixWorld);
+    const towardWall = inward.clone().negate();
+    const surfaces: THREE.Object3D[] = [];
+    for (const child of parent.children)
+      child.traverseVisible((node) => {
+        if (node instanceof THREE.Mesh && !node.material.transparent) surfaces.push(node);
+      });
+    this.ray.far = 0.48;
+    let near = 0,
+      far = 0;
+    for (const x of [-0.076, 0, 0.076])
+      for (let row = -7; row <= 7; row++) {
+        const start = new THREE.Vector3(x, row * 0.019, 0.24)
+          .applyQuaternion(this.object.quaternion)
+          .add(this.object.position)
+          .applyMatrix4(parent.matrixWorld);
+        this.ray.set(start, towardWall);
+        const hit = this.ray.intersectObjects(surfaces, false)[0];
+        if (!hit) continue;
+        near = Math.max(near, 0.24 - hit.distance);
+        far = Math.min(far, 0.24 - hit.distance);
+      }
+    if (near - far < 0.002) return;
+    this.object.translateZ(near);
+    const depth = near - far + 0.003;
+    this.backing = new THREE.Mesh(
+      new THREE.BoxGeometry(0.154, 0.266, depth),
+      new THREE.MeshStandardMaterial({ color: 0x492514, roughness: 0.68 }),
+    );
+    this.backing.name = 'key-rack-walnut-backing';
+    this.backing.position.z = -depth / 2 + 0.001;
+    this.object.add(this.backing);
   }
   sync(collected: boolean): void {
     this.key.visible = !collected;
@@ -84,6 +122,8 @@ export class BrassKeyStand {
     );
   }
   dispose(): void {
+    this.backing?.geometry.dispose();
+    this.backing?.material.dispose();
     this.object.removeFromParent();
   }
 }

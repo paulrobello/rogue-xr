@@ -232,7 +232,8 @@ export function furnishStoneRoom(
   const torchSockets: THREE.Object3D[] = [];
   const inverse = world.roomGroups[index].matrixWorld.clone().invert();
   if (armoryDisplay) {
-    for (const x of [1.79, -2.24]) {
+    // Door bays occupy the inner two metres on either side of the centreline.
+    for (const x of [2.85, -2.85]) {
       const torch = kit.StoneTorch.clone(true);
       torch.position.set(x, 1.78, -1.28);
       armoryDisplay.add(torch);
@@ -250,8 +251,8 @@ export function furnishStoneRoom(
       [index],
       existing,
       key,
-      0.29,
-      0.45,
+      0.38,
+      0.62,
       undefined,
       localObstacles,
     );

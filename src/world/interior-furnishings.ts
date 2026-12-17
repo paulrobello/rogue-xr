@@ -385,6 +385,31 @@ function candidatesFor(
           WALL_ART_CENTRE_Y - (bounds.max.y + bounds.min.y) / 2,
         );
       }
+      const finish = world.roomGroups[room].children.find((child) => child.userData.roomStyle);
+      if (
+        root === 'FramedPainting' &&
+        (finish?.userData.roomStyle ?? roomStyleFor(world.plan, room)) === 'timber'
+      ) {
+        // Each two-metre bay has two 0.692 m tablet faces, except the carved sconce bay.
+        const axis = c.yaw === 0 || c.yaw === Math.PI ? 'x' : 'z';
+        const sconce = axis === 'x' ? 3 : -3;
+        const panels = [-3, -1, 1, 3]
+          .filter((x) => x !== sconce)
+          .flatMap((x) => [x - 0.438, x + 0.438]);
+        const nearest = panels.sort((a, b) => Math.abs(a - c[axis]) - Math.abs(b - c[axis]));
+        const bounds = rootBounds[root];
+        for (const along of nearest) {
+          const frame = {
+            ...c,
+            [axis]: along,
+            scale: 0.61,
+            y: 2.232 - (0.61 * (bounds.max.y + bounds.min.y)) / 2,
+          };
+          fitWallCandidate(frame, bounds, fp);
+          if (sane([frame])) return frame;
+        }
+        continue;
+      }
       if (WALL_FIXTURES.has(root)) fitWallCandidate(c, rootBounds[root], fp);
       if (sane([c])) return c;
     }
@@ -443,7 +468,10 @@ function decorationCandidates(
 }
 
 function fitWallCandidate(candidate: Candidate, bounds: THREE.Box3, fp: Rect): void {
-  const inset = (candidate.root === 'Curtain' ? 0.003 : 0.012) - bounds.min.z;
+  const tablet = candidate.root === 'FramedPainting' && candidate.scale !== undefined;
+  const inset =
+    (candidate.root === 'Curtain' ? 0.003 : tablet ? 0.056 : 0.012) -
+    bounds.min.z * (candidate.scale ?? 1);
   if (candidate.yaw === 0) candidate.z = fp.min[1] + inset;
   else if (candidate.yaw === Math.PI) candidate.z = fp.max[1] - inset;
   else if (candidate.yaw === Math.PI / 2) candidate.x = fp.min[0] + inset;

@@ -453,6 +453,13 @@ export async function loadStudyAsset(options: {
   }
   for (const [name, material] of slots) {
     bakedRoomMaterial(material);
+    if ((id === 'hall' || id === 'corridor') && name === `${id}_stone-floor`) {
+      // The compass sits only 5–7 mm above stone. Bias the floor away in depth
+      // without lifting the brass through notes or changing walking height.
+      material.polygonOffset = true;
+      material.polygonOffsetUnits = 4;
+      material.polygonOffsetFactor = 0.5;
+    }
     if (flameSlot(name)) material.color.setRGB(0, 0, 0);
     const slot = emitterSlot(material);
     material.toneMapped = slot.toneMapped;
