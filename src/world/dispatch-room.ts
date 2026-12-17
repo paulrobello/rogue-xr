@@ -447,7 +447,7 @@ export class DispatchRoom {
         'Clockwork Spire',
         'Pneumatic carriers',
       ),
-      1.42,
+      1.64,
       -0.19,
     );
     for (const position of [-0.32, 0, 0.32]) {

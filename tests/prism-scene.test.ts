@@ -51,6 +51,30 @@ it('keeps all three authored prism controls reachable before the gate and aims t
   };
   view.world.current = prism.annexRoom;
   expect(aimAt(prism.object.getObjectByName('prism-turn')!)).toBeNull();
+  const display = view.world.group.getObjectByName('prism-annex-display');
+  if (!display) throw Error('Missing Light Bench');
+  const demo = display.getObjectByName('prism');
+  if (!demo) throw Error('Missing demonstration prism');
+  const eye = display.localToWorld(new THREE.Vector3(0, 1.4, 1.6));
+  for (const name of ['prism', 'polarizing_lens', 'prism-exhibit-control']) {
+    const control = display.getObjectByName(name);
+    if (!control) throw Error(name);
+    const center = new THREE.Box3().setFromObject(control).getCenter(new THREE.Vector3());
+    expect(prism.pick(eye, center.clone().sub(eye).normalize()), name).toMatchObject({
+      action: 'exhibit',
+    });
+    expect(prism.near(center, 0.05), name).toMatchObject({ action: 'exhibit' });
+  }
+  for (const [index, symbol] of ['Star', 'Ring', 'Notch'].entries()) {
+    const before = demo.rotation.y;
+    expect(prism.cycleDisplay()).toBe(symbol);
+    expect(demo.rotation.y).not.toBe(before);
+    expect(
+      display.children
+        .filter((node) => node.name.startsWith('prism-demo-mark-') && node.visible)
+        .map((node) => node.name),
+    ).toEqual([`prism-demo-mark-${(index + 1) % 3}`]);
+  }
   view.world.current = prism.room;
   expect(aimAt(prism.object.getObjectByName('prism-turn')!)).toMatchObject({ action: 'turn' });
   for (const channel of [0, 1, 2] as const) {

@@ -72,6 +72,8 @@ it('mounts the original instruments and allows picking the reply only after disp
   expect(get('dispatch-delivery').position.z + 0.5 * (0.22 + 0.308)).toBeCloseTo(0.22);
 
   const gate = get('dispatch-vault-shutter');
+  const vaultPlate = get('dispatch-vault-plate');
+  expect(vaultPlate.position.y).toBeGreaterThan(1.5);
   expect(gate.visible).toBe(true);
   floor.world.current = spec.source.room;
   expect(pick('dispatch-room', 'dispatch-selector')).toMatchObject({ action: 'turn' });

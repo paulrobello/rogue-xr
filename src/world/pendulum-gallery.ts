@@ -89,6 +89,14 @@ export class PendulumGallery {
     toneMapped: false,
   });
   private readonly dialNeedle = new THREE.Group();
+  private readonly lengthIndicator = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffd166, toneMapped: false }),
+  );
+  private readonly phaseIndicator = new THREE.Mesh(
+    new THREE.TorusGeometry(0.126, 0.012, 6, 24),
+    new THREE.MeshBasicMaterial({ color: 0x5be0c2, transparent: true, opacity: 0.95 }),
+  );
   private readonly release = new THREE.Group();
   private readonly doorLeft = new THREE.Group();
   private readonly doorRight = new THREE.Group();
@@ -162,6 +170,8 @@ export class PendulumGallery {
     this.release.name = 'pendulum-test-release';
     this.dial.name = 'pendulum-adjustment';
     this.dialNeedle.name = 'pendulum-setting-needle';
+    this.lengthIndicator.name = 'pendulum-length-detent-indicator';
+    this.phaseIndicator.name = 'pendulum-phase-indicator';
     this.doorLeft.name = 'pendulum-leaf-left';
     this.doorRight.name = 'pendulum-leaf-right';
     this.latch.name = 'pendulum-rendezvous-latch';
@@ -235,8 +245,8 @@ export class PendulumGallery {
         this.station,
         1.35,
         1.87,
-        'Phase captured',
-        'Set Phase, then pull Test again.',
+        'Length matched',
+        'Turn the glowing dial to latch the phase.',
         '',
       ),
       latched: this.sign(
@@ -366,6 +376,11 @@ export class PendulumGallery {
     }
     this.disk(this.dialNeedle, 0.013, 0.012, [0, 0, 0.071]);
     this.dial.add(this.dialNeedle);
+    this.phaseIndicator.position.z = 0.062;
+    this.phaseIndicator.visible = false;
+    this.dial.add(this.phaseIndicator);
+    this.lengthIndicator.position.set(0, 0.083, 0.066);
+    this.dial.add(this.lengthIndicator);
     this.station.add(this.dial);
     this.release.position.fromArray(RELEASE_POS);
     this.disk(this.release, 0.073, 0.069, [0, 0, 0], this.steel);
@@ -626,10 +641,20 @@ export class PendulumGallery {
     if (this.state.detent !== state.detent || immediate) {
       setLength(this.a, this.target);
       setLength(this.b, state.detent);
-      this.dialNeedle.rotation.z = 0.9 * (1 - state.detent);
       this.poseArms(null);
     }
     this.state = state;
+    this.lengthIndicator.position.set(
+      -0.083 * Math.sin(0.9 * (1 - state.detent)),
+      0.083 * Math.cos(0.9 * (1 - state.detent)),
+      0.066,
+    );
+    this.phaseIndicator.visible =
+      !state.open && (state.phaseReady === true || state.phaseSet === true);
+    this.phaseIndicator.material.color.setHex(state.phaseSet ? 0x7dff9b : 0x5be0c2);
+    // The phase latch advances without changing the matched rod length.
+    this.dialNeedle.rotation.z = state.phaseSet ? Math.PI : 0.9 * (1 - state.detent);
+    this.lengthIndicator.visible = !state.phaseSet;
     const fittedWeight = state.weight ?? (state.open ? this.weightTarget : undefined);
     this.b.bob.visible = fittedWeight !== undefined;
     this.b.bob.scale.setScalar(BOB_SCALES[fittedWeight ?? this.weightTarget]);
@@ -711,6 +736,10 @@ export class PendulumGallery {
     this.removeCollider?.();
     for (const label of this.labels) label.dispose();
     for (const geometry of this.geometries) geometry.dispose();
+    this.phaseIndicator.geometry.dispose();
+    this.phaseIndicator.material.dispose();
+    this.lengthIndicator.geometry.dispose();
+    this.lengthIndicator.material.dispose();
     this.selectedBrass.dispose();
     for (const material of [this.walnut, this.brass, this.steel, this.glass, this.controlDark])
       material.dispose();

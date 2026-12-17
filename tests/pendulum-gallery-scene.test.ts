@@ -99,6 +99,16 @@ it.each([false, true])(
         (i) => gallery.station.getObjectByName(`pendulum-weight-fitted-${i}`)?.visible,
       );
     expect(selectedWeights()).toEqual([]);
+    const lengthIndicator = gallery.station.getObjectByName('pendulum-length-detent-indicator');
+    if (!lengthIndicator) throw Error('Missing dial indicator');
+    const detentPositions: string[] = [];
+    for (let detent = 0; detent < 3; detent++) {
+      while (game.pendulumGallery.detent !== detent)
+        expect(game.advancePendulumDetent()).toBe(true);
+      gallery.sync(game.pendulumGallery);
+      detentPositions.push(lengthIndicator.position.toArray().join(','));
+    }
+    expect(new Set(detentPositions).size).toBe(3);
     const weight = pendulumWeightTarget(seed);
     const wrongWeight = ((weight + 1) % 3) as 0 | 1 | 2;
     game.setPendulumWeight(wrongWeight);
@@ -166,9 +176,15 @@ it.each([false, true])(
     expect(results).toEqual(['wrong-weight']);
     gallery.update(0.02, false);
     expect(results).toEqual(['wrong-weight', 'matched']);
+    const ring = gallery.station.getObjectByName('pendulum-phase-indicator');
+    const needle = gallery.station.getObjectByName('pendulum-setting-needle');
+    expect(ring?.visible).toBe(true);
+    const angle = needle?.rotation.z;
     expect(game.advancePendulumDetent()).toBe(true);
     gallery.sync(game.pendulumGallery);
     expect(gallery.station.getObjectByName('pendulum-caption-latched')?.visible).toBe(true);
+    expect(needle?.rotation.z).not.toBe(angle);
+    expect(lengthIndicator.visible).toBe(false);
     expect(gallery.start()).toBe(true);
     floor.world.current = (spec.source.room + 1) % floor.world.rooms.length;
     gallery.update(0.1, false);

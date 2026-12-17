@@ -62,8 +62,9 @@ export class PrismAnnex {
   }
   private readonly gate = new THREE.Group();
   private readonly display = new THREE.Group();
-  private displayControl?: THREE.Object3D;
+  private readonly displayControls: THREE.Object3D[] = [];
   private displayPrism?: THREE.Object3D;
+  private displayMarks: THREE.Mesh[] = [];
   private displaySample = 0;
   private readonly controls: Control[] = [];
   private readonly faces: THREE.MeshBasicMaterial[] = [];
@@ -322,18 +323,33 @@ export class PrismAnnex {
       if (!instrument) continue;
       instrument.position.set((index - 0.5) * 0.62, 0.71, 0);
       this.display.add(instrument);
+      this.displayControls.push(instrument);
       if (name === 'prism') this.displayPrism = instrument;
+    }
+    for (const channel of CHANNELS) {
+      const mark = new THREE.Mesh(
+        sigilGeometry(channel),
+        new THREE.MeshBasicMaterial({ color: COLORS[channel], transparent: true, opacity: 0.9 }),
+      );
+      mark.name = `prism-demo-mark-${channel}`;
+      mark.position.set(0, 0.889, 0.014);
+      mark.scale.setScalar(0.72);
+      mark.visible = channel === this.displaySample;
+      this.display.add(mark);
+      this.displayMarks.push(mark);
+      this.owned.push(mark.geometry, mark.material);
     }
     const guide = new ClockInscription(
       'prism-exhibit-control',
       0.91,
       'The Light Bench',
-      'Select to turn the demonstration prism.',
-      'Each angle separates a different mark.',
+      'Turn the prism or lens.',
+      'Each angle reveals a mark.',
+      'paper',
     );
     guide.object.position.set(0, 1.21, 0.04);
     this.display.add(guide.object);
-    this.displayControl = guide.object;
+    this.displayControls.push(guide.object);
     this.owned.push(guide);
     this.world.roomGroups[this.annexRoom].add(this.display);
     this.registerCollider(this.annexRoom, this.display);
@@ -348,9 +364,10 @@ export class PrismAnnex {
   }
 
   cycleDisplay(): string {
-    const sample = this.displaySample % SIGILS.length;
+    this.displaySample = (this.displaySample + 1) % SIGILS.length;
+    const sample = this.displaySample;
     if (this.displayPrism) this.displayPrism.rotation.y = (this.displaySample * Math.PI) / 3;
-    this.displaySample++;
+    for (const [channel, mark] of this.displayMarks.entries()) mark.visible = channel === sample;
     return SIGILS[sample];
   }
 
@@ -375,11 +392,11 @@ export class PrismAnnex {
         if (!blocked) return { action: 'clue', distance: hit.distance };
       }
     }
-    if (this.world.current === this.annexRoom && this.displayControl) {
+    if (this.world.current === this.annexRoom && this.displayControls.length) {
       this.display.updateWorldMatrix(true, true);
       this.ray.set(origin, direction);
       this.ray.far = 4;
-      const hit = this.ray.intersectObject(this.displayControl, false)[0];
+      const hit = this.ray.intersectObjects(this.displayControls, true)[0];
       return hit ? { action: 'exhibit', distance: hit.distance } : null;
     }
     if (this.solved || this.world.current !== this.room) return null;
@@ -413,8 +430,12 @@ export class PrismAnnex {
       this.box.setFromObject(this.clue.object).distanceToPoint(point) <= reach
     )
       return { action: 'clue', distance: this.box.distanceToPoint(point) };
-    if (this.world.current === this.annexRoom && this.displayControl) {
-      const distance = this.box.setFromObject(this.displayControl).distanceToPoint(point);
+    if (this.world.current === this.annexRoom && this.displayControls.length) {
+      const distance = Math.min(
+        ...this.displayControls.map((control) =>
+          this.box.setFromObject(control).distanceToPoint(point),
+        ),
+      );
       return distance <= reach ? { action: 'exhibit', distance } : null;
     }
     if (this.solved || this.world.current !== this.room) return null;
